@@ -54,8 +54,9 @@ Not implemented yet.
 1. The same spells affect both enemies and objects, except auxiliary spells, which may only help (Reveal, Light, Mind Read).
 2. Spells are free to cast.
 3. Spells are learned one by one, each from a key area.
-4. Two spells are ready at once, each on its own button. The sword has its own button too, and so does jumping once learned.
+4. Two spells are ready at once, each on its own button. The sword has its own button too, and so does jumping once learned. The two spell buttons never hold anything else.
 5. Spells learned later may cross gaps better than the Magic White Feather.
+6. Stone can also be cast on the player. Enemies turned to stone recover after a while.
 
 ## Style Guide
 
@@ -70,6 +71,7 @@ Nothing decided yet.
   - Main: Frost, Stone (turns things into heavy stone), Growth, Move (also lifts and pulls metal), Wind (sideways or as a rising column), Flame, Quake, Hook, Swap (leaves a copy to swap with when there is no target), Bubble (can be bounced on), Resize, Time (stops, then rewinds), Spark.
   - Auxiliary: Reveal, Light, Mind Read.
 - **Do auxiliary spells use the two spell buttons?** None exist yet.
+- **What can the player do while stone, and how does it end?** The spell doesn't exist yet.
 - **Which area teaches which spell, and in what order?** No areas exist yet.
 - **How are the two ready spells changed?** By quick swap, in the inventory menu, or both. Neither exists yet.
 - **Does the player stop to cast?** Probably yes. Nothing casts yet.
