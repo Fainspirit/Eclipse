@@ -1,7 +1,7 @@
 extends Control
 ## The bar above the world: one heart per health point.
 
-const HEART := preload("res://game/art/heart.png") # full, empty
+const HEART := preload("res://assets/art/placeholder_heart.png") # full, empty
 
 @export var health: Health
 

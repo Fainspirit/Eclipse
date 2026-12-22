@@ -9,7 +9,7 @@ Status: playable slice (walk, sword, slime, two rooms, hearts). Art in `game/art
 ## Commands (repo root)
 `$G` = `C:/Program Files (x86)/Steam/steamapps/common/Godot Engine/godot.windows.opt.tools.64.exe` (not on PATH)
 - Import after adding assets or `class_name`s: `"$G" --headless --path . --import`
-- Test: `"$G" --headless --fixed-fps 60 --path . -s tests/smoke_test.gd` (a few seconds). Screenshots: drop `--headless`, add `-- --shots=<existing folder>`.
+- Test: `"$G" --headless --fixed-fps 60 --path . -s debug/tests/smoke_test.gd` (a few seconds). Screenshots: drop `--headless`, add `-- --shots=<existing folder>`.
 
 ## Architecture
 - `framework/` never refers to `game/` (tested). Game content goes in `game/`, one folder per thing.

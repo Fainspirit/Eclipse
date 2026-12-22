@@ -1,0 +1,21 @@
+# Index
+
+- `assets/`: Files made outside Godot, grouped by type.
+  - `assets/art/`: Sprites and tile images.
+- `debug/`: Tools and tests the finished game doesn't need.
+  - `debug/tests/`: Headless test scripts.
+- `enemies/`: Everything only enemies use: their base type and one scene per enemy.
+  - `enemies/data/`: Enemy attacks.
+  - `enemies/states/`: Enemy behaviors, one script each.
+- `hud/`: The bar above the world view.
+- `main/`: The main scene, which connects the player, world and HUD.
+- `player/`: The player's scene and weapon.
+  - `player/data/`: The player's attacks.
+  - `player/states/`: What the player can be doing, one script each.
+- `shared/`: What several features need. Never refers to a feature.
+  - `shared/actor/`: The base for anything that walks and gets hit, and its sprite.
+  - `shared/combat/`: Health, giving and taking hits, attack data.
+  - `shared/states/`: The state machine and its base state.
+- `world/`: The world view: rooms and scrolling between them.
+  - `world/data/`: Tile sets.
+  - `world/rooms/`: One scene per room.

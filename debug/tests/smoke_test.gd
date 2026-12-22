@@ -1,7 +1,7 @@
 extends SceneTree
 ## Plays the game through button presses. Options after `--`: --shots=<folder> (not headless).
 
-const MAIN := "res://game/main.tscn"
+const MAIN := "res://main/main.tscn"
 
 var _failures := 0
 var _shots := ""
@@ -14,7 +14,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	seed(1)
-	_framework_is_independent()
+	_shared_is_independent()
 	await _walking()
 	await _rooms()
 	await _enemy_stays_in_room()
@@ -25,8 +25,8 @@ func _run() -> void:
 
 # --- Tests ---
 
-func _framework_is_independent() -> void:
-	var pending := ["res://framework"]
+func _shared_is_independent() -> void:
+	var pending := ["res://shared"]
 	var scripts := 0
 	while not pending.is_empty():
 		var dir: String = pending.pop_back()
@@ -35,8 +35,8 @@ func _framework_is_independent() -> void:
 			if file.get_extension() == "uid": continue
 			scripts += 1
 			var path := dir.path_join(file)
-			_check(not FileAccess.get_file_as_string(path).contains("res://game"), path + " doesn't refer to the game")
-	_check(scripts > 0, "framework files were found")
+			_check(not FileAccess.get_file_as_string(path).contains("res://"), path + " doesn't refer to features")
+	_check(scripts > 0, "shared files were found")
 
 func _walking() -> void:
 	await _restart()

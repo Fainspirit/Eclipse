@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cglo3hft1mhs1"
-path="res://.godot/imported/heart.png-c969f070f8728ee8a29cd053cc6a52bf.ctex"
+uid="uid://cnfn7pim0o8fj"
+path="res://.godot/imported/placeholder_tiles.png-080fbd789f7623fa19eeaf40776d56cd.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://game/art/heart.png"
-dest_files=["res://.godot/imported/heart.png-c969f070f8728ee8a29cd053cc6a52bf.ctex"]
+source_file="res://assets/art/placeholder_tiles.png"
+dest_files=["res://.godot/imported/placeholder_tiles.png-080fbd789f7623fa19eeaf40776d56cd.ctex"]
 
 [params]
 

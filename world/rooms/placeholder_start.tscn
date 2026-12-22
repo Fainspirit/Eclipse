@@ -1,7 +1,7 @@
 [gd_scene format=4]
 
-[ext_resource type="Script" path="res://framework/world/room.gd" id="1_bmcta"]
-[ext_resource type="TileSet" path="res://game/rooms/tiles.tres" id="2_xcro7"]
+[ext_resource type="Script" path="res://world/room.gd" id="1_bmcta"]
+[ext_resource type="TileSet" path="res://world/data/placeholder_tiles.tres" id="2_xcro7"]
 
 [node name="Start" type="Node2D" unique_id=1262996670]
 script = ExtResource("1_bmcta")

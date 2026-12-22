@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://86qij1rmax5d"
-path="res://.godot/imported/sword.png-73997f288bf43bc8dc0af84496409ad0.ctex"
+uid="uid://cglo3hft1mhs1"
+path="res://.godot/imported/placeholder_heart.png-8d084ac5bc147ce5f91eb0d4a111c44a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://game/art/sword.png"
-dest_files=["res://.godot/imported/sword.png-73997f288bf43bc8dc0af84496409ad0.ctex"]
+source_file="res://assets/art/placeholder_heart.png"
+dest_files=["res://.godot/imported/placeholder_heart.png-8d084ac5bc147ce5f91eb0d4a111c44a.ctex"]
 
 [params]
 
