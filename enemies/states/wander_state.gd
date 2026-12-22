@@ -1,23 +1,28 @@
-class_name WanderState
-extends State
-## Walks in random directions with pauses, until the target comes close.
+class_name WanderState extends State
 
-@export var mover: Mover
+# Walks in random directions with pauses, until the target comes close
+
+const DIRECTIONS: Array[Vector2] = [Vector2.ZERO, Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]
+
+@export var chase_state: State
 @export var target_group := &"player"
-@export var notice_distance := 64.0
-@export var next_state := &"Chase"
+@export var notice_distance := 64.0 # Pixels, placeholder
+@export var shortest_walk := 0.5 # Seconds, placeholder
+@export var longest_walk := 1.5 # Seconds, placeholder
 
 var _time_left := 0.0
 
-func enter() -> void:
+
+func enter(_actor: Actor):
 	_time_left = 0.0
 
-func tick(delta: float) -> void:
+
+func tick(actor: Actor, delta: float):
 	var target: Node2D = get_tree().get_first_node_in_group(target_group)
-	if target and mover.body.global_position.distance_to(target.global_position) < notice_distance:
-		machine.go(next_state)
+	if target and actor.global_position.distance_to(target.global_position) < notice_distance:
+		finished.emit(chase_state)
 		return
 	_time_left -= delta
 	if _time_left > 0.0: return
-	_time_left = randf_range(0.5, 1.5)
-	mover.direction = [Vector2.ZERO, Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT].pick_random()
+	_time_left = randf_range(shortest_walk, longest_walk)
+	actor.direction = DIRECTIONS.pick_random()

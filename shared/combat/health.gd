@@ -1,23 +1,28 @@
-class_name Health
-extends Node
+class_name Health extends Node
+
+# Counts health points. It only reports running out; the owner decides what that does
 
 signal changed(current: int, maximum: int)
 signal died
 
-@export var maximum := 3
-@export var remove_owner_on_death := false
+@export var maximum := 3 # Placeholder
 
 @onready var current := maximum
 
-func damage(amount: int) -> void:
-	if current <= 0: return
+
+func is_empty() -> bool:
+	return current <= 0
+
+
+func damage(amount: int):
+	if is_empty(): return
 	current = maxi(0, current - amount)
 	changed.emit(current, maximum)
-	if current > 0: return
-	died.emit()
-	if remove_owner_on_death: owner.queue_free()
+	if is_empty(): died.emit()
 
-func heal(amount: int) -> void:
-	if current <= 0: return
+
+# Doesn't bring back the dead
+func heal(amount: int):
+	if is_empty(): return
 	current = mini(maximum, current + amount)
 	changed.emit(current, maximum)

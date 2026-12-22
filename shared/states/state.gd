@@ -1,9 +1,22 @@
-class_name State
-extends Node
-## One thing an actor can be doing. Change with machine.go(&"NodeName").
+@abstract class_name State extends Node
 
-var machine: StateMachine
+# Base for one thing an actor can be doing. The actor is passed in, so a state never has to
+# reach for its parent
 
-func enter() -> void: pass
-func exit() -> void: pass
-func tick(_delta: float) -> void: pass
+@warning_ignore("unused_signal") # Emitted by subclasses
+signal finished(next: State)
+
+
+# Hook: the actor starts doing this
+func enter(_actor: Actor):
+	pass
+
+
+# Hook: the actor stops doing this
+func exit(_actor: Actor):
+	pass
+
+
+# Hook: every physics tick in between
+func tick(_actor: Actor, _delta: float):
+	pass

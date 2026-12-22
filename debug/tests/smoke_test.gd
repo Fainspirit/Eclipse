@@ -1,166 +1,228 @@
 extends SceneTree
-## Plays the game through button presses. Options after `--`: --shots=<folder> (not headless).
 
-const MAIN := "res://main/main.tscn"
+# Checks the rules in DESIGN.md by playing the game through button presses, plus that every
+# data file loads. Options after `--`: --shots=<folder> saves screenshots (not headless)
+
+const MAIN = "res://main/main.tscn"
 
 var _failures := 0
-var _shots := ""
+var _shots_folder := ""
+
 
 func _initialize() -> void:
-	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--shots="): _shots = arg.trim_prefix("--shots=")
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with("--shots="): _shots_folder = argument.trim_prefix("--shots=")
 	AudioServer.set_bus_mute(0, true)
 	_run.call_deferred()
 
-func _run() -> void:
-	seed(1)
-	_shared_is_independent()
-	await _walking()
-	await _rooms()
-	await _enemy_stays_in_room()
-	await _fighting()
-	await _getting_hurt()
-	print("FAILED: %d" % _failures if _failures else "All passed")
+
+func _run():
+	var count := 0
+	for method in get_script().get_script_method_list():
+		if not method.name.begins_with("test_"): continue
+		count += 1
+		await call(method.name)
+	print("%d tests, %d failures" % [count, _failures])
 	quit(1 if _failures else 0)
 
-# --- Tests ---
 
-func _shared_is_independent() -> void:
-	var pending := ["res://shared"]
-	var scripts := 0
-	while not pending.is_empty():
-		var dir: String = pending.pop_back()
-		for sub in DirAccess.get_directories_at(dir): pending.append(dir.path_join(sub))
-		for file in DirAccess.get_files_at(dir):
-			if file.get_extension() == "uid": continue
-			scripts += 1
-			var path := dir.path_join(file)
-			_check(not FileAccess.get_file_as_string(path).contains("res://"), path + " doesn't refer to features")
-	_check(scripts > 0, "shared files were found")
+# --- Files ---
 
-func _walking() -> void:
+
+func test_data_files_are_valid():
+	for path in _files_in("res://"):
+		if path.get_extension() not in ["tres", "tscn"]: continue
+		var resource := load(path)
+		_expect(resource != null, true, path + " loads")
+		if resource is AttackData: _expect(resource.damage >= 0, true, path + " has valid damage")
+		if resource is PackedScene:
+			var scene: Node = resource.instantiate()
+			_expect(scene != null, true, path + " can be created")
+			if scene: scene.free()
+
+
+func test_shared_does_not_refer_to_features():
+	for path in _files_in("res://shared"):
+		if path.get_extension() == "uid": continue
+		_expect(FileAccess.get_file_as_string(path).contains("res://"), false, path + " refers to a feature")
+
+
+# --- Walking ---
+
+
+func test_walking_speed():
 	await _restart()
-	await _shot("start")
+	await _save_shot("start")
 	var before := _player().global_position
 	await _hold([&"move_right"], 30)
-	var straight := _player().global_position.distance_to(before)
-	_check(is_equal_approx(straight, 40.0), "walks 40 px in half a second (%s)" % straight)
-	await _hold([&"move_left"], 90)
-	_check(_player().global_position.x > 16 and _player().global_position.x < 24, "the wall stops the player")
+	_expect_near(_player().global_position.distance_to(before), 40.0, "pixels walked in half a second")
 	before = _player().global_position
 	await _hold([&"move_right", &"move_down"], 30)
-	var diagonal := _player().global_position.distance_to(before)
-	_check(absf(diagonal - straight) < 0.5, "diagonals aren't faster (%s)" % diagonal)
+	_expect_near(_player().global_position.distance_to(before), 40.0, "pixels walked diagonally")
 
-func _rooms() -> void:
+
+func test_walls_stop_the_player():
 	await _restart()
-	var den: Room = _world().get_node("SlimeDen")
-	_check(not den.can_process(), "other rooms are paused")
+	await _hold([&"move_left"], 90)
+	_expect(roundf(_player().global_position.x), 21.0, "x position against the left wall")
+
+
+func test_facing_keeps_until_the_player_turns():
+	await _restart()
+	Input.action_press(&"move_right")
+	await _wait(5)
+	await _hold([&"move_down"], 5)
+	_expect(_player().facing, Vector2.RIGHT, "facing after adding a second direction")
+	Input.action_release(&"move_right")
+	await _hold([&"move_down"], 5)
+	_expect(_player().facing, Vector2.DOWN, "facing after only walking down")
+
+
+# --- Rooms ---
+
+
+func test_scrolling_between_rooms():
+	await _restart()
+	var den := _den()
+	_expect(den.can_process(), false, "the other room runs")
 	_player().global_position = Vector2(300, 80)
 	Input.action_press(&"move_right")
-	await _ticks(25)
-	_check(_world().is_scrolling, "crossing the edge scrolls")
-	await _shot("scrolling")
-	await _ticks(20)
+	await _wait(25)
+	_expect(_world().is_scrolling, true, "crossing the edge scrolls")
+	await _save_shot("scrolling")
+	await _wait(20)
 	Input.action_release(&"move_right")
-	await _ticks(2)
-	_check(_world().current_room == den and den.can_process(), "the next room runs")
-	_check(_world().camera.global_position == Vector2(320, -20), "the camera shows the next room")
-	await _shot("slime_den")
+	await _wait(2)
+	_expect(_world().current_room, den, "current room after scrolling")
+	_expect(den.can_process(), true, "the entered room runs")
+	_expect(_world().camera.global_position, Vector2(320, -20), "camera position in the second room")
+	await _save_shot("second_room")
 	_player().global_position = Vector2(330, 80)
 	await _hold([&"move_left"], 60)
-	await _ticks(20)
-	_check(_world().current_room.name == &"Start", "you can go back")
-	_check(not den.can_process(), "the room left behind is paused")
+	await _wait(20)
+	_expect(_world().current_room.name, &"Start", "current room after going back")
+	_expect(den.can_process(), false, "the room left behind runs")
 
-func _enemy_stays_in_room() -> void:
+
+func test_enemies_stay_in_their_room():
 	await _enter_den()
 	var slime := _slime()
 	_player().global_position = Vector2(620, 24)
 	slime.global_position = Vector2(332, 80)
-	var mover: Mover = slime.get_node("Mover")
 	for i in 5:
-		mover.push(Vector2.LEFT * 300)
-		await _ticks(10)
-	_check(_world().get_node("SlimeDen").bounds().has_point(slime.global_position), "enemies can't leave their room")
+		slime.push(Vector2.LEFT * 300)
+		await _wait(10)
+	_expect(_den().bounds().has_point(slime.global_position), true, "the slime is inside its room")
 
-func _fighting() -> void:
+
+# --- Fighting ---
+
+
+func test_three_swings_kill_a_slime():
 	await _enter_den()
 	var slime := _slime()
-	var health: Health = slime.get_node("Health")
-	await _face_slime(slime)
-	await _press_attack()
-	await _ticks(2)
-	await _shot("attack")
-	await _ticks(28)
-	_check(health.current == 2, "a swing hits once (%d left)" % health.current)
-	_check(slime.global_position.x - _player().global_position.x > 25, "a hit knocks back")
+	await _swing_at(slime)
+	await _save_shot("attack")
+	await _wait(28)
+	_expect(slime.health.current, 2, "slime health after one swing")
+	_expect(slime.global_position.x - _player().global_position.x > 25, true, "the slime is knocked back")
 	for i in 2:
-		await _face_slime(slime)
-		await _press_attack()
-		await _ticks(30)
-	_check(not is_instance_valid(slime), "three hits kill a slime")
+		await _swing_at(slime)
+		await _wait(28)
+	_expect(is_instance_valid(slime), false, "the slime exists after three swings")
 
-func _getting_hurt() -> void:
+
+func test_touching_a_slime_hurts():
 	await _enter_den()
-	var health: Health = _player().get_node("Health")
 	_slime().global_position = _player().global_position + Vector2(8, 0)
 	var before := _player().global_position
-	await _ticks(20)
-	_check(health.current == 4, "touching a slime hurts once (%d left)" % health.current)
-	_check(_player().global_position.x < before.x - 8, "and pushes the player away")
-	await _shot("hurt")
-	var old_scene := current_scene
-	health.damage(99)
-	await _ticks(5)
-	_check(current_scene != null and current_scene != old_scene, "dying restarts the game")
-	_check(_player().get_node("Health").current == 5, "with full health")
+	await _wait(20)
+	_expect(_player().health.current, 4, "player health after touching a slime")
+	_expect(_player().global_position.x < before.x - 8, true, "the player is knocked back")
+	_expect(current_scene.hud.health, 4, "full hearts shown")
+	await _save_shot("hurt")
+
+
+func test_dying_restarts_the_game():
+	await _restart()
+	_player().health.damage(99)
+	var old_scene := current_scene.get_instance_id()
+	await _wait(5)
+	_expect(current_scene.get_instance_id() != old_scene, true, "the main scene is new")
+	_expect(_player().health.current, 5, "player health after restarting")
+
 
 # --- Helpers ---
+
 
 func _world() -> World:
 	return current_scene.get_node("World")
 
-func _player() -> CharacterBody2D:
-	return _world().player
 
-func _slime() -> CharacterBody2D:
-	return _world().get_node("SlimeDen/Slime")
+func _player() -> Actor:
+	return current_scene.player
 
-func _restart() -> void:
+
+func _den() -> Room:
+	return _world().get_node("SlimeDen")
+
+
+func _slime() -> Enemy:
+	return _den().get_node("Slime")
+
+
+func _restart():
 	change_scene_to_file(MAIN)
-	await _ticks(5)
+	await _wait(5)
 
-func _enter_den() -> void:
+
+func _enter_den():
 	await _restart()
 	_player().global_position = Vector2(400, 40)
-	await _ticks(40)
+	await _wait(40)
 
-## Puts the player left of the slime, facing it, once the slime can be hurt again.
-func _face_slime(slime: Node2D) -> void:
+
+# Leaves the sword in mid-swing
+func _swing_at(slime: Enemy):
 	slime.global_position = Vector2(500, 40)
 	_player().global_position = Vector2(480, 40)
-	_player().get_node("Mover").facing = Vector2.RIGHT
-	await _ticks(2)
+	_player().facing = Vector2.RIGHT
+	await _wait(2)
+	await _hold([&"attack"], 4)
 
-func _press_attack() -> void:
-	await _hold([&"attack"], 2)
 
-func _hold(actions: Array[StringName], ticks: int) -> void:
-	for a in actions: Input.action_press(a)
-	await _ticks(ticks)
-	for a in actions: Input.action_release(a)
-	await _ticks(1)
+func _hold(actions: Array[StringName], ticks: int):
+	for action in actions: Input.action_press(action)
+	await _wait(ticks)
+	for action in actions: Input.action_release(action)
+	await _wait(1)
 
-func _ticks(count: int) -> void:
-	for i in count: await physics_frame
 
-func _shot(shot_name: String) -> void:
-	if _shots.is_empty(): return
+func _wait(ticks: int):
+	for i in ticks: await physics_frame
+
+
+func _save_shot(shot_name: String):
+	if not _shots_folder: return
 	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(_shots.path_join(shot_name + ".png"))
-	await _ticks(1) # back in step with the physics ticks
+	root.get_texture().get_image().save_png(_shots_folder.path_join(shot_name + ".png"))
+	await _wait(1) # Back in step with the physics ticks
 
-func _check(ok: bool, what: String) -> void:
-	print("ok    " if ok else "FAIL  ", what)
-	if not ok: _failures += 1
+
+# Skips hidden folders
+func _files_in(folder: String) -> PackedStringArray:
+	var files: PackedStringArray
+	for file in DirAccess.get_files_at(folder): files.append(folder.path_join(file))
+	for sub_folder in DirAccess.get_directories_at(folder):
+		if not sub_folder.begins_with("."): files.append_array(_files_in(folder.path_join(sub_folder)))
+	return files
+
+
+func _expect_near(actual: float, expected: float, what: String):
+	_expect(snappedf(actual, 0.1), expected, what)
+
+
+func _expect(actual: Variant, expected: Variant, what: String):
+	if actual == expected: return
+	_failures += 1
+	print("FAILED: %s: got %s, expected %s" % [what, actual, expected])

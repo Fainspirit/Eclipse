@@ -1,15 +1,15 @@
-class_name ChaseState
-extends State
-## Walks straight at the target until it gets away.
+class_name ChaseState extends State
 
-@export var mover: Mover
+# Walks straight at the target until it gets away
+
+@export var wander_state: State
 @export var target_group := &"player"
-@export var lose_distance := 96.0 ## More than the distance it is noticed at
-@export var next_state := &"Wander"
+@export var lose_distance := 96.0 # Pixels, placeholder. Must be more than the notice distance
 
-func tick(_delta: float) -> void:
+
+func tick(actor: Actor, _delta: float):
 	var target: Node2D = get_tree().get_first_node_in_group(target_group)
-	if target == null or mover.body.global_position.distance_to(target.global_position) > lose_distance:
-		machine.go(next_state)
+	if not target or actor.global_position.distance_to(target.global_position) > lose_distance:
+		finished.emit(wander_state)
 		return
-	mover.direction = mover.body.global_position.direction_to(target.global_position)
+	actor.direction = actor.global_position.direction_to(target.global_position)

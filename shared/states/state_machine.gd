@@ -1,19 +1,33 @@
-class_name StateMachine
-extends Node
-## Runs one child State at a time, starting with the first. Place it above the Mover, so
-## decisions take effect in the same tick.
+class_name StateMachine extends Node
+
+# Runs one of its child states at a time and switches when that state reports it is finished
+
+@export var initial: State
 
 var current: State
 
+var _next: State
+
+
 func _ready() -> void:
-	for child: State in get_children(): child.machine = self
-	await owner.ready # states may use any part of the actor
-	go(get_child(0).name)
+	_next = initial
+	for child: State in get_children(): child.finished.connect(_on_state_finished)
 
-func go(state_name: StringName) -> void:
-	if current: current.exit()
-	current = get_node(NodePath(state_name))
-	current.enter()
 
-func _physics_process(delta: float) -> void:
-	if current: current.tick(delta)
+# Called by the actor. A switch takes effect within the same tick
+func tick(actor: Actor, delta: float):
+	_switch(actor)
+	current.tick(actor, delta)
+	_switch(actor)
+
+
+func _switch(actor: Actor):
+	if not _next: return
+	if current: current.exit(actor)
+	current = _next
+	_next = null
+	current.enter(actor)
+
+
+func _on_state_finished(next: State):
+	_next = next

@@ -1,33 +1,26 @@
 # Starlight
 
-Top-down zeldalike on a reusable framework. **Godot 4.8, GDScript**, GL Compatibility renderer, 320x180 pixel art with integer scaling, 16 px tiles.
+Top-down zeldalike on reusable parts. **Godot 4.8, GDScript**, GL Compatibility renderer, 320x180 pixel art with integer scaling, 16 px tiles.
 
-**Follow [`CONVENTIONS.md`](CONVENTIONS.md) strictly** for structure, code style, and workflow. Read it before writing code or adding files. Where existing code differs, `CONVENTIONS.md` is right.
-
-Status: playable slice (walk, sword, slime, two rooms, hearts). Art in `game/art/` is placeholder.
+Read `CONVENTIONS.md` before changing anything, `INDEX.md` to find or place files, and `DESIGN.md` for rules, terms and open questions.
 
 ## Commands (repo root)
 `$G` = `C:/Program Files (x86)/Steam/steamapps/common/Godot Engine/godot.windows.opt.tools.64.exe` (not on PATH)
 - Import after adding assets or `class_name`s: `"$G" --headless --path . --import`
 - Test: `"$G" --headless --fixed-fps 60 --path . -s debug/tests/smoke_test.gd` (a few seconds). Screenshots: drop `--headless`, add `-- --shots=<existing folder>`.
 
-## Architecture
-- `framework/` never refers to `game/` (tested). Game content goes in `game/`, one folder per thing.
-- Entities are scenes made of small component nodes, wired through exported node references. No entity base class or type enum.
-- Attacks are `AttackData` resources; new kinds of content should be `Resource` files too.
+## Key types
+- `Actor`: base of the player and `Enemy`. Each tick it runs its `StateMachine`, moves, then updates its `ActorSprite`. It connects its own `Hurtbox` and `Health`. Hook: `_on_died`.
+- `State`: hooks `enter`, `exit`, `tick`, all given the actor. Ends by emitting `finished(next)`.
+- `Hitbox` gives hits (`AttackData`); `Hurtbox` reports them. Victims are pushed away from the hitbox's position.
+- `World` scrolls between its `Room` children, placed side by side in `main/main.tscn`. A `Room.size` over one screen makes the camera follow.
+- `main/main.gd` connects player, world and HUD.
 
-| `framework/` | Role |
-|---|---|
-| `combat/` | `Health`; `Hitbox` (gives hits) and `Hurtbox` (takes them, then invulnerable for a while); `MeleeWeapon`; `AttackData` |
-| `movement/` | `Mover` (walking, facing, knockback), `ActorSprite` (facing frames, blinking) |
-| `states/` | `StateMachine` runs one child `State`; `WanderState`, `ChaseState` for enemies |
-| `world/` | `World` scrolls between its `Room` children; only the current room runs |
-
-- Main scene: `game/main.tscn`. World view is 320x160 below a 20 px HUD.
-- Rooms: `game/rooms/*.tscn`, a `Room` with a `TileMapLayer` and its enemies, placed side by side in `main.tscn`. `Room.size` may exceed one screen; the camera then follows.
+## Rules that shape code
 - Physics layers: 1 `world`, 2 `room_edge` (stops enemies, not the player), 3 `player_attacks`, 4 `enemy_attacks`. Hitboxes sit on an attack layer; hurtboxes mask the other side's.
-- Put `StateMachine` above `Mover` in a scene, so decisions take effect the same tick.
-- Killed enemies stay dead until the game restarts; dying restarts it. No saving yet.
+- A hurtbox's `invulnerable_time` must outlast a swing, or one swing hits twice.
+- New enemy: a scene in `enemies/` with `enemy.gd` on its root (copy `placeholder_slime.tscn`), its attack in `enemies/data/`, placed in a room scene.
 
-### Adding an enemy
-Copy `game/slime/`, change the sprite, `Health.maximum`, `Mover.speed`, states and touch `AttackData`, then place it in a room scene.
+## Not implemented
+- Saving. Once it exists, tests need their own temporary `user://` folder.
+- Final art and rooms: everything named `placeholder_*`.

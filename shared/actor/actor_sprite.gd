@@ -1,16 +1,20 @@
-class_name ActorSprite
-extends Sprite2D
-## Shows the way a mover faces and blinks while invulnerable. With 3 frames they are
-## down, up and right (mirrored for left); with 1 frame it never turns.
+class_name ActorSprite extends Sprite2D
 
-@export var mover: Mover
-@export var hurtbox: Hurtbox
+# Draws an actor. With three frames they are down, up and right (mirrored for left); with
+# one frame it never turns
 
-func _physics_process(_delta: float) -> void:
-	visible = not hurtbox.is_invulnerable() or Engine.get_physics_frames() % 8 < 4
-	if hframes < 3: return
-	flip_h = mover.facing == Vector2.LEFT
-	match mover.facing:
+const DIRECTION_FRAMES = 3
+const BLINK_TICKS = 4 # How long each half of a blink lasts, placeholder
+
+
+func show_facing(facing: Vector2):
+	if hframes < DIRECTION_FRAMES: return
+	flip_h = facing == Vector2.LEFT
+	match facing:
 		Vector2.DOWN: frame = 0
 		Vector2.UP: frame = 1
 		_: frame = 2
+
+
+func blink(is_blinking: bool):
+	visible = not is_blinking or Engine.get_physics_frames() % (BLINK_TICKS * 2) < BLINK_TICKS

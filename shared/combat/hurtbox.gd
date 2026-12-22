@@ -1,29 +1,26 @@
-class_name Hurtbox
-extends Area2D
-## Takes hits from hitboxes, including ones it keeps touching once invulnerability ends.
+class_name Hurtbox extends Area2D
 
-signal hit(attack: AttackData)
+# Notices hits, including from hitboxes it keeps touching once invulnerability ends. It only
+# reports them; the owner decides what they do
 
-@export var health: Health
-@export var mover: Mover ## Optional: gets knocked back
-@export var invulnerable_time := 0.4 ## Seconds; keep it longer than a swing, or one swing hits twice
+signal hit(attack: AttackData, away: Vector2)
+
+# In seconds, placeholder. Must outlast a swing, or one swing hits twice
+@export var invulnerable_time := 0.4
 
 var _invulnerable_left := 0.0
 
-func is_invulnerable() -> bool:
-	return _invulnerable_left > 0.0
 
 func _physics_process(delta: float) -> void:
 	_invulnerable_left = maxf(0.0, _invulnerable_left - delta)
-	if is_invulnerable() or health.current <= 0: return
+	if is_invulnerable(): return
 	for area in get_overlapping_areas():
 		var hitbox := area as Hitbox
-		if hitbox == null or not hitbox.active: continue
-		_take_hit(hitbox)
+		if not hitbox or not hitbox.is_active: continue
+		_invulnerable_left = invulnerable_time
+		hit.emit(hitbox.attack, hitbox.global_position.direction_to(global_position))
 		return
 
-func _take_hit(hitbox: Hitbox) -> void:
-	_invulnerable_left = invulnerable_time
-	if mover: mover.push(hitbox.push_origin().direction_to(global_position) * hitbox.attack.knockback)
-	hit.emit(hitbox.attack)
-	health.damage(hitbox.attack.damage)
+
+func is_invulnerable() -> bool:
+	return _invulnerable_left > 0.0

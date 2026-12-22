@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://shared/states/state_machine.gd" id="machine"]
 [ext_resource type="Script" path="res://enemies/states/wander_state.gd" id="wander"]
 [ext_resource type="Script" path="res://enemies/states/chase_state.gd" id="chase"]
-[ext_resource type="Script" path="res://shared/actor/mover.gd" id="mover"]
+[ext_resource type="Script" path="res://enemies/enemy.gd" id="actor"]
 [ext_resource type="Script" path="res://shared/actor/actor_sprite.gd" id="sprite"]
 [ext_resource type="Script" path="res://shared/combat/health.gd" id="health"]
 [ext_resource type="Script" path="res://shared/combat/hurtbox.gd" id="hurtbox"]
@@ -14,42 +14,41 @@
 [sub_resource type="RectangleShape2D" id="body"]
 size = Vector2(12, 10)
 
-[node name="Slime" type="CharacterBody2D"]
+[node name="PlaceholderSlime" type="CharacterBody2D" node_paths=PackedStringArray("health", "hurtbox", "state_machine", "sprite")]
 collision_layer = 0
 collision_mask = 3
 motion_mode = 1
+script = ExtResource("actor")
+health = NodePath("Health")
+hurtbox = NodePath("Hurtbox")
+state_machine = NodePath("StateMachine")
+sprite = NodePath("Sprite")
+speed = 30.0
 
 [node name="Shape" type="CollisionShape2D" parent="."]
 position = Vector2(0, 2)
 shape = SubResource("body")
 
-[node name="StateMachine" type="Node" parent="."]
+[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial")]
 script = ExtResource("machine")
+initial = NodePath("Wander")
 
-[node name="Wander" type="Node" parent="StateMachine" node_paths=PackedStringArray("mover")]
+[node name="Wander" type="Node" parent="StateMachine" node_paths=PackedStringArray("chase_state")]
 script = ExtResource("wander")
-mover = NodePath("../../Mover")
+chase_state = NodePath("../Chase")
 
-[node name="Chase" type="Node" parent="StateMachine" node_paths=PackedStringArray("mover")]
+[node name="Chase" type="Node" parent="StateMachine" node_paths=PackedStringArray("wander_state")]
 script = ExtResource("chase")
-mover = NodePath("../../Mover")
-
-[node name="Mover" type="Node" parent="." node_paths=PackedStringArray("body")]
-script = ExtResource("mover")
-body = NodePath("..")
-speed = 30.0
+wander_state = NodePath("../Wander")
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("health")
-remove_owner_on_death = true
 
-[node name="Hurtbox" type="Area2D" parent="." node_paths=PackedStringArray("health", "mover")]
+[node name="Hurtbox" type="Area2D" parent="."]
 collision_layer = 0
 collision_mask = 4
 monitorable = false
 script = ExtResource("hurtbox")
-health = NodePath("../Health")
-mover = NodePath("../Mover")
 
 [node name="Shape" type="CollisionShape2D" parent="Hurtbox"]
 position = Vector2(0, 2)
@@ -66,8 +65,6 @@ attack = ExtResource("touch")
 position = Vector2(0, 2)
 shape = SubResource("body")
 
-[node name="Sprite" type="Sprite2D" parent="." node_paths=PackedStringArray("mover", "hurtbox")]
+[node name="Sprite" type="Sprite2D" parent="."]
 texture = ExtResource("art")
 script = ExtResource("sprite")
-mover = NodePath("../Mover")
-hurtbox = NodePath("../Hurtbox")

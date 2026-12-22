@@ -2,14 +2,15 @@
 
 [ext_resource type="Script" path="res://main/main.gd" id="main"]
 [ext_resource type="Script" path="res://world/world.gd" id="world"]
-[ext_resource type="Script" path="res://hud/hud.gd" id="hud"]
+[ext_resource type="PackedScene" path="res://hud/hud.tscn" id="hud"]
 [ext_resource type="PackedScene" path="res://world/rooms/placeholder_start.tscn" id="start"]
 [ext_resource type="PackedScene" path="res://world/rooms/placeholder_slime_den.tscn" id="den"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="player"]
 
-[node name="Main" type="Node2D" node_paths=PackedStringArray("player_health")]
+[node name="Main" type="Node2D" node_paths=PackedStringArray("player", "hud")]
 script = ExtResource("main")
-player_health = NodePath("World/Player/Health")
+player = NodePath("World/Player")
+hud = NodePath("HudLayer/Hud")
 
 [node name="World" type="Node2D" parent="." node_paths=PackedStringArray("player", "camera")]
 script = ExtResource("world")
@@ -29,11 +30,4 @@ anchor_mode = 0
 
 [node name="HudLayer" type="CanvasLayer" parent="."]
 
-[node name="Hud" type="Control" parent="HudLayer" node_paths=PackedStringArray("health")]
-custom_minimum_size = Vector2(320, 20)
-layout_mode = 3
-anchors_preset = 0
-offset_right = 320.0
-offset_bottom = 20.0
-script = ExtResource("hud")
-health = NodePath("../../World/Player/Health")
+[node name="Hud" parent="HudLayer" instance=ExtResource("hud")]
