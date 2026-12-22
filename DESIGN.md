@@ -34,7 +34,7 @@ Agents may make decisions here when they are logical and make sense. The owner c
 ### 2. Rooms
 
 1. Rooms are large areas, usually several screens wide and tall, with winding paths, heights and more than one way around. The view follows the player, also up heights, but not while they jump.
-2. Crossing a room's edge into another scrolls the view there. Everything stands still meanwhile.
+2. Reaching a room's edge scrolls the view to the next room, before any of the player leaves the view. Everything stands still meanwhile.
 3. Only the room the player is in runs.
 4. Enemies can't leave their room.
 
@@ -88,6 +88,9 @@ There are many on purpose, to test them and remove some. Each file in `spells/da
 
 - Pixel art lit from the upper left. Tiles are 16 x 16 pixels, and floor and rock patterns repeat over several tiles so the grid doesn't show.
 - What can be walked on is calm and light; walls are darker on top and show a rocky front two tiles high. Every edge someone can fall from has a light rim.
+- Ground of different kinds meets in rounded, slightly uneven edges, never in straight tile borders.
+- The player is a half-dragon girl: white hair, ivory horns, amber eyes, small red wings and a red tail, in a teal tunic with a gold belt. Spell icons that show a person show her.
+- Fields: soft green meadows, forests of round crowns over dark trunks, and brown cliffs with grass hanging over them.
 - Caves: gray-brown floors, warm rock, near-black wall tops, and small accents such as crystals and mushrooms.
 - Spell icons are 16 x 16 pixels with a dark outline and show the effect, not a letter.
 
@@ -95,6 +98,8 @@ There are many on purpose, to test them and remove some. Each file in `spells/da
 
 - **What happens when the player dies?** For now the game restarts.
 - **Do killed enemies come back?** For now they stay dead until the game restarts.
+- **What is the player's name, and what is her story?** So far she is a half-dragon girl without either.
+- **Do her wings and tail do anything?** For now they are only looks; jumping still takes the Magic White Feather.
 - **What are the first enemies?** For now there are a placeholder slime and a flying placeholder bat, which wander and chase the player when close.
 - **What are the first rooms?** For now there are placeholder rooms: a field with hills and a river, a cave, a dark deep cave behind it, and a spell lab for testing.
 - **Which spells stay?** For now all of them do.
@@ -106,4 +111,39 @@ There are many on purpose, to test them and remove some. Each file in `spells/da
 
 ## TODO (Agentic)
 
+Nothing here has been started. Items marked with a question need an answer from Open Questions first.
+
+### Art
+
+- Replace the placeholder sprites of slime, bat, villager, sword and heart. Give enemies walking, hurt and dying frames.
+- Replace the placeholder sprites of all objects: block, boulder, crate, iron crate, cracked rock, hook post, hidden block, torch, pressure plate, machine and gate.
+- Replace the placeholder sprites of all creations: stone, ice pillar, spring, spark orb, barrier, updraft and decoy.
+- Give spells their own effects; all of them share one flash and one bolt.
+- Give the darkness a round, soft edge instead of 8-pixel steps.
+- Let bridges and stairs have finished ends where they meet the ground.
+
+### Game
+
+- Save and load: position, health, known spells, feather, opened gates. Tests then need their own `user://` folder.
+- Learn spells one by one from key areas; until then `Spellbook.knows_everything` is on. (Which area teaches which?)
+- Find the Magic White Feather; until then `Player.has_feather` is on. (Where?)
+- Swimming. (How is it gained?)
+- Health pickups; nothing restores health yet.
+- A title screen, a pause menu with settings, and what happens on death. (What should happen?)
+- Sounds and music; there are none.
+- Talking to people; only Mind Read shows any text.
+- Real areas with puzzles that need spells, replacing the `placeholder_*` rooms.
+
+### Code
+
+- Make every test run on each commit; they are run by hand now.
+- Make decor a tile layer once rooms are final; it is scattered by cell position now.
+
 ## TODO (Manual)
+
+- Play the field, cave, deep cave and spell lab. Nobody has played any of this by hand; only tests and screenshots were checked.
+- Judge the feel: walking, jump height, sword reach, casting pause, scrolling and how the camera follows heights. All numbers are guesses.
+- Try all 60 spells and say which to keep, change or remove.
+- Try a controller; it was never tested with a real one.
+- Say what to change about the player's looks, the terrain and the spell icons.
+- Answer the Open Questions.

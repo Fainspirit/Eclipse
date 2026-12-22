@@ -20,6 +20,7 @@ Move: arrows, WASD. Sword: Space, Z. Jump: X, K. Spells: C and V, or L and semic
 - `Body`: anything with a place and an `elevation`. Moves by its own code, not Godot physics; `global_position` is where it touches the ground, never shifted by height. A space must `admit` it.
 - `StatusData`: a timed change to a body; most new effects only need new data. `Element`: what bodies and ground react to in `_on_touched` and `touch_ground`.
 - `BodyVisual`: draws a body at its height. Y-sorting uses position plus height, so every parent up to `World` needs `y_sort_enabled`.
+- `PlayerVisual`: picks the player's frame from what she does. `player.png` has a row per direction and a column per `Pose`.
 - `Actor`: base of `Player` and `Enemy`: a body with `Health`, `Hurtbox` and a `StateMachine`. Hooks: `_act`, `_on_died`.
 - `State`: hooks `enter`, `exit`, `tick`, all given the actor. Ends by emitting `finished(next)`.
 - `Hitbox` gives hits (`AttackData`); `Hurtbox` reports them. Areas, plus a height check.
@@ -39,3 +40,4 @@ Move: arrows, WASD. Sword: Space, Z. Jump: X, K. Spells: C and V, or L and semic
 - Saving. Once it exists, tests need their own temporary `user://` folder.
 - Learning spells, finding the feather, swimming.
 - Final art and rooms: everything named `placeholder_*`.
+- The full list of pending work is in the TODO sections of `DESIGN.md`.
