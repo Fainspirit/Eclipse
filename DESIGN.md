@@ -2,6 +2,8 @@
 
 What the game is and how it behaves. Exact numbers are in the scenes and `data/` files; all of them are placeholders so far.
 
+A real-time action game: Zelda-style play with Golden Sun-style visuals, height and overworld spells, and movement as fluid as Minish Cap. No turn-based battles.
+
 ## Glossary
 
 - **Actor**: anything that walks and gets hit: the player and enemies.
@@ -11,6 +13,7 @@ What the game is and how it behaves. Exact numbers are in the scenes and `data/`
 - **Invulnerable**: can't be hit, for a short time after each hit. Shown by blinking.
 - **Knockback**: the slide away from whatever hit you. Overrides walking.
 - **Room**: one screen or more of the world.
+- **Spell**: magic cast in real time that changes objects and enemies.
 
 ## Mechanics
 
@@ -34,12 +37,32 @@ What the game is and how it behaves. Exact numbers are in the scenes and `data/`
 4. Touching an enemy hits the player.
 5. An enemy without health disappears.
 
+### 4. Height
+
+Not implemented yet.
+
+1. Ground has different heights.
+2. Jumping between platforms takes an item.
+3. Walking off an edge without jumping means falling.
+4. Falling to lower ground doesn't hurt.
+
+### 5. Spells
+
+Not implemented yet.
+
+1. The same spells affect both enemies and objects.
+2. Spells are free to cast.
+
 ## Style Guide
 
 Nothing decided yet.
 
 ## Open Questions
 
+- **Can the player attack in mid-air?** Leaning towards yes. Nothing jumps yet.
+- **What does falling into a pit or water do?** Neither exists yet.
+- **Which item lets the player jump?** It doesn't exist yet.
+- **Which spells are there, and what does each do to enemies and objects?** None exist yet.
 - **What happens when the player dies?** For now the game restarts.
 - **Do killed enemies come back?** For now they stay dead until the game restarts.
 - **What are the first enemies?** For now there is a placeholder slime, which wanders and chases the player when close.

@@ -24,5 +24,6 @@ Number every list of questions to the owner, so they can answer by number.
 - New enemy: a scene in `enemies/` with `enemy.gd` on its root (copy `placeholder_slime.tscn`), its attack in `enemies/data/`, placed in a room scene.
 
 ## Not implemented
+- Height and spells (`DESIGN.md`, Mechanics 4 and 5).
 - Saving. Once it exists, tests need their own temporary `user://` folder.
 - Final art and rooms: everything named `placeholder_*`.
