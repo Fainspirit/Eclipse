@@ -42,9 +42,10 @@ A real-time action game: Zelda-style play with Golden Sun-style visuals, height 
 Not implemented yet.
 
 1. Ground has different heights.
-2. Jumping between platforms takes an item.
+2. Jumping between platforms takes the Magic White Feather.
 3. Walking off an edge without jumping means falling.
 4. Falling to lower ground doesn't hurt.
+5. Falling into water costs health and puts the player back at the edge, unless they can swim.
 
 ### 5. Spells
 
@@ -60,8 +61,8 @@ Nothing decided yet.
 ## Open Questions
 
 - **Can the player attack in mid-air?** Leaning towards yes. Nothing jumps yet.
-- **What does falling into a pit or water do?** Neither exists yet.
-- **Which item lets the player jump?** It doesn't exist yet.
+- **Does falling into a pit work like falling into water?** Pits don't exist yet.
+- **How does the player become able to swim?** Water doesn't exist yet.
 - **Which spells are there, and what does each do to enemies and objects?** None exist yet.
 - **What happens when the player dies?** For now the game restarts.
 - **Do killed enemies come back?** For now they stay dead until the game restarts.
