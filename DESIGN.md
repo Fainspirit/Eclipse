@@ -59,7 +59,7 @@ Not implemented yet.
 6. Pressing a spell's button casts it at a target; holding the button casts it on the player. Spells work on the player too, not only on targets.
 7. Casting on yourself also works in mid-air.
 8. Enemies turned to stone recover after a while.
-9. A player turned to stone can't be hurt, but can't move or act either. It ends by itself after a short time.
+9. Stone doesn't turn the player to stone. Holding its button conjures a stone that falls down instead.
 
 ## Style Guide
 
@@ -74,9 +74,9 @@ Nothing decided yet.
   - Main: Frost, Stone (turns things into heavy stone), Growth, Move (also lifts and pulls metal), Wind (sideways or as a rising column), Flame, Quake, Hook, Swap (leaves a copy to swap with when there is no target), Bubble (can be bounced on), Resize, Time (stops, then rewinds), Spark.
   - Auxiliary: Reveal, Light, Mind Read.
 - **Do auxiliary spells use the two spell buttons?** None exist yet.
-- **What does each spell do when cast on the player?** Only Stone is decided.
+- **What does holding the button do for each spell?** Only Stone is decided.
 - **Can spells be cast at targets in mid-air?** Nothing casts yet.
-- **What happens when the player turns to stone in water?** Neither exists yet.
+- **Where does the conjured stone appear, and how long does it stay?** The spell doesn't exist yet.
 - **Which area teaches which spell, and in what order?** No areas exist yet.
 - **How are the two ready spells changed?** By quick swap, in the inventory menu, or both. Neither exists yet.
 - **Does the player stop to cast?** Probably yes. Nothing casts yet.
