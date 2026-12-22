@@ -33,9 +33,10 @@ Agents may make decisions here when they are logical and make sense. The owner c
 
 ### 2. Rooms
 
-1. Crossing a room's edge into another scrolls the view there. Everything stands still meanwhile.
-2. Only the room the player is in runs.
-3. Enemies can't leave their room.
+1. Rooms are large areas, usually several screens wide and tall, with winding paths, heights and more than one way around. The view follows the player, also up heights, but not while they jump.
+2. Crossing a room's edge into another scrolls the view there. Everything stands still meanwhile.
+3. Only the room the player is in runs.
+4. Enemies can't leave their room.
 
 ### 3. Fighting
 
@@ -85,14 +86,17 @@ There are many on purpose, to test them and remove some. Each file in `spells/da
 
 ## Style Guide
 
-Nothing decided yet.
+- Pixel art lit from the upper left. Tiles are 16 x 16 pixels, and floor and rock patterns repeat over several tiles so the grid doesn't show.
+- What can be walked on is calm and light; walls are darker on top and show a rocky front two tiles high. Every edge someone can fall from has a light rim.
+- Caves: gray-brown floors, warm rock, near-black wall tops, and small accents such as crystals and mushrooms.
+- Spell icons are 16 x 16 pixels with a dark outline and show the effect, not a letter.
 
 ## Open Questions
 
 - **What happens when the player dies?** For now the game restarts.
 - **Do killed enemies come back?** For now they stay dead until the game restarts.
 - **What are the first enemies?** For now there are a placeholder slime and a flying placeholder bat, which wander and chase the player when close.
-- **What are the first rooms?** For now there are placeholder rooms: a start, a slime den, one for heights, a dark cave and a spell lab.
+- **What are the first rooms?** For now there are placeholder rooms: a field with hills and a river, a cave, a dark deep cave behind it, and a spell lab for testing.
 - **Which spells stay?** For now all of them do.
 - **Which area teaches which spell, and in what order?** No areas exist yet.
 - **Where is the Magic White Feather found?** For now the player has it from the start.

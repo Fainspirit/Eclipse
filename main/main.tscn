@@ -3,10 +3,9 @@
 [ext_resource type="Script" path="res://main/main.gd" id="main"]
 [ext_resource type="Script" path="res://world/world.gd" id="world"]
 [ext_resource type="PackedScene" path="res://hud/hud.tscn" id="hud"]
-[ext_resource type="PackedScene" path="res://world/rooms/placeholder_start.tscn" id="start"]
-[ext_resource type="PackedScene" path="res://world/rooms/placeholder_slime_den.tscn" id="den"]
+[ext_resource type="PackedScene" path="res://world/rooms/placeholder_field.tscn" id="field"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="player"]
-[ext_resource type="PackedScene" path="res://world/rooms/placeholder_heights.tscn" id="heights"]
+[ext_resource type="PackedScene" path="res://world/rooms/placeholder_deep_cave.tscn" id="deep_cave"]
 [ext_resource type="PackedScene" path="res://world/rooms/placeholder_cave.tscn" id="cave"]
 [ext_resource type="PackedScene" path="res://world/rooms/placeholder_spell_lab.tscn" id="lab"]
 [ext_resource type="PackedScene" path="res://spells/ui/spell_menu.tscn" id="menu"]
@@ -23,22 +22,19 @@ script = ExtResource("world")
 player = NodePath("Player")
 camera = NodePath("Camera")
 
-[node name="Start" parent="World" instance=ExtResource("start")]
-
-[node name="SlimeDen" parent="World" instance=ExtResource("den")]
-position = Vector2(320, 0)
-
-[node name="Heights" parent="World" instance=ExtResource("heights")]
-position = Vector2(-320, 0)
+[node name="Field" parent="World" instance=ExtResource("field")]
 
 [node name="Cave" parent="World" instance=ExtResource("cave")]
-position = Vector2(-640, 0)
+position = Vector2(-960, 0)
+
+[node name="DeepCave" parent="World" instance=ExtResource("deep_cave")]
+position = Vector2(-1600, 0)
 
 [node name="SpellLab" parent="World" instance=ExtResource("lab")]
-position = Vector2(0, 160)
+position = Vector2(0, 640)
 
 [node name="Player" parent="World" instance=ExtResource("player")]
-position = Vector2(80, 80)
+position = Vector2(200, 328)
 
 [node name="Camera" type="Camera2D" parent="World"]
 anchor_mode = 0

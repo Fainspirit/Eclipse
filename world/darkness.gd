@@ -19,8 +19,10 @@ func _process(_delta: float) -> void:
 
 func _draw() -> void:
 	var lights: Array[Body] = _space.bodies.filter(func(body: Body) -> bool: return body.light_radius() > 0.0)
-	for y in range(-Space.TILE, int(_space.size.y), BLOCK):
-		for x in range(0, int(_space.size.x), BLOCK):
+	var seen := (get_global_transform_with_canvas().affine_inverse() * get_viewport_rect()).grow(BLOCK)
+	seen = seen.intersection(Rect2(0, -Space.TILE, _space.size.x, _space.size.y + Space.TILE))
+	for y in range(snappedi(int(seen.position.y), BLOCK), int(seen.end.y), BLOCK):
+		for x in range(snappedi(int(seen.position.x), BLOCK), int(seen.end.x), BLOCK):
 			if not _is_lit(Vector2(x, y) + Vector2(BLOCK, BLOCK) / 2, lights): draw_rect(Rect2(x, y, BLOCK, BLOCK), COLOR)
 
 

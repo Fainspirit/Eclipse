@@ -10,10 +10,13 @@ signal leaving_room
 @export var view_size := Vector2(320, 160) # Pixels of the screen that show the world
 @export var view_offset := Vector2(0, 20) # Where that part starts, below the HUD
 @export var scroll_time := 0.5 # Seconds, placeholder
+@export var climb_speed := 90.0 # Pixels per second the camera follows heights at, placeholder
 @export var entry_margin := 8.0 # How many pixels inside the new room the player ends up, placeholder
 
 var current_room: Room
 var is_scrolling := false
+
+var _seen_elevation := 0.0 # Height the camera is at
 
 
 func _ready() -> void:
@@ -30,7 +33,7 @@ func _ready() -> void:
 	camera.global_position = _camera_position(current_room, player.global_position)
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if is_scrolling: return
 	var area := current_room.bounds()
 	if not area.has_point(player.global_position):
@@ -39,6 +42,8 @@ func _physics_process(_delta: float) -> void:
 			_scroll_to(next)
 			return
 		player.global_position = player.global_position.clamp(area.position, area.end - Vector2.ONE)
+	if player.is_grounded: # So jumping doesn't shake the view
+		_seen_elevation = move_toward(_seen_elevation, player.elevation, climb_speed * delta)
 	camera.global_position = _camera_position(current_room, player.global_position)
 
 
@@ -71,7 +76,7 @@ func _scroll_to(room: Room):
 	is_scrolling = false
 
 
-# Centered on `focus` where the room is larger than the view
+# Centered on `focus`, as high up as the player is, where the room is larger than the view
 func _camera_position(room: Room, focus: Vector2) -> Vector2:
 	var area := room.bounds()
-	return (focus - view_size / 2).clamp(area.position, area.end - view_size).round() - view_offset
+	return (focus - Vector2(0, _seen_elevation) - view_size / 2).clamp(area.position, area.end - view_size).round() - view_offset

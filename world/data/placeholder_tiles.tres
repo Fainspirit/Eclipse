@@ -19,6 +19,7 @@ texture = ExtResource("1_8vnjc")
 6:0/0/custom_data_0 = 6
 7:0/0 = 0
 7:0/0/custom_data_0 = 7
+2:1/0 = 0
 3:1/0 = 0
 3:1/0/custom_data_1 = 1
 4:1/0 = 0

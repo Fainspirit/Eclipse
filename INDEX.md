@@ -2,6 +2,7 @@
 
 - `assets/`: Files made outside Godot, grouped by type.
   - `assets/art/`: Sprites and tile images.
+    - `assets/art/spells/`: One icon per spell, named after its file.
 - `debug/`: Tools and tests the finished game doesn't need.
   - `debug/tests/`: Headless test scripts.
 - `enemies/`: Everything only enemies use: their base type and one scene per enemy.

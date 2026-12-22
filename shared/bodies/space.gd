@@ -4,7 +4,7 @@ class_name Space extends Node2D
 # heights are a separate number, in pixels, and only move the picture up. Works without any
 # visuals
 
-signal ground_changed
+signal ground_changed(cell: Vector2i)
 
 enum Ground { FLOOR, WALL, WATER, PIT, WEAK, PUDDLE, ICE, STAIRS } # Stairs go up to the north
 
@@ -133,13 +133,21 @@ func bridge_height(cell: Vector2i) -> float:
 	return _bridges[cell] * float(TILE) if _bridges.has(cell) else -INF
 
 
+func bridged_cells() -> Array[Vector2i]:
+	return _bridges.keys()
+
+
+func cells_with(ground: Ground) -> Array[Vector2i]:
+	return _ground.keys().filter(func(cell: Vector2i) -> bool: return _ground[cell] == ground)
+
+
 func can_climb(cell: Vector2i) -> bool:
 	return _vines.has(cell)
 
 
 func set_ground(cell: Vector2i, ground: Ground):
 	_ground[cell] = ground
-	ground_changed.emit()
+	ground_changed.emit(cell)
 
 
 # Lifts whatever stands there
@@ -150,7 +158,7 @@ func set_level(cell: Vector2i, level: int):
 	for body in bodies:
 		if after <= before or cell not in cells_in(body.bounds()): continue
 		if body.elevation >= before - STEP and body.elevation < after: body.elevation = after
-	ground_changed.emit()
+	ground_changed.emit(cell)
 
 
 func set_bridge(cell: Vector2i, level: int, is_vine := false):
@@ -158,13 +166,13 @@ func set_bridge(cell: Vector2i, level: int, is_vine := false):
 	_vine_bridges.erase(cell)
 	if level != NO_BRIDGE: _bridges[cell] = level
 	if is_vine: _vine_bridges[cell] = true
-	ground_changed.emit()
+	ground_changed.emit(cell)
 
 
 func set_vine(cell: Vector2i, is_there: bool):
 	if is_there: _vines[cell] = true
 	else: _vines.erase(cell)
-	ground_changed.emit()
+	ground_changed.emit(cell)
 
 
 # Changes the ground until the returned function is called or the time is up (0: never)
