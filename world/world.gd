@@ -11,7 +11,8 @@ signal leaving_room
 @export var view_offset := Vector2(0, 20) # Where that part starts, below the HUD
 @export var scroll_time := 0.5 # Seconds, placeholder
 @export var climb_speed := 90.0 # Pixels per second the camera follows heights at, placeholder
-@export var entry_margin := 8.0 # How many pixels inside the new room the player ends up, placeholder
+@export var exit_margin := 8.0 # Pixels from the edge where scrolling starts, so the player never leaves the view
+@export var entry_margin := 16.0 # How many pixels inside the new room the player ends up, more than exit_margin
 
 var current_room: Room
 var is_scrolling := false
@@ -35,13 +36,14 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	if is_scrolling: return
-	var area := current_room.bounds()
-	if not area.has_point(player.global_position):
-		var next := room_at(player.global_position)
+	var area := current_room.bounds().grow(-exit_margin)
+	var nearest := player.global_position.clamp(area.position, area.end)
+	if player.global_position != nearest:
+		var next := _room_past_edge(player.global_position, (player.global_position - nearest).sign())
 		if next:
 			_scroll_to(next)
 			return
-		player.global_position = player.global_position.clamp(area.position, area.end - Vector2.ONE)
+		player.global_position = nearest
 	if player.is_grounded: # So jumping doesn't shake the view
 		_seen_elevation = move_toward(_seen_elevation, player.elevation, climb_speed * delta)
 	camera.global_position = _camera_position(current_room, player.global_position)
@@ -52,6 +54,14 @@ func room_at(point: Vector2) -> Room:
 	for child in get_children():
 		if child is Room and child.bounds().has_point(point): return child
 	return null
+
+
+# Null where there is no way on
+func _room_past_edge(point: Vector2, side: Vector2) -> Room:
+	var beyond := point + side * exit_margin
+	var room := room_at(beyond)
+	if not room or room == current_room or room.ground_at(room.cell_at(beyond)) == Space.Ground.WALL: return null
+	return room
 
 
 # Player and rooms stand still meanwhile
