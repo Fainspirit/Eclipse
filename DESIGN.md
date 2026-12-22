@@ -53,6 +53,7 @@ Not implemented yet.
 
 1. The same spells affect both enemies and objects.
 2. Spells are free to cast.
+3. Spells are learned one by one, each from a key area.
 
 ## Style Guide
 
@@ -63,7 +64,10 @@ Nothing decided yet.
 - **Can the player attack in mid-air?** Leaning towards yes. Nothing jumps yet.
 - **Does falling into a pit work like falling into water?** Pits don't exist yet.
 - **How does the player become able to swim?** Water doesn't exist yet.
-- **Which spells are there, and what does each do to enemies and objects?** None exist yet.
+- **Which spells are there, and what does each do to enemies and objects?** None exist yet. The plan is to test many and remove some. Names are only descriptions.
+  - Chosen for testing: Frost, Growth, Move, Whirlwind, Flame, Lift, Quake, Reveal.
+  - Suggested, not chosen yet: Hook, Swap, Bubble, Updraft, Bounce, Shrink, Grow, Weight, Stone, Halt, Rewind, Spark, Magnet, Echo, Light, Mind Read.
+- **Which area teaches which spell, and in what order?** No areas exist yet.
 - **What happens when the player dies?** For now the game restarts.
 - **Do killed enemies come back?** For now they stay dead until the game restarts.
 - **What are the first enemies?** For now there is a placeholder slime, which wanders and chases the player when close.
