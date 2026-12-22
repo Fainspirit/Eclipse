@@ -1,5 +1,6 @@
 [gd_resource type="Resource" format=3]
 
+[ext_resource type="Texture2D" path="res://assets/art/spells/frost_step.png" id="icon"]
 [ext_resource type="Script" path="res://spells/types/status_spell.gd" id="spell"]
 [ext_resource type="Script" path="res://shared/bodies/status_data.gd" id="status"]
 
@@ -15,6 +16,7 @@ script = ExtResource("spell")
 status = SubResource("status")
 title = "Frost Step"
 description = "Water freezes under your feet"
+icon = ExtResource("icon")
 tint = Color(0.451, 0.937, 0.969, 1)
 aim = 3
 works_in_air = true

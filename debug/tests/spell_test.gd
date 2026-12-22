@@ -8,6 +8,7 @@ func test_every_spell_has_a_test():
 	for file in ResourceLoader.list_directory(Spellbook.FOLDER):
 		_expect("test_" + file.get_basename() in tests, true, file + " has a test")
 	for spell in Spellbook.load_all():
+		_expect(spell.icon != null and spell.icon.get_size() == Vector2(16, 16), true, spell.resource_path + " has an icon")
 		_expect(spell.title != "" and spell.description != "", true, spell.resource_path + " has a title and description")
 
 

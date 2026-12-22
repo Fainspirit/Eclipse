@@ -10,7 +10,8 @@ const AHEAD_WIDTH = 20.0 # Pixels
 
 @export var title := ""
 @export var description := ""
-@export var tint := Color.WHITE
+@export var icon: Texture2D # 16 x 16 pixels
+@export var tint := Color.WHITE # Of its flashes and bolts
 @export var aim := Aim.TARGET
 @export var reach := 96.0 # Pixels, placeholder
 @export var element := Element.Kind.NONE

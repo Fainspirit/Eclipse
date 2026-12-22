@@ -1,11 +1,13 @@
 [gd_resource type="Resource" format=3]
 
+[ext_resource type="Texture2D" path="res://assets/art/spells/blink.png" id="icon"]
 [ext_resource type="Script" path="res://spells/types/blink_spell.gd" id="spell"]
 
 [resource]
 script = ExtResource("spell")
 title = "Blink"
 description = "Skips you ahead, past anything between"
+icon = ExtResource("icon")
 tint = Color(0.753, 0.627, 1.000, 1)
 aim = 3
 reach = 48.0

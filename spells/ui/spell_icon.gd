@@ -1,11 +1,8 @@
 class_name SpellIcon extends Control
 
-# Shows a spell as its color and first letters, until there are real icons. Used by the HUD
-# and the spell menu
+# Shows a spell's picture. Used by the HUD and the spell menu
 
 signal chosen(slot: int)
-
-const FONT_SIZE = 8
 
 @export var spell: Spell: set = _set_spell
 
@@ -25,10 +22,8 @@ func _gui_input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), UiColors.FOCUS if has_focus() else UiColors.HUD_BACKGROUND)
-	draw_rect(Rect2(Vector2.ONE, size - Vector2(2, 2)), spell.tint if spell else UiColors.EMPTY_SLOT)
-	if not spell: return
-	var baseline := Vector2(0, size.y / 2 + 3)
-	draw_string(ThemeDB.fallback_font, baseline, spell.title.left(2), HORIZONTAL_ALIGNMENT_CENTER, size.x, FONT_SIZE, UiColors.ICON_TEXT)
+	draw_rect(Rect2(Vector2.ONE, size - Vector2(2, 2)), UiColors.EMPTY_SLOT)
+	if spell: draw_texture(spell.icon, ((size - spell.icon.get_size()) / 2).floor())
 
 
 func _set_spell(value: Spell):

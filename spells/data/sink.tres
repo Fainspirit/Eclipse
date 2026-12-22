@@ -1,11 +1,13 @@
 [gd_resource type="Resource" format=3]
 
+[ext_resource type="Texture2D" path="res://assets/art/spells/sink.png" id="icon"]
 [ext_resource type="Script" path="res://spells/types/level_spell.gd" id="spell"]
 
 [resource]
 script = ExtResource("spell")
 title = "Sink"
 description = "Lowers the ground ahead"
+icon = ExtResource("icon")
 tint = Color(0.627, 0.533, 0.439, 1)
 aim = 1
 reach = 16.0

@@ -1,5 +1,6 @@
 [gd_resource type="Resource" format=3]
 
+[ext_resource type="Texture2D" path="res://assets/art/spells/sleep.png" id="icon"]
 [ext_resource type="Script" path="res://spells/types/status_spell.gd" id="spell"]
 [ext_resource type="Script" path="res://shared/bodies/status_data.gd" id="status"]
 
@@ -16,6 +17,7 @@ script = ExtResource("spell")
 status = SubResource("status")
 title = "Sleep"
 description = "Puts an enemy to sleep until it is hit"
+icon = ExtResource("icon")
 tint = Color(0.498, 0.561, 0.816, 1)
 aim = 0
 is_for_enemies_only = true

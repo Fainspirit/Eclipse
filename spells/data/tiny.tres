@@ -1,5 +1,6 @@
 [gd_resource type="Resource" format=3]
 
+[ext_resource type="Texture2D" path="res://assets/art/spells/tiny.png" id="icon"]
 [ext_resource type="Script" path="res://spells/types/status_spell.gd" id="spell"]
 [ext_resource type="Script" path="res://shared/bodies/status_data.gd" id="status"]
 
@@ -16,6 +17,7 @@ script = ExtResource("spell")
 status = SubResource("status")
 title = "Tiny"
 description = "Makes you small enough for low gaps"
+icon = ExtResource("icon")
 tint = Color(0.839, 0.561, 0.839, 1)
 aim = 3
 works_in_air = true
