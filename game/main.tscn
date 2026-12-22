@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/main.gd" id="main"]
+[ext_resource type="Script" path="res://framework/world/world.gd" id="world"]
+[ext_resource type="Script" path="res://game/hud/hud.gd" id="hud"]
+[ext_resource type="PackedScene" path="res://game/rooms/start.tscn" id="start"]
+[ext_resource type="PackedScene" path="res://game/rooms/slime_den.tscn" id="den"]
+[ext_resource type="PackedScene" path="res://game/player/player.tscn" id="player"]
+
+[node name="Main" type="Node2D" node_paths=PackedStringArray("player_health")]
+script = ExtResource("main")
+player_health = NodePath("World/Player/Health")
+
+[node name="World" type="Node2D" parent="." node_paths=PackedStringArray("player", "camera")]
+script = ExtResource("world")
+player = NodePath("Player")
+camera = NodePath("Camera")
+
+[node name="Start" parent="World" instance=ExtResource("start")]
+
+[node name="SlimeDen" parent="World" instance=ExtResource("den")]
+position = Vector2(320, 0)
+
+[node name="Player" parent="World" instance=ExtResource("player")]
+position = Vector2(80, 80)
+
+[node name="Camera" type="Camera2D" parent="World"]
+anchor_mode = 0
+
+[node name="HudLayer" type="CanvasLayer" parent="."]
+
+[node name="Hud" type="Control" parent="HudLayer" node_paths=PackedStringArray("health")]
+custom_minimum_size = Vector2(320, 20)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 320.0
+offset_bottom = 20.0
+script = ExtResource("hud")
+health = NodePath("../../World/Player/Health")
