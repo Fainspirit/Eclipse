@@ -51,10 +51,11 @@ Not implemented yet.
 
 Not implemented yet.
 
-1. The same spells affect both enemies and objects.
+1. The same spells affect both enemies and objects, except auxiliary spells, which may only help (Reveal, Light, Mind Read).
 2. Spells are free to cast.
 3. Spells are learned one by one, each from a key area.
 4. Two spells are ready at once.
+5. Spells learned later may cross gaps better than the Magic White Feather.
 
 ## Style Guide
 
