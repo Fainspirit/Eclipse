@@ -134,8 +134,19 @@ Nothing here has been started. Items marked with a question need an answer from 
 - Talking to people; only Mind Read shows any text.
 - Real areas with puzzles that need spells, replacing the `placeholder_*` rooms.
 
+### Long-term goal: quests and dungeons made by a language model
+
+The player types a wish in the game, and Claude or a smaller self-hosted model (such as Qwen on Ollama) answers with a random quest or dungeon, including its items, chests, enemies and puzzles. Needed for it, in this order:
+
+- A data format for quests and dungeons that is short, easy for a small model to write correctly, and quick to generate. It should name things from fixed lists (rooms, enemies, objects, spells, triggers) instead of giving coordinates for everything.
+- A builder that turns such data into rooms, and works with hand-written data first. Rooms already come from plain grids of ground, levels and bridges, so it can fill those in.
+- A checker that refuses or repairs bad data: unknown names, places nobody can reach, and puzzles that can't be solved with the spells the player knows.
+- Chests, items and quests themselves; none exist yet.
+- One way to ask any model, with Claude and Ollama behind it, a waiting screen, and a hand-made dungeon to fall back on when there is no answer. API keys belong in the player's settings, never in the project.
+
 ### Code
 
+- Make changing much ground at once cheaper to draw; 60 cells in one frame take longer than a frame should.
 - Make every test run on each commit; they are run by hand now.
 - Make decor a tile layer once rooms are final; it is scattered by cell position now.
 
