@@ -1,14 +1,36 @@
 [gd_resource type="TileSet" format=3]
 
-[ext_resource type="Texture2D" path="res://assets/art/placeholder_tiles.png" id="1_0hhmq"]
+[ext_resource type="Texture2D" path="res://assets/art/placeholder_tiles.png" id="1_8vnjc"]
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_arl14"]
-texture = ExtResource("1_0hhmq")
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_8qdeg"]
+texture = ExtResource("1_8vnjc")
 0:0/0 = 0
 1:0/0 = 0
-1:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+1:0/0/custom_data_0 = 1
+2:0/0 = 0
+2:0/0/custom_data_0 = 2
+3:0/0 = 0
+3:0/0/custom_data_0 = 3
+4:0/0 = 0
+4:0/0/custom_data_0 = 4
+5:0/0 = 0
+5:0/0/custom_data_0 = 5
+6:0/0 = 0
+6:0/0/custom_data_0 = 6
+7:0/0 = 0
+7:0/0/custom_data_0 = 7
+3:1/0 = 0
+3:1/0/custom_data_1 = 1
+4:1/0 = 0
+4:1/0/custom_data_1 = 2
+5:1/0 = 0
+5:1/0/custom_data_1 = 3
+6:1/0 = 0
+6:1/0/custom_data_1 = 4
 
 [resource]
-physics_layer_0/collision_layer = 1
-physics_layer_0/collision_mask = 0
-sources/0 = SubResource("TileSetAtlasSource_arl14")
+custom_data_layer_0/name = "ground"
+custom_data_layer_0/type = 2
+custom_data_layer_1/name = "level"
+custom_data_layer_1/type = 2
+sources/0 = SubResource("TileSetAtlasSource_8qdeg")

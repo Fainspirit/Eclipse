@@ -3,7 +3,9 @@ class_name World extends Node2D
 # Holds the rooms (direct children) and scrolls between them as the player crosses edges. Only
 # the current room runs
 
-@export var player: Node2D
+signal leaving_room
+
+@export var player: Body
 @export var camera: Camera2D # Anchored at the top left
 @export var view_size := Vector2(320, 160) # Pixels of the screen that show the world
 @export var view_offset := Vector2(0, 20) # Where that part starts, below the HUD
@@ -15,11 +17,16 @@ var is_scrolling := false
 
 
 func _ready() -> void:
+	y_sort_enabled = true
 	for child in get_children():
-		if child is Room: child.set_running(false)
+		if child is not Room: continue
+		child.set_running(false)
+		child.hide()
 	current_room = room_at(player.global_position)
 	assert(current_room != null, "the player starts outside every room")
+	current_room.show()
 	current_room.set_running(true)
+	current_room.admit(player)
 	camera.global_position = _camera_position(current_room, player.global_position)
 
 
@@ -45,7 +52,9 @@ func room_at(point: Vector2) -> Room:
 # Player and rooms stand still meanwhile
 func _scroll_to(room: Room):
 	is_scrolling = true
+	leaving_room.emit()
 	current_room.set_running(false)
+	room.show()
 	player.process_mode = PROCESS_MODE_DISABLED
 	var inside := room.bounds().grow(-entry_margin)
 	var arrival := player.global_position.clamp(inside.position, inside.end)
@@ -53,8 +62,11 @@ func _scroll_to(room: Room):
 	tween.tween_property(camera, ^"global_position", _camera_position(room, arrival), scroll_time)
 	tween.tween_property(player, ^"global_position", arrival, scroll_time)
 	await tween.finished
+	current_room.hide() # High ground would stick out into the rooms above
 	current_room = room
 	room.set_running(true)
+	room.admit(player)
+	player.forget_past()
 	player.process_mode = PROCESS_MODE_INHERIT
 	is_scrolling = false
 

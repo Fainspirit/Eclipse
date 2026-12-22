@@ -1,0 +1,23 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://spells/types/status_spell.gd" id="spell"]
+[ext_resource type="Script" path="res://shared/bodies/status_data.gd" id="status"]
+
+[sub_resource type="Resource" id="status"]
+script = ExtResource("status")
+title = "Freeze"
+tint = Color(0.451, 0.937, 0.969, 1)
+stops_acting = true
+seconds = 6.0
+is_solid = true
+is_slippery = true
+weight = 1
+ends_in_fire = true
+
+[resource]
+script = ExtResource("spell")
+status = SubResource("status")
+title = "Freeze"
+description = "Turns it into a block of ice that slides when pushed"
+tint = Color(0.451, 0.937, 0.969, 1)
+aim = 0

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://spells/types/conjure_spell.gd" id="spell"]
+[ext_resource type="PackedScene" path="res://spells/creations/placeholder_spark_orb.tscn" id="scene"]
+
+[resource]
+script = ExtResource("spell")
+scene = ExtResource("scene")
+title = "Spark Orb"
+description = "Leaves an orb that powers machines near it"
+tint = Color(1.000, 0.953, 0.627, 1)
+aim = 1
+reach = 16.0

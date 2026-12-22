@@ -1,15 +1,23 @@
 extends Node2D
 
-# Connects the player, world and HUD
+# Connects the player, world, HUD and spell menu
 
-@export var player: Actor
+@export var player: Player
+@export var world: World
 @export var hud: Hud
+@export var spell_menu: SpellMenu
 
 
 func _ready() -> void:
 	player.health.changed.connect(hud.show_health)
 	player.health.died.connect(_on_player_died)
+	player.spellbook.slots_changed.connect(hud.show_spells)
+	player.spellbook.thought_heard.connect(hud.show_message)
+	world.leaving_room.connect(player.spellbook.clear_all_creations)
+	spell_menu.spell_chosen.connect(player.spellbook.equip)
 	hud.show_health(player.health.current, player.health.maximum)
+	hud.show_spells(player.spellbook.slots)
+	spell_menu.show_spells(player.spellbook.known)
 
 
 # Deferred, because the player is still in the middle of its tick

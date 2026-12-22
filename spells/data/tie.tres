@@ -1,0 +1,10 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://spells/types/tie_spell.gd" id="spell"]
+
+[resource]
+script = ExtResource("spell")
+title = "Tie"
+description = "Ties two things together, one cast for each"
+tint = Color(0.816, 0.690, 0.565, 1)
+aim = 0

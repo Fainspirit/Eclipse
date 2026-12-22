@@ -4,16 +4,24 @@ What the game is and how it behaves. Exact numbers are in the scenes and `data/`
 
 A real-time action game: Zelda-style play with Golden Sun-style visuals, height and overworld spells, and movement as fluid as Minish Cap. No turn-based battles.
 
+Agents may make decisions here when they are logical and make sense. The owner corrects what they dislike later.
+
 ## Glossary
 
-- **Actor**: anything that walks and gets hit: the player and enemies.
+- **Actor**: a body that walks and gets hit: the player and enemies.
 - **Attack**: what a hit does: damage and knockback.
+- **Body**: anything with a place and a height: actors, objects and creations.
+- **Creation**: something a spell made and that stays, such as a stone or changed ground.
+- **Element**: what a spell or weapon carries: fire, water, spark, quake or reveal. Each body decides how it reacts.
 - **Facing**: which of the four directions an actor looks and attacks in.
 - **Health**: how much damage an actor can take, shown as one heart per point for the player.
 - **Invulnerable**: can't be hit, for a short time after each hit. Shown by blinking.
 - **Knockback**: the slide away from whatever hit you. Overrides walking.
+- **Level**: one step of ground height, as high as a tile is wide.
 - **Room**: one screen or more of the world.
-- **Spell**: magic cast in real time that changes objects and enemies.
+- **Spell**: magic with one effect, cast in real time.
+- **Status**: something that changes a body for a while, such as being frozen.
+- **Weight**: light, normal or heavy.
 
 ## Mechanics
 
@@ -39,27 +47,41 @@ A real-time action game: Zelda-style play with Golden Sun-style visuals, height 
 
 ### 4. Height
 
-Not implemented yet.
+1. Ground has levels. A higher level blocks walking; stairs, jumps and spells lead up.
+2. Jumping takes the Magic White Feather and has its own button. A jump reaches one level up and crosses gaps of two tiles.
+3. Walking off an edge without jumping means falling. Falling to lower ground doesn't hurt.
+4. Sinking in water or a pit costs one health and puts the player back at the edge, unless they can swim. They stand still for a moment first.
+5. Bridges can be walked over and, from two levels up, under.
+6. Attacks only hit at similar heights. The player can attack in mid-air.
+7. Enemies stay away from edges, water and pits, but can be pushed in.
 
-1. Ground has different heights.
-2. Jumping between platforms takes the Magic White Feather.
-3. Walking off an edge without jumping means falling.
-4. Falling to lower ground doesn't hurt.
-5. Falling into water costs health and puts the player back at the edge, unless they can swim.
+### 5. Weight and objects
 
-### 5. Spells
+1. Light things float on water, are pushed further, and don't press pressure plates.
+2. Heavy things can't be pushed or carried. They fill water and pits, break weak floors, and hurt what they fall on.
+3. Other objects that sink return to where they started. Enemies that sink die.
+4. Gates open while all their triggers are on: pressure plates need weight, torches fire, machines a spark.
 
-Not implemented yet.
+### 6. Spells
 
-1. The same spells affect both enemies and objects, except auxiliary spells, which may only help (Reveal, Light, Mind Read).
+1. Every spell has exactly one effect. The same spells affect both enemies and objects, except auxiliary spells, which may only help.
 2. Spells are free to cast.
-3. Spells are learned one by one, each from a key area.
-4. Two spells are ready at once, each on its own button. The sword has its own button too, and so does jumping once learned. The two spell buttons never hold anything else.
-5. Spells learned later may cross gaps better than the Magic White Feather.
-6. Pressing a spell's button casts it at a target; holding the button casts it on the player. Spells work on the player too, not only on targets.
-7. Casting on yourself also works in mid-air.
-8. Enemies turned to stone recover after a while.
-9. Stone doesn't turn the player to stone. Holding its button conjures a stone that falls down instead.
+3. Spells are learned one by one, each from a key area. Until those exist, the player knows all of them.
+4. Two spells are ready at once, each on its own button, which never holds anything else. Quick swap and the spell menu change them.
+5. The player stops for a moment to cast. Being hit before the spell comes out cancels it.
+6. In mid-air, only spells cast on the player work, plus Stone.
+7. Each spell can have one creation at a time. Casting it again replaces the creation; swapping the spell out or leaving the room removes it.
+8. Spells learned later may cross gaps better than the Magic White Feather.
+
+There are many on purpose, to test them and remove some. Each file in `spells/data/` describes its spell:
+
+- **Change a target**: Freeze, Petrify, Root, Levitate, Bubble, Grow, Shrink, Halt, Fireball, Burden, Lighten, Rubberize, Spark
+- **Change an enemy's mind**: Charm, Frighten, Sleep, Enrage, Expose, Slow Time
+- **Move things**: Shove, Pull, Gust, Magnet, Repel, Carry, Swap, Hook, Tie, Rewind, Duplicate
+- **Change the ground**: Ice Path, Dry, Rain, Hole, Raise, Sink, Vine Bridge, Vine Ladder, Quake
+- **Create something**: Stone, Ice Pillar, Spring, Spark Orb, Barrier, Decoy, Updraft
+- **Change the player**: Haste, Vanish, Feather Fall, Tiny, Giant, Flame Sword, Frost Step, Dash, Blink, Recall, Undo
+- **Auxiliary**: Light, Reveal, Mind Read
 
 ## Style Guide
 
@@ -67,23 +89,16 @@ Nothing decided yet.
 
 ## Open Questions
 
-- **Can the player attack in mid-air?** Leaning towards yes. Nothing jumps yet.
-- **Does falling into a pit work like falling into water?** Pits don't exist yet.
-- **How does the player become able to swim?** Water doesn't exist yet.
-- **Which spells are there, and what does each do to enemies and objects?** None exist yet. The plan is to test many and remove some. Names are only descriptions.
-  - Main: Frost, Stone (turns things into heavy stone), Growth, Move (also lifts and pulls metal), Wind (sideways or as a rising column), Flame, Quake, Hook, Swap (leaves a copy to swap with when there is no target), Bubble (can be bounced on), Resize, Time (stops, then rewinds), Spark.
-  - Auxiliary: Reveal, Light, Mind Read.
-- **Do auxiliary spells use the two spell buttons?** None exist yet.
-- **What does holding the button do for each spell?** Only Stone is decided.
-- **Can spells be cast at targets in mid-air?** Nothing casts yet.
-- **Where does the conjured stone appear, and how long does it stay?** The spell doesn't exist yet.
-- **Which area teaches which spell, and in what order?** No areas exist yet.
-- **How are the two ready spells changed?** By quick swap, in the inventory menu, or both. Neither exists yet.
-- **Does the player stop to cast?** Probably yes. Nothing casts yet.
 - **What happens when the player dies?** For now the game restarts.
 - **Do killed enemies come back?** For now they stay dead until the game restarts.
-- **What are the first enemies?** For now there is a placeholder slime, which wanders and chases the player when close.
-- **What are the first rooms?** For now there are two placeholder rooms.
+- **What are the first enemies?** For now there are a placeholder slime and a flying placeholder bat, which wander and chase the player when close.
+- **What are the first rooms?** For now there are placeholder rooms: a start, a slime den, one for heights, a dark cave and a spell lab.
+- **Which spells stay?** For now all of them do.
+- **Which area teaches which spell, and in what order?** No areas exist yet.
+- **Where is the Magic White Feather found?** For now the player has it from the start.
+- **How does the player become able to swim?** They can't yet.
+- **Do auxiliary spells use the two spell buttons?** For now they do.
+- **Does quick swap go through every spell, or only favorites?** For now every spell.
 
 ## TODO (Agentic)
 

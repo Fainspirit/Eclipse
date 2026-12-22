@@ -9,13 +9,20 @@
   - `enemies/states/`: Enemy behaviors, one script each.
 - `hud/`: The bar above the world view.
 - `main/`: The main scene, which connects the player, world and HUD.
+- `objects/`: Things in rooms that aren't actors: blocks, triggers and gates.
 - `player/`: The player's scene and weapon.
   - `player/data/`: The player's attacks.
   - `player/states/`: What the player can be doing, one script each.
 - `shared/`: What several features need. Never refers to a feature.
-  - `shared/actor/`: The base for anything that walks and gets hit, and its sprite.
+  - `shared/actor/`: The base for anything that walks and gets hit.
+  - `shared/bodies/`: Ground with heights, and the bodies on it: moving, falling, statuses, elements, drawing.
   - `shared/combat/`: Health, giving and taking hits, attack data.
   - `shared/states/`: The state machine and its base state.
+- `spells/`: Casting, and what the player knows and has ready.
+  - `spells/creations/`: Bodies that spells make.
+  - `spells/data/`: One file per spell. Adding a file adds a spell.
+  - `spells/types/`: What spells can do, one script each.
+  - `spells/ui/`: The spell menu and icon.
 - `world/`: The world view: rooms and scrolling between them.
   - `world/data/`: Tile sets.
   - `world/rooms/`: One scene per room.

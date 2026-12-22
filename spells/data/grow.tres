@@ -1,0 +1,20 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://spells/types/status_spell.gd" id="spell"]
+[ext_resource type="Script" path="res://shared/bodies/status_data.gd" id="status"]
+
+[sub_resource type="Resource" id="status"]
+script = ExtResource("status")
+title = "Grow"
+tint = Color(0.655, 0.941, 0.439, 1)
+seconds = 8.0
+size_factor = 1.5
+weight = 3
+
+[resource]
+script = ExtResource("spell")
+status = SubResource("status")
+title = "Grow"
+description = "Makes it big and heavy"
+tint = Color(0.655, 0.941, 0.439, 1)
+aim = 0

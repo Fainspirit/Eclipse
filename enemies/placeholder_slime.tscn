@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://enemies/states/wander_state.gd" id="wander"]
 [ext_resource type="Script" path="res://enemies/states/chase_state.gd" id="chase"]
 [ext_resource type="Script" path="res://enemies/enemy.gd" id="actor"]
-[ext_resource type="Script" path="res://shared/actor/actor_sprite.gd" id="sprite"]
+[ext_resource type="Script" path="res://shared/bodies/body_visual.gd" id="visual"]
 [ext_resource type="Script" path="res://shared/combat/health.gd" id="health"]
 [ext_resource type="Script" path="res://shared/combat/hurtbox.gd" id="hurtbox"]
 [ext_resource type="Script" path="res://shared/combat/hitbox.gd" id="hitbox"]
@@ -14,20 +14,17 @@
 [sub_resource type="RectangleShape2D" id="body"]
 size = Vector2(12, 10)
 
-[node name="PlaceholderSlime" type="CharacterBody2D" node_paths=PackedStringArray("health", "hurtbox", "state_machine", "sprite")]
-collision_layer = 0
-collision_mask = 3
-motion_mode = 1
+[node name="PlaceholderSlime" type="Node2D" node_paths=PackedStringArray("health", "hurtbox", "state_machine", "visual", "hitbox")]
+y_sort_enabled = true
 script = ExtResource("actor")
 health = NodePath("Health")
 hurtbox = NodePath("Hurtbox")
 state_machine = NodePath("StateMachine")
-sprite = NodePath("Sprite")
+visual = NodePath("Visual")
+hitbox = NodePath("Hitbox")
+footprint = Vector2(12, 10)
+thought = "Squish. Follow. Squish."
 speed = 30.0
-
-[node name="Shape" type="CollisionShape2D" parent="."]
-position = Vector2(0, 2)
-shape = SubResource("body")
 
 [node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial")]
 script = ExtResource("machine")
@@ -44,14 +41,14 @@ wander_state = NodePath("../Wander")
 [node name="Health" type="Node" parent="."]
 script = ExtResource("health")
 
-[node name="Hurtbox" type="Area2D" parent="."]
+[node name="Hurtbox" type="Area2D" parent="." node_paths=PackedStringArray("own_hitbox")]
 collision_layer = 0
 collision_mask = 4
 monitorable = false
 script = ExtResource("hurtbox")
+own_hitbox = NodePath("../Hitbox")
 
 [node name="Shape" type="CollisionShape2D" parent="Hurtbox"]
-position = Vector2(0, 2)
 shape = SubResource("body")
 
 [node name="Hitbox" type="Area2D" parent="."]
@@ -62,9 +59,8 @@ script = ExtResource("hitbox")
 attack = ExtResource("touch")
 
 [node name="Shape" type="CollisionShape2D" parent="Hitbox"]
-position = Vector2(0, 2)
 shape = SubResource("body")
 
-[node name="Sprite" type="Sprite2D" parent="."]
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("visual")
 texture = ExtResource("art")
-script = ExtResource("sprite")

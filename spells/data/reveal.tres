@@ -1,0 +1,13 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://spells/types/element_spell.gd" id="spell"]
+
+[resource]
+script = ExtResource("spell")
+title = "Reveal"
+description = "Shows what is hidden"
+tint = Color(1.000, 0.953, 0.627, 1)
+aim = 2
+reach = 96.0
+element = 5
+is_auxiliary = true

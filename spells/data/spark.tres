@@ -1,0 +1,20 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://spells/types/spark_spell.gd" id="spell"]
+[ext_resource type="Script" path="res://shared/bodies/status_data.gd" id="status"]
+
+[sub_resource type="Resource" id="status"]
+script = ExtResource("status")
+title = "Spark"
+stops_acting = true
+seconds = 1.5
+tint = Color(1.000, 0.953, 0.627, 1)
+
+[resource]
+script = ExtResource("spell")
+shock = SubResource("status")
+title = "Spark"
+description = "Shocks it, and metal and wet things nearby"
+tint = Color(1.000, 0.953, 0.627, 1)
+aim = 0
+element = 3

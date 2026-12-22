@@ -1,0 +1,10 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://spells/types/rewind_spell.gd" id="spell"]
+
+[resource]
+script = ExtResource("spell")
+title = "Rewind"
+description = "Puts it back where it was three seconds ago"
+tint = Color(0.561, 0.659, 1.000, 1)
+aim = 0

@@ -9,21 +9,33 @@ Number every list of questions to the owner, so they can answer by number.
 ## Commands (repo root)
 `$G` = `C:/Program Files (x86)/Steam/steamapps/common/Godot Engine/godot.windows.opt.tools.64.exe` (not on PATH)
 - Import after adding assets or `class_name`s: `"$G" --headless --path . --import`
-- Test: `"$G" --headless --fixed-fps 60 --path . -s debug/tests/smoke_test.gd` (a few seconds). Screenshots: drop `--headless`, add `-- --shots=<existing folder>`.
+- Test (a few seconds each, can run in parallel): `"$G" --headless --fixed-fps 60 --path . -s debug/tests/<name>_test.gd`, with `smoke` (plays the game), `height` or `spell`. Options after `--`: `--only=<text in the test name>`; `--shots=<existing folder>` for screenshots, without `--headless` (`smoke` only).
+- Look at screenshots after changing visuals; the tests barely check them.
+
+## Controls
+Move: arrows, WASD. Sword: Space, Z. Jump: X, K. Spells: C and V, or L and semicolon. Quick swap: Q, E. Menu: Tab, Enter. Controller: X sword, B jump, Y and right trigger spells, bumpers quick swap, Start menu.
 
 ## Key types
-- `Actor`: base of the player and `Enemy`. Each tick it runs its `StateMachine`, moves, then updates its `ActorSprite`. It connects its own `Hurtbox` and `Health`. Hook: `_on_died`.
+- `Space`: the ground (kind, level, bridge and vines per cell) and the bodies on it. Works without visuals. `Room` extends it: reads tile layers and draws.
+- `Body`: anything with a place and an `elevation`. Moves by its own code, not Godot physics; `global_position` is where it touches the ground, never shifted by height. A space must `admit` it.
+- `StatusData`: a timed change to a body; most new effects only need new data. `Element`: what bodies and ground react to in `_on_touched` and `touch_ground`.
+- `BodyVisual`: draws a body at its height. Y-sorting uses position plus height, so every parent up to `World` needs `y_sort_enabled`.
+- `Actor`: base of `Player` and `Enemy`: a body with `Health`, `Hurtbox` and a `StateMachine`. Hooks: `_act`, `_on_died`.
 - `State`: hooks `enter`, `exit`, `tick`, all given the actor. Ends by emitting `finished(next)`.
-- `Hitbox` gives hits (`AttackData`); `Hurtbox` reports them. Victims are pushed away from the hitbox's position.
-- `World` scrolls between its `Room` children, placed side by side in `main/main.tscn`. A `Room.size` over one screen makes the camera follow.
-- `main/main.gd` connects player, world and HUD.
+- `Hitbox` gives hits (`AttackData`); `Hurtbox` reports them. Areas, plus a height check.
+- `Spell`: `aim` picks what it reaches, subclasses in `spells/types/` override `_affect_body`, `_affect_cell` or `cast`. `Spellbook` holds known and ready spells, creations and marks.
+- `World` scrolls between its `Room` children, placed side by side in `main/main.tscn`. `main/main.gd` connects player, world, HUD and menu.
 
 ## Rules that shape code
-- Physics layers: 1 `world`, 2 `room_edge` (stops enemies, not the player), 3 `player_attacks`, 4 `enemy_attacks`. Hitboxes sit on an attack layer; hurtboxes mask the other side's.
+- Physics layers: 3 `player_attacks`, 4 `enemy_attacks`. Hitboxes sit on an attack layer; hurtboxes mask the other side's.
 - A hurtbox's `invulnerable_time` must outlast a swing, or one swing hits twice.
+- In scene files, a node's `script` line goes before the properties that script defines, or they are silently lost.
+- Room edges next to each other must be at level 0 where the player crosses.
+- New spell: a file in `spells/data/`, plus a test `test_<file name>` (checked).
 - New enemy: a scene in `enemies/` with `enemy.gd` on its root (copy `placeholder_slime.tscn`), its attack in `enemies/data/`, placed in a room scene.
+- New room: copy one in `world/rooms/`. The Ground, Heights and Bridges layers are hidden in the game and drawn by code.
 
 ## Not implemented
-- Height and spells (`DESIGN.md`, Mechanics 4 and 5).
 - Saving. Once it exists, tests need their own temporary `user://` folder.
+- Learning spells, finding the feather, swimming.
 - Final art and rooms: everything named `placeholder_*`.

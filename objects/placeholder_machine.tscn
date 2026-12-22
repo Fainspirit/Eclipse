@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://objects/machine.gd" id="body"]
+[ext_resource type="Script" path="res://shared/bodies/body_visual.gd" id="visual"]
+[ext_resource type="Texture2D" path="res://assets/art/placeholder_machine.png" id="art"]
+
+[node name="Machine" type="Node2D" node_paths=PackedStringArray("visual")]
+y_sort_enabled = true
+script = ExtResource("body")
+visual = NodePath("Visual")
+footprint = Vector2(16, 16)
+tallness = 16.0
+own_weight = 1
+is_fixed = true
+is_metal = true
+is_always_solid = true
+
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("visual")
+texture = ExtResource("art")
+art_offset = Vector2(0, -8.0)
+shadow_width = 0.0

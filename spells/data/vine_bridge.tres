@@ -1,0 +1,11 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://spells/types/vine_bridge_spell.gd" id="spell"]
+
+[resource]
+script = ExtResource("spell")
+title = "Vine Bridge"
+description = "Grows a bridge over a gap"
+tint = Color(0.655, 0.941, 0.439, 1)
+aim = 1
+reach = 112.0

@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://spells/ui/spell_menu.gd" id="menu"]
+[ext_resource type="Script" path="res://shared/panel.gd" id="panel"]
+
+[node name="SpellMenu" type="Control" node_paths=PackedStringArray("grid", "title_label", "description_label")]
+process_mode = 3
+visible = false
+layout_mode = 3
+anchors_preset = 0
+offset_right = 320.0
+offset_bottom = 180.0
+script = ExtResource("menu")
+grid = NodePath("Grid")
+title_label = NodePath("Title")
+description_label = NodePath("Description")
+
+[node name="Background" type="Control" parent="."]
+anchors_preset = 0
+offset_right = 320.0
+offset_bottom = 180.0
+mouse_filter = 2
+script = ExtResource("panel")
+
+[node name="Grid" type="GridContainer" parent="."]
+offset_left = 8.0
+offset_top = 24.0
+offset_right = 312.0
+offset_bottom = 140.0
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 4
+columns = 12
+
+[node name="Title" type="Label" parent="."]
+offset_left = 8.0
+offset_top = 138.0
+offset_right = 312.0
+offset_bottom = 150.0
+theme_override_font_sizes/font_size = 8
+
+[node name="Description" type="Label" parent="."]
+offset_left = 8.0
+offset_top = 150.0
+offset_right = 312.0
+offset_bottom = 164.0
+theme_override_font_sizes/font_size = 8
+
+[node name="Help" type="Label" parent="."]
+offset_left = 8.0
+offset_top = 164.0
+offset_right = 312.0
+offset_bottom = 178.0
+theme_override_font_sizes/font_size = 8
+text = "Press a spell button, or left or right click, to ready a spell"

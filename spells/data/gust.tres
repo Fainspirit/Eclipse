@@ -1,0 +1,12 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://spells/types/push_spell.gd" id="spell"]
+
+[resource]
+script = ExtResource("spell")
+title = "Gust"
+description = "Blows everything ahead away"
+tint = Color(0.875, 0.965, 0.961, 1)
+aim = 1
+reach = 64.0
+push_speed = 220.0

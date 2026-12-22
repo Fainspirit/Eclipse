@@ -1,0 +1,21 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://spells/types/status_spell.gd" id="spell"]
+[ext_resource type="Script" path="res://shared/bodies/status_data.gd" id="status"]
+
+[sub_resource type="Resource" id="status"]
+script = ExtResource("status")
+title = "Levitate"
+tint = Color(0.875, 0.965, 0.961, 1)
+stops_acting = true
+seconds = 6.0
+is_solid = true
+lift = 16.0
+
+[resource]
+script = ExtResource("spell")
+status = SubResource("status")
+title = "Levitate"
+description = "Floats it one level up, where it can be stood on"
+tint = Color(0.875, 0.965, 0.961, 1)
+aim = 0

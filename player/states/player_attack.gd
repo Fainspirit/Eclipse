@@ -1,14 +1,14 @@
 extends State
 
-# Stands still for one swing of the weapon
+# One swing of the weapon. Stands still for it, except in the air
 
 @export var walk_state: State
 @export var weapon: MeleeWeapon
 
 
 func enter(actor: Actor):
-	actor.direction = Vector2.ZERO
-	weapon.swing(actor.facing)
+	if actor.is_grounded: actor.direction = Vector2.ZERO
+	(actor as Player).swing_sword()
 
 
 func tick(_actor: Actor, _delta: float):

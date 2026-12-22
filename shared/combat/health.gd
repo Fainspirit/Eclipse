@@ -15,7 +15,7 @@ func is_empty() -> bool:
 
 
 func damage(amount: int):
-	if is_empty(): return
+	if is_empty() or amount <= 0: return
 	current = maxi(0, current - amount)
 	changed.emit(current, maximum)
 	if is_empty(): died.emit()

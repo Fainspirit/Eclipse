@@ -1,0 +1,10 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://spells/types/duplicate_spell.gd" id="spell"]
+
+[resource]
+script = ExtResource("spell")
+title = "Duplicate"
+description = "Makes a second one of an object"
+tint = Color(0.839, 0.561, 0.839, 1)
+aim = 0

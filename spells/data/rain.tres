@@ -1,0 +1,14 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://spells/types/ground_spell.gd" id="spell"]
+
+[resource]
+script = ExtResource("spell")
+title = "Rain"
+description = "Leaves puddles and puts out fires"
+tint = Color(0.435, 0.659, 0.910, 1)
+aim = 2
+reach = 40.0
+from = Array[int]([0])
+to = 5
+element = 2

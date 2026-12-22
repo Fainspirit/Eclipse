@@ -1,29 +1,8 @@
-extends SceneTree
+extends TestCase
 
-# Checks the rules in DESIGN.md by playing the game through button presses, plus that every
-# data file loads. Options after `--`: --shots=<folder> saves screenshots (not headless)
+# Plays the real game through button presses, and checks that every data file loads
 
 const MAIN = "res://main/main.tscn"
-
-var _failures := 0
-var _shots_folder := ""
-
-
-func _initialize() -> void:
-	for argument in OS.get_cmdline_user_args():
-		if argument.begins_with("--shots="): _shots_folder = argument.trim_prefix("--shots=")
-	AudioServer.set_bus_mute(0, true)
-	_run.call_deferred()
-
-
-func _run():
-	var count := 0
-	for method in get_script().get_script_method_list():
-		if not method.name.begins_with("test_"): continue
-		count += 1
-		await call(method.name)
-	print("%d tests, %d failures" % [count, _failures])
-	quit(1 if _failures else 0)
 
 
 # --- Files ---
@@ -38,6 +17,7 @@ func test_data_files_are_valid():
 		if resource is PackedScene:
 			var scene: Node = resource.instantiate()
 			_expect(scene != null, true, path + " can be created")
+			if scene is Body: _expect(scene.visual.texture != null, true, path + " has a picture")
 			if scene: scene.free()
 
 
@@ -63,6 +43,7 @@ func test_walking_speed():
 
 func test_walls_stop_the_player():
 	await _restart()
+	_player().global_position.y = 40.0
 	await _hold([&"move_left"], 90)
 	_expect(roundf(_player().global_position.x), 21.0, "x position against the left wall")
 
@@ -102,6 +83,54 @@ func test_scrolling_between_rooms():
 	await _wait(20)
 	_expect(_world().current_room.name, &"Start", "current room after going back")
 	_expect(den.can_process(), false, "the room left behind runs")
+
+
+func test_every_room_can_be_entered():
+	await _restart()
+	for room in _world().get_children():
+		if room is not Room: continue
+		_expect(room.has_cell(Vector2i.ZERO), true, room.name + " has cells")
+	_player().global_position = Vector2(10, 80)
+	await _hold([&"move_left"], 20)
+	await _wait(40)
+	_expect(_world().current_room.name, &"Heights", "room to the west")
+	_player().teleport(Vector2(-310 + 40, 40), 48.0)
+	await _wait(40)
+	await _save_shot("heights")
+	_player().teleport(Vector2(-200, 124), 40.0)
+	await _wait(40)
+	await _save_shot("bridge")
+	_player().global_position = Vector2(-310, 80)
+	await _hold([&"move_left"], 20)
+	await _wait(40)
+	_expect(_world().current_room.name, &"Cave", "room further west")
+	_player().spellbook.cast(load("res://spells/data/light.tres"), _player())
+	await _wait(5)
+	await _save_shot("cave")
+	await _restart()
+	_player().global_position = Vector2(160, 150)
+	await _hold([&"move_down"], 20)
+	await _wait(40)
+	_expect(_world().current_room.name, &"SpellLab", "room to the south")
+	await _save_shot("lab")
+	_player().global_position = Vector2(440, 330)
+	_player().spellbook.cast(load("res://spells/data/barrier.tres"), _player())
+	await _wait(5)
+	await _save_shot("lab_south_east")
+
+
+func test_menu_readies_spells():
+	await _restart()
+	await _press_in_menu(&"menu")
+	_expect(paused, true, "the menu pauses the game")
+	await _save_shot("menu")
+	var last: SpellIcon = current_scene.spell_menu.grid.get_children().back()
+	last.grab_focus()
+	await _press_in_menu(&"spell_2")
+	_expect(_player().spellbook.slots[1], last.spell, "spell on the second button")
+	_expect(current_scene.hud.spell_icons[1].spell, last.spell, "spell shown for the second button")
+	await _press_in_menu(&"menu")
+	_expect(paused, false, "closing the menu goes on")
 
 
 func test_enemies_stay_in_their_room():
@@ -184,45 +213,17 @@ func _enter_den():
 
 # Leaves the sword in mid-swing
 func _swing_at(slime: Enemy):
-	slime.global_position = Vector2(500, 40)
-	_player().global_position = Vector2(480, 40)
+	slime.global_position = Vector2(500, 80)
+	_player().global_position = Vector2(480, 80)
 	_player().facing = Vector2.RIGHT
 	await _wait(2)
 	await _hold([&"attack"], 4)
 
 
-func _hold(actions: Array[StringName], ticks: int):
-	for action in actions: Input.action_press(action)
-	await _wait(ticks)
-	for action in actions: Input.action_release(action)
-	await _wait(1)
-
-
-func _wait(ticks: int):
-	for i in ticks: await physics_frame
-
-
-func _save_shot(shot_name: String):
-	if not _shots_folder: return
-	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(_shots_folder.path_join(shot_name + ".png"))
-	await _wait(1) # Back in step with the physics ticks
-
-
-# Skips hidden folders
-func _files_in(folder: String) -> PackedStringArray:
-	var files: PackedStringArray
-	for file in DirAccess.get_files_at(folder): files.append(folder.path_join(file))
-	for sub_folder in DirAccess.get_directories_at(folder):
-		if not sub_folder.begins_with("."): files.append_array(_files_in(folder.path_join(sub_folder)))
-	return files
-
-
-func _expect_near(actual: float, expected: float, what: String):
-	_expect(snappedf(actual, 0.1), expected, what)
-
-
-func _expect(actual: Variant, expected: Variant, what: String):
-	if actual == expected: return
-	_failures += 1
-	print("FAILED: %s: got %s, expected %s" % [what, actual, expected])
+func _press_in_menu(action: StringName):
+	Input.action_press(action)
+	await process_frame
+	await process_frame
+	Input.action_release(action)
+	await process_frame
+	await process_frame

@@ -1,19 +1,19 @@
-class_name Actor extends CharacterBody2D
+class_name Actor extends Body
 
-# Base for anything that walks and gets hit. It runs its parts in a fixed order each tick:
-# the state decides, then the body moves, then the sprite follows
+# Base for anything that walks and gets hit. Each tick its state decides, then the body moves
+
+const ICE_GRIP = 120.0 # Pixels per second its speed can change each second on ice, placeholder
+const CORNER_REACH = 6 # Pixels of a corner it slides around
 
 @export var health: Health
 @export var hurtbox: Hurtbox
 @export var state_machine: StateMachine
-@export var sprite: ActorSprite
 @export var speed := 80.0 # Pixels per second, placeholder
-@export var push_friction := 800.0 # Pixels per second lost each second, placeholder
 
 var direction := Vector2.ZERO: set = _set_direction # Where it wants to walk
 var facing := Vector2.DOWN # Always one of the four directions
 
-var _push := Vector2.ZERO
+var _walking := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -21,22 +21,8 @@ func _ready() -> void:
 	health.died.connect(_on_died)
 
 
-func _physics_process(delta: float) -> void:
-	state_machine.tick(self, delta)
-	velocity = _push if is_pushed() else direction * speed
-	_push = _push.move_toward(Vector2.ZERO, push_friction * delta)
-	move_and_slide()
-	sprite.show_facing(facing)
-	sprite.blink(hurtbox.is_invulnerable())
-
-
-# Slides the body until friction stops it. Overrides walking meanwhile
-func push(push_velocity: Vector2):
-	_push = push_velocity
-
-
-func is_pushed() -> bool:
-	return _push != Vector2.ZERO
+func hurt(amount: int):
+	health.damage(ceili(amount * _status_factor(&"damage_factor")))
 
 
 # Hook: called once, when health runs out
@@ -44,10 +30,53 @@ func _on_died():
 	pass
 
 
-func _on_hit(attack: AttackData, away: Vector2):
+func _decide(delta: float):
+	if can_act(): _act(delta)
+	else: direction = Vector2.ZERO
+	hurtbox.elevation = elevation
+	visual.show_facing(facing)
+	visual.blink(hurtbox.is_invulnerable())
+
+
+# Hook: every tick it is free to act
+func _act(delta: float):
+	state_machine.tick(self, delta)
+
+
+func _walk_velocity(delta: float) -> Vector2:
+	var wanted := direction * speed * _status_factor(&"speed_factor") if can_walk() else Vector2.ZERO
+	_walking = _walking.move_toward(wanted, ICE_GRIP * delta) if stands_on(Space.Ground.ICE) else wanted
+	return _walking
+
+
+# The same in the air, so dashing and being hit in a jump don't carry too far
+func _current_push_friction() -> float:
+	return push_friction
+
+
+# Climbs vines, and slips around corners it barely touches
+func _on_walk_blocked(walking: Vector2, _delta: float):
+	if walking.x != 0.0 and walking.y != 0.0: return
+	var ahead := walking.sign()
+	var side := Vector2(ahead.y, ahead.x).abs()
+	var wall := space.cell_at(global_position + ahead * (footprint.x / 2 + 2.0))
+	if space.can_climb(wall) and space.height_at(wall) > elevation:
+		_is_climbing = true
+		return
+	for distance in range(1, CORNER_REACH + 1):
+		for way: float in [-1.0, 1.0]:
+			if not _can_go(ahead + side * way * distance): continue
+			_slide(side * way)
+			return
+
+
+func _on_hit(attack: AttackData, away: Vector2, element: Element.Kind):
 	if health.is_empty(): return
+	touch(element)
+	for status: StatusData in _statuses.keys():
+		if status.ends_on_hit: remove_status(status)
 	push(away * attack.knockback)
-	health.damage(attack.damage)
+	hurt(attack.damage)
 
 
 # Limits the length to 1, so diagonals aren't faster. Facing only changes when the body no

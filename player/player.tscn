@@ -3,8 +3,10 @@
 [ext_resource type="Script" path="res://shared/states/state_machine.gd" id="machine"]
 [ext_resource type="Script" path="res://player/states/player_walk.gd" id="walk"]
 [ext_resource type="Script" path="res://player/states/player_attack.gd" id="attack"]
-[ext_resource type="Script" path="res://shared/actor/actor.gd" id="actor"]
-[ext_resource type="Script" path="res://shared/actor/actor_sprite.gd" id="sprite"]
+[ext_resource type="Script" path="res://player/states/player_cast.gd" id="cast"]
+[ext_resource type="Script" path="res://spells/spellbook.gd" id="spellbook"]
+[ext_resource type="Script" path="res://player/player.gd" id="actor"]
+[ext_resource type="Script" path="res://shared/bodies/body_visual.gd" id="visual"]
 [ext_resource type="Script" path="res://shared/combat/health.gd" id="health"]
 [ext_resource type="Script" path="res://shared/combat/hurtbox.gd" id="hurtbox"]
 [ext_resource type="Script" path="res://shared/combat/hitbox.gd" id="hitbox"]
@@ -19,33 +21,42 @@ size = Vector2(10, 10)
 [sub_resource type="RectangleShape2D" id="blade"]
 size = Vector2(16, 14)
 
-[node name="Player" type="CharacterBody2D" node_paths=PackedStringArray("health", "hurtbox", "state_machine", "sprite") groups=["player"]]
-z_index = 1
-collision_layer = 0
-collision_mask = 1
-motion_mode = 1
+[node name="Player" type="Node2D" node_paths=PackedStringArray("health", "hurtbox", "state_machine", "visual", "weapon", "spellbook") groups=["player", "enemy_targets"]]
+y_sort_enabled = true
 script = ExtResource("actor")
 health = NodePath("Health")
 hurtbox = NodePath("Hurtbox")
 state_machine = NodePath("StateMachine")
-sprite = NodePath("Sprite")
-
-[node name="Shape" type="CollisionShape2D" parent="."]
-position = Vector2(0, 2)
-shape = SubResource("body")
+visual = NodePath("Visual")
+weapon = NodePath("Sword")
+spellbook = NodePath("Spellbook")
+can_leave_room = true
 
 [node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial")]
 script = ExtResource("machine")
 initial = NodePath("Walk")
 
-[node name="Walk" type="Node" parent="StateMachine" node_paths=PackedStringArray("attack_state")]
+[node name="Walk" type="Node" parent="StateMachine" node_paths=PackedStringArray("attack_state", "cast_states")]
 script = ExtResource("walk")
 attack_state = NodePath("../Attack")
+cast_states = [NodePath("../Cast1"), NodePath("../Cast2")]
 
 [node name="Attack" type="Node" parent="StateMachine" node_paths=PackedStringArray("walk_state", "weapon")]
 script = ExtResource("attack")
 walk_state = NodePath("../Walk")
 weapon = NodePath("../../Sword")
+
+[node name="Cast1" type="Node" parent="StateMachine" node_paths=PackedStringArray("walk_state")]
+script = ExtResource("cast")
+walk_state = NodePath("../Walk")
+
+[node name="Cast2" type="Node" parent="StateMachine" node_paths=PackedStringArray("walk_state")]
+script = ExtResource("cast")
+walk_state = NodePath("../Walk")
+slot = 1
+
+[node name="Spellbook" type="Node" parent="."]
+script = ExtResource("spellbook")
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("health")
@@ -59,21 +70,24 @@ script = ExtResource("hurtbox")
 invulnerable_time = 1.0
 
 [node name="Shape" type="CollisionShape2D" parent="Hurtbox"]
-position = Vector2(0, 1)
 shape = SubResource("body")
 
-[node name="Sprite" type="Sprite2D" parent="."]
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("visual")
 texture = ExtResource("art")
-hframes = 3
-script = ExtResource("sprite")
+frames = 3
 
-[node name="Sword" type="Node2D" parent="." node_paths=PackedStringArray("hitbox")]
-script = ExtResource("weapon")
-hitbox = NodePath("Hitbox")
+[node name="Sword" type="Node2D" parent="Visual"]
+position = Vector2(0, -2)
 
-[node name="Sprite" type="Sprite2D" parent="Sword"]
+[node name="Sprite" type="Sprite2D" parent="Visual/Sword"]
 position = Vector2(13, 0)
 texture = ExtResource("sword_art")
+
+[node name="Sword" type="Node2D" parent="." node_paths=PackedStringArray("hitbox", "picture")]
+script = ExtResource("weapon")
+hitbox = NodePath("Hitbox")
+picture = NodePath("../Visual/Sword")
 
 [node name="Hitbox" type="Area2D" parent="Sword"]
 collision_layer = 4

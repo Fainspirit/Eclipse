@@ -1,0 +1,20 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://spells/types/status_spell.gd" id="spell"]
+[ext_resource type="Script" path="res://shared/bodies/status_data.gd" id="status"]
+
+[sub_resource type="Resource" id="status"]
+script = ExtResource("status")
+title = "Root"
+tint = Color(0.655, 0.941, 0.439, 1)
+seconds = 5.0
+stops_walking = true
+ends_in_fire = true
+
+[resource]
+script = ExtResource("spell")
+status = SubResource("status")
+title = "Root"
+description = "Holds its feet in place"
+tint = Color(0.655, 0.941, 0.439, 1)
+aim = 0

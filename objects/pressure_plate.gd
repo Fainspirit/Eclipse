@@ -1,0 +1,10 @@
+class_name PressurePlate extends Trigger
+
+# On while something that isn't light stands on it
+
+
+func _decide(_delta: float):
+	var is_pressed := false
+	for body in space.bodies_in(bounds(), elevation - 1.0, elevation + 1.0, self):
+		if body.is_grounded and body.weight() != Weight.LIGHT: is_pressed = true
+	is_on = is_pressed

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://spells/types/level_spell.gd" id="spell"]
+
+[resource]
+script = ExtResource("spell")
+title = "Raise"
+description = "Raises the ground ahead"
+tint = Color(0.761, 0.659, 0.471, 1)
+aim = 1
+reach = 16.0

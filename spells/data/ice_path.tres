@@ -1,0 +1,13 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://spells/types/ground_spell.gd" id="spell"]
+
+[resource]
+script = ExtResource("spell")
+title = "Ice Path"
+description = "Freezes a path over water"
+tint = Color(0.451, 0.937, 0.969, 1)
+aim = 1
+reach = 64.0
+from = Array[int]([2])
+to = 6

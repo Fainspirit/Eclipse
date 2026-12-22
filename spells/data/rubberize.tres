@@ -1,0 +1,21 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://spells/types/status_spell.gd" id="spell"]
+[ext_resource type="Script" path="res://shared/bodies/status_data.gd" id="status"]
+
+[sub_resource type="Resource" id="status"]
+script = ExtResource("status")
+title = "Rubberize"
+tint = Color(0.941, 0.561, 0.753, 1)
+stops_acting = true
+seconds = 8.0
+is_solid = true
+is_bouncy = true
+
+[resource]
+script = ExtResource("spell")
+status = SubResource("status")
+title = "Rubberize"
+description = "Makes its top bouncy"
+tint = Color(0.941, 0.561, 0.753, 1)
+aim = 0

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://spells/types/status_spell.gd" id="spell"]
+[ext_resource type="Script" path="res://shared/bodies/status_data.gd" id="status"]
+
+[sub_resource type="Resource" id="status"]
+script = ExtResource("status")
+title = "Light"
+tint = Color(1.000, 0.953, 0.627, 1)
+seconds = 30.0
+glow = 64.0
+
+[resource]
+script = ExtResource("spell")
+status = SubResource("status")
+title = "Light"
+description = "Makes you glow in the dark"
+tint = Color(1.000, 0.953, 0.627, 1)
+aim = 3
+is_auxiliary = true
+works_in_air = true

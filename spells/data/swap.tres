@@ -1,0 +1,11 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://spells/types/swap_spell.gd" id="spell"]
+
+[resource]
+script = ExtResource("spell")
+title = "Swap"
+description = "Trades places with it"
+tint = Color(0.839, 0.561, 0.839, 1)
+aim = 0
+reach = 128.0

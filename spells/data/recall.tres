@@ -1,0 +1,11 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://spells/types/recall_spell.gd" id="spell"]
+
+[resource]
+script = ExtResource("spell")
+title = "Recall"
+description = "Marks a place. Cast again to return there"
+tint = Color(0.561, 0.659, 1.000, 1)
+aim = 3
+works_in_air = true

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://spells/types/status_spell.gd" id="spell"]
+[ext_resource type="Script" path="res://shared/bodies/status_data.gd" id="status"]
+
+[sub_resource type="Resource" id="status"]
+script = ExtResource("status")
+title = "Bubble"
+tint = Color(0.624, 0.847, 1.000, 1)
+stops_acting = true
+seconds = 6.0
+weight = 1
+lift = 6.0
+is_slippery = true
+ends_on_hit = true
+
+[resource]
+script = ExtResource("spell")
+status = SubResource("status")
+title = "Bubble"
+description = "Traps it in a light, floating bubble"
+tint = Color(0.624, 0.847, 1.000, 1)
+aim = 0

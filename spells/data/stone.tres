@@ -1,0 +1,15 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://spells/types/conjure_spell.gd" id="spell"]
+[ext_resource type="PackedScene" path="res://spells/creations/placeholder_stone.tscn" id="scene"]
+
+[resource]
+script = ExtResource("spell")
+scene = ExtResource("scene")
+title = "Stone"
+description = "Drops a stone ahead of you"
+tint = Color(0.761, 0.659, 0.471, 1)
+aim = 1
+reach = 16.0
+drop = 44.0
+works_in_air = true

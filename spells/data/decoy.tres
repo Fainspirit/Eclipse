@@ -1,0 +1,13 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://spells/types/conjure_spell.gd" id="spell"]
+[ext_resource type="PackedScene" path="res://spells/creations/placeholder_decoy.tscn" id="scene"]
+
+[resource]
+script = ExtResource("spell")
+scene = ExtResource("scene")
+title = "Decoy"
+description = "Leaves a copy that draws enemies"
+tint = Color(0.839, 0.561, 0.839, 1)
+aim = 3
+works_in_air = true

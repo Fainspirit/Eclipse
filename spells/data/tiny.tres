@@ -1,0 +1,21 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://spells/types/status_spell.gd" id="spell"]
+[ext_resource type="Script" path="res://shared/bodies/status_data.gd" id="status"]
+
+[sub_resource type="Resource" id="status"]
+script = ExtResource("status")
+title = "Tiny"
+tint = Color(0.839, 0.561, 0.839, 1)
+seconds = 6.0
+size_factor = 0.5
+weight = 1
+
+[resource]
+script = ExtResource("spell")
+status = SubResource("status")
+title = "Tiny"
+description = "Makes you small enough for low gaps"
+tint = Color(0.839, 0.561, 0.839, 1)
+aim = 3
+works_in_air = true

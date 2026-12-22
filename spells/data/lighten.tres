@@ -1,0 +1,19 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://spells/types/status_spell.gd" id="spell"]
+[ext_resource type="Script" path="res://shared/bodies/status_data.gd" id="status"]
+
+[sub_resource type="Resource" id="status"]
+script = ExtResource("status")
+title = "Lighten"
+tint = Color(0.875, 0.965, 0.961, 1)
+seconds = 8.0
+weight = 1
+
+[resource]
+script = ExtResource("spell")
+status = SubResource("status")
+title = "Lighten"
+description = "Makes it light enough for wind to carry"
+tint = Color(0.875, 0.965, 0.961, 1)
+aim = 0
