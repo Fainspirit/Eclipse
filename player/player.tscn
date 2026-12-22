@@ -6,13 +6,13 @@
 [ext_resource type="Script" path="res://player/states/player_cast.gd" id="cast"]
 [ext_resource type="Script" path="res://spells/spellbook.gd" id="spellbook"]
 [ext_resource type="Script" path="res://player/player.gd" id="actor"]
-[ext_resource type="Script" path="res://shared/bodies/body_visual.gd" id="visual"]
+[ext_resource type="Script" path="res://player/player_visual.gd" id="visual"]
 [ext_resource type="Script" path="res://shared/combat/health.gd" id="health"]
 [ext_resource type="Script" path="res://shared/combat/hurtbox.gd" id="hurtbox"]
 [ext_resource type="Script" path="res://shared/combat/hitbox.gd" id="hitbox"]
 [ext_resource type="Script" path="res://player/melee_weapon.gd" id="weapon"]
 [ext_resource type="Resource" path="res://player/data/sword_attack.tres" id="sword"]
-[ext_resource type="Texture2D" path="res://assets/art/placeholder_player.png" id="art"]
+[ext_resource type="Texture2D" path="res://assets/art/player.png" id="art"]
 [ext_resource type="Texture2D" path="res://assets/art/placeholder_sword.png" id="sword_art"]
 
 [sub_resource type="RectangleShape2D" id="body"]
@@ -75,7 +75,9 @@ shape = SubResource("body")
 [node name="Visual" type="Node2D" parent="."]
 script = ExtResource("visual")
 texture = ExtResource("art")
-frames = 3
+frames = 8
+rows = 3
+art_offset = Vector2(0, -5)
 
 [node name="Sword" type="Node2D" parent="Visual"]
 position = Vector2(0, -2)

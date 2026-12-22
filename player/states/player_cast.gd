@@ -18,10 +18,16 @@ func enter(actor: Actor):
 	_has_cast = false
 	var spell := _spell_of(actor)
 	if not spell: finished.emit(walk_state)
-	elif actor.is_grounded: actor.direction = Vector2.ZERO
+	elif actor.is_grounded:
+		actor.direction = Vector2.ZERO
+		(actor as Player).is_casting = true
 	else:
 		if spell.works_in_air: (actor as Player).spellbook.cast(spell, actor)
 		finished.emit(walk_state)
+
+
+func exit(actor: Actor):
+	(actor as Player).is_casting = false
 
 
 func tick(actor: Actor, delta: float):

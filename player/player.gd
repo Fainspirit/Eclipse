@@ -11,6 +11,8 @@ const SWORD_REACH = 22.0 # Pixels
 @export var has_feather := true # Until there is a place to find it
 @export var jump_speed := 165.0 # Pixels per second; reaches a bit over one level. Placeholder
 
+var is_casting := false
+
 var _safe_place := Vector3.INF # Where it returns to after sinking
 var _recovery_left := 0.0
 
@@ -26,6 +28,11 @@ func swing_sword():
 	for body in space.bodies_in(area, elevation, top(), self):
 		if body is not Actor: body.touch(element)
 	space.touch_ground(space.cell_at(global_position + facing * SWORD_REACH), element)
+
+
+# While a hit throws it back
+func is_hurt() -> bool:
+	return is_pushed() and hurtbox.is_invulnerable()
 
 
 func jump_with_feather():

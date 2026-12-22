@@ -10,6 +10,7 @@ const SHADOW_COLOR = Color(0, 0, 0, 0.35)
 
 @export var texture: Texture2D
 @export var frames := 1
+@export var rows := 1
 @export var art_offset := Vector2(0, -2) # Of the picture's center from the body's
 @export var shadow_width := 10.0 # Pixels, 0 for none
 
@@ -33,6 +34,7 @@ func _ready() -> void:
 		if child != _shadow and child != _sorted: child.reparent(_picture, false)
 	_sprite.texture = texture
 	_sprite.hframes = frames
+	_sprite.vframes = rows
 	_sprite.position = art_offset
 	_picture.add_child(_sprite)
 	_picture.move_child(_sprite, 0)

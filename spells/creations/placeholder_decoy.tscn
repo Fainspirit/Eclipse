@@ -15,5 +15,5 @@ own_weight = 1
 [node name="Visual" type="Node2D" parent="."]
 script = ExtResource("visual")
 texture = ExtResource("art")
-art_offset = Vector2(0, -2)
+art_offset = Vector2(0, -5)
 shadow_width = 10.0

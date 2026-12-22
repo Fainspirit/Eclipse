@@ -72,6 +72,12 @@ func test_camera_follows_the_player():
 	await _wait(60)
 	_expect(_world().camera.global_position.y, -20.0, "camera's y position at the top of a room")
 	await _save_shot("hills")
+	_player().teleport(Vector2(520, 340), 0.0)
+	await _wait(60)
+	await _save_shot("river")
+	_player().teleport(Vector2(200, 120), 16.0)
+	await _wait(60)
+	await _save_shot("lookout")
 	_player().teleport(Vector2(-432, 232), 32.0)
 	await _wait(100)
 	_expect(_world().camera.global_position.y, 100.0, "camera's y position on high ground")
@@ -96,6 +102,22 @@ func test_scrolling_between_rooms():
 	await _wait(20)
 	_expect(_world().current_room.name, &"Field", "current room after going back")
 	_expect(cave.can_process(), false, "the room left behind runs")
+
+
+func test_player_never_leaves_the_view():
+	await _restart()
+	_player().global_position = Vector2(40, 328)
+	Input.action_press(&"move_left")
+	var closest := INF
+	for i in 60:
+		await _wait(1)
+		if _world().is_scrolling: break
+		closest = minf(closest, _player().global_position.x)
+	Input.action_release(&"move_left")
+	_expect(_world().is_scrolling, true, "the view scrolls")
+	_expect(closest >= 7.0, true, "all of the player is in view before that")
+	await _wait(40)
+	_expect(_world().current_room.bounds().grow(-15.0).has_point(_player().global_position), true, "all of the player is in view after that")
 
 
 func test_every_room_can_be_entered():
@@ -160,6 +182,34 @@ func test_enemies_stay_in_their_room():
 	_expect(_room("Field").bounds().has_point(slime.global_position), true, "the slime is inside its room")
 
 
+# --- Pictures ---
+
+
+func test_player_poses():
+	await _restart()
+	_expect(_pose(), PlayerVisual.Pose.STAND, "pose at the start")
+	var poses: Array[int] = []
+	Input.action_press(&"move_right")
+	for i in 40:
+		await _wait(1)
+		if _pose() not in poses: poses.append(_pose())
+	Input.action_release(&"move_right")
+	poses.sort()
+	_expect(poses, [PlayerVisual.Pose.STAND, PlayerVisual.Pose.STEP_LEFT, PlayerVisual.Pose.STEP_RIGHT] as Array[int], "poses while walking")
+	await _wait(2)
+	await _hold([&"jump"], 8)
+	_expect(_pose(), PlayerVisual.Pose.JUMP, "pose in the air")
+	await _save_shot("jump")
+	await _wait(40)
+	await _hold([&"attack"], 3)
+	_expect(_pose(), PlayerVisual.Pose.SWING, "pose while attacking")
+	await _wait(20)
+	await _hold([&"spell_1"], 3)
+	_expect(_pose(), PlayerVisual.Pose.CAST, "pose while casting")
+	await _wait(20)
+	_expect(_pose(), PlayerVisual.Pose.STAND, "pose after casting")
+
+
 # --- Fighting ---
 
 
@@ -206,6 +256,10 @@ func _world() -> World:
 
 func _player() -> Actor:
 	return current_scene.player
+
+
+func _pose() -> int:
+	return (_player().visual as PlayerVisual)._sprite.frame_coords.x
 
 
 func _room(room_name: String) -> Room:
