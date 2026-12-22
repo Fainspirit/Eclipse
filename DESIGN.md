@@ -54,6 +54,7 @@ Not implemented yet.
 1. The same spells affect both enemies and objects.
 2. Spells are free to cast.
 3. Spells are learned one by one, each from a key area.
+4. Two spells are ready at once.
 
 ## Style Guide
 
@@ -68,6 +69,8 @@ Nothing decided yet.
   - Chosen for testing: Frost, Growth, Move, Whirlwind, Flame, Lift, Quake, Reveal.
   - Suggested, not chosen yet: Hook, Swap, Bubble, Updraft, Bounce, Shrink, Grow, Weight, Stone, Halt, Rewind, Spark, Magnet, Echo, Light, Mind Read.
 - **Which area teaches which spell, and in what order?** No areas exist yet.
+- **How are the two ready spells changed?** By quick swap, in the inventory menu, or both. Neither exists yet.
+- **Does the player stop to cast?** Probably yes. Nothing casts yet.
 - **What happens when the player dies?** For now the game restarts.
 - **Do killed enemies come back?** For now they stay dead until the game restarts.
 - **What are the first enemies?** For now there is a placeholder slime, which wanders and chases the player when close.
