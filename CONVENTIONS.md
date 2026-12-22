@@ -4,9 +4,10 @@ How this project is organized, written, and worked on. It covers structure and s
 
 ## Ownership
 
-- The project owner alone makes every creative decision: mechanics, characters, items, enemies, names, lore, art direction, and balance numbers.
-- Agents handle long tasks, consistency, behavior, and functionality. They point out gaps and conflicts, but don't fill them or offer their own designs unless asked.
-- Undecided means ask, not invent. If code can't wait for an answer, use the simplest behavior and list it under Open Questions in `DESIGN.md`.
+- The project owner has the last word on every creative decision: mechanics, characters, items, enemies, names, lore, art direction, and balance numbers.
+- Agents may make design decisions themselves when they are logical and make sense. Record each one in `DESIGN.md`; the owner corrects what they dislike later.
+- Agents handle long tasks, consistency, behavior, and functionality. They point out gaps and conflicts, and may fill them sensibly.
+- Ask when an answer would change the direction of the game or be expensive to undo. Until it is answered, list it under Open Questions in `DESIGN.md` with how the code behaves for now.
 - Don't do work that wasn't requested. Propose it and wait for approval.
 
 ## Documents
