@@ -4,6 +4,8 @@ Top-down zeldalike on reusable parts. **Godot 4.8, GDScript**, GL Compatibility 
 
 Read `CONVENTIONS.md` before changing anything, `INDEX.md` to find or place files, and `DESIGN.md` for rules, terms and open questions.
 
+Number every list of questions to the owner, so they can answer by number.
+
 ## Commands (repo root)
 `$G` = `C:/Program Files (x86)/Steam/steamapps/common/Godot Engine/godot.windows.opt.tools.64.exe` (not on PATH)
 - Import after adding assets or `class_name`s: `"$G" --headless --path . --import`
