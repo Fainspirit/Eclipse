@@ -4,13 +4,14 @@
 [ext_resource type="Script" path="res://shared/panel.gd" id="panel"]
 [ext_resource type="PackedScene" path="res://spells/ui/spell_icon.tscn" id="icon"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/box.png" id="box"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/golden_scale.png" id="golden_scale"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/right_click.png" id="right_click"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/space.png" id="space"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/controller_y.png" id="controller_y"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/controller_right_trigger.png" id="controller_right_trigger"]
 [ext_resource type="Script" path="res://hud/button_picture.gd" id="button_picture"]
 
-[node name="Hud" type="Control" node_paths=PackedStringArray("spell_icons", "message_box", "message_label")]
+[node name="Hud" type="Control" node_paths=PackedStringArray("spell_icons", "scales_label", "message_box", "message_label")]
 custom_minimum_size = Vector2(640, 360)
 layout_mode = 3
 anchors_preset = 0
@@ -19,6 +20,7 @@ offset_bottom = 360.0
 mouse_filter = 2
 script = ExtResource("hud")
 spell_icons = [NodePath("Spell1"), NodePath("Spell2")]
+scales_label = NodePath("ScalesCount")
 message_box = NodePath("Message")
 message_label = NodePath("Message/Text")
 
@@ -61,6 +63,23 @@ stretch_mode = 3
 script = ExtResource("button_picture")
 texture = ExtResource("space")
 controller_texture = ExtResource("controller_right_trigger")
+
+[node name="ScalesIcon" type="TextureRect" parent="."]
+offset_left = 14.0
+offset_top = 72.0
+offset_right = 23.0
+offset_bottom = 84.0
+mouse_filter = 2
+texture = ExtResource("golden_scale")
+
+[node name="ScalesCount" type="Label" parent="."]
+offset_left = 30.0
+offset_top = 66.0
+offset_right = 88.0
+offset_bottom = 90.0
+theme_override_font_sizes/font_size = 16
+text = "0"
+vertical_alignment = 1
 
 [node name="Message" type="Control" parent="."]
 visible = false

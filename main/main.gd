@@ -10,6 +10,7 @@ extends Node2D
 
 func _ready() -> void:
 	player.health.changed.connect(hud.show_health)
+	player.scales_changed.connect(hud.show_scales)
 	player.death_shown.connect(_on_death_shown)
 	player.spellbook.slots_changed.connect(hud.show_spells)
 	player.spellbook.thought_heard.connect(hud.show_message)
@@ -17,6 +18,7 @@ func _ready() -> void:
 	world.leaving_room.connect(player.let_go)
 	spell_menu.spell_chosen.connect(player.spellbook.equip)
 	hud.show_health(player.health.current, player.health.maximum)
+	hud.show_scales(player.scales)
 	hud.show_spells(player.spellbook.slots)
 	spell_menu.show_spells(player.spellbook.known)
 

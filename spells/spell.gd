@@ -76,18 +76,20 @@ func _cast_ahead(spell_cast: SpellCast):
 	var area := Rect2(middle, Vector2.ZERO).grow(AHEAD_WIDTH / 2)
 	area = area.expand(middle + spell_cast.direction * reach / 2).expand(middle - spell_cast.direction * reach / 2)
 	for body in spell_cast.space.bodies_in(area, caster.elevation - 1.0, caster.top(), caster):
-		if body.can_be_targeted: reach_body(spell_cast, body)
+		if body.can_be_targeted and not body.is_below(caster.elevation): reach_body(spell_cast, body)
 	for i in ceili(reach / Space.TILE): reach_cell(spell_cast, spell_cast.cell_ahead(i + 1))
 
 
 func _cast_around(spell_cast: SpellCast):
-	var center := spell_cast.caster.global_position
+	var caster := spell_cast.caster
+	var center := caster.global_position
 	var area := Rect2(center, Vector2.ZERO).grow(reach)
 	if center_effect: Effect.play(spell_cast.space, center_effect, center, spell_cast.caster.elevation + HIT_HEIGHT)
 	else: SpellRing.show_at(spell_cast.space, center, spell_cast.caster.elevation, tint, reach)
-	for body in spell_cast.space.bodies_in(area, -INF, INF, spell_cast.caster):
-		if body.can_be_targeted and body.global_position.distance_to(center) <= reach: reach_body(spell_cast, body)
+	for body in spell_cast.space.bodies_in(area, -INF, caster.top(), caster):
+		if body.can_be_targeted and not body.is_below(caster.elevation) and body.global_position.distance_to(center) <= reach: reach_body(spell_cast, body)
 	for cell in spell_cast.space.cells_in(area):
+		if absf(spell_cast.space.height_at(cell) - caster.elevation) > Body.LAYER_REACH: continue
 		if spell_cast.space.center_of(cell).distance_to(center) <= reach: reach_cell(spell_cast, cell)
 
 

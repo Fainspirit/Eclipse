@@ -344,7 +344,7 @@ func test_block():
 	await _open_space()
 	var slime := _add_calm_slime(112.0)
 	await _cast("block", 60)
-	_expect(slime.health.current, 1, "health after a block lands on it")
+	_expect(is_instance_valid(slime), false, "the slime survives a block")
 	_expect(_find("ConjuredBlock").elevation, 0.0, "height of the block")
 
 

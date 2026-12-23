@@ -79,7 +79,7 @@ func surface_under(body: Body, area: Rect2, from_height: float) -> Surface:
 		var bridge := bridge_height(cell)
 		if bridge <= from_height + STEP and bridge > best.height: best = Surface.new(bridge)
 	for other in bodies:
-		if other == body or not other.is_solid() or not other.bounds().intersects(area): continue
+		if other == body or not other.is_solid() or not other.can_hold(body) or not other.bounds().intersects(area): continue
 		if other.top() <= from_height + STEP and other.top() > best.height:
 			best = Surface.new(other.top(), other)
 	if best.height == -INF: best.height = from_height # Inside something: stay

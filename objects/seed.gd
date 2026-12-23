@@ -20,6 +20,10 @@ var _was_buried := false
 @abstract func _wither()
 
 
+func can_crush() -> bool:
+	return false
+
+
 func _decide(_delta: float):
 	if is_grown and not _is_growth_there(): _become_seed()
 

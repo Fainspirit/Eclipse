@@ -18,7 +18,7 @@ func find_target() -> Body:
 
 
 func _act(delta: float):
-	hitbox.elevation = elevation
+	hitbox.elevation = layer()
 	match _mood():
 		StatusData.Mood.NONE: super(delta)
 		StatusData.Mood.FRIENDLY: _follow(find_target())

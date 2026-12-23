@@ -14,8 +14,9 @@ const HOVER_SPEED = 120.0 # Pixels per second
 const FLIGHT_SPEED = 520.0 # Pixels per second, when pulled somewhere
 const CLIMB_SPEED = 120.0 # Pixels per second
 const HISTORY_TICKS = 300 # How far back rewinding goes
-const CRUSHING_DROP = 16.0 # Heavy things hurt when falling further than this many pixels
-const CRUSH_DAMAGE = 2 # Placeholder
+const CRUSHING_DROP = 16.0 # Things hurt who they fall on from more than this many pixels
+const CRUSH_DAMAGE = 3 # Placeholder
+const LAYER_REACH = 16.0 # Pixels up or down that count as the same height for attacks
 const LIGHT_PUSH_FACTOR = 1.5 # Placeholder
 const AIR_FRICTION_FACTOR = 0.25 # Placeholder
 const NUDGE_SPEED = 80.0 # Pixels per second, placeholder
@@ -63,6 +64,8 @@ var _is_blown := false # The push goes on until something is in the way
 var _nudge := Vector2.ZERO # Pixels it still has to be moved
 var _carrier: Body
 var _support: Body
+var _thrower: Body # Is not crushed by it
+var _has_dropped := false # And still has to snap to its tile
 var _surface_height := 0.0
 var _peak := 0.0 # Highest point since leaving the ground
 var _home := Vector3.INF # Where it returns to after falling into a hole
@@ -94,6 +97,7 @@ func _physics_process(delta: float) -> void:
 			else:
 				_move(delta)
 				_rise_and_fall(delta)
+			_snap()
 			if is_grounded and not _is_held_up(): _check_ground()
 	last_motion = global_position - before
 	if visual: visual.show_body(self, _surface_height)
@@ -112,6 +116,25 @@ func bounds() -> Rect2:
 
 func top() -> float:
 	return elevation + tallness
+
+
+# The height it belongs to for attacks. What flies belongs to the ground below it
+func layer() -> float:
+	return maxf(elevation - flight_height, minf(elevation, _surface_height))
+
+
+# Whether it is too low to be reached from a height
+func is_below(height: float) -> bool:
+	return layer() < height - LAYER_REACH and layer() + tallness <= height + Space.STEP
+
+
+# Whether it hurts who it falls on. Such things fall past actors instead of landing on them
+func can_crush() -> bool:
+	return true
+
+
+func can_hold(_other: Body) -> bool:
+	return true
 
 
 func weight() -> Weight:
@@ -324,6 +347,7 @@ func throw(throw_velocity: Vector2, rise: float):
 	carrying = null
 	if not is_instance_valid(body): return
 	body._carrier = null
+	body._thrower = self
 	body.teleport(global_position, top() + carry_gap)
 	body.push(throw_velocity, Weight.HEAVY)
 	body.rise_speed = rise
@@ -500,8 +524,19 @@ func _land():
 	var drop := _peak - elevation
 	rise_speed = 0.0
 	is_grounded = true
-	if weight() == Weight.HEAVY and drop > CRUSHING_DROP:
-		for body in space.bodies_in(bounds(), elevation - 1.0, top(), self): body.hurt(CRUSH_DAMAGE)
+	if can_crush() and drop > CRUSHING_DROP:
+		_has_dropped = true
+		for body in space.bodies_in(bounds(), elevation - 1.0, top(), self):
+			if body != _thrower: body.hurt(CRUSH_DAMAGE)
+	_thrower = null
+
+
+# To the middle of the tile it was dropped on, once it lies still
+func _snap():
+	if not _has_dropped or not is_grounded or is_pushed(): return
+	_has_dropped = false
+	if is_fixed or not can_crush(): return
+	_nudge = space.center_of(space.cell_at(global_position)) - global_position
 
 
 func _fly(delta: float):

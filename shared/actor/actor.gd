@@ -27,6 +27,14 @@ func hurt(amount: int):
 	health.damage(amount)
 
 
+func can_crush() -> bool:
+	return weight() == Weight.HEAVY
+
+
+func can_hold(other: Body) -> bool:
+	return not other.can_crush()
+
+
 # Hook: called once, when health runs out
 func _on_died():
 	pass
@@ -39,7 +47,7 @@ func _on_statuses_changed():
 func _decide(delta: float):
 	if can_act(): _act(delta)
 	else: direction = Vector2.ZERO
-	hurtbox.elevation = elevation
+	hurtbox.elevation = layer()
 	visual.show_facing(facing)
 	visual.blink(hurtbox.is_invulnerable())
 

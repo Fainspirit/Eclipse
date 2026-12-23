@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" path="res://objects/placeholder_gate.tscn" id="16_hrcyu"]
 [ext_resource type="PackedScene" path="res://objects/placeholder_vine_seed.tscn" id="17_vine"]
 [ext_resource type="PackedScene" path="res://objects/placeholder_bridge_seed.tscn" id="18_bridge"]
+[ext_resource type="PackedScene" path="res://objects/placeholder_golden_scale.tscn" id="placeholder_golden_scale"]
 
 [node name="SpellLab" type="Node2D" unique_id=1379128219 node_paths=PackedStringArray("ground_layer", "height_layer", "bridge_layer")]
 y_sort_enabled = true
@@ -102,3 +103,10 @@ position = Vector2(912, 176)
 
 [node name="BridgeSeed" parent="." instance=ExtResource("18_bridge")]
 position = Vector2(208, 304)
+
+[node name="GoldenScale1" parent="." instance=ExtResource("placeholder_golden_scale")]
+position = Vector2(272, 272)
+
+[node name="GoldenScale2" parent="." instance=ExtResource("placeholder_golden_scale")]
+position = Vector2(336, 272)
+is_buried = true

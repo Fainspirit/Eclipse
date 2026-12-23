@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://objects/placeholder_iron_crate.tscn" id="placeholder_iron_crate"]
 [ext_resource type="PackedScene" path="res://objects/placeholder_hook_post.tscn" id="placeholder_hook_post"]
 [ext_resource type="PackedScene" path="res://objects/placeholder_block.tscn" id="placeholder_block"]
+[ext_resource type="PackedScene" path="res://objects/placeholder_golden_scale.tscn" id="placeholder_golden_scale"]
 
 [node name="Cave" type="Node2D" node_paths=PackedStringArray("ground_layer", "height_layer", "bridge_layer")]
 y_sort_enabled = true
@@ -107,3 +108,16 @@ position = Vector2(848, 304)
 
 [node name="Block" parent="." instance=ExtResource("placeholder_block")]
 position = Vector2(1456, 496)
+
+[node name="GoldenScale1" parent="." instance=ExtResource("placeholder_golden_scale")]
+position = Vector2(1264, 1168)
+
+[node name="GoldenScale2" parent="." instance=ExtResource("placeholder_golden_scale")]
+position = Vector2(976, 464)
+
+[node name="GoldenScale3" parent="." instance=ExtResource("placeholder_golden_scale")]
+position = Vector2(592, 368)
+
+[node name="GoldenScale4" parent="." instance=ExtResource("placeholder_golden_scale")]
+position = Vector2(400, 720)
+is_buried = true

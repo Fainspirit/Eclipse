@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://enemies/placeholder_slime.tscn" id="placeholder_slime"]
 [ext_resource type="PackedScene" path="res://enemies/placeholder_bat.tscn" id="placeholder_bat"]
 [ext_resource type="PackedScene" path="res://objects/placeholder_hidden_block.tscn" id="placeholder_hidden_block"]
+[ext_resource type="PackedScene" path="res://objects/placeholder_golden_scale.tscn" id="placeholder_golden_scale"]
 
 [node name="DeepCave" type="Node2D" node_paths=PackedStringArray("ground_layer", "height_layer", "bridge_layer")]
 y_sort_enabled = true
@@ -62,3 +63,13 @@ position = Vector2(976, 240)
 
 [node name="HiddenBlock" parent="." instance=ExtResource("placeholder_hidden_block")]
 position = Vector2(368, 304)
+
+[node name="GoldenScale1" parent="." instance=ExtResource("placeholder_golden_scale")]
+position = Vector2(336, 400)
+
+[node name="GoldenScale2" parent="." instance=ExtResource("placeholder_golden_scale")]
+position = Vector2(976, 464)
+
+[node name="GoldenScale3" parent="." instance=ExtResource("placeholder_golden_scale")]
+position = Vector2(272, 784)
+is_buried = true

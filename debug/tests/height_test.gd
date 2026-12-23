@@ -210,12 +210,85 @@ func test_light_things_can_be_carried():
 	_expect(player.weapon.is_swinging(), false, "swings while carrying")
 	await _hold([&"grab"], 5)
 	_expect(crate.is_carried(), false, "the crate is still carried")
-	_expect_near(crate.global_position.x, 108.0, "x position of the crate put down")
+	_expect_near(crate.global_position.x, 112.0, "x position of the crate put down, in the middle of its tile")
 	await _hold([&"grab"], 3)
 	Input.action_press(&"move_right")
 	await _hold([&"grab"], 60)
 	Input.action_release(&"move_right")
 	_expect(crate.global_position.x > 200.0 and crate.elevation == 0.0, true, "it was thrown")
+
+
+func test_dropped_things_crush_and_snap():
+	for thing: String in ["crate", "block", "boulder"]:
+		await _open_space()
+		var slime := _add_calm_slime(208.0)
+		var body := _add(_object(thing), 212.0, 180.0, 40.0)
+		await _wait(60)
+		_expect(is_instance_valid(slime), false, "the slime survives a falling " + thing)
+		_expect(body.global_position.distance_to(Vector2(208, 176)) < 0.5, true, "the %s snaps to its tile" % thing)
+		_expect(body.elevation, 0.0, "height of the " + thing)
+
+
+func test_putting_down_off_a_ledge_crushes():
+	await _open_space()
+	_raise(1, 0, 0, 3, 10)
+	player.teleport(Vector2(82, 176), 32.0)
+	var slime := _add_calm_slime(112.0)
+	var crate := _add(_object("crate"), 60.0)
+	player.pick_up(crate)
+	player.facing = Vector2.RIGHT
+	await _hold([&"grab"], 40)
+	_expect(is_instance_valid(slime), false, "the slime below survives")
+	_expect(crate.global_position, Vector2(112, 176), "place of the crate")
+
+
+func test_a_dropped_crate_spares_who_carried_it():
+	await _open_space()
+	var crate := _add(_object("crate"), 106.0)
+	player.pick_up(crate)
+	player.throw(Vector2.ZERO, 0.0)
+	await _wait(60)
+	_expect(player.health.current, 5, "health after dropping it on herself")
+
+
+func test_attacks_do_not_reach_the_ground_below():
+	await _open_space()
+	_raise(1, 0, 0, 3, 10)
+	player.teleport(Vector2(80, 176), 32.0)
+	player.facing = Vector2.RIGHT
+	var slime := _add_calm_slime(110.0)
+	var bat: Enemy = _add(preload("res://enemies/placeholder_bat.tscn"), 110.0, 190.0)
+	bat.speed = 0.0
+	await _wait(30)
+	await _hold([&"attack"], 30)
+	_expect(slime.health.current == slime.health.maximum and bat.health.current == bat.health.maximum, true, "the sword misses both")
+	for spell: String in ["blast", "strike", "flame"]:
+		player.spellbook.cast(load("res://spells/data/%s.tres" % spell), player)
+		await _wait(40)
+		_expect(slime.health.current == slime.health.maximum and bat.health.current == bat.health.maximum, true, spell + " misses both")
+	_expect(player.health.current, 5, "health next to a bat below")
+	player.teleport(Vector2(84, 240), 32.0)
+	slime.teleport(Vector2(50, 240), 32.0)
+	await _wait(2)
+	player.spellbook.cast(load("res://spells/data/blast.tres"), player)
+	await _wait(5)
+	_expect(slime.health.current < slime.health.maximum, true, "a blast hits at the same height")
+
+
+func test_golden_scales():
+	await _open_space()
+	var lying := _add(_object("golden_scale"), 120.0)
+	var buried := _add(_object("golden_scale"), 208.0)
+	buried.is_buried = true
+	await _hold([&"move_right"], 30)
+	_expect(is_instance_valid(lying), false, "the scale is left lying")
+	_expect(player.scales, 1, "scales")
+	player.teleport(Vector2(208, 176), 0.0)
+	await _wait(3)
+	_expect(player.scales, 1, "scales while standing on a buried one")
+	buried.unearth()
+	await _wait(60)
+	_expect(player.scales, 2, "scales after it came out")
 
 
 func test_only_light_things_can_be_carried():

@@ -56,7 +56,7 @@ Agents may make decisions here when they are logical and make sense. The owner c
 3. Walking off an edge means falling, and so does a roll that ends past one. Falling to lower ground doesn't hurt.
 4. Whoever falls into water or a pit sinks for a moment, seen going under or down. It costs the player one health and puts them back on the last safe ground they stood on, unless they can swim, where they stand still for a moment. Weak floors, grown bridges and ground that only a spell made aren't safe.
 5. Bridges can be walked over and, from one level up, under. Whatever is at most one level tall fits below, such as boxes.
-6. Attacks only hit at similar heights. The player can attack while falling.
+6. Attacks and spells only reach similar heights, never enemies on the ground below. What flies belongs to the ground it flies over. The player can attack while falling.
 7. Enemies stay away from edges, water and pits, but can be pushed in.
 
 ### 5. Weight and objects
@@ -64,7 +64,7 @@ Agents may make decisions here when they are logical and make sense. The owner c
 1. Light things float on water, are pushed further, and don't press pressure plates.
 2. Heavy things can't be pushed or carried. They fill water and pits, break weak floors, and hurt what they fall on.
 3. Other objects that sink return to where they started. Enemies that sink die.
-4. Light things can be picked up. With something in her hands the player can only walk; the same button throws it when walking and puts it down when standing. A hit drops it. Left behind in another room, it returns to where it started.
+4. Light things can be picked up. With something in her hands the player can only walk; the same button throws it when walking and puts it down on the tile ahead when standing. A hit drops it. What falls from more than half a level hurts who is below it, badly, and snaps to its tile. Left behind in another room, it returns to where it started.
 5. Walking against something solid for a moment pushes it one tile, unless it is heavy. Things on ice, and frozen enemies, slide until something stops them.
 6. Gates open while all their triggers are on: pressure plates need weight, torches fire, machines a spark.
 
@@ -154,6 +154,7 @@ Nothing here has been started. Items marked with a question need an answer from 
 - Ladders as part of rooms; only stairs and vines lead up now.
 - More plants for Grow. So far there is a seed that grows a vine up what is north of it, and one that grows a bridge over the narrowest gap beside it. Both only lie in the spell lab.
 - Swimming. (How is it gained?)
+- What golden scales buy, and where more come from. For now some lie in the rooms, or under loose earth for Erupt, and are only counted. (What are they for?)
 - Health pickups; nothing restores health yet.
 - A title screen, a pause menu with settings, and what happens after dying. For now she falls down and the game starts over. (What should happen?)
 - Sounds and music; there are none.

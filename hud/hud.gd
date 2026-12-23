@@ -1,6 +1,7 @@
 class_name Hud extends Control
 
-# On both sides of the world: one heart per health point on the left and the ready spells
+# On both sides of the world: one heart per health point and
+# the golden scales on the left, the ready spells
 # with their buttons on the right. Messages appear at the bottom of the world
 
 const SIDE = preload("res://assets/art/ui/side.png") # The left one. Repeats downwards
@@ -15,6 +16,7 @@ const MESSAGE_SECONDS = 4.0 # Placeholder
 @export var health := 2
 @export var maximum_health := 3
 @export var spell_icons: Array[SpellIcon] = []
+@export var scales_label: Label
 @export var message_box: Control
 @export var message_label: Label
 
@@ -44,6 +46,10 @@ func show_health(current: int, maximum: int):
 	health = current
 	maximum_health = maximum
 	queue_redraw()
+
+
+func show_scales(count: int):
+	scales_label.text = str(count)
 
 
 func show_spells(spells: Array[Spell]):

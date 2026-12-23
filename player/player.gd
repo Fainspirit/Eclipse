@@ -2,6 +2,7 @@ class_name Player extends Actor
 
 # The player: an actor with a sword, a roll, two hands and spells
 
+signal scales_changed(count: int)
 signal death_shown # Some time after she died
 const FALL_DAMAGE = 1 # From sinking in water or a pit
 const RECOVERY_SECONDS = 0.5 # Standing still after sinking. Placeholder
@@ -10,7 +11,7 @@ const ROLL_SECONDS = 0.245 # 15 ticks
 const ROLL_GRACE = 10.0 # Pixels a roll goes on for when it would just miss the ground
 const DEATH_SECONDS = 2.2 # The animation and a moment on the ground. Placeholder
 const GRAB_REACH = 16.0 # Pixels
-const PUT_DOWN_DISTANCE = 28.0 # Pixels
+const PUT_DOWN_DISTANCE = 28.0 # Pixels. It then snaps to that tile, or else to the next
 const THROW_SPEED = 480.0 # Pixels per second, placeholder
 const THROW_RISE = 120.0 # Pixels per second, placeholder
 const LEAN_SECONDS = 0.3 # Walking against something before it moves. Placeholder
@@ -21,6 +22,7 @@ const SLIDE_PUSH_SPEED = 240.0 # Pixels per second, for things that slide. Place
 @export var spellbook: Spellbook
 
 var is_casting := false
+var scales := 0 # Golden ones she has collected
 
 var _safe_place := Vector3.INF # Where it returns to after sinking
 var _recovery_left := 0.0
@@ -118,6 +120,7 @@ func _decide(delta: float):
 	if is_hurt() and is_instance_valid(carrying): throw(Vector2.ZERO, 0.0)
 	weapon.hitbox.elevation = elevation
 	if is_grounded: _remember_safe_place()
+	if not is_dead(): _collect_scales()
 
 
 func _walk_velocity(delta: float) -> Vector2:
@@ -149,6 +152,14 @@ func _on_sank(_cell: Vector2i):
 	if _safe_place != Vector3.INF: teleport(Vector2(_safe_place.x, _safe_place.y), _safe_place.z)
 
 
+func _collect_scales():
+	for body in space.bodies_in(bounds(), elevation - Space.STEP, top(), self):
+		if body is not GoldenScale: continue
+		body.queue_free()
+		scales += 1
+		scales_changed.emit(scales)
+
+
 func _remember_safe_place():
 	for cell in space.cells_in(bounds()):
 		if not space.is_safe(cell, elevation): return
@@ -175,18 +186,19 @@ func _find_carriable() -> Body:
 	var area := bounds()
 	area.position += facing * GRAB_REACH
 	for body in space.bodies_in(area.merge(bounds()), elevation, top(), self):
-		if body is not Actor and not body.is_fixed and body.weight() == Weight.LIGHT: return body
+		if body is not Actor and body is not GoldenScale and not body.is_fixed and body.weight() == Weight.LIGHT: return body
 	return null
 
 
 # Keeps it when there is no place
 func _put_down():
 	var body := carrying
-	var area := body.bounds()
-	area.position = global_position + facing * PUT_DOWN_DISTANCE - area.size / 2
-	if space.is_blocked(body, area, elevation): return
-	throw(Vector2.ZERO, 0.0)
-	body.teleport(area.get_center(), elevation)
+	for distance: float in [PUT_DOWN_DISTANCE, PUT_DOWN_DISTANCE + Space.TILE]:
+		var place := space.center_of(space.cell_at(global_position + facing * distance))
+		if space.is_blocked(body, Rect2(place - body.footprint / 2, body.footprint), elevation): continue
+		throw(Vector2.ZERO, 0.0)
+		body.teleport(place, elevation)
+		return
 
 
 # Pushes what is in the way one tile further, after a moment
