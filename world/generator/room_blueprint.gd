@@ -1,0 +1,112 @@
+class_name RoomBlueprint extends RefCounted
+
+# What a room consists of, as plain grids and a list of bodies. Can be filled by drawings: rows
+# of text with a symbol per cell, which data/symbols.json explains. Makes as many equal rooms as
+# needed
+
+const SYMBOLS = "res://world/generator/data/symbols.json"
+const SCENE_FOLDERS = ["res://objects", "res://enemies"]
+const NOTHING = " " # Leaves the cell as it is
+
+static var _symbols: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SYMBOLS))
+
+var name := ""
+var position := Vector2.ZERO # Pixels, in the world
+var size: Vector2i # Cells
+var art: Texture2D
+var trees: Texture2D # Null for walls of rock
+var is_dark := false
+var ground: Dictionary[Vector2i, Space.Ground] = {}
+var levels: Dictionary[Vector2i, int] = {}
+var bodies: Array[BodyPlan] = []
+var lock_at: Dictionary[Vector2i, String] = {} # Which obstacle a cell is part of. For checks
+var taken: Dictionary[Vector2i, bool] = {} # Cells with a body
+
+var _counts: Dictionary[String, int] = {} # Bodies of each scene, for their names
+
+
+func _init(room_size: Vector2i) -> void:
+	size = room_size
+
+
+func fill(area: Rect2i, kind: Space.Ground):
+	for y in range(area.position.y, area.end.y):
+		for x in range(area.position.x, area.end.x): ground[Vector2i(x, y)] = kind
+
+
+# Draws rows of symbols. Triggers in a drawing open its gates
+func draw(rows: Array, corner: Vector2i, obstacle := ""):
+	var first := bodies.size()
+	for y in rows.size():
+		for x in rows[y].length():
+			if rows[y][x] == NOTHING: continue
+			var cell := corner + Vector2i(x, y)
+			var symbol: Dictionary = _symbols[rows[y][x]]
+			ground[cell] = Space.Ground[symbol.get("ground", "FLOOR")]
+			if symbol.has("level"): levels[cell] = int(symbol.level)
+			else: levels.erase(cell)
+			if obstacle: lock_at[cell] = obstacle
+			for body in symbol.get("bodies", []): add_body(body.scene, cell, body.get("with", {}))
+	var drawn := bodies.slice(first)
+	for body in drawn: if body.properties.has("stays_open"): body.opened_by.assign(drawn.filter(func(other: BodyPlan) -> bool: return other.scene in ["placeholder_torch", "placeholder_machine", "placeholder_pressure_plate"]))
+
+
+# Gives it a name of its own unless it has one
+func add_body(scene: String, cell: Vector2i, properties := {}, body_name := ""):
+	_counts[scene] = _counts.get(scene, 0) + 1
+	var body := BodyPlan.new()
+	body.scene = scene
+	body.cell = cell
+	body.properties = properties
+	body.name = body_name if body_name else "%s%d" % [scene.trim_prefix("placeholder_").to_pascal_case(), _counts[scene]]
+	bodies.append(body)
+	taken[cell] = true
+
+
+# Whether nothing but flat floor is there
+func is_plain(area: Rect2i) -> bool:
+	for y in range(area.position.y, area.end.y):
+		for x in range(area.position.x, area.end.x):
+			var cell := Vector2i(x, y)
+			if ground.get(cell, Space.Ground.WALL) != Space.Ground.FLOOR or levels.has(cell) or taken.has(cell): return false
+	return true
+
+
+# Not in the tree yet
+func to_room() -> BuiltRoom:
+	var room := BuiltRoom.new()
+	room.blueprint = self
+	room.name = name
+	room.position = position
+	room.size = Vector2(size * Space.TILE)
+	room.art = art
+	room.trees = trees
+	room.is_dark = is_dark
+	for plan in bodies:
+		var body: Body = _scene_of(plan.scene).instantiate()
+		body.name = plan.name
+		body.position = (Vector2(plan.cell) + Vector2(0.5, 0.5)) * Space.TILE
+		for property: String in plan.properties: body.set(property, plan.properties[property])
+		room.add_child(body)
+	for plan in bodies:
+		if not plan.opened_by: continue
+		var triggers: Array[Trigger] = []
+		for trigger in plan.opened_by: triggers.append(room.get_node(NodePath(trigger.name)))
+		(room.get_node(NodePath(plan.name)) as Gate).triggers = triggers
+	return room
+
+
+func _scene_of(scene: String) -> PackedScene:
+	for folder: String in SCENE_FOLDERS:
+		var path := folder.path_join(scene + ".tscn")
+		if ResourceLoader.exists(path): return load(path)
+	assert(false, "there is no scene " + scene)
+	return null
+
+
+class BodyPlan:
+	var name: String
+	var scene: String
+	var cell: Vector2i
+	var properties: Dictionary
+	var opened_by: Array[BodyPlan] = [] # Triggers, for a gate

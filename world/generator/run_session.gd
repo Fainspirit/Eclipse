@@ -21,6 +21,8 @@ var _player: Player
 var _world: World
 var _hud: Hud
 var _spell_menu: SpellMenu
+var _builder: WorldBuilder # Of the run's world. Null for one made by hand
+var _built_plan := {} # What it was made from
 var _was_paused := false # Before the console opened
 
 
@@ -37,6 +39,7 @@ static func attach(player: Player, world: World, hud: Hud, spell_menu: SpellMenu
 	session._world = world
 	session._hud = hud
 	session._spell_menu = spell_menu
+	session._build_world()
 	session._set_up_game.call_deferred()
 	if is_first: session._run_command_line.call_deferred()
 	return session
@@ -131,6 +134,25 @@ func save():
 	if not run.save(): console.write("Could not save the run to " + run.path())
 
 
+# Before the saved game is loaded. The rooms are the same after dying, so they are only planned once
+func _build_world():
+	if not run or not WorldBuilder.can_build(run.plan):
+		_builder = null
+		return
+	if not _builder or not is_same(_built_plan, run.plan):
+		_builder = WorldBuilder.new()
+		_built_plan = run.plan
+		if not _builder.build(run.plan): _builder = null
+	if not _builder:
+		console.write("Could not build the rooms of this world")
+		return
+	if run.game and run.layout != WorldBuilder.VERSION: run.game.erase("world")
+	run.layout = WorldBuilder.VERSION
+	var rooms: Array[Room] = []
+	for blueprint in _builder.rooms: rooms.append(blueprint.to_room())
+	_world.use_rooms(rooms, _builder.start)
+
+
 # Makes a fresh game match the run
 func _set_up_game():
 	if not run or not is_instance_valid(_player): return
@@ -158,7 +180,10 @@ func _give_missing():
 # Null when the game has nothing there. Anything can be a location that has the signal
 # `collected` and the functions `clear_reward` and `mark_collected`, as RewardHolder and Pickup do
 func _thing_at(location: Dictionary) -> Node:
-	return _world.get_node_or_null(NodePath(location.node)) if location.has("node") and is_instance_valid(_world) else null
+	if not is_instance_valid(_world): return null
+	var path := NodePath(location.get("node", ""))
+	if _builder: path = _builder.places.get(int(location.id), path)
+	return _world.get_node_or_null(path) if path else null
 
 
 func _show(text: String):

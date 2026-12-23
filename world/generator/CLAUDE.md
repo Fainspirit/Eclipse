@@ -9,7 +9,7 @@ Makes worlds from a seed and options, and plays them alone or in a multiworld. D
 
 ## Adding content: only edit `data/`
 Each entry shows up in the game's options, the yaml, the ids and the logic by itself.
-- `biomes.json`: which areas can look like it.
+- `biomes.json`: which areas can look like it, and what its rooms are made of.
 - `areas.json`: kinds of regions, such as dungeons. `from`: the kind it is entered from, listed before it. `obstacles`: how many block the entrance. Without an `option`, there is one for each biome.
 - `features.json`: what holds items, such as chests, quests or shops. `in_each`: in every region of its area, else spread over them. `free_percent` never have obstacles, `obstacle_percent` of the others do, up to `obstacles` at once.
 - `obstacles.json`: the spells that get past each: any one of the lists, all spells in it.
@@ -23,4 +23,10 @@ Each entry shows up in the game's options, the yaml, the ids and the logic by it
 - Any change to the data or the generator changes what a seed gives. Saved worlds and runs keep their plan.
 - Test: `debug/tests/generator_test.gd`. After changing data, also rebuild the apworld.
 
-Rooms are not built from generated plans yet. Until then, `check <location>` in the console stands in for going there.
+## Rooms of generated worlds
+- `world_builder.gd`: plan to rooms, always the same for a plan. `world_layout.gd` places the rooms in a grid; `room_blueprint.gd` holds one room as grids and bodies, and makes a `BuiltRoom` from it. `World.use_rooms` swaps them in before the save is loaded.
+- A room is 3 x 2 plots of 18 x 26 cells: an open area in the south, and north of it maybe a vault with a location behind one lock per obstacle. A region with obstacles is entered through a plot that only leads on north, through its lock.
+- `locks.json`: a drawing 10 cells wide for each obstacle, passed from south to north. It must be passable both ways with each of its spells, so nobody gets trapped. `terrain.json`: pieces scattered in open areas; a space leaves the ground alone. `symbols.json`: what each symbol in them means.
+- `biomes.json`: `tiles` and `trees` (sheets in `assets/art/`), `terrain`, `is_dark`, `enemies`. `scene` in `features.json`: what stands at a location. Quests and shops are pedestals until they exist.
+- Raise `WorldBuilder.VERSION` when plans give other rooms than before; saved runs then keep the player but start in the first room.
+- Test: `debug/tests/builder_test.gd` passes every lock with real spells, and walks through whole worlds. A new obstacle needs a way to pass it in its `_pass`.

@@ -58,7 +58,7 @@ func load_data(data: Dictionary):
 # such as a cracked wall, stays broken
 func bring_back_broken():
 	if not _broken: return
-	var fresh: Room = load(scene_file_path).instantiate()
+	var fresh := _fresh_copy()
 	for body_name in _broken:
 		var body: Body = fresh.get_node(NodePath(body_name))
 		fresh.remove_child(body)
@@ -66,6 +66,11 @@ func bring_back_broken():
 		_place(body)
 	_broken.clear()
 	fresh.free()
+
+
+# Hook: this room as it was at the start, outside the tree
+func _fresh_copy() -> Room:
+	return load(scene_file_path).instantiate()
 
 
 func _place(body: Body):
@@ -78,6 +83,7 @@ func _is_gone(body_name: StringName) -> bool:
 	return not has_node(NodePath(body_name)) or get_node(NodePath(body_name)).is_queued_for_deletion()
 
 
+# Hook
 func _read_layers():
 	for cell in ground_layer.get_used_cells():
 		_ground[cell] = ground_layer.get_cell_tile_data(cell).get_custom_data(GROUND_DATA)

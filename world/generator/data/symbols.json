@@ -1,0 +1,23 @@
+{
+	".": {},
+	"#": {"ground": "WALL"},
+	"~": {"ground": "WATER"},
+	"o": {"ground": "PIT"},
+	"i": {"ground": "ICE"},
+	"w": {"ground": "WEAK"},
+	"u": {"ground": "PUDDLE"},
+	"1": {"level": 1},
+	"2": {"level": 2},
+	"S": {"ground": "STAIRS"},
+	"s": {"ground": "STAIRS", "level": 1},
+	"P": {"bodies": [{"scene": "placeholder_hook_post"}]},
+	"b": {"bodies": [{"scene": "placeholder_bridge_seed"}]},
+	"v": {"bodies": [{"scene": "placeholder_vine_seed"}]},
+	"C": {"bodies": [{"scene": "placeholder_cracked_rock"}]},
+	"B": {"bodies": [{"scene": "placeholder_boulder"}]},
+	"T": {"bodies": [{"scene": "placeholder_torch"}]},
+	"M": {"bodies": [{"scene": "placeholder_machine"}]},
+	"G": {"bodies": [{"scene": "placeholder_gate", "with": {"stays_open": true}}]},
+	"h": {"ground": "PIT", "bodies": [{"scene": "placeholder_hidden_block"}]},
+	"p": {"level": 1, "bodies": [{"scene": "placeholder_pressure_plate"}, {"scene": "placeholder_block", "with": {"is_buried": true}}]}
+}

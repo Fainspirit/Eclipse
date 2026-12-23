@@ -133,9 +133,11 @@ To consider: Burden, which makes something heavy for a while.
 
 1. A run shuffles spells and other items in a world. It is played alone, or as part of an Archipelago multiworld, which shuffles them between games.
 2. The world is either pre-made or generated from a seed and options, such as biomes, spells and the number of dungeons. A generated world can be saved and used again.
-3. Spells come from chests in caves and dungeons, quests and shops. Until those exist, the placeholder world uses the golden scales and dragon hearts that lie around.
+3. Spells come from chests in caves and dungeons, quests and shops. Quests and shops don't exist yet: generated worlds have pedestals instead, and the placeholder world uses the golden scales and dragon hearts that lie around.
 4. The goal is either gemstones, one for clearing each dungeon, or enough trinkets hidden anywhere. Both names are placeholders.
 5. Spells that don't fit into a world's locations are known from the start.
+6. The rooms of a generated world are built from its plan, the same ones every time. What needs a spell lies behind a lock for it, such as a wide gap, a gate with an unlit torch or cracked rock. Every lock can be passed both ways with any of its spells, so nobody gets trapped. Other spells may get past some, such as Blink through thin walls.
+7. The gate of a lock stays open once it was opened. Dark rooms have lit torches.
 
 ## Style Guide
 
@@ -145,6 +147,9 @@ To consider: Burden, which makes something heavy for a while.
 - The player is a half-dragon girl: white hair, ivory horns, amber eyes, pointed ears, red wings and a red tail, in a teal tunic with a bell skirt, gold trim and a gold belt. She is small with a big head, never tall. Wings and tail reach past her body and are only looks. Spell icons that show a person show her.
 - Fields: soft green meadows, forests of round crowns over dark trunks, and brown cliffs with grass hanging over them.
 - Caves: gray-brown floors, warm rock, near-black wall tops, and small accents such as crystals and mushrooms.
+- Volcano: ash-brown floor, black basalt columns with glowing veins. Pits hold lava; water is a teal hot spring, never lava.
+- Winter: pale blue snow, frosted stone with icicles, dark water, blue crevasses.
+- Desert: pale sand, layered red rock, turquoise oases.
 - Spell icons are 32 x 32 pixels with a dark outline and show the effect, not a letter.
 
 ## Open Questions
@@ -173,7 +178,8 @@ Nothing here has been started. Items marked with a question need an answer from 
 - What golden scales buy, and where more come from. For now some lie in the rooms, or under loose earth for Erupt, enemies sometimes drop one, and they are only counted. (What are they for?)
 - Final odds of hearts and golden scales from enemies.
 - Quests, shops and dungeons, each usable as a location of a run.
-- Build the rooms of generated worlds from their plan. It can share the builder with the quests and dungeons made by a language model, below.
+- Trees in overlapping rows, as in A Link to the Past, for the field and the new lands. Waits for the owner to pick a mockup; until then only the field has trees.
+- Lava that moves, enemies of their own for each land.
 - A title screen, a pause menu with settings, and what happens after dying. For now she falls down and goes on from the entrance of the room. (What should happen?)
 - Sounds and music; there are none.
 - Talking to people; only Mind Read shows any text.
@@ -185,7 +191,7 @@ Nothing here has been started. Items marked with a question need an answer from 
 The player types a wish in the game, and Claude or a smaller self-hosted model (such as Qwen on Ollama) answers with a random quest or dungeon, including its items, chests, enemies and puzzles. Needed for it, in this order:
 
 - A data format for quests and dungeons that is short, easy for a small model to write correctly, and quick to generate. It should name things from fixed lists (rooms, enemies, objects, spells, triggers) instead of giving coordinates for everything.
-- A builder that turns such data into rooms, and works with hand-written data first. Rooms already come from plain grids of ground, levels and bridges, so it can fill those in.
+- A builder that turns such data into rooms. `RoomBlueprint` and the drawings in `world/generator/data/` can serve for it.
 - A checker that refuses or repairs bad data: unknown names, places nobody can reach, and puzzles that can't be solved with the spells the player knows.
 - Chests, items and quests themselves; none exist yet.
 - One way to ask any model, with Claude and Ollama behind it, a waiting screen, and a hand-made dungeon to fall back on when there is no answer. API keys belong in the player's settings, never in the project.

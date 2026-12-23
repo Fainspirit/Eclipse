@@ -1,0 +1,399 @@
+extends TestCase
+
+# Checks the rooms built from generated plans: that every lock can be passed both ways with each
+# of its spells, and that whole worlds can be finished
+
+const MAIN = "res://main/main.tscn"
+const SPELLS = "res://spells/data/%s.tres"
+const LOCK_COLUMN = 1 # Where drawings start in the test room
+const ROWS_AROUND = 4 # Of floor, north and south of a lock
+const PATIENCE = 420 # Ticks to walk somewhere
+const STEPS: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
+const NEVER = "never"
+
+var _generator := WorldGenerator.new()
+var _locks: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://world/generator/data/locks.json"))
+var _bottom := 0 # The row south of the lock
+var _is_back := false # Coming from the north
+
+
+func _run():
+	WorldRun.folder = "user://test_runs_%d" % OS.get_process_id()
+	await super()
+
+
+func _finalize() -> void:
+	if not DirAccess.dir_exists_absolute(WorldRun.folder): return
+	for file in _files_in(WorldRun.folder): DirAccess.remove_absolute(file)
+	for sub_folder in ["runs", ""]: DirAccess.remove_absolute(WorldRun.folder.path_join(sub_folder))
+
+
+# --- Data ---
+
+
+func test_every_obstacle_has_a_lock():
+	for obstacle in _generator.obstacles:
+		_expect(_locks.has(obstacle), true, "a lock for " + obstacle)
+		for row in _locks.get(obstacle, []): _expect(row.length(), WorldBuilder.BETWEEN.length(), "width of the lock " + obstacle)
+
+
+func test_biomes_are_complete():
+	var terrain: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://world/generator/data/terrain.json"))
+	for biome in _generator.biomes:
+		for key in ["tiles", "trees"]:
+			if not biome.has(key): continue
+			var texture: Texture2D = load("res://assets/art/%s.png" % biome[key])
+			_expect(texture.get_size(), Vector2(256, 928 if key == "tiles" else 96), "size of the %s of %s" % [key, biome.name])
+		for piece in biome.terrain: _expect(terrain.has(piece), true, "%s of %s" % [piece, biome.name])
+
+
+# --- Locks ---
+
+
+func test_every_lock_can_be_passed_both_ways():
+	for obstacle in _generator.obstacles:
+		for way in _generator.obstacles[obstacle]:
+			var what := "%s with %s" % [obstacle, way[0]]
+			await _open_lock(obstacle)
+			await _pass(obstacle, way[0])
+			_expect(_row() < ROWS_AROUND, true, what)
+			_expect(player.health.current, player.health.maximum, "health after " + what)
+			_is_back = true
+			await _wait(60)
+			await _pass(obstacle, way[0])
+			_expect(_row() >= _bottom, true, what + ", back")
+			_expect(player.health.current, player.health.maximum, "health after %s, back" % what)
+	space.free()
+
+
+func test_locks_stop_who_has_no_spell():
+	for obstacle in _generator.obstacles:
+		await _open_lock(obstacle)
+		var column: float = {"cliff_with_seed": 0.5, "hidden_block": 1.0}.get(obstacle, 5.0)
+		await _walk(column, _bottom)
+		if obstacle == "hidden_block":
+			await _walk(column, ROWS_AROUND + 2)
+			await _roll(Vector2.RIGHT)
+		else: for i in 3: await _roll(Vector2.UP)
+		await _wait(90)
+		_expect(_row() >= ROWS_AROUND, true, obstacle + " without a spell")
+	space.free()
+
+
+func test_opened_gates_stay_open():
+	await _open_lock("machine")
+	await _pass("machine", "bolt")
+	await _wait(400)
+	var gate := _find_gate()
+	_expect(gate.is_solid(), false, "closed after the power is gone")
+	var data := (space as Room).to_data()
+	await _open_lock("machine")
+	_expect(_find_gate().is_solid(), true, "closed at the start")
+	(space as Room).load_data(data)
+	_expect(_find_gate().is_solid(), false, "closed after loading")
+	space.free()
+
+
+# --- Worlds ---
+
+
+# Walks through whole worlds cell by cell, with some locks open. Without an obstacle's spells,
+# exactly what lies behind it is out of reach, and there is always a way back
+func test_built_worlds_can_be_finished():
+	for seed_number in 14:
+		var options := {"dungeon_count": 1 + seed_number % 8, "puzzle_spells": 1 + seed_number, "dungeon_chests": 1 + seed_number * 5 % 12, "overworld_chests": 10 + seed_number * 3}
+		if seed_number % 3 == 0: options.biomes = [["cave"], ["field"], ["dark_cave", "field"]][seed_number / 3 % 3]
+		var plan := _generator.generate(seed_number, options)
+		var builder := WorldBuilder.new()
+		if not builder.build(plan):
+			_expect(false, true, "rooms for seed %d" % seed_number)
+			continue
+		_expect(builder.places.size(), plan.locations.size(), "locations in the rooms of seed %d" % seed_number)
+		var map := WorldMap.new(builder)
+		var everywhere := map.reach([], false)
+		_expect(map.found_in(everywhere).size(), plan.locations.size(), "reachable locations, seed %d" % seed_number)
+		var ways_back := map.reach([], true)
+		_expect(everywhere.keys().filter(func(cell: Vector2i) -> bool: return not ways_back.has(cell)).size(), 0, "cells without a way back, seed %d" % seed_number)
+		for obstacle in plan.obstacles:
+			var expected: Array = plan.locations.filter(func(location: Dictionary) -> bool: return obstacle not in _obstacles_before(plan, location)).map(func(location: Dictionary) -> int: return location.id)
+			expected.sort()
+			_expect(map.found_in(map.reach([obstacle], false)), expected, "locations without %s, seed %d" % [obstacle, seed_number])
+
+
+func test_the_largest_worlds_can_be_built():
+	for biomes in [["cave"], ["cave", "field"]]:
+		for seed_number in 5:
+			var options := {"biomes": biomes}
+			for option in _generator.number_options(): options[option.name] = option.range[1]
+			var plan := _generator.generate(seed_number, options)
+			var builder := WorldBuilder.new()
+			_expect(builder.build(plan), true, "seed %d" % seed_number)
+			_expect(builder.places.size(), plan.locations.size(), "locations, seed %d" % seed_number)
+			var seen := {}
+			for room in builder.rooms: seen[room.position] = true
+			_expect(seen.size(), builder.rooms.size(), "different places of rooms")
+
+
+func test_the_same_plan_gives_the_same_rooms():
+	var plan := _generator.generate(5)
+	var one := WorldBuilder.new()
+	var other := WorldBuilder.new()
+	one.build(plan)
+	other.build(SaveFile.whole_numbers(JSON.parse_string(JSON.stringify(plan))))
+	_expect(other.start, one.start, "start")
+	for i in one.rooms.size():
+		_expect(other.rooms[i].ground, one.rooms[i].ground, "ground of room %d" % i)
+		_expect(other.rooms[i].bodies.map(func(body: RoomBlueprint.BodyPlan) -> String: return body.name + str(body.cell)), one.rooms[i].bodies.map(func(body: RoomBlueprint.BodyPlan) -> String: return body.name + str(body.cell)), "bodies of room %d" % i)
+
+
+func test_playing_in_built_rooms():
+	change_scene_to_file(MAIN)
+	await _settle()
+	var session: RunSession = root.get_node("RunSession")
+	session.console.execute("new_world 42")
+	await _settle()
+	var run := session.run
+	var world: World = current_scene.world
+	player = current_scene.player
+	_expect(world.get_node_or_null(^"Field"), null, "the hand-made field")
+	_expect(world.current_room.name, &"Room1", "first room")
+	for location in run.plan.locations:
+		var thing := session._thing_at(location)
+		_expect(thing != null and thing.has_signal("collected"), true, location.name + " can be collected")
+	var chest: Dictionary = run.plan.locations.filter(func(location: Dictionary) -> bool: return location.kind == "chest" and not location.obstacles)[0]
+	var holder: RewardHolder = session._thing_at(chest)
+	var before := holder.global_position + Vector2(0, 26)
+	world._put_player(Vector3(before.x, before.y, 0.0))
+	var chest_room := world.current_room.name
+	player.facing = Vector2.UP
+	await _wait(5)
+	await _hold([&"grab"], 2)
+	_expect(run.checked, [chest.id] as Array[int], "checked locations")
+	await _save_shots(session)
+	world._put_player(Vector3(before.x, before.y, 0.0))
+	await _wait(5)
+	current_scene.saver.save()
+	session.restart() # As after dying
+	await _settle()
+	_expect(session._thing_at(chest).is_taken, true, "the chest is still open")
+	_expect(current_scene.world.current_room.name, chest_room, "room after dying")
+	session.run = null
+	session.restart()
+	await _settle()
+	_expect(current_scene.world.get_node_or_null(^"Field") != null, true, "the field is back in a normal game")
+
+
+# --- Helpers ---
+
+
+func _save_shots(session: RunSession):
+	if not _shots_folder: return
+	var world: World = current_scene.world
+	player.health.raise_maximum(5)
+	for room in world.get_children():
+		if room is not BuiltRoom: continue
+		for plot in 6:
+			var middle: Vector2 = room.position + Vector2((plot % 3) * 18 + 9, (plot / 3) * 26 + [8, 20][plot % 2]) * Space.TILE
+			world._put_player(Vector3(middle.x, middle.y, 0.0))
+			await _wait(2)
+			await _save_shot("%s_%d" % [room.name, plot])
+	var place := session._builder.start
+	world._put_player(Vector3(place.x, place.y, 0.0))
+
+
+func _settle():
+	await process_frame
+	await process_frame
+	await _wait(5)
+
+
+# What stands before a location: its own obstacles, and those of its region and the ones before
+func _obstacles_before(plan: Dictionary, location: Dictionary) -> Array:
+	var found: Array = location.obstacles.duplicate()
+	var region_name: String = location.region
+	while region_name:
+		for region in plan.regions:
+			if region.name != region_name: continue
+			found.append_array(region.obstacles)
+			region_name = region.from
+			break
+	return found
+
+
+# A room with only this lock, and the player south of it
+func _open_lock(obstacle: String):
+	if is_instance_valid(space): space.free()
+	var rows: Array = _locks[obstacle]
+	_bottom = ROWS_AROUND + rows.size()
+	var blueprint := RoomBlueprint.new(Vector2i(12, _bottom + ROWS_AROUND))
+	blueprint.fill(Rect2i(Vector2i.ZERO, blueprint.size), Space.Ground.WALL)
+	blueprint.fill(Rect2i(LOCK_COLUMN, 1, 10, blueprint.size.y - 2), Space.Ground.FLOOR)
+	blueprint.draw(rows, Vector2i(LOCK_COLUMN, ROWS_AROUND), obstacle)
+	blueprint.name = "Room"
+	blueprint.art = load("res://assets/art/cave_tiles.png")
+	space = blueprint.to_room()
+	root.add_child(space)
+	player = PLAYER.instantiate()
+	player.position = _point(5.0, _bottom + 1)
+	space.admit(player)
+	_is_back = false
+	await _wait(3)
+
+
+# To the other side, as a player who knows how would do it
+func _pass(obstacle: String, spell: String):
+	var ahead := Vector2.DOWN if _is_back else Vector2.UP
+	var near := ROWS_AROUND - 1 if _is_back else _bottom
+	var far := _bottom if _is_back else ROWS_AROUND - 1
+	match obstacle:
+		"cliff_with_seed":
+			if _is_back: for place in [[8.5, near], [8.5, near + 5], [5.5, near + 5], [5.5, near + 3], [0.5, near + 3]]: await _walk(place[0], place[1])
+			else:
+				await _walk(0.0, near - 2)
+				await _cast(spell, ahead)
+				for place in [[0.0, near - 4], [5.5, near - 4], [5.5, near - 2], [8.5, near - 2]]: await _walk(place[0], place[1])
+			await _walk(0.5 if _is_back else 8.5, far)
+		"hidden_block":
+			await _cast(spell, ahead)
+			var path := [[0.5, near], [0.5, near - 3], [0.5, near - 4], [6.5, near - 4], [6.5, near - 2], [8.5, near - 2], [8.5, far]]
+			if _is_back: path = [[8.5, near], [8.5, near + 5], [6.5, near + 5], [6.5, near + 3], [0.5, near + 3], [0.5, far]]
+			for place in path: await _walk(place[0], place[1])
+		"unlit_torch", "machine", "buried_treasure":
+			if not _is_back:
+				for column: float in {"unlit_torch": [2.0, 7.0], "machine": [2.0], "buried_treasure": [2.0]}[obstacle]:
+					await _walk(column, near)
+					await _cast(spell, ahead)
+				await _wait(60)
+				await _walk(4.5, near)
+			await _walk(4.5, near)
+			await _walk(4.5, far)
+		_:
+			var column := 4.0 if spell in ["hook", "grow"] else 4.5 if obstacle in ["cracked_wall", "boulder"] else 5.5
+			var edge: float = near
+			if obstacle == "wide_gap_with_post":
+				await _walk(6.0, near)
+				edge = near - ahead.y * 0.0 + ahead.y * 2.0
+				await _walk(6.0, edge)
+			if spell == "blink": edge += ahead.y * (0.15 if obstacle == "wide_gap_with_post" else 1.15)
+			await _walk(column, edge)
+			await _cast(spell, ahead)
+			if spell == "parch": for i in 3:
+				await _walk(column, near + ahead.y * (i + 1) * 1.5)
+				await _cast(spell, ahead)
+			if spell == "hook": await _walk(6.0, _row())
+			await _walk(player.global_position.x / Space.TILE - 0.5 - LOCK_COLUMN, far)
+
+
+func _cast(file: String, facing: Vector2):
+	if file == "sea_dragon" and player.is_sea_dragon(): return # Casting it again would end it
+	player.facing = facing
+	await _wait(1)
+	player.spellbook.cast(load(SPELLS % file), player)
+	await _wait(45)
+
+
+# First to the column, then to the row. Columns count from the west side of the lock
+func _walk(column: float, row: float):
+	var goal := _point(column, row)
+	for axis in 2:
+		var ways: Array = [[&"move_left", &"move_right"], [&"move_up", &"move_down"]][axis]
+		for i in PATIENCE:
+			var rest := goal[axis] - player.global_position[axis]
+			if absf(rest) < 3.0: break
+			var action: StringName = ways[1 if rest > 0.0 else 0]
+			Input.action_press(action)
+			await physics_frame
+			Input.action_release(action)
+	await _wait(2)
+
+
+func _roll(way: Vector2):
+	player.facing = way
+	player.roll()
+	await _wait(60)
+
+
+func _point(column: float, row: float) -> Vector2:
+	return Vector2(LOCK_COLUMN + column + 0.5, row + 0.5) * Space.TILE
+
+
+func _row() -> int:
+	return space.cell_at(player.global_position).y
+
+
+func _find_gate() -> Gate:
+	return space.bodies.filter(func(body: Body) -> bool: return body is Gate)[0]
+
+
+# Which cells of a whole world lead to which, and through what
+class WorldMap:
+	const CLOSED = ["placeholder_cracked_rock", "placeholder_boulder", "placeholder_gate"]
+	const OPEN = ["placeholder_vine_seed", "placeholder_bridge_seed", "placeholder_golden_scale", "placeholder_slime", "placeholder_bat"]
+
+	var _start: Vector2i
+	var _places: Dictionary[Vector2i, int] = {} # Locations
+	var _buried: Dictionary[Vector2i, bool] = {}
+	var _next: Array[Dictionary] = [{}, {}] # Forward and back: cell to [cell, obstacle or nothing] pairs
+	var _ground: Dictionary[Vector2i, Space.Ground] = {}
+	var _level: Dictionary[Vector2i, int] = {}
+	var _needs: Dictionary[Vector2i, String] = {}
+	var _seeds: Dictionary[Vector2i, bool] = {}
+
+
+	func _init(builder: WorldBuilder) -> void:
+		_start = Vector2i((builder.start / Space.TILE).floor())
+		for room in builder.rooms:
+			var corner := Vector2i(room.position / Space.TILE)
+			for cell in room.ground:
+				var here := corner + cell
+				_ground[here] = room.ground[cell]
+				_level[here] = room.levels.get(cell, 0)
+				if room.ground[cell] in [Space.Ground.WATER, Space.Ground.PIT]: _needs[here] = room.lock_at.get(cell, NEVER) if room.lock_at.get(cell, "") != "hidden_block" else NEVER # Besides the blocks
+			for body in room.bodies:
+				var here := corner + body.cell
+				if body.name.begins_with("Location"):
+					_places[here] = body.name.to_int()
+					if body.properties.get("is_buried", false): _buried[here] = true
+				if body.scene == "placeholder_vine_seed": _seeds[here] = true
+				if body.scene == "placeholder_hidden_block": _level[here] = 1
+				if body.scene == "placeholder_hidden_block": _needs[here] = "hidden_block"
+				elif body.scene in CLOSED: _needs[here] = room.lock_at.get(body.cell, NEVER)
+				elif body.scene not in OPEN: _needs[here] = NEVER
+		for cell in _ground:
+			for step in STEPS: _connect(cell, cell + step, step)
+
+
+	# The cells she can get to when these obstacles stop her. Back: the cells she can come from
+	func reach(obstacles: Array, is_back: bool) -> Dictionary:
+		var next := _next[1 if is_back else 0]
+		var found := {_start: true}
+		var queue: Array[Vector2i] = [_start]
+		while queue:
+			for way in next.get(queue.pop_back(), []):
+				if found.has(way[0]) or way[1] in obstacles or way[2] in obstacles: continue
+				found[way[0]] = true
+				queue.append(way[0])
+		return found if "buried_treasure" not in obstacles else found.merged({NEVER: true})
+
+
+	func found_in(cells: Dictionary) -> Array:
+		var found := []
+		for place in _places:
+			var is_found := cells.has(place) and not cells.has(NEVER) if _buried.has(place) else STEPS.any(func(step: Vector2i) -> bool: return cells.has(place + step))
+			if is_found: found.append(_places[place])
+		found.sort()
+		return found
+
+
+	func _connect(from: Vector2i, to: Vector2i, step: Vector2i):
+		if not _ground.has(to) or _ground[to] == Space.Ground.WALL or _ground[from] == Space.Ground.WALL: return
+		var needs: String = _needs.get(to, "")
+		var climbing := ""
+		if NEVER in [needs, _needs.get(from, "")]: return
+		var rise := _level[to] - _level[from]
+		if rise > 0:
+			if step != Vector2i.UP or rise > 1: return
+			if _seeds.has(from): climbing = "cliff_with_seed"
+			elif _ground[from] != Space.Ground.STAIRS: return
+		_next[0].get_or_add(from, []).append([to, needs, climbing])
+		_next[1].get_or_add(to, []).append([from, _needs.get(from, ""), climbing])

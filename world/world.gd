@@ -52,6 +52,22 @@ func _physics_process(delta: float) -> void:
 	camera.global_position = _camera_position(current_room, player.global_position)
 
 
+# In place of the rooms it has. Their positions are set; the player starts at `start`
+func use_rooms(rooms: Array[Room], start: Vector2):
+	for child in get_children():
+		if child is not Room: continue
+		remove_child(child)
+		child.queue_free()
+	for room in rooms:
+		add_child(room)
+		room.set_running(false)
+		room.hide()
+	current_room = room_at(start)
+	assert(current_room != null, "the player starts outside every room")
+	_put_player(Vector3(start.x, start.y, 0.0))
+	_entry = _place_of_player()
+
+
 # Places are x, y and height
 func to_data() -> Dictionary:
 	var rooms := {}
