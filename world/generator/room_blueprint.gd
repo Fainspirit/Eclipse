@@ -62,6 +62,16 @@ func draw(rows: Array, corner: Vector2i, obstacle := "", wall_look := GroundVisu
 	for body in drawn: if body.properties.has("stays_open"): body.opened_by.assign(drawn.filter(func(other: BodyPlan) -> bool: return other.scene in ["placeholder_torch", "placeholder_machine", "placeholder_pressure_plate"]))
 
 
+# Lifts what was drawn, or its bridges, by rows of digits. Other symbols leave the height alone
+func lift(rows: Array, corner: Vector2i):
+	for y in rows.size():
+		for x in rows[y].length():
+			if not rows[y][x].is_valid_int(): continue
+			var cell := corner + Vector2i(x, y)
+			if bridges.has(cell): bridges[cell] = int(rows[y][x])
+			else: levels[cell] = int(rows[y][x])
+
+
 # Gives it a name of its own unless it has one
 func add_body(scene: String, cell: Vector2i, properties := {}, body_name := ""):
 	_counts[scene] = _counts.get(scene, 0) + 1

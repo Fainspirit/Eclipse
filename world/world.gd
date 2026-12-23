@@ -1,9 +1,11 @@
 class_name World extends Node2D
 
-# Holds the rooms (direct children) and scrolls between them as the player crosses edges. Only
-# the current room runs
+# Holds the rooms (direct children) and scrolls between them as the player crosses edges. Entrances
+# lead to rooms anywhere. Only the current room runs
 
 signal leaving_room
+
+const FADE_SECONDS = 0.2 # Each way through an entrance, placeholder
 
 @export var player: Player
 @export var camera: Camera2D # Anchored at the top left
@@ -28,6 +30,7 @@ func _ready() -> void:
 		if child is not Room: continue
 		child.set_running(false)
 		child.hide()
+		_connect_entrances(child)
 	current_room = room_at(player.global_position)
 	assert(current_room != null, "the player starts outside every room")
 	current_room.show()
@@ -62,6 +65,7 @@ func use_rooms(rooms: Array[Room], start: Vector2):
 		add_child(room)
 		room.set_running(false)
 		room.hide()
+		_connect_entrances(room)
 	current_room = room_at(start)
 	assert(current_room != null, "the player starts outside every room")
 	_put_player(Vector3(start.x, start.y, 0.0))
@@ -151,6 +155,40 @@ func _scroll_to(room: Room):
 	player.forget_past()
 	player.process_mode = PROCESS_MODE_INHERIT
 	is_scrolling = false
+
+
+func _connect_entrances(room: Room):
+	for child in room.get_children(): if child is Entrance: child.entered.connect(_on_entered)
+
+
+func _on_entered(entrance: Entrance):
+	if is_scrolling: return
+	var other := get_node_or_null(NodePath(entrance.leads_to)) as Entrance
+	if other: _go_through.call_deferred(other)
+	else: push_error("%s leads nowhere: %s" % [entrance.name, entrance.leads_to])
+
+
+# Fades out here and in at the other entrance
+func _go_through(other: Entrance):
+	is_scrolling = true
+	leaving_room.emit()
+	current_room.set_running(false)
+	player.process_mode = PROCESS_MODE_DISABLED
+	await _fade(Color.BLACK)
+	current_room.bring_back_broken()
+	var place := other.way_out_place()
+	_put_player(Vector3(place.x, place.y, other.elevation))
+	player.facing = -other.way_in if other.way_in else Vector2.DOWN
+	_entry = _place_of_player()
+	player.process_mode = PROCESS_MODE_INHERIT
+	await _fade(Color.WHITE)
+	is_scrolling = false
+
+
+func _fade(color: Color):
+	var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	tween.tween_property(self, ^"modulate", color, FADE_SECONDS)
+	await tween.finished
 
 
 # Centered on `focus`, as high up as the player is, where the room is larger than the view

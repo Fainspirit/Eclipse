@@ -13,6 +13,7 @@
 	"3": {"level": 3},
 	":": {"look": "PATH"},
 	",": {"look": "PAVING"},
+	"_": {"look": "PLANKS"},
 	"W": {"ground": "WALL", "look": "MASONRY"},
 	"H": {"ground": "WALL", "look": "HOUSE"},
 	"=": {"ground": "WATER", "bridge": 0},

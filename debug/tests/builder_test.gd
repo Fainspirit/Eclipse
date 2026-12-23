@@ -43,7 +43,7 @@ func test_biomes_are_complete():
 		for key in ["tiles", "trees"]:
 			if not biome.has(key): continue
 			var texture: Texture2D = load("res://assets/art/%s.png" % biome[key])
-			_expect(texture.get_size(), Vector2(256, 1568) if key == "tiles" else Vector2(384, 136), "size of the %s of %s" % [key, biome.name])
+			_expect(texture.get_size(), Vector2(256, 1600) if key == "tiles" else Vector2(384, 136), "size of the %s of %s" % [key, biome.name])
 		for piece in biome.terrain: _expect(terrain.has(piece), true, "%s of %s" % [piece, biome.name])
 
 
@@ -224,6 +224,7 @@ func test_playing_a_drawn_map():
 		for location in session.run.plan.locations:
 			var thing := session._thing_at(location)
 			_expect(thing != null and thing.has_signal("collected"), true, location.name + " can be collected")
+		await _use_entrances(current_scene.world)
 		await _save_map_shots(session)
 		session.run = null
 		session.restart()
@@ -258,6 +259,25 @@ func _check_rooms(plan: Dictionary, builder: WorldBuilder, what: String):
 		var expected: Array = plan.locations.filter(func(location: Dictionary) -> bool: return obstacle not in _obstacles_before(plan, location)).map(func(location: Dictionary) -> int: return int(location.id))
 		expected.sort()
 		_expect(map.found_in(map.reach([obstacle], false)), expected, "locations without %s, %s" % [obstacle, what])
+
+
+# Walks into every one, which has to end at the other side, on the ground there
+func _use_entrances(world: World):
+	for room in world.get_children():
+		if room is not BuiltRoom: continue
+		for entrance in room.get_children():
+			if entrance is not Entrance: continue
+			var other: Entrance = world.get_node(NodePath(entrance.leads_to))
+			var before: Vector2 = entrance.global_position - entrance.way_in * 4.0 if entrance.way_in else entrance.way_out_place()
+			player.health.heal(99)
+			world._put_player(Vector3(before.x, before.y, entrance.elevation))
+			var way: Vector2 = entrance.way_in if entrance.way_in else Vector2.UP
+			await _hold([&"move_up" if way == Vector2.UP else &"move_down"], 12)
+			await _wait(30)
+			var what := "%s/%s" % [room.name, entrance.name]
+			_expect(world.current_room, other.get_parent(), "room behind " + what)
+			_expect(player.global_position.distance_to(other.way_out_place()) < 40.0, true, "place behind " + what)
+			_expect(player.elevation, other.elevation, "height behind " + what)
 
 
 # Every room in parts as large as the view
@@ -417,7 +437,7 @@ func _find_gate() -> Gate:
 # Which cells of a whole world lead to which, and through what
 class WorldMap:
 	const CLOSED = ["placeholder_cracked_rock", "placeholder_boulder", "placeholder_gate"]
-	const OPEN = ["placeholder_vine_seed", "placeholder_bridge_seed", "placeholder_golden_scale", "placeholder_slime", "placeholder_horned_slime", "placeholder_bat"]
+	const OPEN = ["placeholder_cave_mouth", "placeholder_house_door", "placeholder_gateway", "placeholder_way_out", "placeholder_stairwell", "placeholder_vine_seed", "placeholder_bridge_seed", "placeholder_golden_scale", "placeholder_slime", "placeholder_horned_slime", "placeholder_bat"]
 
 	var _start: Vector2i
 	var _places: Dictionary[Vector2i, int] = {} # Locations
@@ -436,7 +456,7 @@ class WorldMap:
 			for cell in room.ground:
 				var here := corner + cell
 				_ground[here] = room.ground[cell]
-				_level[here] = room.levels.get(cell, 0)
+				_level[here] = room.bridges.get(cell, room.levels.get(cell, 0))
 				if room.bridges.has(cell): _ground[here] = Space.Ground.FLOOR
 				elif room.ground[cell] in [Space.Ground.WATER, Space.Ground.PIT]: _needs[here] = room.lock_at.get(cell, NEVER) if room.lock_at.get(cell, "") != "hidden_block" else NEVER # Besides the blocks
 			for body in room.bodies:
@@ -451,6 +471,21 @@ class WorldMap:
 				elif body.scene not in OPEN: _needs[here] = NEVER
 		for cell in _ground:
 			for step in STEPS: _connect(cell, cell + step, step)
+		for room in builder.rooms:
+			for body in room.bodies: if body.properties.has("leads_to"): _lead(Vector2i(room.position / Space.TILE) + body.cell, _way_out_of(builder, body.properties.leads_to))
+
+
+	# Where someone comes out of an entrance
+	func _way_out_of(builder: WorldBuilder, path: String) -> Vector2i:
+		for room in builder.rooms:
+			for body in room.bodies:
+				if path == room.name + "/" + body.name: return Vector2i(room.position / Space.TILE) + body.cell + (Vector2i.DOWN if body.scene == "placeholder_stairwell" else Vector2i.ZERO)
+		return Vector2i.MAX # Leads nowhere
+
+
+	func _lead(from: Vector2i, to: Vector2i):
+		_next[0].get_or_add(from, []).append([to, "", ""])
+		_next[1].get_or_add(to, []).append([from, "", ""])
 
 
 	# The cells she can get to when these obstacles stop her. Back: the cells she can come from

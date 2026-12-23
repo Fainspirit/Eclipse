@@ -8,7 +8,7 @@ class_name GroundVisual extends Node2D
 # The shape of a quarter of a tile, going by the neighbors at its corner: nothing ends there, the
 # ground above or below it ends, the ground beside it ends, both end, or only the diagonal one
 enum Shape { FULL, ACROSS, UPRIGHT, OUTER, INNER }
-enum Look { NATURAL, PATH, PAVING, MASONRY, HOUSE } # What people made of a cell: of floor the second and third, of walls the last two
+enum Look { NATURAL, PATH, PAVING, MASONRY, HOUSE, PLANKS } # What people made of a cell. Masonry and houses are walls, the others floor
 enum WallPart { NONE, LOWER, UPPER, TOP } # The two southernmost cells of a wall show its front
 
 const TILE = Space.TILE
@@ -27,6 +27,8 @@ const DETAIL_CHANCE = 3 # And one in this many a detail that hides how the patte
 
 const PATH = Vector2i(0, 29) # A set, one per Shape
 const PAVING = Vector2i(0, 30)
+const PLANKS = Vector2i(0, 49)
+const BUILT_FLOORS: Dictionary[Look, Vector2i] = {Look.PATH: PATH, Look.PAVING: PAVING, Look.PLANKS: PLANKS}
 const FIRST_WALL_ROW = 4 # Of the natural wall
 const BUILT_WALLS: Dictionary[Look, int] = {Look.MASONRY: 31, Look.HOUSE: 40} # Their first rows. Arranged as the natural wall's
 const BUILT_LOW_FRONT = 8 # Rows further down
@@ -323,6 +325,7 @@ func _draw_cliff(canvas: Node2D, cell: Vector2i, place: Vector2, level: int):
 	var light := _light(level)
 	var is_same := func(side: Vector2i) -> bool: return _level_beside(cell, side) >= level
 	var south := _level_beside(cell, Vector2i.DOWN)
+	var is_built := _look_at(cell) in [Look.PAVING, Look.MASONRY]
 	for corner in CORNERS:
 		var beside := _level_beside(cell, Vector2i(corner.x, 0))
 		var tiles := CLIFF_BOTTOM if south == level - 1 and corner.y > 0 else CLIFF
@@ -330,9 +333,10 @@ func _draw_cliff(canvas: Node2D, cell: Vector2i, place: Vector2, level: int):
 			tiles = CLIFF_FEET if south == level - 1 and corner.y > 0 else CLIFF_ENDS
 			var shape := Shape.UPRIGHT if beside < level - 1 else Shape.FULL
 			if level - 1 in [beside, south]: _draw_ledge_quarter(canvas, _pattern(FLOOR, cell), corner, place, _light(level - 1), shape)
+		if is_built: tiles = _built_side(beside < level, _space.level_at(cell) == level, south == level - 1)
 		_draw_quarter(canvas, _pattern(tiles, cell), corner, place, light)
 		if beside >= level and south < level and is_same.call(Vector2i(corner.x, 1)): _draw_quarter(canvas, NOOK, corner, place)
-	if _space.level_at(cell) == level: _draw_halves(canvas, _pattern(LIP, cell), _pattern(LIP_ENDS, cell), place, light, is_same)
+	if _space.level_at(cell) == level and not is_built: _draw_halves(canvas, _pattern(LIP, cell), _pattern(LIP_ENDS, cell), place, light, is_same)
 	if _space.can_climb(cell): _draw_tile(canvas, VINES, place, light)
 
 
@@ -355,6 +359,14 @@ func _draw_ice(canvas: Node2D, cell: Vector2i, place: Vector2, light: Color):
 # --- Things on the ground ---
 
 
+# Raised paving and masonry stand on masonry
+func _built_side(is_end: bool, is_top: bool, is_bottom: bool) -> Rect2i:
+	var tiles := FRONT_ENDS if is_end else FRONT
+	var row := tiles.position.y - FIRST_WALL_ROW + (0 if is_top else 1)
+	if is_top and is_bottom: row = BUILT_LOW_FRONT
+	return Rect2i(tiles.position.x, BUILT_WALLS[Look.MASONRY] + row, tiles.size.x, 1)
+
+
 func _draw_stairs(canvas: Node2D, cell: Vector2i, place: Vector2):
 	var light := _light(_space.level_at(cell))
 	for half in 2:
@@ -365,8 +377,8 @@ func _draw_stairs(canvas: Node2D, cell: Vector2i, place: Vector2):
 
 func _draw_open_floor(canvas: Node2D, cell: Vector2i, place: Vector2, light: Color):
 	var look := _look_at(cell)
-	if look == Look.NATURAL: _draw_decor(canvas, cell, place, light)
-	else: _draw_shapes(canvas, PATH if look == Look.PATH else PAVING, place, light, _has_same_floor.bind(cell))
+	if BUILT_FLOORS.has(look): _draw_shapes(canvas, BUILT_FLOORS[look], place, light, _has_same_floor.bind(cell))
+	else: _draw_decor(canvas, cell, place, light)
 
 
 func _draw_decor(canvas: Node2D, cell: Vector2i, place: Vector2, light: Color):
@@ -480,7 +492,7 @@ func _is_like(side: Vector2i, cell: Vector2i) -> bool:
 func _has_same_floor(side: Vector2i, cell: Vector2i) -> bool:
 	var beside := _inside(cell + side)
 	if _space.level_at(beside) != _space.level_at(cell): return false
-	return _look_at(beside) == _look_at(cell) or _space.ground_at(beside) == Space.Ground.STAIRS or _space.bridge_height(beside) == _space.height_at(cell)
+	return _look_at(beside) == _look_at(cell) or BUILT_WALLS.has(_look_at(beside)) or _space.ground_at(beside) == Space.Ground.STAIRS or _space.bridge_height(beside) == _space.height_at(cell)
 
 
 func _look_at(cell: Vector2i) -> Look:

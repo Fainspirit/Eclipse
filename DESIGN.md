@@ -137,7 +137,8 @@ To consider: Burden, which makes something heavy for a while.
 4. The goal is either gemstones, one for clearing each dungeon, or enough trinkets hidden anywhere. Both names are placeholders.
 5. Spells that don't fit into a world's locations are known from the start.
 6. The rooms of a generated world are built from its plan, the same ones every time. What needs a spell lies behind a lock for it, such as a wide gap, a gate with an unlit torch or cracked rock. Every lock can be passed both ways with any of its spells, so nobody gets trapped. Blink may skip locks through thin walls; that is what it is for.
-7. The gate of a lock stays open once it was opened. Dark rooms have lit torches.
+7. Dungeons and houses are inside: a door, gateway or cave mouth outside leads to rooms of their own. Caves also join terraces that no stairs reach. Generated worlds don't have entrances yet.
+8. The gate of a lock stays open once it was opened. Dark rooms have lit torches.
 
 ## Style Guide
 
@@ -152,6 +153,7 @@ To consider: Burden, which makes something heavy for a while.
 - Desert: pale sand, layered red rock, turquoise oases.
 - Swamp: dull green ground, murky water, trees hung with moss.
 - Mountain: ochre ground, brown rock, chasms full of mist.
+- Inside: houses with boards and pictures, a blue-gray castle with red banners, a pale green palace with golden eyes, a sandstone temple with carvings, mossy ruins, a brick tower and an ice cave. The tops of their walls are nearly black, so the room stands out.
 - Every land also has paths, paving, stone walls and houses in its own colors.
 - Trees are sorted by where they stand: someone right north of one shows only above its crown, someone south of it stands in front.
 - Spell icons are 32 x 32 pixels with a dark outline and show the effect, not a letter.
