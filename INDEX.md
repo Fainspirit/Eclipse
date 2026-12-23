@@ -13,7 +13,7 @@
   - `enemies/states/`: Enemy behaviors, one script each.
 - `hud/`: The panels beside the world view.
 - `main/`: The main scene, which connects the player, world and HUD.
-- `objects/`: Things in rooms that aren't actors: blocks, triggers, gates, and hearts and golden scales to pick up.
+- `objects/`: Things in rooms that aren't actors: blocks, triggers, gates, and hearts, dragon hearts (more health) and golden scales to pick up.
 - `player/`: The player's scene and weapon.
   - `player/data/`: The player's attacks.
   - `player/states/`: What the player can be doing, one script each.

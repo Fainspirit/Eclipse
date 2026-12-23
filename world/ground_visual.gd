@@ -16,6 +16,8 @@ const WATER_FRAMES = 4
 const WATER_FRAME_SECONDS = 0.3 # Placeholder
 const LEVEL_LIGHT = 0.07 # How much brighter each level is
 const DECOR_CHANCE = 14 # One in this many floor tiles has something on it, placeholder
+const TREES = 4 # Different ones
+const TREE_GRID = Vector2i(1, 0) # A cell where a square of it starts, so rooms fit together
 const DETAIL_CHANCE = 3 # And one in this many a detail that hides how the pattern repeats
 
 # Tiles in the sheet. Patterns repeat over several tiles
@@ -60,6 +62,7 @@ const LEDGE_CUT: Array[int] = [9, 7, 5, 4, 4, 3, 3, 2] # Pixels missing beside r
 
 var _space: Space
 var _art: Texture2D
+var _trees: Texture2D # Big ones in a row, with small ones of a tile each below. Null for rock
 var _size: Vector2i # Cells
 var _rows: Dictionary[int, Array] = {} # Everything to draw again when a row changes
 var _water := Node2D.new()
@@ -71,7 +74,8 @@ var _water_frame := 0
 var _seconds := 0.0
 
 
-func _init(space: Space, art: Texture2D) -> void:
+func _init(space: Space, art: Texture2D, trees: Texture2D = null) -> void:
+	_trees = trees
 	_space = space
 	_art = art
 	_size = Vector2i(space.size / TILE)
@@ -207,6 +211,9 @@ func _draw_ground(canvas: Node2D, cell: Vector2i, place: Vector2):
 
 
 func _draw_wall(canvas: Node2D, cell: Vector2i, place: Vector2, light: Color):
+	if _trees:
+		_draw_tree(canvas, cell, place, light)
+		return
 	var part := _wall_part(cell)
 	if part != WallPart.TOP:
 		_draw_wall_front(canvas, cell, part, place, light)
@@ -218,6 +225,18 @@ func _draw_wall(canvas: Node2D, cell: Vector2i, place: Vector2, light: Color):
 	for i in CORNERS.size():
 		if shapes[i] in [Shape.UPRIGHT, Shape.OUTER]: _draw_front_beside(canvas, cell, part, CORNERS[i], place, light)
 		_draw_quarter(canvas, _pattern(WALL_TOP[shapes[i]], cell), CORNERS[i], place, light)
+
+
+# Trees stand in squares of 2 x 2 cells, all in one grid. Cells that don't fill a square are bushes
+func _draw_tree(canvas: Node2D, cell: Vector2i, place: Vector2, light: Color):
+	var part := Vector2i(posmod(cell.x - TREE_GRID.x, 2), posmod(cell.y - TREE_GRID.y, 2))
+	var square := cell - part
+	var is_big := true
+	for corner: Vector2i in [Vector2i.ZERO, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.ONE]:
+		var other := square + corner
+		if _space.has_cell(other) and not _is_like(other - cell, cell): is_big = false
+	var tile := Vector2i(absi(hash(square)) % TREES * 2, 0) + part if is_big else Vector2i(absi(hash(cell)) % TREES, 2)
+	canvas.draw_texture_rect_region(_trees, Rect2(place, Vector2(TILE, TILE)), Rect2(tile * TILE, Vector2(TILE, TILE)), light)
 
 
 # It ends where the wall beside it stops further north, and is shaded where that goes on
@@ -416,7 +435,7 @@ func _is_level_or_leads_on(side: Vector2i, cell: Vector2i) -> bool:
 func _is_shaded(cell: Vector2i) -> bool:
 	if _space.ground_at(cell) == Space.Ground.WALL: return false
 	var difference := _level_beside(cell, Vector2i.UP) - _space.level_at(cell)
-	return difference > 0 or (difference == 0 and _ground_beside(cell, Vector2i.UP) == Space.Ground.WALL)
+	return difference > 0 or (difference == 0 and not _trees and _ground_beside(cell, Vector2i.UP) == Space.Ground.WALL)
 
 
 func _wall_part(cell: Vector2i) -> WallPart:

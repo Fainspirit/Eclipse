@@ -65,10 +65,10 @@ position = Vector2(976, 240)
 position = Vector2(368, 304)
 
 [node name="GoldenScale1" parent="." instance=ExtResource("placeholder_golden_scale")]
-position = Vector2(336, 400)
+position = Vector2(272, 400)
 
 [node name="GoldenScale2" parent="." instance=ExtResource("placeholder_golden_scale")]
-position = Vector2(976, 464)
+position = Vector2(848, 464)
 
 [node name="GoldenScale3" parent="." instance=ExtResource("placeholder_golden_scale")]
 position = Vector2(272, 784)

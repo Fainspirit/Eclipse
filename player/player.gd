@@ -165,6 +165,7 @@ func _collect():
 		if not pickup or pickup.healing > 0 and health.current == health.maximum: continue
 		pickup.queue_free()
 		health.heal(pickup.healing)
+		if pickup.more_health > 0: health.raise_maximum(pickup.more_health)
 		if pickup.scales == 0: continue
 		scales += pickup.scales
 		scales_changed.emit(scales)

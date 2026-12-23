@@ -13,6 +13,7 @@ const LEVEL_DATA = "level" # TileSet custom data, for the height and bridge laye
 @export var height_layer: TileMapLayer # Levels above 0
 @export var bridge_layer: TileMapLayer # Levels bridges are at
 @export var art: Texture2D # Tiles to draw it with, arranged as GroundVisual says
+@export var trees: Texture2D # Walls are trees with it, else rock
 @export var is_dark := false # Only what glows can be seen
 
 var _broken: Array[StringName] = [] # Names of objects to bring back
@@ -21,7 +22,7 @@ var _broken: Array[StringName] = [] # Names of objects to bring back
 func _ready() -> void:
 	y_sort_enabled = true
 	_read_layers()
-	add_child(GroundVisual.new(self, art))
+	add_child(GroundVisual.new(self, art, trees))
 	add_child(Mounds.new(self))
 	for child in get_children():
 		if child is Body: _place(child)

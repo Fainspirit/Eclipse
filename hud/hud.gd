@@ -1,13 +1,14 @@
 class_name Hud extends Control
 
-# The health bar is at the top of the world. On both sides of it: the golden scales on the left,
+# The health bar is at the top left of the world, longer the more health there can be. On both sides of it: the golden scales on the left,
 # the ready spells with their buttons on the right. Messages appear at the bottom of the world
 
 const SIDE = preload("res://assets/art/ui/side.png") # The left one. Repeats downwards
-const BAR = preload("res://assets/art/ui/health_bar.png")
+const BAR_END = preload("res://assets/art/ui/health_bar_end.png") # The left one
+const BAR_MIDDLE = preload("res://assets/art/ui/health_bar_middle.png") # As wide as a health point
 const BAR_FILL = preload("res://assets/art/ui/health_bar_fill.png")
-const BAR_TOP = 4.0 # Pixels
-const FILL_PLACE = Vector2(23, 14) # In the bar
+const BAR_PLACE = Vector2(99, 3)
+const FILL_TOP = 14.0 # In the bar
 const MARK_COLOR = Color(0.165, 0.102, 0.188) # Between health points
 const FILL_SPEED = 3.0 # Health points per second, placeholder
 const MESSAGE_SECONDS = 4.0 # Placeholder
@@ -43,17 +44,22 @@ func _draw() -> void:
 	draw_set_transform(Vector2(size.x, 0), 0.0, Vector2(-1, 1))
 	draw_texture_rect(SIDE, side, true)
 	draw_set_transform(Vector2.ZERO)
-	_draw_health(Vector2(roundf((size.x - BAR.get_width()) / 2), BAR_TOP))
+	_draw_health()
 
 
 # With a mark between every two health points
-func _draw_health(place: Vector2):
-	draw_texture(BAR, place)
-	var full := Vector2(BAR_FILL.get_size())
-	var filled := Vector2(roundf(full.x * _shown_health / maximum_health), full.y)
-	draw_texture_rect_region(BAR_FILL, Rect2(place + FILL_PLACE, filled), Rect2(Vector2.ZERO, filled))
-	for i in range(1, maximum_health):
-		draw_rect(Rect2(place + FILL_PLACE + Vector2(roundf(full.x * i / maximum_health) - 1.0, 0), Vector2(1, full.y)), MARK_COLOR)
+func _draw_health():
+	var part := float(BAR_MIDDLE.get_width())
+	var start := BAR_PLACE + Vector2(BAR_END.get_width(), 0)
+	var length := part * maximum_health
+	draw_texture(BAR_END, BAR_PLACE)
+	draw_texture_rect(BAR_MIDDLE, Rect2(start, Vector2(length, BAR_MIDDLE.get_height())), true)
+	draw_set_transform(start + Vector2(length + BAR_END.get_width(), 0), 0.0, Vector2(-1, 1))
+	draw_texture(BAR_END, Vector2.ZERO)
+	draw_set_transform(Vector2.ZERO)
+	start.y += FILL_TOP
+	draw_texture_rect(BAR_FILL, Rect2(start, Vector2(roundf(part * _shown_health), BAR_FILL.get_height())), true)
+	for i in range(1, maximum_health): draw_rect(Rect2(start + Vector2(part * i - 1.0, 0), Vector2(1, BAR_FILL.get_height())), MARK_COLOR)
 
 
 func show_health(current: int, maximum: int):

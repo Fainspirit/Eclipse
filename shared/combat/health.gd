@@ -21,6 +21,13 @@ func damage(amount: int):
 	if is_empty(): died.emit()
 
 
+# Heals completely too
+func raise_maximum(amount: int):
+	maximum += amount
+	current = maximum
+	changed.emit(current, maximum)
+
+
 # Doesn't bring back the dead
 func heal(amount: int):
 	if is_empty(): return

@@ -311,6 +311,15 @@ func test_hearts_heal():
 	_expect(player.health.current, 4, "health after a heart")
 
 
+func test_a_dragon_heart_gives_more_health():
+	await _open_space()
+	player.health.damage(2)
+	var heart := _add(_object("dragon_heart"), 80.0)
+	await _wait(3)
+	_expect(is_instance_valid(heart), false, "the dragon heart is left lying")
+	_expect([player.health.current, player.health.maximum], [6, 6], "health and the most of it")
+
+
 func test_enemies_drop_things():
 	var table: DropTable = load("res://enemies/data/placeholder_drops.tres")
 	_expect(table.pick(0.0).resource_path.contains("heart"), true, "a low roll is a heart")

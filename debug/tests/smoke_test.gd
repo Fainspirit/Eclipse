@@ -188,11 +188,19 @@ func test_room_edges_fit_together():
 				if next: _expect(room.level_at(cell) + next.level_at(next.cell_at(beside)), 0, "levels at " + place)
 
 
-# Their front is two cells tall, so thinner walls look like steps of the wrong height
-func test_walls_are_tall_enough():
+func test_nothing_starts_inside_a_wall():
 	await _restart()
 	for room in _world().get_children():
 		if room is not Room: continue
+		for body: Body in room.bodies:
+			_expect(room.ground_at(room.cell_at(body.global_position)) != Space.Ground.WALL, true, "%s in %s stands free" % [body.name, room.name])
+
+
+# The front of rock is two cells tall, so thinner walls look like steps of the wrong height
+func test_walls_are_tall_enough():
+	await _restart()
+	for room in _world().get_children():
+		if room is not Room or room.trees: continue
 		var last: int = int(room.size.y / Space.TILE) - 1
 		for x in int(room.size.x / Space.TILE):
 			var tall := 0
