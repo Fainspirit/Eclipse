@@ -1,7 +1,8 @@
 class_name RewardHolder extends Body
 
 # Something the player takes a reward from once, with the pick up button, such as a chest or a
-# pedestal. It stays, empty. Has the animations `full` and `taken`
+# pedestal. It stays, empty. Has the animations `full`,
+# `take` and `taken`
 
 signal collected
 
@@ -22,6 +23,7 @@ func load_data(data: Dictionary):
 func take() -> Reward:
 	if is_taken: return null
 	mark_collected()
+	visual.play_once("take")
 	collected.emit()
 	return reward
 

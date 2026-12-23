@@ -22,9 +22,9 @@ thought = "Something is in me. I won't tell what."
 
 [node name="Visual" type="Node2D" parent="."]
 script = ExtResource("visual")
-animations_folder = "res://assets/art/placeholder_chest"
-frame_size = Vector2i(32, 32)
+animations_folder = "res://assets/art/chest"
+frame_size = Vector2i(40, 40)
 first_animation = "full"
-frames_per_second = 5.0
-art_offset = Vector2(0, -6.0)
+frames_per_second = 10.0
+art_offset = Vector2(0, -10.0)
 shadow_width = 0.0

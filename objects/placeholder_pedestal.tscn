@@ -22,9 +22,9 @@ thought = "Take it. I have held it long enough."
 
 [node name="Visual" type="Node2D" parent="."]
 script = ExtResource("visual")
-animations_folder = "res://assets/art/placeholder_pedestal"
-frame_size = Vector2i(32, 48)
+animations_folder = "res://assets/art/pedestal"
+frame_size = Vector2i(40, 64)
 first_animation = "full"
-frames_per_second = 5.0
-art_offset = Vector2(0, -14.0)
+frames_per_second = 8.0
+art_offset = Vector2(0, -22.0)
 shadow_width = 0.0

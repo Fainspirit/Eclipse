@@ -422,6 +422,10 @@ func test_chests_and_pedestals_give_once():
 	await _save_shot("chest_closed")
 	for i in 2:
 		await _hold([&"grab"], 2)
+		if i == 0:
+			await _wait(18)
+			await _save_shot("chest_opening")
+			await _wait(30)
 		_expect(chest.is_taken, true, "the chest is empty")
 		_expect(_player().scales, 5, "golden scales from the chest")
 		_expect(_player().carrying, null, "what she carries")

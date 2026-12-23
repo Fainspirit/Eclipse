@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://shared/bodies/body.gd" id="body"]
 [ext_resource type="Script" path="res://shared/bodies/body_visual.gd" id="visual"]
-[ext_resource type="Texture2D" path="res://assets/art/placeholder_cracked_rock.png" id="art"]
+[ext_resource type="Texture2D" path="res://assets/art/cracked_rock.png" id="art"]
 
 [node name="CrackedRock" type="Node2D" node_paths=PackedStringArray("visual")]
 y_sort_enabled = true
