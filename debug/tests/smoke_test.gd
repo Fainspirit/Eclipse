@@ -244,6 +244,27 @@ func test_menu_and_quick_swap_keys():
 	_expect(paused, false, "E closes the menu")
 
 
+func test_button_pictures_follow_the_device():
+	await _restart()
+	var picture: TextureRect = current_scene.hud.get_node("Button2")
+	var keyboard := picture.texture
+	var trigger := InputEventJoypadMotion.new()
+	trigger.axis = JOY_AXIS_TRIGGER_RIGHT
+	trigger.axis_value = 0.1
+	Input.parse_input_event(trigger)
+	await _wait(2)
+	_expect(picture.texture, keyboard, "picture while a controller rests")
+	var button := InputEventJoypadButton.new()
+	button.button_index = JOY_BUTTON_Y
+	await _press_event(button)
+	_expect(picture.texture == keyboard, false, "a keyboard picture is shown with a controller")
+	_expect(_animation(), "cast", "animation after pressing Y")
+	await _save_shot("controller")
+	await _press_key(KEY_SPACE)
+	_expect(picture.texture, keyboard, "picture after going back to the keyboard")
+	await _save_shot("keyboard")
+
+
 func test_menu_readies_spells():
 	await _restart()
 	await _press_in_menu(&"menu")
