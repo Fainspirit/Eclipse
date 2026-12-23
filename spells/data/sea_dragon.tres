@@ -1,0 +1,22 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/spells/sea_dragon.png" id="icon"]
+[ext_resource type="Script" path="res://spells/types/transform_spell.gd" id="spell"]
+[ext_resource type="Script" path="res://shared/bodies/status_data.gd" id="status"]
+[ext_resource type="Texture2D" path="res://assets/art/splash.png" id="hit_effect"]
+
+[sub_resource type="Resource" id="status"]
+script = ExtResource("status")
+title = "Sea Dragon"
+seconds = 0.0
+can_swim = true
+
+[resource]
+script = ExtResource("spell")
+title = "Sea Dragon"
+description = "Become a sea dragon that can swim. Cast it on land to change back"
+icon = ExtResource("icon")
+tint = Color(0.4, 0.784, 0.769, 1)
+status = SubResource("status")
+aim = 3
+hit_effect = ExtResource("hit_effect")

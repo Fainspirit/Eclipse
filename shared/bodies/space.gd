@@ -5,7 +5,7 @@ class_name Space extends Node2D
 # visuals
 
 signal ground_changed(cell: Vector2i)
-signal sinking_started(body: Body) # In water or a pit
+signal splashed(body: Body) # Falling into water, or struggling in it
 
 enum Ground { FLOOR, WALL, WATER, PIT, WEAK, PUDDLE, ICE, STAIRS } # Stairs go up to the north
 

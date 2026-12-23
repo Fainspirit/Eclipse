@@ -22,6 +22,8 @@ const AIR_FRICTION_FACTOR = 0.25 # Placeholder
 const NUDGE_SPEED = 80.0 # Pixels per second, placeholder
 const CRUMBLE_SECONDS = 1.0 # Until something that burns or rots is gone. Placeholder
 const SINK_SECONDS = 0.6 # Placeholder
+const STRUGGLE_SECONDS = 1.4 # For the living, in water. Placeholder
+const SPLASH_SECONDS = 0.25 # Between splashes while they struggle. Placeholder
 const SINK_DRIFT = 60.0 # Pixels per second towards the middle of what it sinks in
 const UNEARTH_SPEED = 300.0 # Pixels per second, placeholder
 
@@ -76,6 +78,7 @@ var _bond_length := INF # Pixels it can be away from what it is bound to
 var _bond_height := 0.0 # Pixels above what it is bound to
 var _buried_left := INF # Seconds
 var _sink_left := 0.0 # Seconds
+var _sink_seconds := SINK_SECONDS # All of it
 var _sink_cell: Vector2i
 var _history := PackedVector3Array() # Oldest first: x, y, height
 
@@ -159,7 +162,20 @@ func is_sinking() -> bool:
 # From 0 to 1. What is carried goes down with whoever carries it
 func sink_progress() -> float:
 	if is_carried(): return _carrier.sink_progress()
-	return 1.0 - _sink_left / SINK_SECONDS if is_sinking() else 0.0
+	return 1.0 - _sink_left / _sink_seconds if is_sinking() else 0.0
+
+
+# Whether it fights to stay above the water
+func is_struggling() -> bool:
+	return is_alive() and is_sinking_in_water()
+
+
+func is_alive() -> bool:
+	return false
+
+
+func is_swimming() -> bool:
+	return _has_status(&"can_swim") and stands_on(Space.Ground.WATER)
 
 
 func is_sinking_in_water() -> bool:
@@ -409,7 +425,7 @@ func _is_held_up() -> bool:
 
 
 func _floats() -> bool:
-	return weight() == Weight.LIGHT
+	return weight() == Weight.LIGHT or _has_status(&"can_swim")
 
 
 # At the end of sinking in water or a pit. Heavy things fill it, others come back
@@ -564,14 +580,16 @@ func _follow_carrier():
 
 func _start_sinking(cell: Vector2i):
 	_sink_cell = cell
-	_sink_left = SINK_SECONDS
+	_sink_seconds = STRUGGLE_SECONDS if is_alive() and space.ground_at(cell) == Space.Ground.WATER else SINK_SECONDS
+	_sink_left = _sink_seconds
 	_push = Vector2.ZERO
 	_nudge = Vector2.ZERO
 	_on_statuses_changed()
-	space.sinking_started.emit(self)
+	if is_sinking_in_water(): space.splashed.emit(self)
 
 
 func _tick_sinking(delta: float):
+	if is_struggling() and fmod(_sink_left, SPLASH_SECONDS) < delta: space.splashed.emit(self)
 	_sink_left -= delta
 	global_position = global_position.move_toward(space.center_of(_sink_cell), SINK_DRIFT * delta)
 	if is_sinking(): return

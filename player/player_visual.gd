@@ -6,6 +6,8 @@ const STRIDE = 72.0 # Pixels walked per round of the walking animation, placehol
 const BLINK_EVERY = 3.5 # Seconds, placeholder
 const BLINK_SECONDS = 0.12
 const DEATH_SPEED = 9.0 # Frames per second, placeholder
+const PANIC_SPEED = 14.0 # Frames per second, placeholder
+const DRAGON_SECONDS = 1.0 # Per round of its animations, placeholder
 const CAST_SPEED = 20.0 # Frames per second, for all of it to fit in a cast
 
 var _walked := 0.0 # Pixels
@@ -21,7 +23,11 @@ func _animate(body: Body):
 	_stood = 0.0 if is_moving else _stood + seconds
 	var is_carrying := is_instance_valid(player.carrying)
 	var stride := fmod(_walked / STRIDE, 1.0)
-	if player.is_sinking(): play("fall")
+	if player.is_struggling(): play("drown", PANIC_SPEED)
+	elif player.is_dragon():
+		var beat := fmod(Engine.get_physics_frames() * seconds / DRAGON_SECONDS, 1.0)
+		play_at("dragon_swim" if player.is_swimming() else "dragon", stride if is_moving and not player.is_swimming() else beat)
+	elif player.is_sinking(): play("fall")
 	elif player.is_dead(): play("die", DEATH_SPEED, false)
 	elif player.is_hurt(): play("hurt", 10.0, false)
 	elif player.is_rolling(): play_at("roll", player.roll_progress())

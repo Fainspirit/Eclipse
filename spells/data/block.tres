@@ -8,12 +8,11 @@
 [resource]
 script = ExtResource("spell")
 title = "Block"
-description = "Makes a heavy cube fall ahead of you"
+description = "Makes a cube ahead of you, to push around"
 icon = ExtResource("icon")
 tint = Color(0.769, 0.745, 0.847, 1)
 scene = ExtResource("scene")
 aim = 1
 reach = 32.0
-drop = 88.0
 works_in_air = true
 hit_effect = ExtResource("hit_effect")

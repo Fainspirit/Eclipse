@@ -34,11 +34,11 @@ Move: arrows, WASD. Sword: left mouse button, Z. Roll: Shift, X, K. Pick up, thr
 - In scene files, a node's `script` line goes before the properties that script defines, or they are silently lost.
 - Room edges next to each other must be at level 0 where the player crosses.
 - New spell: a file in `spells/data/` with an icon in `assets/art/spells/`, a `hit_effect` (and a `bolt_effect` when it aims at a target), plus a test `test_<file name>` (checked).
-- New enemy: a scene in `enemies/` with `enemy.gd` on its root (copy `placeholder_slime.tscn`), its attack in `enemies/data/`, placed in a room scene.
+- New enemy: a scene in `enemies/` with `enemy.gd` on its root (copy `placeholder_slime.tscn`), its attack and drops (`DropTable`) in `enemies/data/`, placed in a room scene.
 - New room: copy one in `world/rooms/`. Make it several screens large. The Ground, Heights and Bridges layers use `placeholder_tiles.tres`, which is only for editing, and are hidden in the game. Walls are at least 3 cells tall, so their front fits.
 
 ## Not implemented
 - Saving. Once it exists, tests need their own temporary `user://` folder.
-- Learning spells, ladders, swimming.
+- Learning spells, ladders.
 - Final art and rooms: everything named `placeholder_*`.
 - The full list of pending work is in the TODO sections of `DESIGN.md`.

@@ -342,10 +342,28 @@ func test_seeds_grow_up_a_pillar():
 
 func test_block():
 	await _open_space()
+	await _cast("block", 1)
+	var block := _find("ConjuredBlock")
+	_expect(block.elevation, 0.0, "height of the block")
+	_expect(block.global_position, Vector2(112, 176), "place of the block")
+	await _hold([&"move_right"], 40)
+	await _wait(30)
+	_expect(block.global_position.x >= 144.0, true, "the block can be pushed")
+	await _open_space()
 	var slime := _add_calm_slime(112.0)
-	await _cast("block", 60)
-	_expect(is_instance_valid(slime), false, "the slime survives a block")
-	_expect(_find("ConjuredBlock").elevation, 0.0, "height of the block")
+	await _cast("block", 30)
+	_expect(_find("ConjuredBlock"), null, "block where a slime stands")
+	_expect(slime.health.current, slime.health.maximum, "health of the slime")
+
+
+func test_effects_on_the_ground_stay_upright():
+	for spell: String in ["erupt", "grow", "wet", "gust"]:
+		await _open_space()
+		player.facing = Vector2.DOWN
+		player.spellbook.cast(load("res://spells/data/%s.tres" % spell), player)
+		var effects := space.get_children().filter(func(child: Node) -> bool: return child is Effect)
+		_expect(effects.is_empty(), false, spell + " shows no effect")
+		_expect(effects.any(func(effect: Effect) -> bool: return effect._sprite.rotation != 0.0), spell == "gust", spell + " turns with the cast")
 
 
 func test_bury():
@@ -610,6 +628,28 @@ func test_duplicate():
 
 
 # --- Mind and senses ---
+
+
+func test_sea_dragon():
+	await _open_space()
+	_fill(Space.Ground.WATER, 4, 0, 5, 10)
+	await _cast("sea_dragon", 1)
+	_expect((player as Player).is_dragon(), true, "she is a dragon")
+	await _hold([&"attack", &"roll"], 5)
+	_expect((player as Player).weapon.is_swinging() or (player as Player).is_rolling(), false, "a dragon swings or rolls")
+	await _hold([&"move_right"], 45)
+	_expect(player.is_swimming(), true, "she swims")
+	_expect(player.visual._animation, "dragon_swim", "animation in the water")
+	await _cast("sea_dragon", 10)
+	_expect((player as Player).is_dragon(), true, "she stays a dragon in the water")
+	await _hold([&"move_right"], 60)
+	_expect(player.global_position.x > 288.0 and player.health.current == 5, true, "she crosses five tiles of water unharmed")
+	_expect(player.visual._animation, "dragon", "animation on land")
+	await _cast("sea_dragon", 5)
+	_expect((player as Player).is_dragon(), false, "still a dragon after the next cast")
+	await _hold([&"move_left"], 60)
+	await _wait(60)
+	_expect(player.health.current, 4, "health after walking into water as herself")
 
 
 func test_charm():

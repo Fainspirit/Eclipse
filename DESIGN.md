@@ -95,7 +95,7 @@ The spells:
 - **Earth**
   - Quake: shakes the ground, toppling enemies and breaking weak things.
   - Raise: slowly raises a pillar two levels high ahead, with what stands there. It is not a way up for the caster. A seed on the tile below it can grow up its side; that vine goes when the pillar sinks. The pillar stays until the spell is cast at it again or raises another.
-  - Block: makes a cube.
+  - Block: makes a cube on the ground ahead, which can be pushed. Not where someone stands.
   - Bury: puts something under the ground, such as a seed. Enemies dig themselves out, and heavy things stay where they are.
   - Erupt: throws up what is in the ground, at once. Digs out seeds, to plant elsewhere.
 - **Force**
@@ -112,6 +112,8 @@ The spells:
   - Recall: marks a place, then returns there.
   - Blink: skips the caster up to four tiles ahead, so past anything three tiles wide. Late in the game.
   - Duplicate: makes a second one of an object. Late in the game.
+- **Body**
+  - Sea Dragon: turns the caster into a sea dragon that swims, until the next cast on land. A dragon has no hands, so no sword, roll or carrying, but it can cast.
 - **Mind and senses**
   - Charm: makes an enemy follow peacefully.
   - Mind Read: hears thoughts, for hints and story.
@@ -153,9 +155,9 @@ Nothing here has been started. Items marked with a question need an answer from 
 - Learn spells one by one from key areas; until then `Spellbook.knows_everything` is on. (Which area teaches which?)
 - Ladders as part of rooms; only stairs and vines lead up now.
 - More plants for Grow. So far there is a seed that grows a vine up what is north of it, and one that grows a bridge over the narrowest gap beside it. Both only lie in the spell lab.
-- Swimming. (How is it gained?)
-- What golden scales buy, and where more come from. For now some lie in the rooms, or under loose earth for Erupt, and are only counted. (What are they for?)
-- Health pickups; nothing restores health yet.
+- Where the Sea Dragon form is found. (Is it a spell to learn like the others?)
+- What golden scales buy, and where more come from. For now some lie in the rooms, or under loose earth for Erupt, enemies sometimes drop one, and they are only counted. (What are they for?)
+- Final odds of hearts and golden scales from enemies.
 - A title screen, a pause menu with settings, and what happens after dying. For now she falls down and the game starts over. (What should happen?)
 - Sounds and music; there are none.
 - Talking to people; only Mind Read shows any text.

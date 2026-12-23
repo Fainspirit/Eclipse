@@ -3,6 +3,7 @@ class_name Effect extends Node2D
 # Plays an animation somewhere in a space and disappears: square frames from left to right
 
 const FRAMES_PER_SECOND = 18.0 # Placeholder
+const AROUND_SORTING = 8.0 # Pixels in front of and behind who it goes around
 const LAYER = 3 # Above darkness, so it can be seen in the dark
 
 var _sprite := Sprite2D.new()
@@ -41,6 +42,23 @@ static func play_on(space: Space, texture: Texture2D, point: Vector2, elevation:
 	effect.z_index = 0
 	effect._shift_sorting(2.0 * elevation - Space.TILE / 2.0 + 0.5)
 	return effect
+
+
+# Like play, but around whoever is at the point: what is above the middle, from 0 to 1 down the
+# picture, goes behind them and the rest in front. The middle is placed on the point,
+# or this many pixels below
+static func play_around(space: Space, texture: Texture2D, point: Vector2, elevation: float, middle: float, depth := 0.0):
+	for is_front: bool in [false, true]:
+		var effect := Effect.new()
+		var size := Vector2(texture.get_size())
+		var top := roundf(size.y * middle)
+		effect._sprite.texture = texture
+		effect._sprite.region_enabled = true
+		effect._sprite.region_rect = Rect2(0, top, size.x, size.y - top) if is_front else Rect2(0, 0, size.x, top)
+		effect._place(space, point, elevation)
+		effect._sprite.position.y = depth + ((size.y - top) / 2.0 if is_front else -top / 2.0)
+		effect.z_index = 0
+		effect._shift_sorting(2.0 * elevation + (AROUND_SORTING if is_front else -AROUND_SORTING))
 
 
 # How often a square fits into a strip of frames

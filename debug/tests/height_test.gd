@@ -143,10 +143,19 @@ func test_water_and_pits_cost_health():
 		await _hold([&"move_right"], 40)
 		_expect(player.is_sinking(), true, "she sinks first")
 		_expect(player.health.current, 5, "health while sinking")
-		await _wait(40)
+		_expect(player.is_struggling(), ground == Space.Ground.WATER, "she struggles in water only")
+		await _wait(90)
 		_expect(player.is_sinking(), false, "still sinking later")
 		_expect(player.health.current, 4, "health after sinking")
 		_expect(player.global_position.x < 160.0, true, "back at the edge")
+
+
+func test_effects_around_a_body():
+	await _open_space()
+	Effect.play_around(space, preload("res://assets/art/splash.png"), player.global_position, 0.0, 0.667)
+	var heights: Array = space.get_children().filter(func(child: Node) -> bool: return child is Effect).map(func(effect: Effect) -> float: return effect.global_position.y)
+	_expect(heights.size(), 2, "parts of the splash")
+	_expect(heights[0] < player.global_position.y and heights[1] > player.global_position.y + 1.0, true, "one part is behind her and one in front")
 
 
 func test_rolls_follow_each_other():
@@ -175,7 +184,7 @@ func test_rolling_over_gaps():
 			player.teleport(Vector2(176, 176), 0.0)
 			await _wait(2)
 			await _hold([&"roll"], 40)
-			await _wait(40)
+			await _wait(90)
 			_expect(player.health.current, 5 if width == 2 else 4, "health after rolling over %d tiles" % width)
 			_expect(player.global_position.x > 256.0, width == 2, "reaches the other side of %d tiles" % width)
 
@@ -289,6 +298,33 @@ func test_golden_scales():
 	buried.unearth()
 	await _wait(60)
 	_expect(player.scales, 2, "scales after it came out")
+
+
+func test_hearts_heal():
+	await _open_space()
+	var heart := _add(_object("heart"), 80.0)
+	await _wait(3)
+	_expect(is_instance_valid(heart), true, "the heart stays while she needs none")
+	player.health.damage(2)
+	await _wait(3)
+	_expect(is_instance_valid(heart), false, "the heart is left lying")
+	_expect(player.health.current, 4, "health after a heart")
+
+
+func test_enemies_drop_things():
+	var table: DropTable = load("res://enemies/data/placeholder_drops.tres")
+	_expect(table.pick(0.0).resource_path.contains("heart"), true, "a low roll is a heart")
+	_expect(table.pick(0.3).resource_path.contains("golden_scale"), true, "a middling roll is a scale")
+	_expect(table.pick(0.99), null, "a high roll")
+	await _open_space()
+	var slime := _add_calm_slime(208.0)
+	slime.drops = DropTable.new()
+	slime.drops.chances[_object("golden_scale")] = 1.0
+	slime.health.damage(99)
+	await _wait(60)
+	var left := space.bodies.filter(func(body: Body) -> bool: return body is Pickup)
+	_expect(left.size(), 1, "things left behind")
+	_expect(left[0].elevation, 0.0, "height of what was left")
 
 
 func test_only_light_things_can_be_carried():

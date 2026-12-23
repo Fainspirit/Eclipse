@@ -1,6 +1,6 @@
 class_name Player extends Actor
 
-# The player: an actor with a sword, a roll, two hands and spells
+# The player: an actor with a sword, a roll, two hands and spells, or a sea dragon
 
 signal scales_changed(count: int)
 signal death_shown # Some time after she died
@@ -89,6 +89,11 @@ func can_act() -> bool:
 	return super() and _recovery_left <= 0.0 and not is_dead()
 
 
+# As a sea dragon she only moves and casts
+func is_dragon() -> bool:
+	return _has_status(&"can_swim")
+
+
 func is_dead() -> bool:
 	return health.is_empty()
 
@@ -100,6 +105,8 @@ func is_unseen() -> bool:
 
 func _on_died():
 	if is_instance_valid(carrying): throw(Vector2.ZERO, 0.0)
+	for status in statuses():
+		if status.can_swim: remove_status(status)
 
 
 func _tick_death(delta: float):
@@ -120,7 +127,7 @@ func _decide(delta: float):
 	if is_hurt() and is_instance_valid(carrying): throw(Vector2.ZERO, 0.0)
 	weapon.hitbox.elevation = elevation
 	if is_grounded: _remember_safe_place()
-	if not is_dead(): _collect_scales()
+	if not is_dead(): _collect()
 
 
 func _walk_velocity(delta: float) -> Vector2:
@@ -143,7 +150,7 @@ func _is_held_up() -> bool:
 
 
 func _floats() -> bool:
-	return false
+	return is_dragon()
 
 
 func _on_sank(_cell: Vector2i):
@@ -152,11 +159,14 @@ func _on_sank(_cell: Vector2i):
 	if _safe_place != Vector3.INF: teleport(Vector2(_safe_place.x, _safe_place.y), _safe_place.z)
 
 
-func _collect_scales():
+func _collect():
 	for body in space.bodies_in(bounds(), elevation - Space.STEP, top(), self):
-		if body is not GoldenScale: continue
-		body.queue_free()
-		scales += 1
+		var pickup := body as Pickup
+		if not pickup or pickup.healing > 0 and health.current == health.maximum: continue
+		pickup.queue_free()
+		health.heal(pickup.healing)
+		if pickup.scales == 0: continue
+		scales += pickup.scales
 		scales_changed.emit(scales)
 
 
@@ -186,7 +196,7 @@ func _find_carriable() -> Body:
 	var area := bounds()
 	area.position += facing * GRAB_REACH
 	for body in space.bodies_in(area.merge(bounds()), elevation, top(), self):
-		if body is not Actor and body is not GoldenScale and not body.is_fixed and body.weight() == Weight.LIGHT: return body
+		if body is not Actor and body is not Pickup and not body.is_fixed and body.weight() == Weight.LIGHT: return body
 	return null
 
 

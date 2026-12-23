@@ -12,6 +12,7 @@ description = "Blows light things away until something stops them"
 icon = ExtResource("icon")
 tint = Color(0.847, 0.957, 0.941, 1)
 aim = 1
+turns_ground_effect = true
 reach = 128.0
 push_speed = 440.0
 strength = 0

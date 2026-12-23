@@ -27,6 +27,10 @@ func hurt(amount: int):
 	health.damage(amount)
 
 
+func is_alive() -> bool:
+	return true
+
+
 func can_crush() -> bool:
 	return weight() == Weight.HEAVY
 

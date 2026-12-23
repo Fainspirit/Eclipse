@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Resource" path="res://enemies/data/placeholder_drops.tres" id="drops"]
 [ext_resource type="Script" path="res://shared/states/state_machine.gd" id="machine"]
 [ext_resource type="Script" path="res://enemies/states/wander_state.gd" id="wander"]
 [ext_resource type="Script" path="res://enemies/states/chase_state.gd" id="chase"]
@@ -21,6 +22,7 @@ hurtbox = NodePath("Hurtbox")
 state_machine = NodePath("StateMachine")
 visual = NodePath("Visual")
 hitbox = NodePath("Hitbox")
+drops = ExtResource("drops")
 footprint = Vector2(24, 20)
 thought = "Squish. Follow. Squish."
 speed = 60.0

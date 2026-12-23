@@ -6,6 +6,7 @@ const TARGET_GROUP = &"enemy_targets" # The player, and things that pass for the
 const FOLLOW_DISTANCE = 48.0 # Pixels, placeholder
 
 @export var hitbox: Hitbox
+@export var drops: DropTable # Nothing without one
 
 
 # The closest target it can see, or null
@@ -64,4 +65,13 @@ func _on_sank(cell: Vector2i):
 
 func _on_died():
 	visual.leave_behind("die")
+	if drops: _leave(drops.pick(randf()))
 	queue_free()
+
+
+func _leave(scene: PackedScene):
+	if not scene: return
+	var pickup: Pickup = scene.instantiate()
+	pickup.position = global_position - space.global_position
+	space.admit(pickup, elevation)
+	pickup.pop_out()

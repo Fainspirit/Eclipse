@@ -23,6 +23,7 @@ enum Mood { NONE, FRIENDLY }
 @export var is_wet := false # Conducts sparks and doesn't catch fire
 @export var speed_factor := 1.0
 @export var damage_per_second := 0.0
+@export var can_swim := false
 @export var lift := 0.0 # Pixels to hover above the ground
 @export var glow := 0.0 # Pixels of light around the body
 @export var reveals := false # Its light shows what is hidden

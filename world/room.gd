@@ -5,7 +5,8 @@ class_name Room extends Space
 
 const GROUND_DATA = "ground" # TileSet custom data: a Space.Ground
 const SPLASH = preload("res://assets/art/splash.png")
-const SPLASH_DEPTH = 8.0 # Pixels, to where the water covers a body
+const SPLASH_DEPTH = 15.0 # Pixels below a body, to where the water covers it
+const SPLASH_MIDDLE = 0.667 # Of its rings, down the picture
 const LEVEL_DATA = "level" # TileSet custom data, for the height and bridge layers
 
 @export var ground_layer: TileMapLayer
@@ -25,7 +26,7 @@ func _ready() -> void:
 	for child in get_children():
 		if child is Body: _place(child)
 	if is_dark: add_child(Darkness.new(self))
-	sinking_started.connect(_on_sinking_started)
+	splashed.connect(_on_splashed)
 
 
 func set_running(is_running: bool):
@@ -62,5 +63,5 @@ func _read_layers():
 	for layer: TileMapLayer in [ground_layer, height_layer, bridge_layer]: layer.hide()
 
 
-func _on_sinking_started(body: Body):
-	if body.is_sinking_in_water(): Effect.play(self, SPLASH, body.global_position, body.elevation - SPLASH_DEPTH)
+func _on_splashed(body: Body):
+	Effect.play_around(self, SPLASH, body.global_position, body.elevation, SPLASH_MIDDLE, SPLASH_DEPTH)

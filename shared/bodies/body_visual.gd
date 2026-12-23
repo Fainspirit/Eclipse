@@ -10,6 +10,10 @@ const DIRECTION_ROWS = 3
 const BLINK_TICKS = 4 # How long each half of a blink lasts, placeholder
 const COVERED = preload("covered.gdshader")
 const DEEPEST_SCALE = 0.15 # At the bottom of a pit
+const STRUGGLE_DEPTH = 0.4 # Part of the picture under water while struggling
+const STRUGGLE_BOB = 0.14
+const STRUGGLES = 3.5 # Times it comes up again
+const GOING_UNDER = 0.75 # When it gives up, from 0 to 1
 const FLAT_SORTING = 32.0 # Pixels further north, for y-sorting what is flat
 const EFFECT_FRAMES_PER_SECOND = 10.0 # Of statuses, placeholder
 const SHADOW_COLOR = Color(0, 0, 0, 0.35)
@@ -102,7 +106,7 @@ func show_body(body: Body, surface_height: float):
 	_picture.modulate = body.tint()
 	_show_sinking(body)
 	_cover_sides(body)
-	_shadow.visible = body.sink_progress() == 0.0 and not body.is_buried
+	_shadow.visible = body.sink_progress() == 0.0 and not body.is_swimming() and not body.is_buried
 	var is_shown := not _is_blinking or Engine.get_physics_frames() % (BLINK_TICKS * 2) < BLINK_TICKS
 	_picture.visible = is_shown and not body.is_buried
 	_show_effects(body)
@@ -152,8 +156,16 @@ func _show_sinking(body: Body):
 		if progress > 0.0: _picture.modulate = _picture.modulate.darkened(progress)
 		return
 	var height := _sprite.texture.get_height() / float(_sprite.vframes)
+	if body.is_struggling(): progress = _struggle(progress)
 	_sprite.position.y += progress * height
 	_sprite.material.set_shader_parameter(&"waterline", (_sprite.frame_coords.y + 1.0 - progress) / _sprite.vframes)
+
+
+# How deep it is, bobbing up and down before it goes under
+func _struggle(progress: float) -> float:
+	var depth := STRUGGLE_DEPTH - STRUGGLE_BOB * sin(progress / GOING_UNDER * STRUGGLES * TAU)
+	depth *= minf(progress * 8.0, 1.0)
+	return lerpf(depth, 1.0, smoothstep(GOING_UNDER, 1.0, progress))
 
 
 func _show_effects(body: Body):

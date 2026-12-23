@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://objects/pickup.gd" id="body"]
+[ext_resource type="Script" path="res://shared/bodies/body_visual.gd" id="visual"]
+
+[node name="Heart" type="Node2D" node_paths=PackedStringArray("visual")]
+y_sort_enabled = true
+script = ExtResource("body")
+visual = NodePath("Visual")
+footprint = Vector2(12, 12)
+tallness = 8.0
+own_weight = 0
+can_be_targeted = false
+healing = 1
+
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("visual")
+animations_folder = "res://assets/art/placeholder_heart"
+frame_size = Vector2i(20, 20)
+first_animation = "idle"
+art_offset = Vector2(0, -6)
+shadow_width = 10.0

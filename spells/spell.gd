@@ -25,7 +25,8 @@ const HIT_HEIGHT = 8.0 # Pixels above the feet
 @export var hit_effect: Texture2D # On everything it reaches
 @export var bolt_effect: Texture2D # What flies, facing right
 @export var has_rope := false # From the caster to what flies
-@export var ground_effect: Texture2D # On every tile it reaches, facing right
+@export var ground_effect: Texture2D # On every tile it reaches
+@export var turns_ground_effect := false # With the direction of the cast, from facing right
 @export var center_effect: Texture2D # Around the caster, instead of a ring
 
 
@@ -98,7 +99,7 @@ func _cast_around(spell_cast: SpellCast):
 func _show_on_ground(spell_cast: SpellCast, cell: Vector2i):
 	var space := spell_cast.space
 	if not ground_effect or space.ground_at(cell) == Space.Ground.WALL: return
-	var direction := spell_cast.direction
+	var direction := spell_cast.direction if turns_ground_effect else Vector2.RIGHT
 	if aim == Aim.AROUND:
 		var pick := absi(hash(cell))
 		if pick % 5 < 2: return
