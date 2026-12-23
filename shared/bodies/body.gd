@@ -10,7 +10,7 @@ const FASTEST_FALL = 600.0 # Pixels per second
 const HOVER_SPEED = 120.0 # Pixels per second
 const FLIGHT_SPEED = 520.0 # Pixels per second, when pulled somewhere
 const CLIMB_SPEED = 120.0 # Pixels per second
-const HISTORY_TICKS = 180 # How far back rewinding goes
+const HISTORY_TICKS = 300 # How far back rewinding goes
 const CRUSHING_DROP = 16.0 # Heavy things hurt when falling further than this many pixels
 const CRUSH_DAMAGE = 2 # Placeholder
 const LIGHT_PUSH_FACTOR = 1.5 # Placeholder
@@ -34,7 +34,8 @@ const UNEARTH_SPEED = 300.0 # Pixels per second, placeholder
 @export var is_fixed := false # Never moves
 @export var is_metal := false
 @export var is_burnable := false # And rots
-@export var is_fragile := false # Breaks in a quake
+@export var is_fragile := false # Breaks in a quake or a blast
+@export var is_breakable := false # Breaks in a blast
 @export var is_buried := false # Under the ground, where little reaches it
 @export var can_hold_vines := false # On its south side, to climb it
 @export var can_be_targeted := true
@@ -53,6 +54,7 @@ var seconds_left := INF
 var _statuses: Dictionary[StatusData, float] = {} # Seconds left of each
 var _push := Vector2.ZERO
 var _saved_push := Vector2.ZERO
+var _is_blown := false # The push goes on until something is in the way
 var _nudge := Vector2.ZERO # Pixels it still has to be moved
 var _carrier: Body
 var _support: Body
@@ -193,9 +195,11 @@ func has_status(status: StatusData) -> bool:
 # --- Things done to it ---
 
 
-# Things heavier than `strength` don't budge
-func push(push_velocity: Vector2, strength := Weight.NORMAL):
+# Things heavier than `strength` don't budge. Blown things don't slow down or fall until
+# something is in the way
+func push(push_velocity: Vector2, strength := Weight.NORMAL, is_blowing := false):
 	if is_fixed or weight() > strength: return
+	_is_blown = is_blowing
 	if weight() == Weight.LIGHT: push_velocity *= LIGHT_PUSH_FACTOR
 	if _has_status(&"stops_time"): _saved_push += push_velocity
 	else: _push = push_velocity
@@ -300,7 +304,8 @@ func touch(element: Element.Kind):
 		if element in status.ended_by: remove_status(status)
 	var is_withering := element == Element.Kind.DECAY or (element == Element.Kind.FIRE and not _has_status(&"is_wet"))
 	if is_withering and is_burnable: seconds_left = minf(seconds_left, CRUMBLE_SECONDS)
-	if element == Element.Kind.QUAKE and is_fragile: queue_free()
+	if element in [Element.Kind.QUAKE, Element.Kind.BLAST] and is_fragile: queue_free()
+	if element == Element.Kind.BLAST and is_breakable: queue_free()
 	_on_touched(element)
 
 
@@ -345,7 +350,7 @@ func _current_push_friction() -> float:
 
 # Whether it crosses gaps, water and pits without falling
 func _is_held_up() -> bool:
-	return false
+	return _is_blown and is_pushed()
 
 
 func _floats() -> bool:
@@ -377,7 +382,7 @@ func _move(delta: float):
 	if is_pushed():
 		if is_x_blocked: _push.x = 0.0
 		if is_y_blocked: _push.y = 0.0
-		if not is_sliding(): _push = _push.move_toward(Vector2.ZERO, _current_push_friction() * delta)
+		if not is_sliding() and not _is_blown: _push = _push.move_toward(Vector2.ZERO, _current_push_friction() * delta)
 	elif is_x_blocked or is_y_blocked: _on_walk_blocked(walking, delta)
 
 

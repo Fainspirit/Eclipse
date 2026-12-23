@@ -13,6 +13,7 @@ tallness = 32.0
 own_weight = 0
 is_burnable = true
 thought = "Please, no fire."
+is_breakable = true
 is_always_solid = true
 
 [node name="Visual" type="Node2D" parent="."]

@@ -8,9 +8,10 @@
 [resource]
 script = ExtResource("spell")
 title = "Strike"
-description = "Hits something with great force"
+description = "A forceful hit that reaches further than your sword"
 icon = ExtResource("icon")
 tint = Color(1.000, 0.851, 0.627, 1)
 damage = 1
+reach = 128.0
 hit_effect = ExtResource("hit_effect")
 bolt_effect = ExtResource("bolt_effect")

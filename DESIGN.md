@@ -12,7 +12,7 @@ Agents may make decisions here when they are logical and make sense. The owner c
 - **Attack**: what a hit does: damage and knockback.
 - **Body**: anything with a place and a height: actors, objects and creations.
 - **Creation**: something a spell made and that stays, such as a block or changed ground.
-- **Element**: what a spell or weapon carries: fire, water, spark, quake, cold, dryness, growth or decay. Each body decides how it reacts.
+- **Element**: what a spell or weapon carries: fire, water, spark, quake, cold, dryness, growth, decay or blast. Each body decides how it reacts.
 - **Facing**: which of the four directions an actor looks and attacks in.
 - **Health**: how much damage an actor can take, shown as one heart per point for the player.
 - **Invulnerable**: can't be hit, for a short time after each hit. Shown by blinking.
@@ -87,7 +87,7 @@ The spells:
   - Wet: makes things and ground wet, and puts out fires. Something wet dries in fire instead of burning.
   - Parch: dries water and wet things.
   - Bolt: shocks, and jumps on to metal and wet things.
-  - Gust: blows everything ahead away.
+  - Gust: blows light things ahead away, straight on over gaps and edges until something is in the way. Everything else stays.
 - **Life**
   - Grow: makes seeds and plants grow, each into its own thing, such as a vine or a bridge. Does nothing without one. What burns or withers is a seed again.
   - Rot: withers living things and wood.
@@ -98,15 +98,15 @@ The spells:
   - Bury: puts something under the ground, such as a seed. Enemies dig themselves out, and heavy things stay where they are.
   - Erupt: throws up what is in the ground, at once. Digs out seeds, to plant elsewhere.
 - **Force**
-  - Strike: one forceful hit.
-  - Blast: an explosion.
+  - Strike: one forceful hit that flies four tiles, for what the sword can't reach.
+  - Blast: an explosion around the caster. It destroys blocks, boulders, wooden and metal boxes, cracked walls and weak floors, and hurts enemies and throws them back.
   - Lift: floats something one level up.
   - Hook: pulls the caster to walls and heavy things, or lighter things to the caster.
   - Magnet: works on metal only, and switches between pulling and pushing with each cast. Heavy or fixed metal moves the caster instead.
   - Bind: something copies the caster's movement at the same distance until the next cast. It floats over water and pits, and rises when the caster climbs.
 - **Time and space**
   - Stop: stops something in time.
-  - Rewind: puts something back where it was three seconds ago.
+  - Rewind: puts something back where it was five seconds ago.
   - Swap: trades places with something.
   - Recall: marks a place, then returns there.
   - Blink: skips the caster three tiles ahead. Late in the game.

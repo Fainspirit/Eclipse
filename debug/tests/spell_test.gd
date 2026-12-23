@@ -182,9 +182,29 @@ func test_gust():
 	var crate := _add(_object("crate"), 140.0)
 	var boulder := _add(_object("boulder"), 180.0, 160.0)
 	var before := boulder.global_position
+	var slime := _add_calm_slime(190.0)
 	await _cast("gust", 40)
 	_expect(crate.global_position.x > 148.0, true, "the crate is blown away")
 	_expect(boulder.global_position, before, "position of the boulder")
+	_expect(slime.global_position.x, 190.0, "x position of a slime, which isn't light")
+
+
+func test_gust_blows_until_something_is_in_the_way():
+	await _open_space()
+	_fill(Space.Ground.PIT, 8, 0, 6, 10)
+	_fill(Space.Ground.WALL, 25, 0, 1, 10)
+	var crate := _add(_object("crate"), 140.0)
+	await _cast("gust", 90)
+	_expect(is_instance_valid(crate), true, "the crate crosses the pit")
+	_expect(crate.global_position.x > 770.0, true, "it goes on to the wall")
+	_expect(crate.is_pushed(), false, "it is still moving")
+	crate.queue_free()
+	_raise(1, 0, 0, 7, 10)
+	player.teleport(Vector2(80, 176), 32.0)
+	crate = _add(_object("crate"), 140.0)
+	await _cast("gust", 120)
+	_expect(crate.elevation, 0.0, "height after flying off a ledge")
+	_expect(crate.global_position.x > 770.0, true, "it falls only at the wall")
 
 
 # --- Life ---
@@ -367,6 +387,10 @@ func test_strike():
 	await _wait(30)
 	_expect(slime.global_position.x > 260.0, true, "it is pushed away")
 	_expect(slime.health.current, 2, "health after a strike")
+	slime.queue_free()
+	var far := _add_calm_slime(240.0)
+	await _cast("strike", 40)
+	_expect(far.health.current, 3, "health out of reach")
 
 
 func test_blast():
@@ -376,6 +400,22 @@ func test_blast():
 	await _cast("blast", 2)
 	_expect(right.last_motion.x > 0.0 and left.last_motion.x < 0.0, true, "both are pushed away")
 	_expect(right.health.current, 2, "health after a blast")
+
+
+func test_blast_breaks_things():
+	await _open_space()
+	var spots: Array[Vector2] = [Vector2(130, 176), Vector2(30, 176), Vector2(80, 120), Vector2(80, 232), Vector2(130, 120)]
+	var things: Array[Body] = []
+	for thing: String in ["iron_crate", "block", "cracked_rock", "crate", "boulder"]:
+		var spot: Vector2 = spots[things.size()]
+		things.append(_add(_object(thing), spot.x, spot.y))
+	var post := _add(_object("hook_post"), 130.0, 232.0)
+	space.set_ground(Vector2i(4, 4), Space.Ground.WEAK)
+	await _wait(2)
+	await _cast("blast", 2)
+	_expect(things.filter(is_instance_valid).size(), 0, "breakable things left")
+	_expect(is_instance_valid(post), true, "a hook post withstands it")
+	_expect(space.ground_at(Vector2i(4, 4)), Space.Ground.PIT, "weak ground after a blast")
 
 
 func test_lift():
@@ -466,6 +506,7 @@ func test_rewind():
 	block.push(Vector2.RIGHT * 400)
 	await _wait(40)
 	_expect(block.global_position.x > 220.0, true, "the block moved")
+	await _wait(3 * 60)
 	await _cast("rewind", 30)
 	_expect_near(block.global_position.x, 200.0, "x position after rewinding")
 

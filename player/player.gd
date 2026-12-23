@@ -113,7 +113,7 @@ func _on_walk_blocked(walking: Vector2, delta: float):
 
 
 func _is_held_up() -> bool:
-	return is_rolling()
+	return is_rolling() or super()
 
 
 func _floats() -> bool:

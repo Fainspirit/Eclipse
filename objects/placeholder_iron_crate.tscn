@@ -12,6 +12,7 @@ footprint = Vector2(28, 28)
 tallness = 32.0
 own_weight = 1
 is_metal = true
+is_breakable = true
 is_always_solid = true
 
 [node name="Visual" type="Node2D" parent="."]

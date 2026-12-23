@@ -208,7 +208,7 @@ func touch_ground(cell: Vector2i, element: Element.Kind):
 			if ground_at(cell) in [Ground.WATER, Ground.PUDDLE]: change_ground(cell, Ground.ICE, ICE_SECONDS)
 		Element.Kind.GROWTH:
 			for body in bodies_buried_at(cell): body.touch(element)
-		Element.Kind.QUAKE:
+		Element.Kind.QUAKE, Element.Kind.BLAST:
 			if ground_at(cell) == Ground.WEAK: set_ground(cell, Ground.PIT)
 
 
