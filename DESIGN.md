@@ -52,7 +52,7 @@ Agents may make decisions here when they are logical and make sense. The owner c
 ### 4. Height
 
 1. Ground has levels. A higher level blocks walking. Only stairs, ladders and vines lead up. Stairs are climbed at half speed, so it looks as fast as walking.
-2. Rolling has its own button and works from the start. A roll goes two tiles the way the player walks, or else faces. It crosses gaps, water and pits that wide, and never goes up. Attacks miss during it, and there is a short pause between rolls.
+2. Rolling has its own button and works from the start. A roll goes two tiles the way the player walks, or else faces. It crosses gaps, water and pits that wide, and never goes up. Attacks miss during it. Rolls can follow each other without a pause.
 3. Walking off an edge means falling, and so does a roll that ends past one. Falling to lower ground doesn't hurt.
 4. Whoever falls into water or a pit sinks for a moment, seen going under or down. It costs the player one health and puts them back on the last safe ground they stood on, unless they can swim, where they stand still for a moment. Weak floors, grown bridges and ground that only a spell made aren't safe.
 5. Bridges can be walked over and, from one level up, under. Whatever is at most one level tall fits below, such as boxes.
@@ -155,7 +155,7 @@ Nothing here has been started. Items marked with a question need an answer from 
 - More plants for Grow. So far there is a seed that grows a vine up what is north of it, and one that grows a bridge over the narrowest gap beside it. Both only lie in the spell lab.
 - Swimming. (How is it gained?)
 - Health pickups; nothing restores health yet.
-- A title screen, a pause menu with settings, and what happens on death. (What should happen?)
+- A title screen, a pause menu with settings, and what happens after dying. For now she falls down and the game starts over. (What should happen?)
 - Sounds and music; there are none.
 - Talking to people; only Mind Read shows any text.
 - Real areas with puzzles that need spells, replacing the `placeholder_*` rooms.

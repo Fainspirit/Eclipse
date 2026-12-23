@@ -5,6 +5,7 @@ class_name PlayerVisual extends BodyVisual
 const STRIDE = 72.0 # Pixels walked per round of the walking animation, placeholder
 const BLINK_EVERY = 3.5 # Seconds, placeholder
 const BLINK_SECONDS = 0.12
+const DEATH_SPEED = 9.0 # Frames per second, placeholder
 const CAST_SPEED = 20.0 # Frames per second, for all of it to fit in a cast
 
 var _walked := 0.0 # Pixels
@@ -21,6 +22,7 @@ func _animate(body: Body):
 	var is_carrying := is_instance_valid(player.carrying)
 	var stride := fmod(_walked / STRIDE, 1.0)
 	if player.is_sinking(): play("fall")
+	elif player.is_dead(): play("die", DEATH_SPEED, false)
 	elif player.is_hurt(): play("hurt", 10.0, false)
 	elif player.is_rolling(): play_at("roll", player.roll_progress())
 	elif player.weapon.is_swinging(): play_at("swing", player.weapon.progress())

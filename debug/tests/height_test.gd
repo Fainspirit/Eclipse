@@ -149,6 +149,24 @@ func test_water_and_pits_cost_health():
 		_expect(player.global_position.x < 160.0, true, "back at the edge")
 
 
+func test_rolls_follow_each_other():
+	await _open_space()
+	player.facing = Vector2.RIGHT
+	await _hold([&"roll"], 5)
+	await _hold([&"roll"], 5) # Once more during the first one
+	var stood := 0
+	for i in 18:
+		await _wait(1)
+		if not player.is_rolling(): stood += 1
+	_expect(stood <= 1, true, "stops between rolls")
+	await _wait(20)
+	_expect_near(player.global_position.x, 230.0, "x position after two rolls", 2.0)
+	await _hold([&"roll"], 1)
+	await _wait(1)
+	_expect(player.is_rolling(), true, "rolls again")
+	await _wait(30)
+
+
 func test_rolling_over_gaps():
 	for ground: Space.Ground in [Space.Ground.WATER, Space.Ground.PIT]:
 		for width: int in [2, 3]:

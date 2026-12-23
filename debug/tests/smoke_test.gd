@@ -380,9 +380,21 @@ func test_dying_restarts_the_game():
 	await _restart()
 	_player().health.damage(99)
 	var old_scene := current_scene.get_instance_id()
-	await _wait(5)
+	var before := _player().global_position
+	Input.action_press(&"move_right")
+	await _wait(10)
+	_expect(_animation(), "die", "animation while dying")
+	for i in 5:
+		await _save_shot("dying_%d" % i)
+		await _wait(20)
+	Input.action_release(&"move_right")
+	_expect(_player().global_position, before, "position while dead")
+	_expect(_slime().find_target(), null, "whom enemies chase")
+	_expect(current_scene.get_instance_id(), old_scene, "the scene until it is over")
+	await _wait(60)
 	_expect(current_scene.get_instance_id() != old_scene, true, "the main scene is new")
 	_expect(_player().health.current, 5, "player health after restarting")
+	_expect(_animation(), "idle", "animation after restarting")
 
 
 # --- Helpers ---

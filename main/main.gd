@@ -10,7 +10,7 @@ extends Node2D
 
 func _ready() -> void:
 	player.health.changed.connect(hud.show_health)
-	player.health.died.connect(_on_player_died)
+	player.death_shown.connect(_on_death_shown)
 	player.spellbook.slots_changed.connect(hud.show_spells)
 	player.spellbook.thought_heard.connect(hud.show_message)
 	world.leaving_room.connect(player.spellbook.clear_all_creations)
@@ -22,5 +22,5 @@ func _ready() -> void:
 
 
 # Deferred, because the player is still in the middle of its tick
-func _on_player_died():
+func _on_death_shown():
 	get_tree().reload_current_scene.call_deferred()

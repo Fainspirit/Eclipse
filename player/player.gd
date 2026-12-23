@@ -2,12 +2,13 @@ class_name Player extends Actor
 
 # The player: an actor with a sword, a roll, two hands and spells
 
+signal death_shown # Some time after she died
 const FALL_DAMAGE = 1 # From sinking in water or a pit
 const RECOVERY_SECONDS = 0.5 # Standing still after sinking. Placeholder
 const ROLL_SPEED = 300.0 # Pixels per second. With the time, crosses two tiles but never three
 const ROLL_SECONDS = 0.245 # 15 ticks
 const ROLL_GRACE = 10.0 # Pixels a roll goes on for when it would just miss the ground
-const ROLL_PAUSE = 0.25 # Seconds between rolls, placeholder
+const DEATH_SECONDS = 2.2 # The animation and a moment on the ground. Placeholder
 const GRAB_REACH = 16.0 # Pixels
 const PUT_DOWN_DISTANCE = 28.0 # Pixels
 const THROW_SPEED = 480.0 # Pixels per second, placeholder
@@ -24,8 +25,9 @@ var is_casting := false
 var _safe_place := Vector3.INF # Where it returns to after sinking
 var _recovery_left := 0.0
 var _roll_direction := Vector2.ZERO
-var _roll_left := -INF # Seconds, below zero while pausing
+var _roll_left := 0.0 # Seconds
 var _has_rolled_off := false # Falling after a roll, which goes straight down
+var _death_left := DEATH_SECONDS
 var _leaned := 0.0 # Seconds
 var _is_leaning := false
 
@@ -54,7 +56,7 @@ func is_leaning() -> bool:
 
 
 func can_roll() -> bool:
-	return is_grounded and _roll_left <= -ROLL_PAUSE and not is_pushed()
+	return is_grounded and not is_rolling() and not is_pushed()
 
 
 # Where she is walking, or else ahead
@@ -82,16 +84,37 @@ func let_go():
 
 
 func can_act() -> bool:
-	return super() and _recovery_left <= 0.0
+	return super() and _recovery_left <= 0.0 and not is_dead()
+
+
+func is_dead() -> bool:
+	return health.is_empty()
+
+
+# Enemies leave her alone once she is dead
+func is_unseen() -> bool:
+	return super() or is_dead()
+
+
+func _on_died():
+	if is_instance_valid(carrying): throw(Vector2.ZERO, 0.0)
+
+
+func _tick_death(delta: float):
+	var was_shown := _death_left <= 0.0
+	_death_left -= delta
+	if _death_left <= 0.0 and not was_shown: death_shown.emit()
 
 
 func _decide(delta: float):
+	if is_dead(): _tick_death(delta)
 	_recovery_left -= delta
 	_tick_roll(delta)
 	if not _is_leaning: _leaned = 0.0
 	_is_leaning = false
 	super(delta)
-	hurtbox.is_dodging = is_rolling()
+	hurtbox.is_dodging = is_rolling() or is_dead()
+	if is_dead(): visual.blink(false)
 	if is_hurt() and is_instance_valid(carrying): throw(Vector2.ZERO, 0.0)
 	weapon.hitbox.elevation = elevation
 	if is_grounded: _remember_safe_place()
