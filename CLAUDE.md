@@ -10,11 +10,11 @@ Number every list of questions to the owner, so they can answer by number.
 `$G` = `C:/Program Files (x86)/Steam/steamapps/common/Godot Engine/godot.windows.opt.tools.64.exe` (not on PATH)
 - Always run Godot with `--headless` when possible, so no window interrupts the owner's other work. Only screenshots need a window.
 - Import after adding assets or `class_name`s: `"$G" --headless --path . --import`
-- Test (a few seconds each, can run in parallel): `"$G" --headless --fixed-fps 60 --path . -s debug/tests/<name>_test.gd`, with `smoke` (plays the game), `height`, `spell` or `generator`. Options after `--`: `--only=<text in the test name>`; `--shots=<existing folder>` for screenshots, without `--headless` (`smoke` only).
+- Test (a few seconds each, can run in parallel): `"$G" --headless --fixed-fps 60 --path . -s debug/tests/<name>_test.gd`, with `smoke` (plays the game), `height`, `spell`, `generator` or `save`. Options after `--`: `--only=<text in the test name>`; `--shots=<existing folder>` for screenshots, without `--headless` (`smoke` only).
 - Look at screenshots after changing visuals; the tests barely check them.
 
 ## Controls
-Move: arrows, WASD. Sword: left mouse button, Z. Roll: Shift, X, K. Pick up, throw, put down: F, J. Push: walk against it. Spells: right mouse button, C or L for the first, Space, V or semicolon for the second (the HUD shows pictures of right click and Space, or of Y and the trigger once a controller is used; change them along with the keys). Quick swap: Q, R. Menu: E, Tab, Enter. Controller: X sword, B roll, A pick up, Y and right trigger spells, bumpers quick swap, Start menu. The key left of 1 opens a console (`shared/console.gd`); `help` lists its commands.
+Move: arrows, WASD. Sword: left mouse button, Z. Roll: Shift, X, K. Pick up, throw, put down, open chests: F, J. Push: walk against it. Spells: right mouse button, C or L for the first, Space, V or semicolon for the second (the HUD shows pictures of right click and Space, or of Y and the trigger once a controller is used; change them along with the keys). Quick swap: Q, R. Menu: E, Tab, Enter. Controller: X sword, B roll, A pick up, Y and right trigger spells, bumpers quick swap, Start menu. The key left of 1 opens a console (`shared/console.gd`); `help` lists its commands.
 
 ## Key types
 - `Space`: the ground (kind, level, bridge and vines per cell) and the bodies on it. Works without visuals. `Room` extends it: reads tile layers. `GroundVisual` draws it from the room's `art`; every tile sheet has the layout in its constants (copy `cave_tiles.png`). Edges are drawn per quarter of a tile, by `Shape`.
@@ -27,6 +27,8 @@ Move: arrows, WASD. Sword: left mouse button, Z. Roll: Shift, X, K. Pick up, thr
 - `Hitbox` gives hits (`AttackData`); `Hurtbox` reports them. Areas, plus a height check.
 - `Spell`: `aim` picks what it reaches, subclasses in `spells/types/` override `_affect_body`, `_affect_cell` or `cast`. Its effects are strips of square frames, played by `Effect`; `StatusData.effect` loops on the body. `Spellbook` holds known and ready spells, creations and marks.
 - `Seed` (`objects/seed.gd`): subclasses say what it grows into. `Pillar`: what Raise makes; it is a body, not ground. `Body.bury` and `unearth` put things under the ground, `bind_to` makes one copy another's moves.
+- `RewardHolder` (chests, pedestals) and `Pickup` give things. Both can be locations of a run: `collected`, `clear_reward`, `mark_collected`.
+- `GameSaver` (`main/`) saves by itself to `user://saves/game.json`, or into the run's file. What is worth keeping comes from `to_data` and `load_data` of `Player`, `World`, `Room` and `Body`; `Body.stays_gone` is for things that don't come back. New lasting state needs these hooks. Tests never use the player's save (`GameSaver.file`).
 - `World` shows 448x360 pixels, between the HUD's two panels (`view_size`, `view_offset`), and scrolls between its `Room` children, placed side by side in `main/main.tscn`. `main/main.gd` connects player, world, HUD and menu.
 
 ## Rules that shape code
@@ -41,7 +43,7 @@ Move: arrows, WASD. Sword: left mouse button, Z. Roll: Shift, X, K. Pick up, thr
 - Generated worlds and runs: read `world/generator/CLAUDE.md` first. Archipelago: `archipelago_multiworld/CLAUDE.md`.
 
 ## Not implemented
-- Saving, except for the items and locations of runs (not her place or spent scales). Once it exists, tests need their own temporary `user://` folder.
+- Saved are her place, health, scales, spells, what was taken or broken, and torches. Not enemies, moved objects or changed ground.
 - Learning spells, ladders.
 - Final art and rooms: everything named `placeholder_*`.
 - The full list of pending work is in the TODO sections of `DESIGN.md`.

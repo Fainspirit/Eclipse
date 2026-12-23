@@ -3,7 +3,7 @@
 Lets Archipelago (0.6.6) shuffle Eclipse's items with other games, for private hosting. Everything about Archipelago is in this folder. The game's only call is `Multiworld.attach(...)` in `main/main.gd`. World plans, items and runs come from `world/generator/`; read its `CLAUDE.md` first.
 
 ## Files
-- `multiworld.gd`: connects runs to the server, and adds console commands. `archipelago_client.gd`: the network protocol.
+- `multiworld.gd`: connects runs to the server, and adds console commands. `archipelago_client.gd`: the network protocol. `web_socket.gd`: the connection, with the compression that Godot's own lacks.
 - `apworld/`: the Python side, hidden from Godot. `plan.py` does the same as the game's `world_generator.gd`, `options.py` makes the yaml's options from the data. `build_apworld.py` packs them with the generator's data.
 
 The yaml's `world_type` is `premade` (`premade_world` names a file in `world/generator/worlds/` or one from the game's `save_world`) or `generated`. The server sends the plan to the game.
@@ -15,9 +15,9 @@ After changing `apworld/` or the generator's `data/` or `worlds/`: rebuild, rein
 - Test plans: `python archipelago_multiworld/tests/plan_test.py`
 - Test that game and apworld make the same worlds: `python archipelago_multiworld/tests/parity_test.py "$G"`
 - Test the game's side: `"$G" --headless --fixed-fps 60 --path . -s archipelago_multiworld/tests/multiworld_test.gd`
+- Test the connection itself: `"$G" --headless --path . -s archipelago_multiworld/tests/web_socket_test.gd`. One printed error about unpacking is expected.
 - Test against a real server: `python archipelago_multiworld/tests/live_test.py "$G"`
 - In the game: `connect localhost:38281 Name` in the console, or `-- --command="connect localhost:38281 Name"` on the command line
 
 ## Not implemented
-- Compressed connections, which Godot's WebSocket lacks. The 0.6.6 server warns that it may require them in the future.
 - DeathLink.

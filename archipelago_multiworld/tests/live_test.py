@@ -53,10 +53,14 @@ def main():
             server.kill()
             server.wait()
             log.seek(0)
-            print(log.read()[-2500:])
+            server_log = log.read()
+            print(server_log[-2500:])
             log.close()
         # A script error ends a test early, without counting as a failure
         passed = "1 tests, 0 failures" in result.stdout and "SCRIPT ERROR" not in result.stderr
+        if "does not support compressed" in server_log:
+            print("The server says connections are not compressed")
+            passed = False
         print("PASSED" if passed else f"FAILED, exit code {result.returncode}")
         sys.exit(0 if passed else 1)
 

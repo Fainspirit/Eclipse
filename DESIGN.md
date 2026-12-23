@@ -67,6 +67,7 @@ Agents may make decisions here when they are logical and make sense. The owner c
 4. Light things can be picked up. With something in her hands the player can only walk; the same button throws it when walking and puts it down on the tile ahead when standing. A hit drops it. What falls from more than half a level hurts who is below it, badly, and snaps to its tile, unless Bind let it go. Left behind in another room, it returns to where it started.
 5. Walking against something solid for a moment pushes it one tile, unless it is heavy. Things on ice, and frozen enemies, slide until something stops them.
 6. Gates open while all their triggers are on: pressure plates need weight, torches fire, machines a spark.
+7. Chests and pedestals hold a reward, such as golden scales, a spell or more health. The pick up button takes it, once; they stay, empty.
 
 ### 6. Spells
 
@@ -122,7 +123,13 @@ The spells:
 
 To consider: Burden, which makes something heavy for a while.
 
-### 7. Runs and multiworlds
+### 7. Saving
+
+1. The game saves by itself: every few seconds, when leaving a room and when closing. It goes on there the next time it is started.
+2. After dying she goes on where she entered the room, with all her health, and loses nothing.
+3. Kept are her health, scales, spells and place, what was taken, opened or broken for good, and lit torches. Enemies and moved objects are back where they started.
+
+### 8. Runs and multiworlds
 
 1. A run shuffles spells and other items in a world. It is played alone, or as part of an Archipelago multiworld, which shuffles them between games.
 2. The world is either pre-made or generated from a seed and options, such as biomes, spells and the number of dungeons. A generated world can be saved and used again.
@@ -142,8 +149,8 @@ To consider: Burden, which makes something heavy for a while.
 
 ## Open Questions
 
-- **What happens when the player dies?** For now the game restarts.
-- **Do killed enemies come back?** For now they stay dead until the game restarts.
+- **What happens when the player dies?** For now she goes on from the entrance of the room, without losing anything.
+- **Do killed enemies come back?** For now they stay dead until the game restarts or she dies.
 - **What is the player's name, and what is her story?** So far she is a half-dragon girl without either.
 - **Do her wings and tail do anything?** For now they are only looks.
 - **What are the first enemies?** For now there are a placeholder slime and a flying placeholder bat, which wander and chase the player when close.
@@ -159,16 +166,15 @@ Nothing here has been started. Items marked with a question need an answer from 
 
 ### Game
 
-- Save and load: position, health, known spells, opened gates. Tests then need their own `user://` folder.
 - Learn spells one by one from key areas; until then `Spellbook.knows_everything` is on. (Which area teaches which?)
 - Ladders as part of rooms; only stairs and vines lead up now.
 - More plants for Grow. So far there is a seed that grows a vine up what is north of it, and one that grows a bridge over the narrowest gap beside it. Both only lie in the spell lab.
 - Where the Sea Dragon form is found. (Is it a spell to learn like the others?)
 - What golden scales buy, and where more come from. For now some lie in the rooms, or under loose earth for Erupt, enemies sometimes drop one, and they are only counted. (What are they for?)
 - Final odds of hearts and golden scales from enemies.
-- Chests, quests, shops and dungeons, each usable as a location of a run.
+- Quests, shops and dungeons, each usable as a location of a run.
 - Build the rooms of generated worlds from their plan. It can share the builder with the quests and dungeons made by a language model, below.
-- A title screen, a pause menu with settings, and what happens after dying. For now she falls down and the game starts over. (What should happen?)
+- A title screen, a pause menu with settings, and what happens after dying. For now she falls down and goes on from the entrance of the room. (What should happen?)
 - Sounds and music; there are none.
 - Talking to people; only Mind Read shows any text.
 - Real areas with puzzles that need spells, replacing the `placeholder_*` rooms.

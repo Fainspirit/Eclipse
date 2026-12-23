@@ -11,11 +11,10 @@ const GAME = "Eclipse"
 const VERSION = {"major": 0, "minor": 6, "build": 6, "class": "Version"}
 const ALL_ITEMS = 7 # Also the ones from our own world and the starting ones
 const GOAL_REACHED = 30 # Client status
-const BUFFER_SIZE = 1 << 24 # Bytes. Other games' item names come in one packet
 const RETRY_SECONDS = 5.0
 const CONNECT_SECONDS = 10.0 # Until trying the next address
 
-var _socket: WebSocketPeer
+var _socket: CompressedWebSocket
 var _addresses: PackedStringArray # To try, in order
 var _address_index := 0
 var _slot := ""
@@ -37,11 +36,11 @@ func _process(delta: float) -> void:
 		if _seconds_left <= 0.0: _connect()
 		return
 	_socket.poll()
-	while _socket and _socket.get_available_packet_count() > 0: _read_packet(_socket.get_packet().get_string_from_utf8())
+	for message in _socket.take_messages(): if _socket: _read_packet(message)
 	if not _socket: return
-	match _socket.get_ready_state():
-		WebSocketPeer.STATE_CLOSED: _on_lost()
-		WebSocketPeer.STATE_CONNECTING: if _seconds_left <= 0.0: _on_lost()
+	match _socket.state:
+		CompressedWebSocket.State.CLOSED: _on_lost()
+		CompressedWebSocket.State.CONNECTING: if _seconds_left <= 0.0: _on_lost()
 
 
 # Address like localhost:38281. Servers on this computer rarely have encryption, others often do
@@ -96,10 +95,9 @@ func ask_for_items():
 
 
 func _connect():
-	_socket = WebSocketPeer.new()
-	_socket.inbound_buffer_size = BUFFER_SIZE
+	_socket = CompressedWebSocket.new()
 	_seconds_left = CONNECT_SECONDS
-	if _socket.connect_to_url(_addresses[_address_index]) != OK: _on_lost()
+	if _socket.open(_addresses[_address_index]) != OK: _on_lost()
 
 
 func _on_lost():
@@ -117,7 +115,7 @@ func _on_lost():
 
 
 func _send(packet: Dictionary):
-	if _socket and _socket.get_ready_state() == WebSocketPeer.STATE_OPEN: _socket.send_text(JSON.stringify([packet]))
+	if _socket: _socket.send(JSON.stringify([packet]))
 
 
 func _read_packet(text: String):
