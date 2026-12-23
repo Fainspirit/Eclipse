@@ -39,6 +39,7 @@ Agents may make decisions here when they are logical and make sense. The owner c
 2. Reaching a room's edge scrolls the view to the next room, before any of the player leaves the view. Everything stands still meanwhile.
 3. Only the room the player is in runs.
 4. Enemies can't leave their room.
+5. Objects that were destroyed are back where they started once the player leaves the room and returns. Cracked walls and floors stay broken.
 
 ### 3. Fighting
 

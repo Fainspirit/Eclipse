@@ -12,6 +12,8 @@ const LEVEL_DATA = "level" # TileSet custom data, for the height and bridge laye
 @export var art: Texture2D # Tiles to draw it with, arranged as GroundVisual says
 @export var is_dark := false # Only what glows can be seen
 
+var _broken: Array[StringName] = [] # Names of objects to bring back
+
 
 func _ready() -> void:
 	y_sort_enabled = true
@@ -19,14 +21,32 @@ func _ready() -> void:
 	add_child(GroundVisual.new(self, art))
 	add_child(Mounds.new(self))
 	for child in get_children():
-		if child is not Body: continue
-		admit(child)
-		child.set_home()
+		if child is Body: _place(child)
 	if is_dark: add_child(Darkness.new(self))
 
 
 func set_running(is_running: bool):
 	process_mode = PROCESS_MODE_INHERIT if is_running else PROCESS_MODE_DISABLED
+
+
+# Puts broken objects back where they started, so no puzzle loses what it needs. What is fixed,
+# such as a cracked wall, stays broken
+func bring_back_broken():
+	if not _broken: return
+	var fresh: Room = load(scene_file_path).instantiate()
+	for body_name in _broken:
+		var body: Body = fresh.get_node(NodePath(body_name))
+		fresh.remove_child(body)
+		body.owner = null
+		_place(body)
+	_broken.clear()
+	fresh.free()
+
+
+func _place(body: Body):
+	admit(body)
+	body.set_home()
+	if not body.is_fixed and body is not Actor: body.broken.connect(_broken.append.bind(body.name))
 
 
 func _read_layers():

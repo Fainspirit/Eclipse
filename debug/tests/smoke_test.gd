@@ -151,6 +151,26 @@ func test_every_room_can_be_entered():
 	await _save_shot("deep_cave")
 
 
+func test_broken_objects_come_back():
+	await _restart()
+	await _walk_out(Vector2(320, 1260), &"move_down", "SpellLab")
+	var lab := _room("SpellLab")
+	var start: Vector2 = lab.get_node("Crate").global_position
+	lab.get_node("Crate").global_position += Vector2(64, 0)
+	for thing: String in ["Crate", "Crate", "IronCrate", "CrackedRock"]: lab.get_node(thing).touch(Element.Kind.BLAST)
+	await _wait(2)
+	_expect(lab.has_node("Crate"), false, "the crate is left after a blast")
+	for i in 2:
+		await _walk_out(lab.global_position + Vector2(320, 24), &"move_up", "Field")
+		_expect(lab.has_node("Crate") and lab.has_node("IronCrate"), true, "the boxes are back")
+		_expect(lab.get_node("Crate").global_position, start, "position of the new crate")
+		_expect(lab.has_node("CrackedRock"), false, "the cracked rock is back")
+		await _walk_out(Vector2(320, 1260), &"move_down", "SpellLab")
+		_expect(lab.get_node("Crate").space, lab, "space of the new crate")
+		lab.get_node("Crate").touch(Element.Kind.BLAST)
+		await _wait(2)
+
+
 func test_room_edges_fit_together():
 	await _restart()
 	for room in _world().get_children():

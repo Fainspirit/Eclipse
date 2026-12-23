@@ -78,6 +78,7 @@ func _scroll_to(room: Room):
 	tween.tween_property(player, ^"global_position", arrival, scroll_time)
 	await tween.finished
 	current_room.hide() # High ground would stick out into the rooms above
+	current_room.bring_back_broken()
 	current_room = room
 	room.set_running(true)
 	room.admit(player)

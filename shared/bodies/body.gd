@@ -3,6 +3,8 @@ class_name Body extends Node2D
 # Anything with a place and a height: actors, objects and what spells create. It moves, falls,
 # carries statuses and reacts to elements. A Space has to admit it first
 
+signal broken # By fire, rot, a quake or a blast
+
 enum Weight { LIGHT, NORMAL, HEAVY }
 
 const GRAVITY = 1200.0 # Pixels per second, per second. Placeholder
@@ -304,8 +306,8 @@ func touch(element: Element.Kind):
 		if element in status.ended_by: remove_status(status)
 	var is_withering := element == Element.Kind.DECAY or (element == Element.Kind.FIRE and not _has_status(&"is_wet"))
 	if is_withering and is_burnable: seconds_left = minf(seconds_left, CRUMBLE_SECONDS)
-	if element in [Element.Kind.QUAKE, Element.Kind.BLAST] and is_fragile: queue_free()
-	if element == Element.Kind.BLAST and is_breakable: queue_free()
+	if element in [Element.Kind.QUAKE, Element.Kind.BLAST] and is_fragile: _break()
+	elif element == Element.Kind.BLAST and is_breakable: _break()
 	_on_touched(element)
 
 
@@ -516,10 +518,16 @@ func _follow_bond(delta: float):
 # --- Helpers ---
 
 
+func _break():
+	if is_queued_for_deletion(): return
+	broken.emit()
+	queue_free()
+
+
 func _tick_time(delta: float):
 	seconds_left -= delta
 	if seconds_left <= 0.0:
-		queue_free()
+		_break()
 		return
 	for status: StatusData in _statuses.keys():
 		_burn += status.damage_per_second * delta
