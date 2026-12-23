@@ -466,20 +466,39 @@ func _slide(motion: Vector2) -> bool:
 	var steps := ceili(motion.length())
 	var step := motion / steps
 	for i in steps:
-		if _can_go(step) or _leads(step):
-			global_position += step
-			continue
+		if _go(step): continue
 		for part: float in [0.5, 0.25, 0.125]:
-			if _can_go(step * part) or _leads(step * part): global_position += step * part
+			_go(step * part)
 		return true
 	return false
+
+
+# Returns whether it could
+func _go(step: Vector2) -> bool:
+	if not _can_go(step) and not _leads(step): return false
+	if is_bound() and is_solid() and not _shoves(step): return false
+	global_position += step
+	return true
+
+
+# Moves the living out of its way, except who it is bound to. Returns whether they all could go
+func _shoves(step: Vector2) -> bool:
+	var area := bounds()
+	area.position += step
+	var ahead := space.bodies_in(area, elevation, top(), self).filter(func(body: Body) -> bool:
+		return body.is_alive() and body != bound_to and step.dot(body.global_position - global_position) > 0.0)
+	for body: Body in ahead:
+		var goal := body.bounds()
+		goal.position += step
+		if body.is_fixed or space.is_blocked(body, goal, body.elevation): return false
+	for body: Body in ahead: body.global_position += step
+	return true
 
 
 # Whether it can go once what is bound to it has gone ahead. That stays where it is otherwise
 func _leads(step: Vector2) -> bool:
 	for body in space.bodies:
-		if body.bound_to != self or not body._can_go(step): continue
-		body.global_position += step
+		if body.bound_to != self or not body._go(step): continue
 		if _can_go(step):
 			body._went_ahead += step
 			return true

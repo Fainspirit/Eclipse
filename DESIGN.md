@@ -104,7 +104,7 @@ The spells:
   - Lift: floats something one level up.
   - Hook: pulls the caster to walls and heavy things, or lighter things to the caster.
   - Magnet: works on metal only, and switches between pulling and pushing with each cast. Heavy or fixed metal moves the caster instead.
-  - Bind: something copies the caster's movement at the same distance until the next cast. It reaches four tiles, and lets go of what gets more than five tiles away, so nothing bound leaves the view. It floats over water and pits, and rises when the caster climbs.
+  - Bind: something copies the caster's movement at the same distance until the next cast. It reaches four tiles, and lets go of what gets more than five tiles away, so nothing bound leaves the view. It floats over water and pits, rises when the caster climbs, and shoves enemies along, or stops when they can not go further.
 - **Time and space**
   - Stop: stops something in time.
   - Rewind: puts something back where it was five seconds ago.

@@ -518,6 +518,19 @@ func test_walking_toward_what_is_bound():
 	_expect(block.global_position, before, "position after letting go")
 
 
+func test_bound_things_shove_enemies():
+	await _open_space()
+	_fill(Space.Ground.WALL, 9, 0, 1, 10)
+	var block := _add(_object("block"), 144.0)
+	await _cast("bind")
+	var slime := _add_calm_slime(180.0)
+	await _hold([&"move_right"], 30)
+	_expect(slime.global_position.x > 190.0, true, "the slime is shoved along")
+	_expect(slime.bounds().grow(-0.5).intersects(block.bounds()), false, "the block is inside the slime")
+	await _hold([&"move_right"], 60)
+	_expect(slime.bounds().end.x <= 288.0 and not slime.bounds().grow(-0.5).intersects(block.bounds()), true, "a slime against a wall stops the block")
+
+
 func test_bind_lets_go_far_away():
 	await _open_space()
 	_fill(Space.Ground.WALL, 7, 0, 1, 10)
