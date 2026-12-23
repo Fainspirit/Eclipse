@@ -17,6 +17,7 @@ is_always_solid = true
 [node name="Visual" type="Node2D" parent="."]
 script = ExtResource("visual")
 animations_folder = "res://assets/art/placeholder_villager"
-frames_per_second = 6.0
-art_offset = Vector2(0, -4)
+frame_size = Vector2i(40, 48)
+frames_per_second = 8.0
+art_offset = Vector2(0, -9)
 shadow_width = 20.0
