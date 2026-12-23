@@ -163,6 +163,7 @@ Nothing here has been started. Items marked with a question need an answer from 
 - Sounds and music; there are none.
 - Talking to people; only Mind Read shows any text.
 - Real areas with puzzles that need spells, replacing the `placeholder_*` rooms.
+- A secret area where the world is scrambled: every tile has a random kind of ground and height, as in the test map of all terrain corners. It must still be possible to cross and leave it. (Where is it hidden, and what is found there?)
 
 ### Long-term goal: quests and dungeons made by a language model
 
