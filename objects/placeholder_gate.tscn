@@ -1,8 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://objects/gate.gd" id="body"]
-[ext_resource type="Script" path="res://shared/bodies/body_visual.gd" id="visual"]
-[ext_resource type="Texture2D" path="res://assets/art/placeholder_gate.png" id="art"]
+[ext_resource type="Script" path="res://objects/gate_visual.gd" id="visual"]
 
 [node name="Gate" type="Node2D" node_paths=PackedStringArray("visual")]
 y_sort_enabled = true
@@ -16,6 +15,8 @@ is_always_solid = true
 
 [node name="Visual" type="Node2D" parent="."]
 script = ExtResource("visual")
-texture = ExtResource("art")
+animations_folder = "res://assets/art/placeholder_gate"
+frame_size = Vector2i(16, 40)
+first_animation = "closed"
 art_offset = Vector2(0, -12.0)
 shadow_width = 0.0

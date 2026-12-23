@@ -4,6 +4,7 @@ class_name MeleeWeapon extends Node2D
 
 @export var hitbox: Hitbox
 @export var picture: Node2D
+@export var arc := 1.9 # Radians it sweeps through, placeholder
 @export var duration := 0.25 # Seconds, placeholder
 
 var _time_left := 0.0
@@ -17,18 +18,29 @@ func _physics_process(delta: float) -> void:
 	if not is_swinging(): return
 	_time_left -= delta
 	if not is_swinging(): _stop()
+	else: _turn_picture()
 
 
 func is_swinging() -> bool:
 	return _time_left > 0.0
 
 
+# From 0 to 1
+func progress() -> float:
+	return 1.0 - _time_left / duration
+
+
 func swing(direction: Vector2):
 	rotation = direction.angle()
-	picture.rotation = rotation
 	_time_left = duration
+	_turn_picture()
 	hitbox.is_active = true
 	picture.show()
+
+
+# Fast at first, then slower
+func _turn_picture():
+	picture.rotation = rotation + arc * (0.5 - pow(1.0 - progress(), 2.0))
 
 
 func _stop():

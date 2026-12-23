@@ -24,6 +24,7 @@ const BURN_SECONDS = 1.0 # Until something burnable is gone. Placeholder
 @export var footprint := Vector2(10, 10) # Pixels of ground it covers
 @export var tallness := 14.0 # Pixels
 @export var own_weight := Weight.NORMAL
+@export var carry_gap := 0.0 # Pixels between its top and what it carries
 @export var push_friction := 800.0 # Pixels per second lost each second, placeholder
 @export var flight_height := 0.0 # Pixels above the ground, for things that fly
 @export var glow := 0.0 # Pixels of light around it
@@ -246,7 +247,7 @@ func throw(throw_velocity: Vector2, rise: float):
 	carrying = null
 	if not is_instance_valid(body): return
 	body._carrier = null
-	body.teleport(global_position, top())
+	body.teleport(global_position, top() + carry_gap)
 	body.push(throw_velocity, Weight.HEAVY)
 	body.rise_speed = rise
 
@@ -430,6 +431,7 @@ func _land():
 
 
 func _bounce():
+	if _support.visual: _support.visual.play_once("bounce")
 	is_grounded = false
 	rise_speed = BOUNCE_SPEED
 	_peak = elevation
@@ -459,7 +461,7 @@ func _freeze_water():
 
 func _follow_carrier():
 	global_position = _carrier.global_position + Vector2(0, 0.1)
-	elevation = _carrier.top()
+	elevation = _carrier.top() + _carrier.carry_gap
 	_surface_height = elevation
 
 

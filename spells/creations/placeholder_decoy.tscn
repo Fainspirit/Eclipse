@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" path="res://shared/bodies/body.gd" id="body"]
 [ext_resource type="Script" path="res://shared/bodies/body_visual.gd" id="visual"]
-[ext_resource type="Texture2D" path="res://assets/art/placeholder_decoy.png" id="art"]
 
 [node name="Decoy" type="Node2D" node_paths=PackedStringArray("visual") groups=["enemy_targets"]]
 y_sort_enabled = true
@@ -14,6 +13,7 @@ own_weight = 1
 
 [node name="Visual" type="Node2D" parent="."]
 script = ExtResource("visual")
-texture = ExtResource("art")
+animations_folder = "res://assets/art/placeholder_decoy"
+frame_size = Vector2i(24, 24)
 art_offset = Vector2(0, -5)
 shadow_width = 10.0

@@ -98,7 +98,7 @@ func test_light_things_can_be_carried():
 	var crate := _add(_object("crate"), 53.0)
 	await _hold([&"grab"], 3)
 	_expect(crate.is_carried(), true, "the crate is carried")
-	_expect(crate.elevation, 14.0, "height of a carried crate")
+	_expect(crate.elevation, 19.0, "height of a carried crate")
 	await _hold([&"attack"], 3)
 	_expect(player.weapon.is_swinging(), false, "swings while carrying")
 	await _hold([&"grab"], 5)

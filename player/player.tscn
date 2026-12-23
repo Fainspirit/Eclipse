@@ -13,7 +13,6 @@
 [ext_resource type="Script" path="res://shared/combat/hitbox.gd" id="hitbox"]
 [ext_resource type="Script" path="res://player/melee_weapon.gd" id="weapon"]
 [ext_resource type="Resource" path="res://player/data/sword_attack.tres" id="sword"]
-[ext_resource type="Texture2D" path="res://assets/art/player.png" id="art"]
 [ext_resource type="Texture2D" path="res://assets/art/placeholder_sword.png" id="sword_art"]
 
 [sub_resource type="RectangleShape2D" id="body"]
@@ -32,6 +31,7 @@ visual = NodePath("Visual")
 weapon = NodePath("Sword")
 spellbook = NodePath("Spellbook")
 can_leave_room = true
+carry_gap = 5.0
 
 [node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial")]
 script = ExtResource("machine")
@@ -80,9 +80,8 @@ shape = SubResource("body")
 
 [node name="Visual" type="Node2D" parent="."]
 script = ExtResource("visual")
-texture = ExtResource("art")
-frames = 8
-rows = 3
+animations_folder = "res://assets/art/player"
+frame_size = Vector2i(24, 24)
 art_offset = Vector2(0, -5)
 
 [node name="Sword" type="Node2D" parent="Visual"]

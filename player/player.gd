@@ -58,6 +58,11 @@ func roll_progress() -> float:
 	return 1.0 - _roll_left / ROLL_SECONDS
 
 
+# Whether she walks against something she can push
+func is_leaning() -> bool:
+	return _is_leaning
+
+
 func can_roll() -> bool:
 	return is_grounded and _roll_left <= -ROLL_PAUSE and not is_pushed()
 
@@ -174,8 +179,9 @@ func _lean(delta: float):
 	if direction.normalized().dot(facing) < 0.9: return
 	for body in _solid_bodies_ahead(2.0):
 		var offset := body.global_position - global_position
-		if absf(offset.dot(facing.orthogonal())) > LEAN_WIDTH or not body.can_be_nudged(): continue
+		if absf(offset.dot(facing.orthogonal())) > LEAN_WIDTH or body.is_fixed or body.weight() == Weight.HEAVY: continue
 		_is_leaning = true
+		if not body.can_be_nudged(): return
 		_leaned += delta
 		if _leaned < LEAN_SECONDS: return
 		_leaned = 0.0

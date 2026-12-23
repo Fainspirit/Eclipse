@@ -17,7 +17,7 @@ func test_data_files_are_valid():
 		if resource is PackedScene:
 			var scene: Node = resource.instantiate()
 			_expect(scene != null, true, path + " can be created")
-			if scene is Body: _expect(scene.visual.texture != null, true, path + " has a picture")
+			if scene is Body: _expect(scene.visual.texture != null or scene.visual.animations_folder != "", true, path + " has a picture")
 			if scene: scene.free()
 
 
@@ -195,29 +195,60 @@ func test_enemies_stay_in_their_room():
 # --- Pictures ---
 
 
-func test_player_poses():
+func test_player_animations():
 	await _restart()
-	_expect(_pose(), PlayerVisual.Pose.STAND, "pose at the start")
-	var poses: Array[int] = []
+	_expect(_animation(), "idle", "animation at the start")
+	var frames: Array[int] = []
 	Input.action_press(&"move_right")
 	for i in 40:
 		await _wait(1)
-		if _pose() not in poses: poses.append(_pose())
+		if i > 2: _expect(_animation(), "walk", "animation while walking")
+		if _frame() not in frames: frames.append(_frame())
 	Input.action_release(&"move_right")
-	poses.sort()
-	_expect(poses, [PlayerVisual.Pose.STAND, PlayerVisual.Pose.STEP_LEFT, PlayerVisual.Pose.STEP_RIGHT] as Array[int], "poses while walking")
+	_expect(frames.size(), 8, "different frames while walking")
 	await _wait(2)
 	await _hold([&"roll"], 8)
-	_expect(_pose(), PlayerVisual.Pose.TUCK, "pose while rolling")
+	_expect(_animation(), "roll", "animation while rolling")
 	await _save_shot("roll")
 	await _wait(40)
 	await _hold([&"attack"], 3)
-	_expect(_pose(), PlayerVisual.Pose.SWING, "pose while attacking")
+	_expect(_animation(), "swing", "animation while attacking")
 	await _wait(20)
 	await _hold([&"spell_1"], 3)
-	_expect(_pose(), PlayerVisual.Pose.CAST, "pose while casting")
+	_expect(_animation(), "cast", "animation while casting")
 	await _wait(20)
-	_expect(_pose(), PlayerVisual.Pose.STAND, "pose after casting")
+	_expect(_animation(), "idle", "animation after casting")
+	_player().teleport(Vector2(200, 440), 0.0) # Away from what the spell made
+	var crate: Body = _room("Field").get_node("Crate")
+	_player().pick_up(crate)
+	await _wait(2)
+	_expect(_animation(), "carry_idle", "animation while carrying")
+	await _hold([&"move_right"], 10)
+	await _save_shot("carry")
+	_player().use_hands()
+	await _wait(2)
+	_player().teleport(crate.global_position - Vector2(16, 0), 0.0)
+	Input.action_press(&"move_right")
+	await _wait(12)
+	_expect(_animation(), "push", "animation while pushing")
+	await _save_shot("push")
+	Input.action_release(&"move_right")
+
+
+# Every frame of an animation has the same size, and directions have a row each
+func test_animations_fit_their_frames():
+	for path in _files_in("res://"):
+		if path.get_extension() != "tscn": continue
+		var scene: Node = load(path).instantiate()
+		if scene is Body and scene.visual.animations_folder:
+			var visual: BodyVisual = scene.visual
+			visual._load_animations()
+			_expect(visual.has_animation(visual.first_animation), true, path + " has its first animation")
+			for animation in visual._animations:
+				var size: Vector2i = visual._animations[animation].get_size()
+				_expect(size % visual.frame_size, Vector2i.ZERO, "%s: leftover pixels in %s" % [path, animation])
+				_expect(size.y / visual.frame_size.y in [1, 3], true, "%s: %s has one or three rows" % [path, animation])
+		scene.free()
 
 
 # --- Fighting ---
@@ -268,8 +299,12 @@ func _player() -> Actor:
 	return current_scene.player
 
 
-func _pose() -> int:
-	return (_player().visual as PlayerVisual)._sprite.frame_coords.x
+func _animation() -> String:
+	return _player().visual._animation
+
+
+func _frame() -> int:
+	return _player().visual._sprite.frame_coords.x
 
 
 func _room(room_name: String) -> Room:
@@ -287,6 +322,7 @@ func _restart():
 
 func _walk_out(from: Vector2, action: StringName, room_name: String):
 	_player().teleport(from, 0.0) # Also ends any knockback
+	while not _player().can_act(): await _wait(1) # An enemy may have pushed her into a pit
 	await _hold([action], 20)
 	await _wait(40)
 	_expect(_world().current_room.name, StringName(room_name), "room after " + action)

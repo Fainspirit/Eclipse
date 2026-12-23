@@ -74,4 +74,5 @@ func _on_sank(cell: Vector2i):
 
 
 func _on_died():
+	visual.leave_behind("die")
 	queue_free()

@@ -4,12 +4,11 @@
 [ext_resource type="Script" path="res://enemies/states/wander_state.gd" id="wander"]
 [ext_resource type="Script" path="res://enemies/states/chase_state.gd" id="chase"]
 [ext_resource type="Script" path="res://enemies/enemy.gd" id="actor"]
-[ext_resource type="Script" path="res://shared/bodies/body_visual.gd" id="visual"]
+[ext_resource type="Script" path="res://enemies/enemy_visual.gd" id="visual"]
 [ext_resource type="Script" path="res://shared/combat/health.gd" id="health"]
 [ext_resource type="Script" path="res://shared/combat/hurtbox.gd" id="hurtbox"]
 [ext_resource type="Script" path="res://shared/combat/hitbox.gd" id="hitbox"]
 [ext_resource type="Resource" path="res://enemies/data/placeholder_slime_touch.tres" id="touch"]
-[ext_resource type="Texture2D" path="res://assets/art/placeholder_slime.png" id="art"]
 
 [sub_resource type="RectangleShape2D" id="body"]
 size = Vector2(12, 10)
@@ -63,4 +62,5 @@ shape = SubResource("body")
 
 [node name="Visual" type="Node2D" parent="."]
 script = ExtResource("visual")
-texture = ExtResource("art")
+animations_folder = "res://assets/art/placeholder_slime"
+frames_per_second = 9.0

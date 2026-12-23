@@ -148,9 +148,9 @@ Nothing here has been started. Items marked with a question need an answer from 
 ### Art
 
 - Give walls side pieces, rounded or edged. Their fronts now end in a straight cut at the left and right, and where a front meets a wall that reaches further south.
-- Replace the placeholder sprites of slime, bat, villager, sword and heart. Give enemies walking, hurt and dying frames.
-- Replace the placeholder sprites of all objects: block, boulder, crate, iron crate, cracked rock, hook post, hidden block, torch, pressure plate, machine and gate.
-- Replace the placeholder sprites of all creations: stone, ice pillar, spring, spark orb, barrier, updraft and decoy.
+- Replace the placeholder sprites of sword and heart.
+- Replace the placeholder sprites of all objects: block, boulder, crate, iron crate, cracked rock, hook post and hidden block.
+- Replace the placeholder sprites of all creations that have no animation yet: stone and ice pillar.
 - Give spells their own effects; all of them share one flash and one bolt.
 - Give the darkness a round, soft edge instead of 8-pixel steps.
 - Let bridges and stairs have finished ends where they meet the ground.

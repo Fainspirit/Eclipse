@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" path="res://shared/bodies/body.gd" id="body"]
 [ext_resource type="Script" path="res://shared/bodies/body_visual.gd" id="visual"]
-[ext_resource type="Texture2D" path="res://assets/art/placeholder_spring.png" id="art"]
 
 [node name="Spring" type="Node2D" node_paths=PackedStringArray("visual")]
 y_sort_enabled = true
@@ -17,6 +16,8 @@ is_always_solid = true
 
 [node name="Visual" type="Node2D" parent="."]
 script = ExtResource("visual")
-texture = ExtResource("art")
+animations_folder = "res://assets/art/placeholder_spring"
+frame_size = Vector2i(14, 20)
+frames_per_second = 14.0
 art_offset = Vector2(0, -3.0)
 shadow_width = 0.0
