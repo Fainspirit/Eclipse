@@ -13,7 +13,7 @@ Number every list of questions to the owner, so they can answer by number.
 - Look at screenshots after changing visuals; the tests barely check them.
 
 ## Controls
-Move: arrows, WASD. Sword: left mouse button, Space, Z. Roll: Shift, X, K. Pick up, throw, put down: F, J. Push: walk against it. Spells: right mouse button and R, C and V, or L and semicolon. Quick swap: Q, E. Menu: Tab, Enter. Controller: X sword, B roll, A pick up, Y and right trigger spells, bumpers quick swap, Start menu.
+Move: arrows, WASD. Sword: left mouse button, Space, Z. Roll: Shift, X, K. Pick up, throw, put down: F, J. Push: walk against it. Spells: right mouse button, C or L for the first, V or semicolon for the second. Quick swap: Q, R. Menu: E, Tab, Enter. Controller: X sword, B roll, A pick up, Y and right trigger spells, bumpers quick swap, Start menu.
 
 ## Key types
 - `Space`: the ground (kind, level, bridge and vines per cell) and the bodies on it. Works without visuals. `Room` extends it: reads tile layers. `GroundVisual` draws it from the room's `art`; every tile sheet has the layout in its constants (copy `cave_tiles.png`). Edges are drawn per quarter of a tile, by `Shape`.

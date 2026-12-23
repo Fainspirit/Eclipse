@@ -209,6 +209,21 @@ func test_mouse_and_shift():
 	await _wait(30)
 
 
+func test_menu_and_quick_swap_keys():
+	await _restart()
+	var slots: Array = _player().spellbook.slots
+	for key: Key in [KEY_Q, KEY_R]:
+		var before: Array = slots.duplicate()
+		await _press_key(key)
+		var changed := 0 if key == KEY_Q else 1
+		_expect(slots[changed] != before[changed], true, "%s swaps its spell" % OS.get_keycode_string(key))
+		_expect(slots[1 - changed], before[1 - changed], "the other spell")
+	await _press_key(KEY_E)
+	_expect(paused, true, "E opens the menu")
+	await _press_key(KEY_E)
+	_expect(paused, false, "E closes the menu")
+
+
 func test_menu_readies_spells():
 	await _restart()
 	await _press_in_menu(&"menu")
@@ -386,6 +401,13 @@ func _swing_at(slime: Enemy):
 	_player().facing = Vector2.RIGHT
 	await _wait(2)
 	await _hold([&"attack"], 4)
+
+
+func _press_key(key: Key):
+	var event := InputEventKey.new()
+	event.physical_keycode = key
+	await _press_event(event)
+	await _wait(5)
 
 
 func _press_in_menu(action: StringName):
