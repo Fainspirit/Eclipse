@@ -123,7 +123,7 @@ To consider: Burden, which makes something heavy for a while.
 - Pixel art lit from the upper left. Tiles are 32 x 32 pixels, and floor and rock patterns repeat over several tiles so the grid doesn't show.
 - What can be walked on is calm and light; walls are darker on top and show a rocky front two tiles high. Every edge someone can fall from has a light rim.
 - Ground of different kinds meets in rounded, slightly uneven edges, never in straight tile borders.
-- The player is a half-dragon girl: white hair, ivory horns, amber eyes, small red wings and a red tail, in a teal tunic with a gold belt. Spell icons that show a person show her.
+- The player is a half-dragon girl: white hair, ivory horns, amber eyes, pointed ears, red wings and a red tail, in a teal tunic with a bell skirt, gold trim and a gold belt. She is small with a big head, never tall. Wings and tail reach past her body and are only looks. Spell icons that show a person show her.
 - Fields: soft green meadows, forests of round crowns over dark trunks, and brown cliffs with grass hanging over them.
 - Caves: gray-brown floors, warm rock, near-black wall tops, and small accents such as crystals and mushrooms.
 - Spell icons are 32 x 32 pixels with a dark outline and show the effect, not a letter.
@@ -147,9 +147,8 @@ Nothing here has been started. Items marked with a question need an answer from 
 
 ### Art
 
-- Redraw everything in real 32 px detail: terrain, enemies, objects, HUD and spell icons. For now most of it is 16 px art shown at double size.
+- Redraw everything in real 32 px detail: terrain, enemies, objects, the sword and spell icons. For now they are 16 px art shown at double size.
 - Give walls side pieces, rounded or edged. Their fronts now end in a straight cut at the left and right, and where a front meets a wall that reaches further south.
-- Replace the placeholder sprites of sword and heart.
 - Replace the placeholder sprites of all objects: block, boulder, crate, iron crate, cracked rock, hook post and hidden block.
 - Replace the placeholder sprites of all creations that have no animation yet: stone and ice pillar.
 - Give spells their own effects; all of them share one flash and one bolt.

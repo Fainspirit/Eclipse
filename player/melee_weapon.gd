@@ -38,9 +38,10 @@ func swing(direction: Vector2):
 	picture.show()
 
 
-# Fast at first, then slower
+# Fast at first, then slower. Mirrored to the left, like the arm that holds it
 func _turn_picture():
-	picture.rotation = rotation + arc * (0.5 - pow(1.0 - progress(), 2.0))
+	var way := -1.0 if Vector2.from_angle(rotation).x < -0.5 else 1.0
+	picture.rotation = rotation + way * arc * (0.5 - pow(1.0 - progress(), 2.0))
 
 
 func _stop():

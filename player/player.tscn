@@ -81,8 +81,8 @@ shape = SubResource("body")
 [node name="Visual" type="Node2D" parent="."]
 script = ExtResource("visual")
 animations_folder = "res://assets/art/player"
-frame_size = Vector2i(48, 48)
-art_offset = Vector2(0, -10)
+frame_size = Vector2i(56, 48)
+art_offset = Vector2(0, -9)
 
 [node name="Sword" type="Node2D" parent="Visual"]
 position = Vector2(0, -4)
