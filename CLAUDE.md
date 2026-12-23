@@ -10,11 +10,11 @@ Number every list of questions to the owner, so they can answer by number.
 `$G` = `C:/Program Files (x86)/Steam/steamapps/common/Godot Engine/godot.windows.opt.tools.64.exe` (not on PATH)
 - Always run Godot with `--headless` when possible, so no window interrupts the owner's other work. Only screenshots need a window.
 - Import after adding assets or `class_name`s: `"$G" --headless --path . --import`
-- Test (a few seconds each, can run in parallel): `"$G" --headless --fixed-fps 60 --path . -s debug/tests/<name>_test.gd`, with `smoke` (plays the game), `height` or `spell`. Options after `--`: `--only=<text in the test name>`; `--shots=<existing folder>` for screenshots, without `--headless` (`smoke` only).
+- Test (a few seconds each, can run in parallel): `"$G" --headless --fixed-fps 60 --path . -s debug/tests/<name>_test.gd`, with `smoke` (plays the game), `height`, `spell` or `generator`. Options after `--`: `--only=<text in the test name>`; `--shots=<existing folder>` for screenshots, without `--headless` (`smoke` only).
 - Look at screenshots after changing visuals; the tests barely check them.
 
 ## Controls
-Move: arrows, WASD. Sword: left mouse button, Z. Roll: Shift, X, K. Pick up, throw, put down: F, J. Push: walk against it. Spells: right mouse button, C or L for the first, Space, V or semicolon for the second (the HUD shows pictures of right click and Space, or of Y and the trigger once a controller is used; change them along with the keys). Quick swap: Q, R. Menu: E, Tab, Enter. Controller: X sword, B roll, A pick up, Y and right trigger spells, bumpers quick swap, Start menu.
+Move: arrows, WASD. Sword: left mouse button, Z. Roll: Shift, X, K. Pick up, throw, put down: F, J. Push: walk against it. Spells: right mouse button, C or L for the first, Space, V or semicolon for the second (the HUD shows pictures of right click and Space, or of Y and the trigger once a controller is used; change them along with the keys). Quick swap: Q, R. Menu: E, Tab, Enter. Controller: X sword, B roll, A pick up, Y and right trigger spells, bumpers quick swap, Start menu. The key left of 1 opens a console (`shared/console.gd`); `help` lists its commands.
 
 ## Key types
 - `Space`: the ground (kind, level, bridge and vines per cell) and the bodies on it. Works without visuals. `Room` extends it: reads tile layers. `GroundVisual` draws it from the room's `art`; every tile sheet has the layout in its constants (copy `cave_tiles.png`). Edges are drawn per quarter of a tile, by `Shape`.
@@ -34,14 +34,14 @@ Move: arrows, WASD. Sword: left mouse button, Z. Roll: Shift, X, K. Pick up, thr
 - A hurtbox's `invulnerable_time` must outlast a swing, or one swing hits twice.
 - In scene files, a node's `script` line goes before the properties that script defines, or they are silently lost.
 - Room edges next to each other must be at level 0 where the player crosses.
-- New spell: a file in `spells/data/` with an icon in `assets/art/spells/`, a line in `archipelago_multiworld/data/items.json`, a `hit_effect` (and a `bolt_effect` when it aims at a target), plus a test `test_<file name>` (checked).
+- New spell: a file in `spells/data/` with an icon in `assets/art/spells/`, a line in `world/generator/data/items.json`, a `hit_effect` (and a `bolt_effect` when it aims at a target), plus a test `test_<file name>` (checked).
 - New enemy: a scene in `enemies/` with `enemy.gd` on its root (copy `placeholder_slime.tscn`), its attack and drops (`DropTable`) in `enemies/data/`, placed in a room scene.
 - New room: copy one in `world/rooms/`. Make it several screens large. The Ground, Heights and Bridges layers use `placeholder_tiles.tres`, which is only for editing, and are hidden in the game. Rock walls are at least 3 cells tall, so their front fits. With `trees` set, walls are big trees of 2 x 2 cells, whose squares start at odd columns and even rows; what fills no square becomes bushes.
 
-- Archipelago multiworld: read `archipelago_multiworld/CLAUDE.md` first.
+- Generated worlds and runs: read `world/generator/CLAUDE.md` first. Archipelago: `archipelago_multiworld/CLAUDE.md`.
 
 ## Not implemented
-- Saving, except for multiworld runs. Once it exists, tests need their own temporary `user://` folder.
+- Saving, except for the items and locations of runs (not her place or spent scales). Once it exists, tests need their own temporary `user://` folder.
 - Learning spells, ladders.
 - Final art and rooms: everything named `placeholder_*`.
 - The full list of pending work is in the TODO sections of `DESIGN.md`.

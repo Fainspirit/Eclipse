@@ -1,26 +1,27 @@
-class_name MultiworldRun extends RefCounted
+class_name WorldRun extends RefCounted
 
 # One seed being played: its world, the items received and the locations checked. Saved after
-# every change, so it can go on without the server and catch up later
+# every change. Alone, the items are placed in it; in a multiworld, a server knows them
 
 const RUNS = "runs"
 const WORLDS = "worlds" # The apworld looks for saved worlds here
-const PREMADE_FOLDER = "res://archipelago_multiworld/worlds"
+const PREMADE_FOLDER = "res://world/generator/worlds"
 
-static var folder := "user://multiworld" # Tests use their own
+static var folder := "user://" # Tests use their own
 
-var server := ""
+var server := "" # Empty when playing alone
 var slot := ""
 var seed_name := ""
 var plan := {} # See plan.py in the apworld
 var goal := {} # item: a name, count
 var received: Array[int] = [] # Item ids, in the server's order
 var checked: Array[int] = [] # Location ids
+var placed: Array[int] = [] # Item ids, in the order of the plan's locations. Empty in a multiworld
 
 
 # The saved run of this seed, or a new one
-static func open(seed_of_run: String, slot_name: String) -> MultiworldRun:
-	var run := MultiworldRun.new()
+static func open(seed_of_run: String, slot_name: String) -> WorldRun:
+	var run := WorldRun.new()
 	run.seed_name = seed_of_run
 	run.slot = slot_name
 	if FileAccess.file_exists(run.path()): run._read(run.path())
@@ -28,7 +29,7 @@ static func open(seed_of_run: String, slot_name: String) -> MultiworldRun:
 
 
 # The one saved last, or null
-static func latest() -> MultiworldRun:
+static func latest() -> WorldRun:
 	var newest := ""
 	var newest_time := -1
 	var runs := folder.path_join(RUNS)
@@ -39,7 +40,7 @@ static func latest() -> MultiworldRun:
 		newest = runs.path_join(file)
 		newest_time = time
 	if not newest: return null
-	var run := MultiworldRun.new()
+	var run := WorldRun.new()
 	return run if run._read(newest) else null
 
 
@@ -47,8 +48,22 @@ func path() -> String:
 	return folder.path_join(RUNS).path_join(("%s_%s" % [seed_name, slot]).validate_filename() + ".json")
 
 
+# A pre-made or saved world, or nothing when there is none
+static func read_world(world_name: String) -> Dictionary:
+	for place: String in [PREMADE_FOLDER, folder.path_join(WORLDS)]:
+		var file := place.path_join(world_name.validate_filename() + ".json")
+		if FileAccess.file_exists(file): return whole_numbers(JSON.parse_string(FileAccess.get_file_as_string(file)))
+	return {}
+
+
+# 0 in a multiworld
+func item_at(location: int) -> int:
+	for i in placed.size(): if plan.locations[i].id == location: return placed[i]
+	return 0
+
+
 func to_data() -> Dictionary:
-	return {"server": server, "slot": slot, "seed_name": seed_name, "plan": plan, "goal": goal, "received": received, "checked": checked}
+	return {"server": server, "slot": slot, "seed_name": seed_name, "plan": plan, "goal": goal, "received": received, "checked": checked, "placed": placed}
 
 
 func save() -> bool:
@@ -67,7 +82,7 @@ func save_world(world_name: String) -> String:
 	return "" if _write(file, world) else "Could not write " + file
 
 
-func is_goal_reached(items: MultiworldItems) -> bool:
+func is_goal_reached(items: RunItems) -> bool:
 	var count := 0
 	for id in received:
 		if items.name_of(id) == goal.get("item", ""): count += 1
@@ -95,6 +110,7 @@ func _read(file: String) -> bool:
 	goal = data.get("goal", {})
 	received.assign(data.get("received", []))
 	checked.assign(data.get("checked", []))
+	placed.assign(data.get("placed", []))
 	return true
 
 

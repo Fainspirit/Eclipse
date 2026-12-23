@@ -1,0 +1,7 @@
+[
+	{"name": "gemstones", "description": "Clear dungeons, each of which holds one.", "item": "Gemstone", "locked_at": "reward",
+		"required": {"name": "gemstones_required", "title": "Gemstones Required", "description": "For the gemstones goal. No more than the world has.", "range": [1, 8], "default": 3}},
+	{"name": "trinkets", "description": "Find enough of the trinkets shuffled among the items.", "item": "Trinket",
+		"required": {"name": "trinkets_required", "title": "Trinkets Required", "description": "For the trinkets goal.", "range": [1, 50], "default": 5},
+		"available": {"name": "trinkets_available", "title": "Trinkets Available", "description": "For the trinkets goal: how many there are. At least as many as are required.", "range": [1, 60], "default": 8}}
+]

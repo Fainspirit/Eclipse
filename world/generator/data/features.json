@@ -1,0 +1,11 @@
+[
+	{"kind": "chest", "area": "overworld", "location": "Overworld Chest {n}", "first_id": 10000, "free_percent": 40, "obstacle_percent": 50, "obstacles": 1,
+		"option": {"name": "overworld_chests", "title": "Overworld Chests", "description": "Chests outside dungeons, such as in caves.", "range": [10, 50], "default": 20}},
+	{"kind": "quest", "area": "overworld", "location": "Quest {n}", "first_id": 11000, "free_percent": 40, "obstacle_percent": 50, "obstacles": 1,
+		"option": {"name": "quests", "title": "Quests", "description": "Quests that give an item.", "range": [0, 20], "default": 6}},
+	{"kind": "shop", "area": "overworld", "location": "Shop Item {n}", "first_id": 12000, "free_percent": 40, "obstacle_percent": 50, "obstacles": 1,
+		"option": {"name": "shop_items", "title": "Shop Items", "description": "Items sold in shops.", "range": [0, 20], "default": 6}},
+	{"kind": "chest", "area": "dungeon", "in_each": true, "location": "Dungeon {area} Chest {n}", "first_id": 20000, "free_percent": 0, "obstacle_percent": 50, "obstacles": 1,
+		"option": {"name": "dungeon_chests", "title": "Chests per Dungeon", "description": "Chests in each dungeon, besides its reward.", "range": [1, 12], "default": 5}},
+	{"kind": "reward", "area": "dungeon", "in_each": true, "location": "Dungeon {area} Reward", "first_id": 20000, "free_percent": 0, "obstacle_percent": 100, "obstacles": 2}
+]

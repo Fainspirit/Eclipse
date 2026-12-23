@@ -1,0 +1,5 @@
+[
+	{"name": "field", "areas": ["overworld"]},
+	{"name": "cave", "areas": ["overworld", "dungeon"]},
+	{"name": "dark_cave", "areas": ["overworld", "dungeon"]}
+]

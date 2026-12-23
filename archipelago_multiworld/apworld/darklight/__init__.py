@@ -4,14 +4,10 @@ from Options import OptionError
 from worlds.AutoWorld import World
 
 from . import plan as plans
-from .options import Goal, DarklightOptions, WorldType
+from .options import DarklightOptions, WorldType
 
 PREMADE = {name: plans.read_data(f"worlds/{name}.json") for name in plans.read_data("worlds/index.json")}
-GEMSTONE = "Gemstone"
-TRINKET = "Trinket"
-HEART = "Dragon Heart"
-FILLER = "Golden Scale"
-HEARTS = 2
+GOAL_ITEMS = {goal["item"] for goal in plans.GOALS.values()}
 
 
 class DarklightItem(Item):
@@ -32,33 +28,31 @@ class DarklightWorld(World):
     item_name_groups = {"Spells": set(plans.SPELLS.values())}
 
     plan: dict
-    goal_item: str
-    goal_count: int
+    contents: dict  # See plan.make_pool
 
     def generate_early(self):
+        seed = self.random.getrandbits(31)
         try:
-            self.plan = self._make_plan()
+            self.plan = self._make_plan(seed)
             plans.check(self.plan, self.location_name_to_id)
+            self.contents = plans.make_pool(self.plan, seed, {
+                "goal": self.options.goal.current_key,
+                **{option["name"]: self._number(option["name"]) for option in plans.goal_options()}})
         except (ValueError, KeyError) as error:
             raise OptionError(f"{self.player_name}: {error}") from error
         self.needed = {plans.SPELLS[spell] for spell in plans.needed_spells(self.plan)}
-        if self.options.goal == Goal.option_gemstones:
-            rewards = sum(location["kind"] == "reward" for location in self.plan["locations"])
-            if rewards == 0:
-                raise OptionError(f"{self.player_name}: this world has no dungeon rewards, so its goal can't be gemstones")
-            self.goal_item, self.goal_count = GEMSTONE, min(self.options.gemstones_required.value, rewards)
-        else:
-            self.goal_item, self.goal_count = TRINKET, self.options.trinkets_required.value
 
-    def _make_plan(self) -> dict:
+    def _make_plan(self, seed: int) -> dict:
         options = self.options
         if options.world_type == WorldType.option_premade:
             return plans.complete(plans.load_world(str(options.premade_world.value), PREMADE, plans.saved_world_folders()))
-        enabled = {spell for spell, name in plans.SPELLS.items() if name in options.spells.value}
-        return plans.generate(
-            self.random, biomes=options.biomes.value, spells=enabled, puzzle_spells=options.puzzle_spells.value,
-            dungeons=options.dungeon_count.value, dungeon_chests=options.dungeon_chests.value,
-            overworld_chests=options.overworld_chests.value, quests=options.quests.value, shop_items=options.shop_items.value)
+        return plans.generate(seed, {
+            "biomes": options.biomes.value,
+            "spells": [spell for spell, name in plans.SPELLS.items() if name in options.spells.value],
+            **{option["name"]: self._number(option["name"]) for option in plans.number_options()}})
+
+    def _number(self, option_name: str) -> int:
+        return getattr(self.options, option_name).value
 
     def create_regions(self):
         menu = Region(self.origin_region_name, self.player, self.multiworld)
@@ -74,45 +68,33 @@ class DarklightWorld(World):
             location = DarklightLocation(self.player, data["name"], data["id"], region)
             location.access_rule = self._rule(data["obstacles"])
             region.locations.append(location)
-            if data["kind"] == "reward" and self.goal_item == GEMSTONE:
-                location.place_locked_item(self.create_item(GEMSTONE))
+            if data["id"] in self.contents["locked"]:
+                location.place_locked_item(self.create_item(self.contents["goal"]["item"]))
 
     def _rule(self, obstacles: list[str]):
         return lambda state: plans.can_pass(self.plan, obstacles, lambda spell: state.has(plans.SPELLS[spell], self.player))
 
     def create_items(self):
-        room = len(self.multiworld.get_unfilled_locations(self.player))
-        trinkets = 0
-        if self.goal_item == TRINKET:
-            trinkets = max(self.goal_count, self.options.trinkets_available.value)
-        must_fit = sorted(self.needed) + [TRINKET] * trinkets
-        if len(must_fit) > room:
-            raise OptionError(f"{self.player_name}: {len(must_fit)} needed items don't fit in {room} locations")
-        others = sorted(plans.SPELLS[spell] for spell in self.plan["spells"] if plans.SPELLS[spell] not in self.needed)
-        self.random.shuffle(others)
-        fitting = room - len(must_fit)
-        for name in others[fitting:]:  # Known from the start, so no spell is missing
+        for name in self.contents["start"]:
             self.multiworld.push_precollected(self.create_item(name))
-        pool = must_fit + others[:fitting]
-        pool += [HEART] * min(HEARTS, room - len(pool))
-        pool += [FILLER] * (room - len(pool))
-        self.multiworld.itempool += [self.create_item(name) for name in pool]
+        self.multiworld.itempool += [self.create_item(name) for name in self.contents["pool"]]
 
     def set_rules(self):
-        self.multiworld.completion_condition[self.player] = lambda state: state.has(self.goal_item, self.player, self.goal_count)
+        goal = self.contents["goal"]
+        self.multiworld.completion_condition[self.player] = lambda state: state.has(goal["item"], self.player, goal["count"])
 
     def create_item(self, name: str) -> DarklightItem:
-        if name in (GEMSTONE, TRINKET):
-            # Trinkets are many and open nothing, so balancing would only move them around
+        if name in GOAL_ITEMS:
+            # They open nothing, so balancing would only move them around
             kind = ItemClassification.progression_skip_balancing
-        elif name in plans.SPELLS.values():
-            kind = ItemClassification.progression if name in getattr(self, "needed", plans.SPELLS.values()) else ItemClassification.useful
+        elif name in getattr(self, "needed", plans.SPELLS.values()):
+            kind = ItemClassification.progression
         else:
-            kind = ItemClassification.useful if name == HEART else ItemClassification.filler
+            kind = ItemClassification.filler if name == plans.filler_name() else ItemClassification.useful
         return DarklightItem(name, kind, self.item_name_to_id[name], self.player)
 
     def get_filler_item_name(self) -> str:
-        return FILLER
+        return plans.filler_name()
 
     def fill_slot_data(self) -> dict:
-        return {"plan": self.plan, "goal": {"item": self.goal_item, "count": self.goal_count}}
+        return {"plan": self.plan, "goal": self.contents["goal"]}

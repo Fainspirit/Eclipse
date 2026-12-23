@@ -1,0 +1,259 @@
+class_name RunSession extends Node
+
+# Plays a world plan in the game: locations give the run's items, which it saves. Works alone, or
+# with a multiworld that brings the items. Stays beside the main scene, so it survives restarts,
+# and does nothing until a run starts
+
+signal run_started(run: WorldRun)
+signal location_checked(id: int) # By the player
+signal items_changed
+
+const LISTS = ["biomes", "spells"] # Options that aren't numbers, besides the goal
+
+var run: WorldRun # Null in a normal game
+var console := Console.new()
+var items := RunItems.new()
+var generator := WorldGenerator.new()
+
+var _player: Player
+var _world: World
+var _hud: Hud
+var _spell_menu: SpellMenu
+var _was_paused := false # Before the console opened
+
+
+# For when the main scene starts. The rest is deferred, because the tree is still being set up
+static func attach(player: Player, world: World, hud: Hud, spell_menu: SpellMenu) -> RunSession:
+	var root := player.get_tree().root
+	var session: RunSession = root.get_node_or_null(^"RunSession")
+	var is_first := session == null
+	if is_first:
+		session = RunSession.new()
+		session.name = "RunSession"
+		root.add_child.call_deferred(session)
+	session._player = player
+	session._world = world
+	session._hud = hud
+	session._spell_menu = spell_menu
+	session._set_up_game.call_deferred()
+	if is_first: session._run_command_line.call_deferred()
+	return session
+
+
+func _ready() -> void:
+	process_mode = PROCESS_MODE_ALWAYS
+	add_child(console)
+	console.toggled.connect(_on_console_toggled)
+	console.write("Enter help for the commands")
+	console.add_command("new_world", "new_world [seed] [option=value ...]", "play a generated world alone", 0, 99, _new_world)
+	console.add_command("options", "options", "what new_world and play_world can be given", 0, 0, _show_options)
+	console.add_command("play_world", "play_world <name> [seed] [option=value ...]", "play a pre-made or saved world alone", 1, 99, _play_world)
+	console.add_command("resume", "resume", "go on with the last run", 0, 0, _resume)
+	console.add_command("status", "status", "goal, items and checks", 0, 0, _show_status)
+	console.add_command("save_world", "save_world <name>", "keep this run's world for play_world, or premade_world in a yaml", 1, 1, _save_world)
+	if OS.is_debug_build():
+		console.add_command("check", "check <location>", "check a location without going there (test builds only)", 1, 99, _check_by_name)
+
+
+# --- The run ---
+
+
+# From the start of the game, so nothing is left of what was played before
+func start(new_run: WorldRun):
+	run = new_run
+	save()
+	_was_paused = false
+	if console.visible: console.toggle()
+	get_tree().paused = false
+	get_tree().reload_current_scene()
+	run_started.emit(run)
+
+
+# Plays a world without a server. Returns what went wrong, or nothing
+func start_alone(plan: Dictionary, seed_number: int, options := {}) -> String:
+	generator.complete(plan)
+	var contents := generator.make_pool(plan, seed_number, options)
+	if contents.has("problem"): return contents.problem
+	var placed := ItemPlacer.new(generator).place(plan, contents, seed_number)
+	if not placed: return "Found no way to place the items. Try another seed"
+	var alone := WorldRun.new()
+	alone.slot = "alone"
+	alone.seed_name = "%d_%d" % [seed_number, int(Time.get_unix_time_from_system())]
+	alone.plan = plan
+	alone.goal = contents.goal
+	for location in plan.locations: alone.placed.append(items.id_of(placed[location.id]))
+	for item in contents.start: alone.received.append(items.id_of(item))
+	start(alone)
+	return ""
+
+
+func check(location: int):
+	if location in run.checked: return
+	run.checked.append(location)
+	var item := run.item_at(location)
+	if item: receive([item] as Array[int])
+	else: save()
+	location_checked.emit(location)
+
+
+func receive(new_items: Array[int]):
+	if not new_items: return
+	var had_reached_goal := run.is_goal_reached(items)
+	run.received.append_array(new_items)
+	save()
+	for id in new_items:
+		if is_instance_valid(_player) and not _player.is_dead(): items.give(id, _player)
+	_show("Received " + (items.name_of(new_items[0]) if new_items.size() == 1 else "%d items" % new_items.size()))
+	if run.is_goal_reached(items) and not had_reached_goal:
+		console.write("Goal reached!")
+		_show("Goal reached!")
+	items_changed.emit()
+
+
+# Someone else checked these
+func mark_checked(locations: Array[int]):
+	for location: Dictionary in run.plan.locations:
+		if location.id not in locations or location.id in run.checked: continue
+		run.checked.append(location.id)
+		var thing := _thing_at(location)
+		if thing: thing.queue_free()
+	save()
+
+
+func save():
+	if not run.save(): console.write("Could not save the run to " + run.path())
+
+
+# Makes a fresh game match the run
+func _set_up_game():
+	if not run or not is_instance_valid(_player): return
+	_player.spellbook.forget_all()
+	var missing := 0
+	for location: Dictionary in run.plan.locations:
+		var thing := _thing_at(location)
+		if not thing: missing += int(location.id not in run.checked)
+		elif location.id in run.checked: thing.queue_free()
+		else:
+			thing.clear_reward()
+			thing.collected.connect(check.bind(location.id))
+	for id in run.received: items.give(id, _player)
+	if missing > 0: console.write("%d locations are not in the game yet. Test builds can use check <location>" % missing)
+
+
+# Null when the game has nothing there. Anything can be a location that has the signal
+# `collected` and the function `clear_reward`, as Pickup does
+func _thing_at(location: Dictionary) -> Node:
+	return _world.get_node_or_null(NodePath(location.node)) if location.has("node") and is_instance_valid(_world) else null
+
+
+func _show(text: String):
+	if is_instance_valid(_hud): _hud.show_message(text)
+
+
+# The spell menu would react to typing
+func _on_console_toggled(is_open: bool):
+	if is_open: _was_paused = get_tree().paused
+	get_tree().paused = is_open or _was_paused
+	if is_instance_valid(_spell_menu): _spell_menu.set_process(not is_open)
+
+
+# --- Commands ---
+
+
+# --command="new_world 42" after `--` starts right away
+func _run_command_line():
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with("--command="): console.execute(argument.trim_prefix("--command="))
+
+
+func _new_world(words: PackedStringArray, _text: String):
+	var options := {}
+	var seed_number := _read_options(words, options)
+	if seed_number < 0: return
+	_report(start_alone(generator.generate(seed_number, options), seed_number, options))
+
+
+func _play_world(words: PackedStringArray, _text: String):
+	var options := {}
+	var seed_number := _read_options(words.slice(1), options)
+	if seed_number < 0: return
+	var plan := WorldRun.read_world(words[0])
+	_report(start_alone(plan, seed_number, options) if plan else "There is no world called " + words[0])
+
+
+func _report(problem: String):
+	console.write(problem if problem else "Playing %s with seed %s" % [run.plan.name, run.seed_name.get_slice("_", 0)])
+
+
+# Fills in the options and returns the seed, a random one without any. -1 when something is wrong
+func _read_options(words: PackedStringArray, options: Dictionary) -> int:
+	var seed_number := randi() >> 1
+	for word in words:
+		var key := word.get_slice("=", 0)
+		var value := word.substr(key.length() + 1)
+		var problem := ""
+		if not word.contains("="):
+			if word.is_valid_int() and word.to_int() >= 0: seed_number = word.to_int()
+			else: problem = "%s is neither a seed nor an option" % word
+		else: problem = _read_option(key, value, options)
+		if problem:
+			console.write(problem + ". Enter options for all of them")
+			return -1
+	return seed_number
+
+
+func _read_option(key: String, value: String, options: Dictionary) -> String:
+	var names := _choices()
+	if names.has(key):
+		var chosen := Array(value.split(",", false))
+		for choice in chosen: if choice not in names[key]: return "%s can't be %s" % [key, choice]
+		if not chosen or key not in LISTS and chosen.size() > 1: return "%s needs a value" % key
+		options[key] = chosen if key in LISTS else chosen[0]
+		return ""
+	for option in generator.number_options() + generator.goal_options():
+		if option.name != key: continue
+		if not value.is_valid_int() or value.to_int() < option.range[0] or value.to_int() > option.range[1]: return "%s goes from %d to %d" % [key, option.range[0], option.range[1]]
+		options[key] = value.to_int()
+		return ""
+	return "There is no option " + key
+
+
+func _choices() -> Dictionary:
+	var names := func(part: Dictionary) -> String: return part.name
+	var spells := generator.items.filter(func(item: Dictionary) -> bool: return item.gives.has("spell")).map(func(item: Dictionary) -> String: return item.gives.spell)
+	return {"goal": generator.goals.map(names), "biomes": generator.biomes.map(names), "spells": spells}
+
+
+func _show_options(_words: PackedStringArray, _text: String):
+	var choices := _choices()
+	for key in choices: console.write("%s=%s: %s" % [key, "a,b" if key in LISTS else "a", ", ".join(choices[key])])
+	for option in generator.goal_options() + generator.number_options():
+		console.write("%s=%d: %s %d to %d" % [option.name, option.default, option.description, option.range[0], option.range[1]])
+
+
+func _resume(_words: PackedStringArray, _text: String):
+	var latest := WorldRun.latest()
+	if not latest: console.write("There is no saved run")
+	else: start(latest)
+
+
+func _show_status(_words: PackedStringArray, _text: String):
+	if not run:
+		console.write("There is no run")
+		return
+	var goal_items := run.received.filter(func(id: int) -> bool: return items.name_of(id) == run.goal.item).size()
+	console.write("%s: world %s, %s %d of %d, %d of %d locations checked" % [run.slot, run.plan.name, run.goal.item, goal_items, run.goal.count,
+		run.checked.size(), run.plan.locations.size()])
+
+
+func _save_world(words: PackedStringArray, _text: String):
+	var problem := run.save_world(words[0]) if run else "There is no run"
+	console.write(problem if problem else "Saved as " + words[0])
+
+
+func _check_by_name(_words: PackedStringArray, location_name: String):
+	for location in run.plan.locations if run else []:
+		if location.name.nocasecmp_to(location_name) != 0: continue
+		check(location.id)
+		return
+	console.write("No such location")

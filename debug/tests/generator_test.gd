@@ -1,0 +1,238 @@
+extends TestCase
+
+# Checks world generation without Archipelago, and how a run changes the game
+
+const MAIN = "res://main/main.tscn"
+const HOME = "res://world/generator"
+const ERUPT = 9
+const SCALE = 3001
+const HEART = 2001
+
+
+func _run():
+	WorldRun.folder = "user://test_runs_%d" % OS.get_process_id()
+	await super()
+
+
+func _finalize() -> void:
+	if not DirAccess.dir_exists_absolute(WorldRun.folder): return
+	for file in _files_in(WorldRun.folder): DirAccess.remove_absolute(file)
+	for sub_folder in ["runs", "worlds", ""]: DirAccess.remove_absolute(WorldRun.folder.path_join(sub_folder))
+
+
+# --- Data ---
+
+
+func test_every_spell_is_an_item():
+	var spells: Array[String] = []
+	var ids := {}
+	for item in _json(HOME + "/data/items.json"):
+		ids[item.id] = true
+		if item.gives.has("spell"): spells.append(item.gives.spell)
+	_expect(ids.size(), _json(HOME + "/data/items.json").size(), "different item ids")
+	for spell in Spellbook.load_all(): _expect(spell.resource_path.get_file().get_basename() in spells, true, spell.title + " is an item")
+	_expect(spells.size(), Spellbook.load_all().size(), "spells that are items")
+
+
+func test_premade_locations_are_in_the_game():
+	await _restart()
+	for file in _files_in(HOME + "/worlds"):
+		var plan: Dictionary = _json(file)
+		_expect(plan.name, file.get_file().get_basename(), "name of the world in " + file)
+		var nodes := {}
+		for location in plan.locations:
+			var thing := current_scene.world.get_node_or_null(NodePath(location.node)) as Node
+			nodes[location.node] = true
+			_expect(thing != null and thing.has_signal("collected") and thing.has_method("clear_reward"), true, location.name + " can be collected")
+		_expect(nodes.size(), plan.locations.size(), "different things in " + file)
+
+
+# --- Runs ---
+
+
+func test_a_normal_game_stays_the_same():
+	await _restart()
+	_expect(_session().run, null, "the run")
+	_expect(_player().spellbook.known.size(), Spellbook.load_all().size(), "known spells")
+
+
+func test_a_run_changes_what_things_give():
+	await _restart()
+	var health := _player().health.maximum
+	await _begin([ERUPT, SCALE, HEART], [2])
+	_expect(_player().spellbook.known.map(func(spell: Spell) -> String: return spell.title), ["Erupt"], "known spells")
+	_expect(_player().scales, 1, "golden scales")
+	_expect(_player().health.maximum, health + 1, "health")
+	_expect(_thing("Field/GoldenScale2"), null, "a location checked before")
+	await _take("Field/GoldenScale1")
+	_expect(_session().run.checked, [2, 1] as Array[int], "checked locations")
+	_expect(_player().scales, 1, "golden scales after taking someone's item")
+	await _end()
+
+
+func test_a_run_survives_a_restart():
+	await _begin([ERUPT], [])
+	await _take("Field/GoldenScale1")
+	await _restart() # As after dying
+	_expect(_thing("Field/GoldenScale1"), null, "the location checked before dying")
+	_expect(_player().spellbook.known.size(), 1, "known spells after dying")
+	_session().run = null
+	var saved := WorldRun.latest()
+	_expect(saved.checked, [1] as Array[int], "saved locations")
+	_expect(saved.received, [ERUPT] as Array[int], "saved items")
+	_expect(typeof(saved.plan.locations[0].id), TYPE_INT, "type of a saved id")
+	await _end()
+
+
+func test_worlds_can_be_saved():
+	await _begin([], [])
+	var run := _session().run
+	_expect(run.save_world("../bad") != "", true, "a name with a path is refused")
+	_expect(run.save_world("placeholder") != "", true, "the name of a pre-made world is refused")
+	_expect(run.save_world("nice"), "", "problem when saving")
+	_expect(run.save_world("nice") != "", true, "overwriting is refused")
+	_expect(FileAccess.get_file_as_string(WorldRun.folder + "/worlds/nice.json").contains("\"id\": 1,"), true, "ids are saved as whole numbers")
+	_expect(_json(WorldRun.folder + "/worlds/nice.json").locations.size(), run.plan.locations.size(), "saved locations")
+	await _end()
+
+
+func test_console_pauses():
+	await _restart()
+	_session().console.toggle()
+	_expect(paused, true, "paused with the console")
+	_session().console.toggle()
+	_expect(paused, false, "paused without it")
+	_expect(_session().console.split("connect \"a b\" c"), PackedStringArray(["connect", "a b", "c"]), "words of a command")
+
+
+# --- Alone ---
+
+
+func test_generated_worlds_can_be_finished():
+	var generator := WorldGenerator.new()
+	var placer := ItemPlacer.new(generator)
+	for seed_number in 60:
+		var options := {"goal": ["gemstones", "trinkets"][seed_number % 2], "dungeon_count": 1 + seed_number % 8, "puzzle_spells": 1 + seed_number % 12}
+		var plan := generator.generate(seed_number, options)
+		var contents := generator.make_pool(plan, seed_number, options)
+		var placed := placer.place(plan, contents, seed_number)
+		_expect(placed.size(), plan.locations.size(), "locations with an item, seed %d" % seed_number)
+		_expect(placed.values().count(contents.goal.item) >= contents.goal.count, true, "enough goal items, seed %d" % seed_number)
+		if placed: _expect(placer.can_finish(plan, contents, placed), true, "can be finished, seed %d" % seed_number)
+
+
+func test_unfinishable_worlds_are_noticed():
+	var generator := WorldGenerator.new()
+	var plan := generator.complete(WorldRun.read_world("placeholder"))
+	var contents := generator.make_pool(plan, 1)
+	var placed := ItemPlacer.new(generator).place(plan, contents, 1)
+	var buried: int = plan.locations.filter(func(location: Dictionary) -> bool: return location.obstacles and location.kind != "reward")[0].id
+	var erupt: int = placed.find_key("Erupt")
+	placed[erupt] = placed[buried]
+	placed[buried] = "Erupt"
+	_expect(ItemPlacer.new(generator).can_finish(plan, contents, placed), false, "can be finished with Erupt under the earth")
+
+
+func test_new_data_needs_no_code():
+	var generator := WorldGenerator.new()
+	generator.biomes.append({"name": "swamp", "areas": ["tower"]})
+	generator.areas.append({"name": "tower", "region": "Tower {area}", "from": "dungeon", "obstacles": 1})
+	generator.features.append({"kind": "fishing", "area": "tower", "in_each": true, "location": "Tower {area} Fish {n}", "first_id": 30000,
+		"free_percent": 0, "obstacle_percent": 50, "obstacles": 1, "option": {"name": "fish", "range": [1, 9], "default": 4}})
+	var plan := generator.generate(3)
+	var fishing: Array = plan.locations.filter(func(location: Dictionary) -> bool: return location.kind == "fishing")
+	_expect(fishing.size(), 4, "locations of a new kind")
+	_expect(plan.regions[-1].biome, "swamp", "biome of the new area")
+
+
+func test_playing_a_premade_world_alone():
+	await _restart()
+	_session().console.execute("play_world placeholder 7 gemstones_required=2")
+	await _wait(5)
+	var run := _session().run
+	_expect(run.goal, {"item": "Gemstone", "count": 2}, "goal")
+	_expect(_player().spellbook.known.size(), run.received.size(), "spells known from the start")
+	var before := run.received.size()
+	await _take("Field/GoldenScale1")
+	_expect(run.received.size(), before + 1, "items after taking one")
+	_expect(run.received[-1], run.item_at(1), "the item that was placed there")
+	for location in run.plan.locations: _session().check(location.id)
+	_expect(run.is_goal_reached(_session().items), true, "goal reached at the end")
+	_expect(_player().spellbook.known.size(), Spellbook.load_all().size(), "known spells at the end")
+	var spells := _player().spellbook.known.size()
+	_session().run = null
+	_session().console.execute("resume")
+	await _wait(5)
+	_expect(_session().run.checked.size(), 17, "checked locations after resuming")
+	_expect(_player().spellbook.known.size(), spells, "known spells after resuming")
+	await _end()
+
+
+func test_generating_a_world_alone():
+	await _restart()
+	_session().console.execute("new_world 42 biomes=cave dungeon_count=2 goal=trinkets")
+	await _wait(5)
+	var plan := _session().run.plan
+	_expect(plan, WorldGenerator.new().generate(42, {"biomes": ["cave"], "dungeon_count": 2}), "the world of the seed")
+	_expect(_session().run.goal.item, "Trinket", "goal")
+	_session().console.execute("save_world mine")
+	_session().console.execute("play_world mine 1")
+	await _wait(5)
+	_expect(_session().run.plan.locations, plan.locations, "locations of the saved world")
+	var run := _session().run
+	for wrong in ["biomes=moon", "dungeon_count=99", "nothing=1", "goal=", "word"]: _session().console.execute("new_world " + wrong)
+	_expect(_session().run, run, "the run after wrong options")
+	await _end()
+
+
+# --- Helpers ---
+
+
+func _restart():
+	change_scene_to_file(MAIN)
+	await process_frame
+	await process_frame # In real time, several physics ticks can fit in one frame
+	await _wait(5)
+
+
+# As if a run with the placeholder world was going on
+func _begin(received: Array[int], checked: Array[int]):
+	await _restart()
+	var run := WorldRun.new()
+	run.seed_name = "test"
+	run.slot = "Tester"
+	run.plan = WorldRun.whole_numbers(_json(HOME + "/worlds/placeholder.json"))
+	run.goal = {"item": "Gemstone", "count": 3}
+	run.received = received
+	run.checked = checked
+	run.save()
+	_session().start(run)
+	await _wait(5)
+
+
+func _end():
+	_session().run = null
+	await _restart()
+
+
+func _take(path: String):
+	var thing := _thing(path) as Body
+	_player().teleport(thing.global_position, thing.elevation)
+	await _wait(10)
+	_expect(_thing(path), null, path + " after touching it")
+
+
+func _thing(path: String) -> Node:
+	return current_scene.world.get_node_or_null(NodePath(path))
+
+
+func _player() -> Player:
+	return current_scene.player
+
+
+func _session() -> RunSession:
+	return root.get_node("RunSession")
+
+
+func _json(file: String) -> Variant:
+	return JSON.parse_string(FileAccess.get_file_as_string(file))

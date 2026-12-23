@@ -10,18 +10,19 @@ import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+GENERATOR = HERE.parent / "world" / "generator"  # Shared with the game
 TARGET = HERE.parent / "build" / "darklight.apworld"
 CUSTOM_WORLDS = Path(os.environ.get("ProgramData", "")) / "Archipelago" / "custom_worlds"
 
 
 def main():
     TARGET.parent.mkdir(exist_ok=True)
-    worlds = sorted((HERE / "worlds").glob("*.json"))
+    worlds = sorted((GENERATOR / "worlds").glob("*.json"))
     with zipfile.ZipFile(TARGET, "w", zipfile.ZIP_DEFLATED) as package:
         for path in sorted((HERE / "apworld/darklight").iterdir()):
             if path.is_file():
                 package.write(path, f"darklight/{path.name}")
-        for path in sorted((HERE / "data").glob("*.json")):
+        for path in sorted((GENERATOR / "data").glob("*.json")):
             package.write(path, f"darklight/data/{path.name}")
         for path in worlds:
             package.write(path, f"darklight/worlds/{path.name}")
