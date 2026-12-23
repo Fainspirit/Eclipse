@@ -5,7 +5,8 @@ class_name SpellBolt extends Node2D
 const SPEED = 520.0 # Pixels per second, placeholder
 const SIZE = Vector2(12, 12)
 const STEP = 8.0 # Pixels between checks
-const FLIGHT_HEIGHT = 10.0 # Pixels above the caster's feet
+const FLIGHT_HEIGHT = 0.0 # Pixels above the middle of the body, where the hands are
+const TALLNESS = 20.0 # Pixels, of what it can reach
 const FRAMES_PER_SECOND = 14.0 # Placeholder
 const ROPE_WIDTH = 2.0 # Pixels
 
@@ -60,7 +61,7 @@ func _advance(distance: float):
 		return
 	_point = next
 	var area := Rect2(_point - SIZE / 2, SIZE)
-	for body in _cast.space.bodies_in(area, _elevation, _elevation + FLIGHT_HEIGHT * 2, _cast.caster):
+	for body in _cast.space.bodies_in(area, _elevation, _elevation + TALLNESS, _cast.caster):
 		if not body.can_be_targeted or body.is_below(_elevation): continue
 		_spell.reach_body(_cast, body)
 		queue_free()
