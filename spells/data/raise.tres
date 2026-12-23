@@ -7,7 +7,7 @@
 [resource]
 script = ExtResource("spell")
 title = "Raise"
-description = "Raises a tall pillar ahead, with what stands there"
+description = "Raises a tall pillar ahead. Cast at it again to lower it"
 icon = ExtResource("icon")
 tint = Color(0.561, 0.808, 0.478, 1)
 scene = ExtResource("scene")

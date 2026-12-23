@@ -267,9 +267,21 @@ func test_raise():
 	_expect(block.elevation, 64.0, "height of a raised block")
 	await _hold([&"move_right"], 30)
 	_expect(player.elevation, 0.0, "height of the player")
-	await _wait(10 * 60)
+	await _wait(20 * 60)
+	_expect(block.elevation, 64.0, "height after a long time")
+	await _cast("raise", 90)
 	_expect(block.elevation, 0.0, "height after it sinks back")
 	_expect(_count_named("Pillar"), 0, "pillars after it sank back")
+
+
+func test_raising_another_pillar_lowers_the_first():
+	await _open_space()
+	await _cast("raise", 60)
+	var first := _find("Pillar")
+	player.teleport(Vector2(80, 80), 0.0)
+	await _cast("raise", 90)
+	_expect(is_instance_valid(first), false, "the first pillar is left")
+	_expect(_count_named("Pillar"), 1, "pillars after two casts")
 
 
 func test_raise_leaves_the_caster_down():
@@ -292,7 +304,8 @@ func test_seeds_grow_up_a_pillar():
 	_expect(_find("Pillar").has_vines, true, "the pillar has vines")
 	await _hold([&"move_up"], 50)
 	_expect(player.elevation, 64.0, "height after climbing the pillar")
-	await _wait(9 * 60)
+	player.spellbook.clear_creation(_spell("raise"))
+	await _wait(60)
 	_expect(player.elevation, 0.0, "height after the pillar sank")
 	_expect(seed.is_grown, false, "the plant is left without the pillar")
 

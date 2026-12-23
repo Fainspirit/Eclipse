@@ -93,7 +93,7 @@ The spells:
   - Rot: withers living things and wood.
 - **Earth**
   - Quake: shakes the ground, toppling enemies and breaking weak things.
-  - Raise: slowly raises a pillar two levels high ahead, with what stands there. It is not a way up for the caster. A seed on the tile below it can grow up its side; that vine goes when the pillar sinks.
+  - Raise: slowly raises a pillar two levels high ahead, with what stands there. It is not a way up for the caster. A seed on the tile below it can grow up its side; that vine goes when the pillar sinks. The pillar stays until the spell is cast at it again or raises another.
   - Block: makes a cube.
   - Bury: puts something under the ground, such as a seed. Enemies dig themselves out, and heavy things stay where they are.
   - Erupt: throws up what is in the ground, at once. Digs out seeds, to plant elsewhere.
