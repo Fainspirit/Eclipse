@@ -2,6 +2,8 @@ class_name Pickup extends Body
 
 # Something the player takes by touching it. Some lie under the ground, for Erupt to throw out
 
+signal collected
+
 @export var scales := 0 # Golden scales it is worth
 @export var more_health := 0 # Added to the most she can have
 @export var healing := 0 # Hearts. Stays where it is while she has all of hers
@@ -9,6 +11,13 @@ class_name Pickup extends Body
 
 func can_crush() -> bool:
 	return false
+
+
+# For whoever decides itself what taking it gives, such as a multiworld
+func clear_reward():
+	scales = 0
+	more_health = 0
+	healing = 0
 
 
 # Jumps out of something, such as a defeated enemy

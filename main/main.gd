@@ -21,6 +21,8 @@ func _ready() -> void:
 	hud.show_scales(player.scales)
 	hud.show_spells(player.spellbook.slots)
 	spell_menu.show_spells(player.spellbook.known)
+	player.spellbook.known_changed.connect(spell_menu.show_spells)
+	Multiworld.attach(player, world, hud, spell_menu)
 
 
 # Deferred, because the player is still in the middle of its tick

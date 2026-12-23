@@ -4,6 +4,7 @@ class_name Spellbook extends Node
 # have one creation at a time, which goes away when the spell is swapped out
 
 signal slots_changed(slots: Array[Spell])
+signal known_changed(known: Array[Spell])
 signal thought_heard(text: String)
 
 const FOLDER = "res://spells/data"
@@ -38,6 +39,15 @@ func learn(spell: Spell):
 	known.append(spell)
 	var free_slot := slots.find(null)
 	if free_slot >= 0: equip(free_slot, spell)
+	known_changed.emit(known)
+
+
+func forget_all():
+	clear_all_creations()
+	known.clear()
+	slots.fill(null)
+	slots_changed.emit(slots)
+	known_changed.emit(known)
 
 
 # Trades places when the spell is already in another slot

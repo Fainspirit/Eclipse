@@ -1,4 +1,4 @@
-# Starlight
+# Darklight
 
 Top-down zeldalike on reusable parts. **Godot 4.8, GDScript**, GL Compatibility renderer, 640x360 pixel art with integer scaling, 32 px tiles.
 
@@ -8,6 +8,7 @@ Number every list of questions to the owner, so they can answer by number.
 
 ## Commands (repo root)
 `$G` = `C:/Program Files (x86)/Steam/steamapps/common/Godot Engine/godot.windows.opt.tools.64.exe` (not on PATH)
+- Always run Godot with `--headless` when possible, so no window interrupts the owner's other work. Only screenshots need a window.
 - Import after adding assets or `class_name`s: `"$G" --headless --path . --import`
 - Test (a few seconds each, can run in parallel): `"$G" --headless --fixed-fps 60 --path . -s debug/tests/<name>_test.gd`, with `smoke` (plays the game), `height` or `spell`. Options after `--`: `--only=<text in the test name>`; `--shots=<existing folder>` for screenshots, without `--headless` (`smoke` only).
 - Look at screenshots after changing visuals; the tests barely check them.
@@ -33,12 +34,14 @@ Move: arrows, WASD. Sword: left mouse button, Z. Roll: Shift, X, K. Pick up, thr
 - A hurtbox's `invulnerable_time` must outlast a swing, or one swing hits twice.
 - In scene files, a node's `script` line goes before the properties that script defines, or they are silently lost.
 - Room edges next to each other must be at level 0 where the player crosses.
-- New spell: a file in `spells/data/` with an icon in `assets/art/spells/`, a `hit_effect` (and a `bolt_effect` when it aims at a target), plus a test `test_<file name>` (checked).
+- New spell: a file in `spells/data/` with an icon in `assets/art/spells/`, a line in `archipelago_multiworld/data/items.json`, a `hit_effect` (and a `bolt_effect` when it aims at a target), plus a test `test_<file name>` (checked).
 - New enemy: a scene in `enemies/` with `enemy.gd` on its root (copy `placeholder_slime.tscn`), its attack and drops (`DropTable`) in `enemies/data/`, placed in a room scene.
 - New room: copy one in `world/rooms/`. Make it several screens large. The Ground, Heights and Bridges layers use `placeholder_tiles.tres`, which is only for editing, and are hidden in the game. Rock walls are at least 3 cells tall, so their front fits. With `trees` set, walls are big trees of 2 x 2 cells, whose squares start at odd columns and even rows; what fills no square becomes bushes.
 
+- Archipelago multiworld: read `archipelago_multiworld/CLAUDE.md` first.
+
 ## Not implemented
-- Saving. Once it exists, tests need their own temporary `user://` folder.
+- Saving, except for multiworld runs. Once it exists, tests need their own temporary `user://` folder.
 - Learning spells, ladders.
 - Final art and rooms: everything named `placeholder_*`.
 - The full list of pending work is in the TODO sections of `DESIGN.md`.

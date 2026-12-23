@@ -1,0 +1,12 @@
+{
+	"buried_treasure": [["erupt"]],
+	"unlit_torch": [["flame"]],
+	"machine": [["bolt"]],
+	"cracked_wall": [["blast"], ["quake"]],
+	"boulder": [["blast"]],
+	"deep_water": [["freeze"], ["parch"], ["sea_dragon"]],
+	"wide_gap_with_post": [["hook"], ["blink"]],
+	"wide_gap_with_seed": [["grow"], ["blink"]],
+	"cliff_with_seed": [["grow"]],
+	"hidden_block": [["light"]]
+}

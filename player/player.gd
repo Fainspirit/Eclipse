@@ -34,6 +34,11 @@ var _leaned := 0.0 # Seconds
 var _is_leaning := false
 
 
+func add_scales(count: int):
+	scales += count
+	scales_changed.emit(scales)
+
+
 func swing_sword():
 	weapon.swing(facing)
 
@@ -166,9 +171,8 @@ func _collect():
 		pickup.queue_free()
 		health.heal(pickup.healing)
 		if pickup.more_health > 0: health.raise_maximum(pickup.more_health)
-		if pickup.scales == 0: continue
-		scales += pickup.scales
-		scales_changed.emit(scales)
+		if pickup.scales > 0: add_scales(pickup.scales)
+		pickup.collected.emit()
 
 
 func _remember_safe_place():

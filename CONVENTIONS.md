@@ -164,6 +164,7 @@ func _on_body_entered(_body: Node2D):
 - Also check that every data file loads and is valid.
 - Tests never touch the player's saves. Each run uses its own temporary `user://` folder and deletes it afterward.
 - Main scenes should also run by themselves with test data.
+- Run Godot with `--headless` whenever possible, so it doesn't interrupt other work. Only taking screenshots needs a window.
 - Run Godot with `--import` after adding assets or a `class_name`, before testing.
 
 ## Workflow

@@ -122,6 +122,14 @@ The spells:
 
 To consider: Burden, which makes something heavy for a while.
 
+### 7. Multiworld
+
+1. A run can be part of an Archipelago multiworld, which shuffles spells and other items between games. How it works is in `archipelago_multiworld/CLAUDE.md`.
+2. The world is either pre-made or generated for the seed from its options, such as biomes, spells and the number of dungeons. A generated world can be saved and used again.
+3. Spells come from chests in caves and dungeons, quests and shops. Until those exist, the placeholder world uses the golden scales and dragon hearts that lie around.
+4. The goal is either gemstones, one for clearing each dungeon, or enough trinkets hidden anywhere. Both names are placeholders.
+5. Spells that don't fit into a world's locations are known from the start.
+
 ## Style Guide
 
 - Pixel art lit from the upper left. Tiles are 32 x 32 pixels, and floor and rock patterns repeat over several tiles so the grid doesn't show.
@@ -158,6 +166,8 @@ Nothing here has been started. Items marked with a question need an answer from 
 - Where the Sea Dragon form is found. (Is it a spell to learn like the others?)
 - What golden scales buy, and where more come from. For now some lie in the rooms, or under loose earth for Erupt, enemies sometimes drop one, and they are only counted. (What are they for?)
 - Final odds of hearts and golden scales from enemies.
+- Chests, quests, shops and dungeons, each usable as a multiworld location.
+- Build the rooms of generated multiworlds from their plan. It can share the builder with the quests and dungeons made by a language model, below.
 - A title screen, a pause menu with settings, and what happens after dying. For now she falls down and the game starts over. (What should happen?)
 - Sounds and music; there are none.
 - Talking to people; only Mind Read shows any text.

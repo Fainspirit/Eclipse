@@ -1,5 +1,10 @@
 # Index
 
+- `archipelago_multiworld/`: Playing with the Archipelago multiworld. Has its own `CLAUDE.md`.
+  - `archipelago_multiworld/apworld/`: The Python package that generates seeds.
+  - `archipelago_multiworld/data/`: Items and obstacles, for both the game and the package.
+  - `archipelago_multiworld/tests/`: Its tests.
+  - `archipelago_multiworld/worlds/`: Pre-made worlds, one file each.
 - `assets/`: Files made outside Godot, grouped by type.
   - `assets/art/`: Sprites and tile images.
     - `assets/art/<thing>/`: One file per animation of a character or object, such as `player/walk.png`.

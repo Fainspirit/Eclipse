@@ -1,0 +1,29 @@
+{
+	"format": 1,
+	"name": "placeholder",
+	"regions": [
+		{"name": "Field", "from": "", "kind": "overworld", "biome": "field", "obstacles": []},
+		{"name": "Cave", "from": "Field", "kind": "overworld", "biome": "cave", "obstacles": []},
+		{"name": "Deep Cave", "from": "Cave", "kind": "overworld", "biome": "dark_cave", "obstacles": []},
+		{"name": "Spell Lab", "from": "Field", "kind": "overworld", "biome": "cave", "obstacles": []}
+	],
+	"locations": [
+		{"id": 1, "name": "Field Golden Scale 1", "region": "Field", "kind": "chest", "obstacles": [], "node": "Field/GoldenScale1"},
+		{"id": 2, "name": "Field Golden Scale 2", "region": "Field", "kind": "chest", "obstacles": [], "node": "Field/GoldenScale2"},
+		{"id": 3, "name": "Field Golden Scale 3", "region": "Field", "kind": "chest", "obstacles": [], "node": "Field/GoldenScale3"},
+		{"id": 4, "name": "Field Golden Scale 4", "region": "Field", "kind": "chest", "obstacles": [], "node": "Field/GoldenScale4"},
+		{"id": 5, "name": "Field Golden Scale 5", "region": "Field", "kind": "chest", "obstacles": [], "node": "Field/GoldenScale5"},
+		{"id": 6, "name": "Field Golden Scale 6", "region": "Field", "kind": "chest", "obstacles": ["buried_treasure"], "node": "Field/GoldenScale6"},
+		{"id": 7, "name": "Field Dragon Heart", "region": "Field", "kind": "reward", "obstacles": [], "node": "Field/DragonHeart"},
+		{"id": 8, "name": "Cave Golden Scale 1", "region": "Cave", "kind": "chest", "obstacles": [], "node": "Cave/GoldenScale1"},
+		{"id": 9, "name": "Cave Golden Scale 2", "region": "Cave", "kind": "chest", "obstacles": [], "node": "Cave/GoldenScale2"},
+		{"id": 10, "name": "Cave Golden Scale 3", "region": "Cave", "kind": "chest", "obstacles": [], "node": "Cave/GoldenScale3"},
+		{"id": 11, "name": "Cave Golden Scale 4", "region": "Cave", "kind": "chest", "obstacles": ["buried_treasure"], "node": "Cave/GoldenScale4"},
+		{"id": 12, "name": "Deep Cave Golden Scale 1", "region": "Deep Cave", "kind": "chest", "obstacles": [], "node": "DeepCave/GoldenScale1"},
+		{"id": 13, "name": "Deep Cave Golden Scale 2", "region": "Deep Cave", "kind": "chest", "obstacles": [], "node": "DeepCave/GoldenScale2"},
+		{"id": 14, "name": "Deep Cave Golden Scale 3", "region": "Deep Cave", "kind": "reward", "obstacles": ["buried_treasure"], "node": "DeepCave/GoldenScale3"},
+		{"id": 15, "name": "Spell Lab Golden Scale 1", "region": "Spell Lab", "kind": "chest", "obstacles": [], "node": "SpellLab/GoldenScale1"},
+		{"id": 16, "name": "Spell Lab Golden Scale 2", "region": "Spell Lab", "kind": "chest", "obstacles": ["buried_treasure"], "node": "SpellLab/GoldenScale2"},
+		{"id": 17, "name": "Spell Lab Dragon Heart", "region": "Spell Lab", "kind": "reward", "obstacles": [], "node": "SpellLab/DragonHeart"}
+	]
+}
