@@ -7,13 +7,13 @@
 y_sort_enabled = true
 script = ExtResource("body")
 visual = NodePath("Visual")
-footprint = Vector2(10, 10)
-tallness = 14.0
+footprint = Vector2(20, 20)
+tallness = 28.0
 own_weight = 1
 
 [node name="Visual" type="Node2D" parent="."]
 script = ExtResource("visual")
 animations_folder = "res://assets/art/placeholder_decoy"
-frame_size = Vector2i(24, 24)
-art_offset = Vector2(0, -5)
-shadow_width = 10.0
+frame_size = Vector2i(48, 48)
+art_offset = Vector2(0, -10)
+shadow_width = 20.0

@@ -6,14 +6,14 @@
 
 enum Aim { TARGET, AHEAD, AROUND, SELF }
 
-const AHEAD_WIDTH = 20.0 # Pixels
+const AHEAD_WIDTH = 40.0 # Pixels
 
 @export var title := ""
 @export var description := ""
-@export var icon: Texture2D # 16 x 16 pixels
+@export var icon: Texture2D # 32 x 32 pixels
 @export var tint := Color.WHITE # Of its flashes and bolts
 @export var aim := Aim.TARGET
-@export var reach := 96.0 # Pixels, placeholder
+@export var reach := 192.0 # Pixels, placeholder
 @export var element := Element.Kind.NONE
 @export var is_grounded_only := false # Skips what is in the air
 @export var works_in_air := false

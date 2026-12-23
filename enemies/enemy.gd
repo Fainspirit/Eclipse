@@ -3,7 +3,7 @@ class_name Enemy extends Actor
 # Base for enemies. Disappears when it dies, and stays away from edges, water and pits
 
 const TARGET_GROUP = &"enemy_targets" # The player, and things that pass for them
-const FOLLOW_DISTANCE = 24.0 # Pixels, placeholder
+const FOLLOW_DISTANCE = 48.0 # Pixels, placeholder
 const PLAYER_LAYER = 4 # Bit value of "player_attacks": hurts enemies
 const ENEMY_LAYER = 8 # Bit value of "enemy_attacks": hurts the player
 

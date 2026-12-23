@@ -2,7 +2,7 @@ class_name DashSpell extends Spell
 
 # Rushes the caster forward
 
-const SPEED = 330.0 # Pixels per second, placeholder
+const SPEED = 660.0 # Pixels per second, placeholder
 
 
 func _affect_body(spell_cast: SpellCast, body: Body):

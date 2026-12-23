@@ -2,7 +2,7 @@ class_name Darkness extends Node2D
 
 # Covers a space in black, except around bodies that glow
 
-const BLOCK = 8 # Pixels
+const BLOCK = 16 # Pixels
 const COLOR = Color(0.02, 0.02, 0.06, 0.94)
 
 var _space: Space

@@ -8,8 +8,8 @@
 y_sort_enabled = true
 script = ExtResource("body")
 visual = NodePath("Visual")
-footprint = Vector2(16, 16)
-tallness = 16.0
+footprint = Vector2(32, 32)
+tallness = 32.0
 own_weight = 2
 is_fixed = true
 is_fragile = true
@@ -19,5 +19,5 @@ is_always_solid = true
 [node name="Visual" type="Node2D" parent="."]
 script = ExtResource("visual")
 texture = ExtResource("art")
-art_offset = Vector2(0, -8.0)
+art_offset = Vector2(0, -16.0)
 shadow_width = 0.0

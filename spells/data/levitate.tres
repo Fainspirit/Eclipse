@@ -11,7 +11,7 @@ tint = Color(0.875, 0.965, 0.961, 1)
 stops_acting = true
 seconds = 6.0
 is_solid = true
-lift = 16.0
+lift = 32.0
 
 [resource]
 script = ExtResource("spell")

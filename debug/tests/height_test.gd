@@ -7,25 +7,25 @@ func test_rolling_never_goes_up():
 	await _open_space()
 	_raise(1, 6, 0, 10, 10)
 	await _hold([&"move_right"], 60)
-	_expect(player.global_position.x < 92.0, true, "a level blocks walking")
+	_expect(player.global_position.x < 184.0, true, "a level blocks walking")
 	Input.action_press(&"move_right")
 	await _hold([&"roll"], 40)
 	Input.action_release(&"move_right")
 	_expect(player.elevation, 0.0, "height after rolling at a level")
-	_expect(player.global_position.x < 92.0, true, "a level blocks rolling")
+	_expect(player.global_position.x < 184.0, true, "a level blocks rolling")
 
 
 func test_roll_distance():
 	await _open_space()
 	await _hold([&"roll"], 40)
-	_expect_near(player.global_position.x, 77.5, "x position after a roll", 0.5)
+	_expect_near(player.global_position.x, 155.0, "x position after a roll", 0.5)
 
 
 func test_falling_does_not_hurt():
 	await _open_space()
 	_raise(3, 0, 0, 4, 10)
 	await _wait(2)
-	_expect(player.elevation, 48.0, "height on raised ground")
+	_expect(player.elevation, 96.0, "height on raised ground")
 	await _hold([&"move_right"], 60)
 	_expect(player.elevation, 0.0, "height after walking off")
 	_expect(player.health.current, 5, "health after falling")
@@ -36,7 +36,7 @@ func test_stairs():
 	_raise(1, 0, 0, 30, 4)
 	space.set_ground(Vector2i(2, 4), Space.Ground.STAIRS)
 	await _hold([&"move_up"], 40)
-	_expect(player.elevation, 16.0, "height after the stairs")
+	_expect(player.elevation, 32.0, "height after the stairs")
 	await _hold([&"move_down"], 40)
 	_expect(player.elevation, 0.0, "height after going back down")
 
@@ -45,10 +45,10 @@ func test_bridge_over_and_under():
 	await _open_space()
 	for y in 10: space.set_bridge(Vector2i(6, y), 2)
 	await _hold([&"move_right"], 80)
-	_expect(player.global_position.x > 120.0, true, "walks under a bridge")
-	player.teleport(Vector2(104, 88), 32.0)
+	_expect(player.global_position.x > 240.0, true, "walks under a bridge")
+	player.teleport(Vector2(208, 176), 64.0)
 	await _wait(5)
-	_expect(player.elevation, 32.0, "stands on the bridge")
+	_expect(player.elevation, 64.0, "stands on the bridge")
 
 
 func test_water_and_pits_cost_health():
@@ -58,7 +58,7 @@ func test_water_and_pits_cost_health():
 		await _hold([&"move_right"], 40)
 		await _wait(5)
 		_expect(player.health.current, 4, "health after sinking")
-		_expect(player.global_position.x < 80.0, true, "back at the edge")
+		_expect(player.global_position.x < 160.0, true, "back at the edge")
 
 
 func test_rolling_over_gaps():
@@ -66,11 +66,11 @@ func test_rolling_over_gaps():
 		for width: int in [2, 3]:
 			await _open_space()
 			_fill(ground, 6, 0, width, 10)
-			player.teleport(Vector2(88, 88), 0.0)
+			player.teleport(Vector2(176, 176), 0.0)
 			await _wait(2)
 			await _hold([&"roll"], 40)
 			_expect(player.health.current, 5 if width == 2 else 4, "health after rolling over %d tiles" % width)
-			_expect(player.global_position.x > 128.0, width == 2, "reaches the other side of %d tiles" % width)
+			_expect(player.global_position.x > 256.0, width == 2, "reaches the other side of %d tiles" % width)
 
 
 func test_rolling_between_ledges():
@@ -78,94 +78,94 @@ func test_rolling_between_ledges():
 		await _open_space()
 		_raise(1, 0, 0, 30, 10)
 		_raise(0, 6, 0, width, 10)
-		player.teleport(Vector2(96, 88), 16.0)
+		player.teleport(Vector2(192, 176), 32.0)
 		await _wait(2)
 		Input.action_press(&"move_right")
 		await _hold([&"roll"], 30)
 		Input.action_release(&"move_right")
-		_expect(player.elevation, 16.0 if width == 2 else 0.0, "height after rolling over %d lower tiles" % width)
+		_expect(player.elevation, 32.0 if width == 2 else 0.0, "height after rolling over %d lower tiles" % width)
 
 
 func test_rolling_dodges():
 	await _open_space()
-	_add_calm_slime(64.0)
+	_add_calm_slime(128.0)
 	await _hold([&"roll"], 30)
 	_expect(player.health.current, 5, "health after rolling through a slime")
 
 
 func test_light_things_can_be_carried():
 	await _open_space()
-	var crate := _add(_object("crate"), 53.0)
+	var crate := _add(_object("crate"), 106.0)
 	await _hold([&"grab"], 3)
 	_expect(crate.is_carried(), true, "the crate is carried")
-	_expect(crate.elevation, 19.0, "height of a carried crate")
+	_expect(crate.elevation, 38.0, "height of a carried crate")
 	await _hold([&"attack"], 3)
 	_expect(player.weapon.is_swinging(), false, "swings while carrying")
 	await _hold([&"grab"], 5)
 	_expect(crate.is_carried(), false, "the crate is still carried")
-	_expect_near(crate.global_position.x, 54.0, "x position of the crate put down")
+	_expect_near(crate.global_position.x, 108.0, "x position of the crate put down")
 	await _hold([&"grab"], 3)
 	Input.action_press(&"move_right")
 	await _hold([&"grab"], 60)
 	Input.action_release(&"move_right")
-	_expect(crate.global_position.x > 100.0 and crate.elevation == 0.0, true, "it was thrown")
+	_expect(crate.global_position.x > 200.0 and crate.elevation == 0.0, true, "it was thrown")
 
 
 func test_only_light_things_can_be_carried():
 	await _open_space()
-	var block := _add(_object("block"), 53.0)
+	var block := _add(_object("block"), 106.0)
 	await _hold([&"grab"], 3)
 	_expect(block.is_carried(), false, "a block is carried")
 
 
 func test_a_hit_drops_what_is_carried():
 	await _open_space()
-	var crate := _add(_object("crate"), 53.0)
+	var crate := _add(_object("crate"), 106.0)
 	await _hold([&"grab"], 3)
-	_add_calm_slime(44.0)
+	_add_calm_slime(88.0)
 	await _wait(10)
 	_expect(crate.is_carried(), false, "the crate is carried after a hit")
 
 
 func test_pushing_moves_one_tile():
 	await _open_space()
-	var block := _add(_object("block"), 56.0)
+	var block := _add(_object("block"), 112.0)
 	await _hold([&"move_right"], 12)
-	_expect(block.global_position.x, 56.0, "x position of a block touched briefly")
+	_expect(block.global_position.x, 112.0, "x position of a block touched briefly")
 	await _hold([&"move_right"], 25)
 	await _wait(30)
-	_expect_near(block.global_position.x, 72.0, "x position of a pushed block")
+	_expect_near(block.global_position.x, 144.0, "x position of a pushed block")
 
 
 func test_heavy_things_cannot_be_pushed():
 	await _open_space()
-	var boulder := _add(_object("boulder"), 56.0)
+	var boulder := _add(_object("boulder"), 112.0)
 	await _hold([&"move_right"], 60)
-	_expect(boulder.global_position.x, 56.0, "x position of a boulder")
+	_expect(boulder.global_position.x, 112.0, "x position of a boulder")
 
 
 func test_frozen_enemies_slide_when_pushed():
 	await _open_space()
-	var slime := _add_calm_slime(56.0)
+	var slime := _add_calm_slime(112.0)
 	slime.add_status(load("res://spells/data/freeze.tres").status)
 	await _hold([&"move_right"], 60)
-	_expect(slime.global_position.x > 90.0, true, "the frozen slime slid away")
+	_expect(slime.global_position.x > 180.0, true, "the frozen slime slid away")
 
 
 func test_enemies_avoid_edges():
 	await _open_space()
 	_fill(Space.Ground.WATER, 6, 0, 3, 10)
-	var slime := _add(SLIME, 168.0)
-	player.teleport(Vector2(90, 88), 0.0)
+	var slime := _add(SLIME, 336.0)
+	player.teleport(Vector2(180, 176), 0.0)
 	await _wait(200)
 	_expect(is_instance_valid(slime), true, "the slime is alive")
 
 
 func test_sword_misses_other_levels():
 	await _open_space()
-	var slime := _add_calm_slime(60.0)
+	var slime := _add_calm_slime(120.0)
 	slime.is_fixed = true
-	slime.elevation = 32.0
+	slime.elevation = 64.0
 	await _hold([&"attack"], 20)
 	_expect(slime.health.current, 3, "health of a slime two levels up")
 
@@ -173,7 +173,7 @@ func test_sword_misses_other_levels():
 func test_heavy_things_fill_water():
 	await _open_space()
 	_fill(Space.Ground.WATER, 6, 5, 1, 1)
-	_add(_object("boulder"), 104.0)
+	_add(_object("boulder"), 208.0)
 	await _wait(10)
 	_expect(space.ground_at(Vector2i(6, 5)), Space.Ground.FLOOR, "ground after a boulder sank")
 
@@ -181,7 +181,7 @@ func test_heavy_things_fill_water():
 func test_light_things_float():
 	await _open_space()
 	_fill(Space.Ground.WATER, 6, 5, 1, 1)
-	var crate := _add(_object("crate"), 104.0)
+	var crate := _add(_object("crate"), 208.0)
 	await _wait(10)
 	_expect(is_instance_valid(crate) and crate.is_grounded, true, "the crate floats")
 
@@ -189,29 +189,29 @@ func test_light_things_float():
 func test_heavy_things_break_weak_floor():
 	await _open_space()
 	_fill(Space.Ground.WEAK, 6, 5, 1, 1)
-	_add(_object("boulder"), 104.0)
+	_add(_object("boulder"), 208.0)
 	await _wait(3)
 	_expect(space.ground_at(Vector2i(6, 5)) != Space.Ground.WEAK, true, "the floor broke")
 
 
 func test_plate_needs_weight():
 	await _open_space()
-	var plate: Trigger = _add(_object("pressure_plate"), 104.0)
-	var crate := _add(_object("crate"), 104.0)
+	var plate: Trigger = _add(_object("pressure_plate"), 208.0)
+	var crate := _add(_object("crate"), 208.0)
 	await _wait(5)
 	_expect(plate.is_on, false, "a light crate presses it")
 	crate.queue_free()
-	_add(_object("block"), 104.0)
+	_add(_object("block"), 208.0)
 	await _wait(5)
 	_expect(plate.is_on, true, "a block presses it")
 
 
 func test_gate_opens():
 	await _open_space()
-	var torch: Trigger = _add(_object("torch"), 200.0)
+	var torch: Trigger = _add(_object("torch"), 400.0)
 	var gate: Gate = _object("gate").instantiate()
 	gate.triggers = [torch]
-	gate.position = Vector2(104, 88)
+	gate.position = Vector2(208, 176)
 	space.admit(gate)
 	_expect(gate.is_solid(), true, "a closed gate blocks")
 	torch.touch(Element.Kind.FIRE)
@@ -222,7 +222,7 @@ func test_gate_opens():
 
 func test_standing_on_objects():
 	await _open_space()
-	_add(_object("block"), 104.0)
-	player.teleport(Vector2(104, 88), 30.0)
+	_add(_object("block"), 208.0)
+	player.teleport(Vector2(208, 176), 60.0)
 	await _wait(30)
-	_expect(player.elevation, 16.0, "height on a block")
+	_expect(player.elevation, 32.0, "height on a block")

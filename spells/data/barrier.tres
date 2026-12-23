@@ -12,6 +12,6 @@ description = "Raises a wall of force ahead"
 icon = ExtResource("icon")
 tint = Color(0.565, 0.816, 1.000, 1)
 aim = 1
-reach = 16.0
+reach = 32.0
 width = 3
 seconds = 6.0

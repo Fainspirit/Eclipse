@@ -8,7 +8,7 @@ func test_every_spell_has_a_test():
 	for file in ResourceLoader.list_directory(Spellbook.FOLDER):
 		_expect("test_" + file.get_basename() in tests, true, file + " has a test")
 	for spell in Spellbook.load_all():
-		_expect(spell.icon != null and spell.icon.get_size() == Vector2(16, 16), true, spell.resource_path + " has an icon")
+		_expect(spell.icon != null and spell.icon.get_size() == Vector2(32, 32), true, spell.resource_path + " has an icon")
 		_expect(spell.title != "" and spell.description != "", true, spell.resource_path + " has a title and description")
 
 
@@ -42,10 +42,10 @@ func test_casting_stops_the_player():
 
 func test_only_some_spells_work_in_the_air():
 	await _open_space()
-	var slime := _add_calm_slime(80.0)
+	var slime := _add_calm_slime(160.0)
 	player.spellbook.equip(0, _spell("freeze"))
 	player.spellbook.equip(1, _spell("haste"))
-	player.teleport(player.global_position, 48.0)
+	player.teleport(player.global_position, 96.0)
 	await _hold([&"spell_1"], 3)
 	await _hold([&"spell_2"], 3)
 	await _wait(20)
@@ -56,10 +56,10 @@ func test_only_some_spells_work_in_the_air():
 func test_one_creation_per_spell():
 	await _open_space()
 	await _cast("stone", 60)
-	player.teleport(Vector2(40, 40), 0.0)
+	player.teleport(Vector2(80, 80), 0.0)
 	await _cast("stone", 60)
 	_expect(_count_named("Stone"), 1, "stones after two casts")
-	player.teleport(Vector2(40, 120), 0.0)
+	player.teleport(Vector2(80, 240), 0.0)
 	await _cast("spring")
 	_expect(_count_named("Stone") + _count_named("Spring"), 2, "creations of two spells")
 
@@ -69,7 +69,7 @@ func test_swapping_out_removes_creations():
 	player.spellbook.equip(0, _spell("stone"))
 	player.spellbook.equip(1, _spell("spring"))
 	await _cast("stone", 60)
-	player.teleport(Vector2(40, 40), 0.0)
+	player.teleport(Vector2(80, 80), 0.0)
 	await _cast("spring")
 	player.spellbook.equip(0, _spell("spring"))
 	await _wait(2)
@@ -86,9 +86,9 @@ func test_swapping_out_removes_creations():
 func test_freeze():
 	var slime := await _cast_at_slime("freeze")
 	_expect(slime.is_solid(), true, "a frozen slime is solid")
-	slime.push(Vector2.RIGHT * 100)
+	slime.push(Vector2.RIGHT * 200)
 	await _wait(60)
-	_expect(slime.global_position.x > 170.0, true, "it keeps sliding")
+	_expect(slime.global_position.x > 340.0, true, "it keeps sliding")
 	slime.touch(Element.Kind.FIRE)
 	_expect(_has(slime, "freeze"), false, "still frozen after fire")
 
@@ -104,7 +104,7 @@ func test_petrify():
 
 func test_root():
 	var slime := await _cast_at_slime("root")
-	slime.speed = 60.0
+	slime.speed = 120.0
 	var before := slime.global_position
 	await _wait(30)
 	_expect(slime.global_position, before, "position of a rooted slime")
@@ -113,77 +113,77 @@ func test_root():
 func test_levitate():
 	var slime := await _cast_at_slime("levitate")
 	await _wait(30)
-	_expect(slime.elevation, 16.0, "height of a levitating slime")
+	_expect(slime.elevation, 32.0, "height of a levitating slime")
 
 
 func test_bubble():
 	await _open_space()
 	_fill(Space.Ground.PIT, 8, 0, 6, 10)
-	var slime := _add_calm_slime(100.0)
+	var slime := _add_calm_slime(200.0)
 	await _cast("bubble")
-	slime.push(Vector2.RIGHT * 60)
+	slime.push(Vector2.RIGHT * 120)
 	await _wait(60)
-	_expect(is_instance_valid(slime) and slime.global_position.x > 150.0, true, "a bubble floats over a pit")
+	_expect(is_instance_valid(slime) and slime.global_position.x > 300.0, true, "a bubble floats over a pit")
 
 
 func test_grow():
 	await _open_space()
-	var crate := _add(_object("crate"), 100.0)
+	var crate := _add(_object("crate"), 200.0)
 	await _cast("grow")
 	_expect(crate.weight(), Body.Weight.HEAVY, "weight of a big crate")
-	_expect(crate.tall(), 24.0, "height of a big crate")
+	_expect(crate.tall(), 48.0, "height of a big crate")
 
 
 func test_shrink():
 	await _open_space()
-	var boulder := _add(_object("boulder"), 100.0)
+	var boulder := _add(_object("boulder"), 200.0)
 	await _cast("shrink")
 	_expect(boulder.weight(), Body.Weight.LIGHT, "weight of a small boulder")
-	_expect(boulder.tall(), 8.0, "height of a small boulder")
+	_expect(boulder.tall(), 16.0, "height of a small boulder")
 
 
 func test_halt():
 	var slime := await _cast_at_slime("halt")
 	var before := slime.global_position
-	for i in 3: slime.push(Vector2.RIGHT * 150)
+	for i in 3: slime.push(Vector2.RIGHT * 300)
 	await _wait(60)
 	_expect(slime.global_position, before, "position while halted")
 	await _wait(200)
-	_expect(slime.global_position.x > before.x + 100.0, true, "saved pushes add up")
+	_expect(slime.global_position.x > before.x + 200.0, true, "saved pushes add up")
 
 
 func test_fireball():
 	var slime := await _cast_at_slime("fireball")
 	await _wait(200)
 	_expect(slime.health.current, 1, "health after burning")
-	var torch: Trigger = _add(_object("torch"), 80.0)
+	var torch: Trigger = _add(_object("torch"), 160.0)
 	await _cast("fireball")
 	_expect(torch.is_on, true, "the torch is lit")
 	torch.queue_free()
-	var crate := _add(_object("crate"), 80.0)
+	var crate := _add(_object("crate"), 160.0)
 	await _cast("fireball", 90)
 	_expect(is_instance_valid(crate), false, "the crate is left after burning")
 
 
 func test_charm():
 	var slime := await _cast_at_slime("charm")
-	slime.speed = 60.0
+	slime.speed = 120.0
 	await _wait(120)
 	_expect(player.health.current, 5, "health next to a charmed slime")
-	_expect_near(slime.global_position.distance_to(player.global_position), 24.0, "distance it follows at", 3.0)
+	_expect_near(slime.global_position.distance_to(player.global_position), 48.0, "distance it follows at", 6.0)
 
 
 func test_frighten():
 	var slime := await _cast_at_slime("frighten")
-	slime.speed = 30.0
+	slime.speed = 60.0
 	var before := slime.global_position.x
 	await _wait(60)
-	_expect(slime.global_position.x > before + 20.0, true, "it runs away")
+	_expect(slime.global_position.x > before + 40.0, true, "it runs away")
 
 
 func test_sleep():
 	var slime := await _cast_at_slime("sleep")
-	slime.speed = 60.0
+	slime.speed = 120.0
 	var before := slime.global_position
 	await _wait(60)
 	_expect(slime.global_position, before, "position while asleep")
@@ -193,10 +193,10 @@ func test_sleep():
 
 func test_enrage():
 	await _open_space()
-	var slime := _add_calm_slime(100.0)
-	var other := _add_calm_slime(140.0)
+	var slime := _add_calm_slime(200.0)
+	var other := _add_calm_slime(280.0)
 	await _cast("enrage")
-	slime.speed = 60.0
+	slime.speed = 120.0
 	await _wait(60)
 	_expect(other.health.current < 3, true, "it hurts the other slime")
 
@@ -210,29 +210,29 @@ func test_expose():
 
 func test_burden():
 	await _open_space()
-	var bat: Enemy = _add(BAT, 100.0)
+	var bat: Enemy = _add(BAT, 200.0)
 	bat.speed = 0.0
 	await _wait(20)
-	_expect(bat.elevation, 9.0, "height of a flying bat")
+	_expect(bat.elevation, 18.0, "height of a flying bat")
 	await _cast("burden", 60)
 	_expect(bat.elevation, 0.0, "height of a heavy bat")
 
 
 func test_lighten():
 	await _open_space()
-	var boulder := _add(_object("boulder"), 100.0)
+	var boulder := _add(_object("boulder"), 200.0)
 	await _cast("lighten")
 	await _cast("shove", 40)
-	_expect(boulder.global_position.x > 120.0, true, "a light boulder can be shoved")
+	_expect(boulder.global_position.x > 240.0, true, "a light boulder can be shoved")
 
 
 func test_rubberize():
 	await _open_space()
-	var block := _add(_object("block"), 100.0)
+	var block := _add(_object("block"), 200.0)
 	await _cast("rubberize")
-	player.teleport(block.global_position, 24.0)
+	player.teleport(block.global_position, 48.0)
 	await _wait(35)
-	_expect(player.elevation > 34.0, true, "bounces two levels up")
+	_expect(player.elevation > 68.0, true, "bounces two levels up")
 
 
 # --- Statuses on the player ---
@@ -243,12 +243,12 @@ func test_haste():
 	await _cast("haste", 1)
 	var before := player.global_position.x
 	await _hold([&"move_right"], 30)
-	_expect_near(player.global_position.x - before, 64.0, "pixels walked in half a second", 1.5)
+	_expect_near(player.global_position.x - before, 128.0, "pixels walked in half a second", 1.5)
 
 
 func test_vanish():
 	await _open_space()
-	var slime: Enemy = _add(SLIME, 80.0)
+	var slime: Enemy = _add(SLIME, 160.0)
 	_expect(slime.find_target(), player, "target before vanishing")
 	await _cast("vanish", 1)
 	_expect(slime.find_target(), null, "target after vanishing")
@@ -256,28 +256,28 @@ func test_vanish():
 
 func test_feather_fall():
 	await _open_space()
-	player.teleport(player.global_position, 48.0)
+	player.teleport(player.global_position, 96.0)
 	await _cast("feather_fall", 30)
-	_expect(player.elevation > 25.0, true, "still in the air after half a second")
+	_expect(player.elevation > 50.0, true, "still in the air after half a second")
 
 
 func test_tiny():
 	await _open_space()
 	for y in 10: space.set_bridge(Vector2i(5, y), 1)
 	await _hold([&"move_right"], 60)
-	_expect(player.global_position.x < 80.0, true, "too big for a low gap")
+	_expect(player.global_position.x < 160.0, true, "too big for a low gap")
 	await _cast("tiny", 1)
 	await _hold([&"move_right"], 60)
-	_expect(player.global_position.x > 96.0, true, "fits when tiny")
+	_expect(player.global_position.x > 192.0, true, "fits when tiny")
 
 
 func test_tiny_waits_for_room():
 	await _open_space()
 	for y in 10: space.set_bridge(Vector2i(5, y), 1)
-	player.teleport(Vector2(88, 88), 0.0)
+	player.teleport(Vector2(176, 176), 0.0)
 	await _cast("tiny", 7 * 60)
 	_expect(_has(player, "tiny"), true, "still tiny in a low gap")
-	player.teleport(Vector2(200, 88), 0.0)
+	player.teleport(Vector2(400, 176), 0.0)
 	await _wait(3)
 	_expect(_has(player, "tiny"), false, "still tiny in the open")
 
@@ -292,7 +292,7 @@ func test_giant():
 
 func test_flame_sword():
 	await _open_space()
-	var torch: Trigger = _add(_object("torch"), 60.0)
+	var torch: Trigger = _add(_object("torch"), 120.0)
 	await _hold([&"attack"], 20)
 	_expect(torch.is_on, false, "a plain sword lights a torch")
 	await _cast("flame_sword", 1)
@@ -306,13 +306,13 @@ func test_frost_step():
 	await _cast("frost_step", 1)
 	await _hold([&"move_right"], 150)
 	_expect(player.health.current, 5, "health after crossing water")
-	_expect(player.global_position.x > 176.0, true, "crosses the water")
+	_expect(player.global_position.x > 352.0, true, "crosses the water")
 
 
 func test_light():
 	await _open_space()
 	await _cast("light", 1)
-	_expect(player.light_radius(), 64.0, "pixels of light")
+	_expect(player.light_radius(), 128.0, "pixels of light")
 
 
 # --- Around the player ---
@@ -320,8 +320,8 @@ func test_light():
 
 func test_slow_time():
 	await _open_space()
-	var slime := _add_calm_slime(100.0)
-	var crate := _add(_object("crate"), 60.0, 40.0)
+	var slime := _add_calm_slime(200.0)
+	var crate := _add(_object("crate"), 120.0, 80.0)
 	await _cast("slow_time")
 	_expect(_has(slime, "slow_time"), true, "the slime is slow")
 	_expect(_has(crate, "slow_time"), false, "the crate is slow")
@@ -329,9 +329,9 @@ func test_slow_time():
 
 func test_quake():
 	await _open_space()
-	var slime := _add_calm_slime(70.0)
-	var bat: Enemy = _add(BAT, 70.0, 60.0)
-	var rock := _add(_object("cracked_rock"), 40.0, 56.0)
+	var slime := _add_calm_slime(140.0)
+	var bat: Enemy = _add(BAT, 140.0, 120.0)
+	var rock := _add(_object("cracked_rock"), 80.0, 112.0)
 	space.set_ground(Vector2i(3, 3), Space.Ground.WEAK)
 	await _wait(5)
 	await _cast("quake", 2)
@@ -347,38 +347,38 @@ func test_quake():
 func test_shove():
 	var slime := await _cast_at_slime("shove")
 	await _wait(30)
-	_expect(slime.global_position.x > 130.0, true, "it is pushed away")
+	_expect(slime.global_position.x > 260.0, true, "it is pushed away")
 
 
 func test_pull():
 	var slime := await _cast_at_slime("pull")
 	await _wait(30)
-	_expect(slime.global_position.x < 70.0, true, "it is pulled closer")
+	_expect(slime.global_position.x < 140.0, true, "it is pulled closer")
 
 
 func test_gust():
 	await _open_space()
-	var crate := _add(_object("crate"), 70.0)
-	var boulder := _add(_object("boulder"), 90.0, 80.0)
+	var crate := _add(_object("crate"), 140.0)
+	var boulder := _add(_object("boulder"), 180.0, 160.0)
 	var before := boulder.global_position
 	await _cast("gust", 40)
-	_expect(crate.global_position.x > 74.0, true, "the crate is blown away")
+	_expect(crate.global_position.x > 148.0, true, "the crate is blown away")
 	_expect(boulder.global_position, before, "position of the boulder")
 
 
 func test_magnet():
 	await _open_space()
-	var iron := _add(_object("iron_crate"), 100.0)
-	var block := _add(_object("block"), 100.0, 40.0)
+	var iron := _add(_object("iron_crate"), 200.0)
+	var block := _add(_object("block"), 200.0, 80.0)
 	await _cast("magnet", 40)
-	_expect(iron.global_position.x < 80.0, true, "metal is pulled in")
-	_expect(block.global_position.x, 100.0, "x position of a stone block")
+	_expect(iron.global_position.x < 160.0, true, "metal is pulled in")
+	_expect(block.global_position.x, 200.0, "x position of a stone block")
 
 
 func test_repel():
 	await _open_space()
-	var right := _add_calm_slime(64.0)
-	var left := _add_calm_slime(20.0)
+	var right := _add_calm_slime(128.0)
+	var left := _add_calm_slime(40.0)
 	await _cast("repel", 2)
 	_expect(right.last_motion.x > 0.0 and left.last_motion.x < 0.0, true, "both are pushed away")
 
@@ -386,34 +386,34 @@ func test_repel():
 func test_swap():
 	await _open_space()
 	_fill(Space.Ground.PIT, 4, 0, 1, 10)
-	var block := _add(_object("block"), 100.0)
+	var block := _add(_object("block"), 200.0)
 	await _cast("swap")
-	_expect_near(player.global_position.x, 100.0, "player's x position")
-	_expect_near(block.global_position.x, 40.0, "block's x position")
+	_expect_near(player.global_position.x, 200.0, "player's x position")
+	_expect_near(block.global_position.x, 80.0, "block's x position")
 
 
 func test_hook():
 	await _open_space()
 	_fill(Space.Ground.PIT, 4, 0, 4, 10)
-	_add(_object("hook_post"), 150.0)
+	_add(_object("hook_post"), 300.0)
 	await _cast("hook", 60)
-	_expect_near(player.global_position.x, 136.0, "x position next to the post", 1.0)
+	_expect_near(player.global_position.x, 272.0, "x position next to the post", 2.0)
 	_expect(player.health.current, 5, "health after crossing")
-	var crate := _add(_object("crate"), 200.0, 40.0)
-	player.teleport(Vector2(140, 40), 0.0)
+	var crate := _add(_object("crate"), 400.0, 80.0)
+	player.teleport(Vector2(280, 80), 0.0)
 	await _cast("hook", 60)
-	_expect_near(crate.global_position.x, 154.0, "x position of a hooked crate", 1.5)
+	_expect_near(crate.global_position.x, 308.0, "x position of a hooked crate", 1.5)
 
 
 func test_tie():
 	await _open_space()
-	var first := _add(_object("block"), 100.0)
+	var first := _add(_object("block"), 200.0)
 	await _cast("tie")
-	first.teleport(Vector2(200, 40), 0.0)
-	var second := _add(_object("block"), 100.0)
+	first.teleport(Vector2(400, 80), 0.0)
+	var second := _add(_object("block"), 200.0)
 	await _cast("tie")
 	await _wait(5)
-	_expect(first.global_position.distance_to(second.global_position) < 40.0, true, "they are drawn together")
+	_expect(first.global_position.distance_to(second.global_position) < 80.0, true, "they are drawn together")
 	await _cast("tie", 1)
 	player.spellbook.clear_all_creations()
 	_expect(first.tied_to, null, "still tied after untying")
@@ -421,28 +421,28 @@ func test_tie():
 
 func test_rewind():
 	await _open_space()
-	var block := _add(_object("block"), 100.0)
+	var block := _add(_object("block"), 200.0)
 	await _wait(5)
-	block.push(Vector2.RIGHT * 200)
+	block.push(Vector2.RIGHT * 400)
 	await _wait(40)
-	_expect(block.global_position.x > 110.0, true, "the block moved")
+	_expect(block.global_position.x > 220.0, true, "the block moved")
 	await _cast("rewind", 30)
-	_expect_near(block.global_position.x, 100.0, "x position after rewinding")
+	_expect_near(block.global_position.x, 200.0, "x position after rewinding")
 
 
 func test_undo():
 	await _open_space()
 	await _hold([&"move_right"], 60)
 	await _cast("undo", 1)
-	_expect_near(player.global_position.x, 40.0, "x position after undoing", 0.5)
+	_expect_near(player.global_position.x, 80.0, "x position after undoing", 0.5)
 
 
 func test_duplicate():
 	await _open_space()
-	_add(_object("block"), 100.0)
+	_add(_object("block"), 200.0)
 	await _cast("duplicate")
 	_expect(_count_named("Block"), 2, "blocks")
-	var slime := _add_calm_slime(80.0)
+	var slime := _add_calm_slime(160.0)
 	await _cast("duplicate")
 	_expect(is_instance_valid(slime) and _count_type(Enemy) == 1, true, "enemies are not copied")
 
@@ -471,7 +471,7 @@ func test_dry():
 
 func test_rain():
 	await _open_space()
-	var torch: Trigger = _add(_object("torch"), 60.0)
+	var torch: Trigger = _add(_object("torch"), 120.0)
 	torch.touch(Element.Kind.FIRE)
 	await _cast("rain", 1)
 	_expect(torch.is_on, false, "the torch still burns")
@@ -480,7 +480,7 @@ func test_rain():
 
 func test_hole():
 	await _open_space()
-	var slime := _add_calm_slime(56.0)
+	var slime := _add_calm_slime(112.0)
 	await _cast("hole", 5)
 	_expect(is_instance_valid(slime), false, "the slime is still there")
 	await _wait(4 * 60)
@@ -489,9 +489,9 @@ func test_hole():
 
 func test_raise():
 	await _open_space()
-	var block := _add(_object("block"), 56.0)
+	var block := _add(_object("block"), 112.0)
 	await _cast("raise", 2)
-	_expect(block.elevation, 16.0, "height of a raised block")
+	_expect(block.elevation, 32.0, "height of a raised block")
 	await _wait(8 * 60 + 60)
 	_expect(block.elevation, 0.0, "height after it sinks back")
 
@@ -509,7 +509,7 @@ func test_vine_bridge():
 	await _cast("vine_bridge", 1)
 	await _hold([&"move_right"], 80)
 	_expect(player.health.current, 5, "health after crossing")
-	_expect(player.global_position.x > 128.0, true, "crosses the gap")
+	_expect(player.global_position.x > 256.0, true, "crosses the gap")
 	player.facing = Vector2.LEFT
 	await _cast("fireball", 30)
 	_expect(space.bridge_height(Vector2i(6, 5)), -INF, "bridge after fire")
@@ -520,7 +520,7 @@ func test_vine_ladder():
 	_raise(3, 3, 0, 10, 10)
 	await _cast("vine_ladder", 1)
 	await _hold([&"move_right"], 90)
-	_expect(player.elevation, 48.0, "height after climbing three levels")
+	_expect(player.elevation, 96.0, "height after climbing three levels")
 
 
 # --- Creations ---
@@ -528,7 +528,7 @@ func test_vine_ladder():
 
 func test_stone():
 	await _open_space()
-	var slime := _add_calm_slime(56.0)
+	var slime := _add_calm_slime(112.0)
 	await _cast("stone", 60)
 	_expect(slime.health.current, 1, "health after a stone lands on it")
 	_expect(_find("Stone").elevation, 0.0, "height of the stone")
@@ -549,14 +549,14 @@ func test_ice_pillar():
 func test_spring():
 	await _open_space()
 	await _cast("spring", 1)
-	player.teleport(_find("Spring").global_position, 20.0)
+	player.teleport(_find("Spring").global_position, 40.0)
 	await _wait(35)
-	_expect(player.elevation > 30.0, true, "bounces up")
+	_expect(player.elevation > 60.0, true, "bounces up")
 
 
 func test_spark_orb():
 	await _open_space()
-	var machine: Trigger = _add(_object("machine"), 80.0)
+	var machine: Trigger = _add(_object("machine"), 160.0)
 	await _cast("spark_orb", 5)
 	_expect(machine.is_on, true, "the machine runs")
 
@@ -566,21 +566,21 @@ func test_barrier():
 	await _cast("barrier", 1)
 	_expect(_count_starting_with("Barrier"), 3, "pieces of the barrier")
 	await _hold([&"move_right"], 60)
-	_expect(player.global_position.x < 48.0, true, "it blocks the way")
+	_expect(player.global_position.x < 96.0, true, "it blocks the way")
 
 
 func test_decoy():
 	await _open_space()
-	var slime := _add_calm_slime(90.0)
+	var slime := _add_calm_slime(180.0)
 	await _cast("decoy", 1)
-	player.teleport(Vector2(300, 88), 0.0)
+	player.teleport(Vector2(600, 176), 0.0)
 	_expect(slime.find_target() is Player, false, "the slime goes for the player")
 
 
 func test_updraft():
 	await _open_space()
 	await _cast("updraft", 50)
-	_expect(player.elevation > 30.0, true, "it lifts the player")
+	_expect(player.elevation > 60.0, true, "it lifts the player")
 
 
 # --- Moving the player ---
@@ -589,22 +589,22 @@ func test_updraft():
 func test_dash():
 	await _open_space()
 	await _cast("dash", 30)
-	_expect(player.global_position.x > 90.0, true, "it moves the player ahead")
+	_expect(player.global_position.x > 180.0, true, "it moves the player ahead")
 
 
 func test_blink():
 	await _open_space()
 	_fill(Space.Ground.WALL, 3, 0, 2, 10)
 	await _cast("blink", 1)
-	_expect_near(player.global_position.x, 88.0, "x position past the wall")
+	_expect_near(player.global_position.x, 176.0, "x position past the wall")
 
 
 func test_recall():
 	await _open_space()
 	await _cast("recall", 1)
-	player.teleport(Vector2(200, 40), 0.0)
+	player.teleport(Vector2(400, 80), 0.0)
 	await _cast("recall", 1)
-	_expect(player.global_position, Vector2(40, 88), "position after returning")
+	_expect(player.global_position, Vector2(80, 176), "position after returning")
 
 
 # --- Others ---
@@ -612,10 +612,10 @@ func test_recall():
 
 func test_spark():
 	await _open_space()
-	var slime := _add_calm_slime(80.0)
-	var iron := _add(_object("iron_crate"), 110.0)
-	var machine: Trigger = _add(_object("machine"), 145.0)
-	var dry := _add_calm_slime(80.0, 60.0)
+	var slime := _add_calm_slime(160.0)
+	var iron := _add(_object("iron_crate"), 220.0)
+	var machine: Trigger = _add(_object("machine"), 290.0)
+	var dry := _add_calm_slime(160.0, 120.0)
 	await _cast("spark")
 	_expect(slime.health.current, 2, "health after a shock")
 	_expect(_has_status_titled(iron, "Spark"), true, "it jumps to metal")
@@ -625,7 +625,7 @@ func test_spark():
 
 func test_reveal():
 	await _open_space()
-	var block := _add(_object("hidden_block"), 100.0)
+	var block := _add(_object("hidden_block"), 200.0)
 	_expect(block.is_solid(), false, "a hidden block is solid")
 	await _cast("reveal", 2)
 	_expect(block.is_solid() and block.visible, true, "a revealed block is solid")
@@ -633,7 +633,7 @@ func test_reveal():
 
 func test_mind_read():
 	await _open_space()
-	_add(_object("villager"), 80.0)
+	_add(_object("villager"), 160.0)
 	var heard: Array[String] = []
 	player.spellbook.thought_heard.connect(func(text: String): heard.append(text))
 	await _cast("mind_read")
@@ -654,7 +654,7 @@ func _cast(file: String, ticks := 25):
 
 func _cast_at_slime(file: String) -> Enemy:
 	await _open_space()
-	var slime := _add_calm_slime(100.0)
+	var slime := _add_calm_slime(200.0)
 	await _cast(file)
 	return slime
 

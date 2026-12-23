@@ -2,7 +2,7 @@ class_name Torch extends Trigger
 
 # Lit by fire, put out by water
 
-const LIGHT = 48.0 # Pixels, placeholder
+const LIGHT = 96.0 # Pixels, placeholder
 
 
 func _on_touched(element: Element.Kind):

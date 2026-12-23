@@ -2,10 +2,10 @@ class_name SpellBolt extends Node2D
 
 # Flies straight ahead at the caster's height until it reaches a body, a wall or its range
 
-const SPEED = 260.0 # Pixels per second, placeholder
-const SIZE = Vector2(6, 6)
-const STEP = 4.0 # Pixels between checks
-const FLIGHT_HEIGHT = 5.0 # Pixels above the caster's feet
+const SPEED = 520.0 # Pixels per second, placeholder
+const SIZE = Vector2(12, 12)
+const STEP = 8.0 # Pixels between checks
+const FLIGHT_HEIGHT = 10.0 # Pixels above the caster's feet
 
 var _spell: Spell
 var _cast: SpellCast
@@ -35,7 +35,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_circle(Vector2(0, -2.0 * _elevation - FLIGHT_HEIGHT), 3.0, _spell.tint)
+	draw_circle(Vector2(0, -2.0 * _elevation - FLIGHT_HEIGHT), 6.0, _spell.tint)
 
 
 func _advance(distance: float):

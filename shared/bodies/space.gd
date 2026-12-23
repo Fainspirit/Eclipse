@@ -8,13 +8,13 @@ signal ground_changed(cell: Vector2i)
 
 enum Ground { FLOOR, WALL, WATER, PIT, WEAK, PUDDLE, ICE, STAIRS } # Stairs go up to the north
 
-const TILE = 16 # Pixels, also the height of one level
+const TILE = 32 # Pixels, also the height of one level
 const HIGHEST_LEVEL = 4
-const STEP = 4.0 # Height differences up to this many pixels don't block or drop anyone
-const BRIDGE_THICKNESS = 4.0 # Pixels
+const STEP = 8.0 # Height differences up to this many pixels don't block or drop anyone
+const BRIDGE_THICKNESS = 8.0 # Pixels
 const NO_BRIDGE = -1
 
-@export var size := Vector2(320, 160) # Pixels
+@export var size := Vector2(640, 320) # Pixels
 
 var bodies: Array[Body] = []
 

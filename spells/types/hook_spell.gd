@@ -2,7 +2,7 @@ class_name HookSpell extends Spell
 
 # Pulls the caster to walls and to things that won't move, and everything else to the caster
 
-const GAP = 14.0 # Pixels left between the two
+const GAP = 28.0 # Pixels left between the two
 
 
 func _affect_body(spell_cast: SpellCast, body: Body):

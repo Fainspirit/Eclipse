@@ -12,11 +12,11 @@ const SHADOW_COLOR = Color(0, 0, 0, 0.35)
 
 @export var texture: Texture2D # Without animations
 @export_dir var animations_folder := ""
-@export var frame_size := Vector2i(16, 16) # Pixels, of every animation
+@export var frame_size := Vector2i(32, 32) # Pixels, of every animation
 @export var first_animation := "idle"
 @export var frames_per_second := 8.0 # Placeholder
-@export var art_offset := Vector2(0, -2) # Of the picture's center from the body's
-@export var shadow_width := 10.0 # Pixels, 0 for none
+@export var art_offset := Vector2(0, -4) # Of the picture's center from the body's
+@export var shadow_width := 20.0 # Pixels, 0 for none
 
 var _shadow: Node2D
 var _sorted: Node2D # Sits where y-sorting needs it
@@ -141,6 +141,6 @@ func _show_frame(frame: int):
 
 func _draw_shadow():
 	if shadow_width <= 0.0: return
-	var center := Vector2(0, -2.0 * _shadow.position.y / _shadow.scale.y + 4.0)
+	var center := Vector2(0, -2.0 * _shadow.position.y / _shadow.scale.y + 8.0)
 	_shadow.draw_set_transform(center, 0.0, Vector2(1.0, 0.5))
 	_shadow.draw_circle(Vector2.ZERO, shadow_width / 2, SHADOW_COLOR)

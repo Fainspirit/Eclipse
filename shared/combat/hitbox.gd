@@ -3,7 +3,7 @@ class_name Hitbox extends Area2D
 # Hurts the hurtboxes it touches; its collision layer decides whose. Victims are pushed away
 # from its position, so to push from elsewhere, offset the shape instead of the hitbox
 
-const TALLNESS = 14.0 # Pixels
+const TALLNESS = 28.0 # Pixels
 
 @export var attack: AttackData
 @export var is_active := true: set = _set_active

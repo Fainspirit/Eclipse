@@ -10,5 +10,5 @@ description = "Skips you ahead, past anything between"
 icon = ExtResource("icon")
 tint = Color(0.753, 0.627, 1.000, 1)
 aim = 3
-reach = 48.0
+reach = 96.0
 works_in_air = true

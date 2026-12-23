@@ -7,12 +7,12 @@ signal leaving_room
 
 @export var player: Body
 @export var camera: Camera2D # Anchored at the top left
-@export var view_size := Vector2(320, 160) # Pixels of the screen that show the world
-@export var view_offset := Vector2(0, 20) # Where that part starts, below the HUD
+@export var view_size := Vector2(640, 320) # Pixels of the screen that show the world
+@export var view_offset := Vector2(0, 40) # Where that part starts, below the HUD
 @export var scroll_time := 0.5 # Seconds, placeholder
-@export var climb_speed := 90.0 # Pixels per second the camera follows heights at, placeholder
-@export var exit_margin := 8.0 # Pixels from the edge where scrolling starts, so the player never leaves the view
-@export var entry_margin := 16.0 # How many pixels inside the new room the player ends up, more than exit_margin
+@export var climb_speed := 180.0 # Pixels per second the camera follows heights at, placeholder
+@export var exit_margin := 16.0 # Pixels from the edge where scrolling starts, so the player never leaves the view
+@export var entry_margin := 32.0 # How many pixels inside the new room the player ends up, more than exit_margin
 
 var current_room: Room
 var is_scrolling := false

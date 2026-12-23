@@ -10,4 +10,4 @@ description = "Pushes everything around you away"
 icon = ExtResource("icon")
 tint = Color(1.000, 0.804, 0.459, 1)
 aim = 2
-reach = 48.0
+reach = 96.0

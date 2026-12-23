@@ -40,16 +40,16 @@ func _run():
 func _open_space():
 	if space: space.free()
 	space = Space.new()
-	space.size = Vector2(480, 160)
+	space.size = Vector2(960, 320)
 	root.add_child(space)
 	player = PLAYER.instantiate()
-	player.position = Vector2(40, 88)
+	player.position = Vector2(80, 176)
 	player.facing = Vector2.RIGHT
 	space.admit(player)
 	await _wait(3)
 
 
-func _add(scene: PackedScene, x: float, y := 88.0, elevation := INF) -> Body:
+func _add(scene: PackedScene, x: float, y := 176.0, elevation := INF) -> Body:
 	var body: Body = scene.instantiate()
 	body.position = Vector2(x, y)
 	space.admit(body, elevation)
@@ -58,7 +58,7 @@ func _add(scene: PackedScene, x: float, y := 88.0, elevation := INF) -> Body:
 
 
 # A slime that stays where it is
-func _add_calm_slime(x: float, y := 88.0) -> Enemy:
+func _add_calm_slime(x: float, y := 176.0) -> Enemy:
 	var slime: Enemy = _add(SLIME, x, y)
 	slime.speed = 0.0
 	return slime

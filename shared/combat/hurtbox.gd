@@ -5,7 +5,7 @@ class_name Hurtbox extends Area2D
 
 signal hit(attack: AttackData, away: Vector2, element: Element.Kind)
 
-const TALLNESS = 14.0 # Pixels
+const TALLNESS = 28.0 # Pixels
 
 # In seconds, placeholder. Must outlast a swing, or one swing hits twice
 @export var invulnerable_time := 0.4

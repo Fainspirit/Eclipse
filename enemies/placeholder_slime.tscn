@@ -11,7 +11,7 @@
 [ext_resource type="Resource" path="res://enemies/data/placeholder_slime_touch.tres" id="touch"]
 
 [sub_resource type="RectangleShape2D" id="body"]
-size = Vector2(12, 10)
+size = Vector2(24, 20)
 
 [node name="PlaceholderSlime" type="Node2D" node_paths=PackedStringArray("health", "hurtbox", "state_machine", "visual", "hitbox")]
 y_sort_enabled = true
@@ -21,9 +21,9 @@ hurtbox = NodePath("Hurtbox")
 state_machine = NodePath("StateMachine")
 visual = NodePath("Visual")
 hitbox = NodePath("Hitbox")
-footprint = Vector2(12, 10)
+footprint = Vector2(24, 20)
 thought = "Squish. Follow. Squish."
-speed = 30.0
+speed = 60.0
 
 [node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial")]
 script = ExtResource("machine")

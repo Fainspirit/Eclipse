@@ -5,7 +5,7 @@ class_name WanderState extends State
 const DIRECTIONS: Array[Vector2] = [Vector2.ZERO, Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]
 
 @export var chase_state: State
-@export var notice_distance := 64.0 # Pixels, placeholder
+@export var notice_distance := 128.0 # Pixels, placeholder
 @export var shortest_walk := 0.5 # Seconds, placeholder
 @export var longest_walk := 1.5 # Seconds, placeholder
 

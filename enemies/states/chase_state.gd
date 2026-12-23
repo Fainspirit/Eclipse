@@ -3,7 +3,7 @@ class_name ChaseState extends State
 # Walks straight at the target until it gets away
 
 @export var wander_state: State
-@export var lose_distance := 96.0 # Pixels, placeholder. Must be more than the notice distance
+@export var lose_distance := 192.0 # Pixels, placeholder. Must be more than the notice distance
 
 
 func tick(actor: Actor, _delta: float):

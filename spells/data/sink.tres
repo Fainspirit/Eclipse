@@ -10,5 +10,5 @@ description = "Lowers the ground ahead"
 icon = ExtResource("icon")
 tint = Color(0.627, 0.533, 0.439, 1)
 aim = 1
-reach = 16.0
+reach = 32.0
 amount = -1

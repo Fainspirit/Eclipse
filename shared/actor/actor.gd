@@ -2,13 +2,14 @@ class_name Actor extends Body
 
 # Base for anything that walks and gets hit. Each tick its state decides, then the body moves
 
-const ICE_GRIP = 120.0 # Pixels per second its speed can change each second on ice, placeholder
-const CORNER_REACH = 6 # Pixels of a corner it slides around
+const ICE_GRIP = 240.0 # Pixels per second its speed can change each second on ice, placeholder
+const CORNER_SPEED = 2.0 # Pixels each tick, around a corner
+const CORNER_REACH = 12 # Pixels of a corner it slides around
 
 @export var health: Health
 @export var hurtbox: Hurtbox
 @export var state_machine: StateMachine
-@export var speed := 80.0 # Pixels per second, placeholder
+@export var speed := 160.0 # Pixels per second, placeholder
 
 var direction := Vector2.ZERO: set = _set_direction # Where it wants to walk
 var facing := Vector2.DOWN # Always one of the four directions
@@ -59,14 +60,14 @@ func _on_walk_blocked(walking: Vector2, _delta: float):
 	if walking.x != 0.0 and walking.y != 0.0: return
 	var ahead := walking.sign()
 	var side := Vector2(ahead.y, ahead.x).abs()
-	var wall := space.cell_at(global_position + ahead * (footprint.x / 2 + 2.0))
+	var wall := space.cell_at(global_position + ahead * (footprint.x / 2 + 4.0))
 	if space.can_climb(wall) and space.height_at(wall) > elevation:
 		_is_climbing = true
 		return
 	for distance in range(1, CORNER_REACH + 1):
 		for way: float in [-1.0, 1.0]:
 			if not _can_go(ahead + side * way * distance): continue
-			_slide(side * way)
+			_slide(side * way * CORNER_SPEED)
 			return
 
 

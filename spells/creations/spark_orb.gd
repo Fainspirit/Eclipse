@@ -2,7 +2,7 @@ extends Body
 
 # Keeps everything near it charged
 
-const RADIUS = 40.0 # Pixels, placeholder
+const RADIUS = 80.0 # Pixels, placeholder
 
 
 func _decide(_delta: float):

@@ -10,6 +10,6 @@ description = "Freezes a path over water"
 icon = ExtResource("icon")
 tint = Color(0.451, 0.937, 0.969, 1)
 aim = 1
-reach = 64.0
+reach = 128.0
 from = Array[int]([2])
 to = 6

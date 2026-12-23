@@ -5,11 +5,11 @@
 [ext_resource type="PackedScene" path="res://spells/ui/spell_icon.tscn" id="icon"]
 
 [node name="Hud" type="Control" node_paths=PackedStringArray("spell_icons", "message_box", "message_label")]
-custom_minimum_size = Vector2(320, 20)
+custom_minimum_size = Vector2(640, 40)
 layout_mode = 3
 anchors_preset = 0
-offset_right = 320.0
-offset_bottom = 20.0
+offset_right = 640.0
+offset_bottom = 40.0
 mouse_filter = 2
 script = ExtResource("hud")
 spell_icons = [NodePath("Spell1"), NodePath("Spell2")]
@@ -18,35 +18,35 @@ message_label = NodePath("Message/Text")
 
 [node name="Spell1" parent="." instance=ExtResource("icon")]
 layout_mode = 0
-offset_left = 278.0
-offset_top = 1.0
-offset_right = 296.0
-offset_bottom = 19.0
+offset_left = 556.0
+offset_top = 2.0
+offset_right = 592.0
+offset_bottom = 38.0
 mouse_filter = 2
 
 [node name="Spell2" parent="." instance=ExtResource("icon")]
 layout_mode = 0
-offset_left = 298.0
-offset_top = 1.0
-offset_right = 316.0
-offset_bottom = 19.0
+offset_left = 596.0
+offset_top = 2.0
+offset_right = 632.0
+offset_bottom = 38.0
 mouse_filter = 2
 
 [node name="Message" type="Control" parent="."]
 visible = false
 anchors_preset = 0
-offset_left = 20.0
-offset_top = 150.0
-offset_right = 300.0
-offset_bottom = 176.0
+offset_left = 40.0
+offset_top = 300.0
+offset_right = 600.0
+offset_bottom = 352.0
 mouse_filter = 2
 script = ExtResource("panel")
 
 [node name="Text" type="Label" parent="Message"]
-offset_left = 4.0
-offset_top = 1.0
-offset_right = 276.0
-offset_bottom = 25.0
+offset_left = 8.0
+offset_top = 2.0
+offset_right = 552.0
+offset_bottom = 50.0
 theme_override_constants/line_spacing = 0
-theme_override_font_sizes/font_size = 8
+theme_override_font_sizes/font_size = 16
 autowrap_mode = 2

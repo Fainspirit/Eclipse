@@ -4,9 +4,9 @@ class_name Hud extends Control
 # at the bottom of the screen
 
 const HEARTS = preload("res://assets/art/placeholder_heart.png") # Full, then empty
-const HEART_SIZE = Vector2(8, 8)
-const HEART_SPACING = 10 # Pixels from one heart to the next
-const MARGIN = Vector2(6, 6)
+const HEART_SIZE = Vector2(16, 16)
+const HEART_SPACING = 20 # Pixels from one heart to the next
+const MARGIN = Vector2(12, 12)
 const MESSAGE_SECONDS = 4.0 # Placeholder
 
 # Shown until the first update, so the scene also runs by itself

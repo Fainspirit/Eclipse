@@ -1,6 +1,6 @@
 # Starlight
 
-Top-down zeldalike on reusable parts. **Godot 4.8, GDScript**, GL Compatibility renderer, 320x180 pixel art with integer scaling, 16 px tiles.
+Top-down zeldalike on reusable parts. **Godot 4.8, GDScript**, GL Compatibility renderer, 640x360 pixel art with integer scaling, 32 px tiles.
 
 Read `CONVENTIONS.md` before changing anything, `INDEX.md` to find or place files, and `DESIGN.md` for rules, terms and open questions.
 

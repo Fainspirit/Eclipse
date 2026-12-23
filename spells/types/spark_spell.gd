@@ -2,7 +2,7 @@ class_name SparkSpell extends Spell
 
 # Shocks something, then jumps on to metal and wet things nearby
 
-const JUMP_DISTANCE = 48.0 # Pixels, placeholder
+const JUMP_DISTANCE = 96.0 # Pixels, placeholder
 const DAMAGE = 1 # Placeholder
 
 @export var shock: StatusData

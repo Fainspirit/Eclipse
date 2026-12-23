@@ -8,8 +8,8 @@ process_mode = 3
 visible = false
 layout_mode = 3
 anchors_preset = 0
-offset_right = 320.0
-offset_bottom = 180.0
+offset_right = 640.0
+offset_bottom = 360.0
 script = ExtResource("menu")
 grid = NodePath("Grid")
 title_label = NodePath("Title")
@@ -17,38 +17,38 @@ description_label = NodePath("Description")
 
 [node name="Background" type="Control" parent="."]
 anchors_preset = 0
-offset_right = 320.0
-offset_bottom = 180.0
+offset_right = 640.0
+offset_bottom = 360.0
 mouse_filter = 2
 script = ExtResource("panel")
 
 [node name="Grid" type="GridContainer" parent="."]
-offset_left = 8.0
-offset_top = 24.0
-offset_right = 312.0
-offset_bottom = 140.0
-theme_override_constants/h_separation = 6
-theme_override_constants/v_separation = 4
+offset_left = 16.0
+offset_top = 48.0
+offset_right = 624.0
+offset_bottom = 280.0
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 8
 columns = 12
 
 [node name="Title" type="Label" parent="."]
-offset_left = 8.0
-offset_top = 138.0
-offset_right = 312.0
-offset_bottom = 150.0
-theme_override_font_sizes/font_size = 8
+offset_left = 16.0
+offset_top = 276.0
+offset_right = 624.0
+offset_bottom = 300.0
+theme_override_font_sizes/font_size = 16
 
 [node name="Description" type="Label" parent="."]
-offset_left = 8.0
-offset_top = 150.0
-offset_right = 312.0
-offset_bottom = 164.0
-theme_override_font_sizes/font_size = 8
+offset_left = 16.0
+offset_top = 300.0
+offset_right = 624.0
+offset_bottom = 328.0
+theme_override_font_sizes/font_size = 16
 
 [node name="Help" type="Label" parent="."]
-offset_left = 8.0
-offset_top = 164.0
-offset_right = 312.0
-offset_bottom = 178.0
-theme_override_font_sizes/font_size = 8
+offset_left = 16.0
+offset_top = 328.0
+offset_right = 624.0
+offset_bottom = 356.0
+theme_override_font_sizes/font_size = 16
 text = "Press a spell button, or left or right click, to ready a spell"

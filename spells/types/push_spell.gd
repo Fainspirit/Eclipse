@@ -2,7 +2,7 @@ class_name PushSpell extends Spell
 
 # Shoves things away, or pulls them closer
 
-@export var push_speed := 260.0 # Pixels per second, placeholder
+@export var push_speed := 520.0 # Pixels per second, placeholder
 @export var strength := Body.Weight.NORMAL # The heaviest things it moves
 @export var is_pull := false
 @export var is_for_metal_only := false

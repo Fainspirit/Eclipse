@@ -9,7 +9,7 @@ script = ExtResource("status")
 title = "Light"
 tint = Color(1.000, 0.953, 0.627, 1)
 seconds = 30.0
-glow = 64.0
+glow = 128.0
 
 [resource]
 script = ExtResource("spell")

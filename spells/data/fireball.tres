@@ -10,7 +10,7 @@ title = "Fireball"
 tint = Color(0.937, 0.490, 0.341, 1)
 seconds = 3.0
 damage_per_second = 0.7
-glow = 24.0
+glow = 48.0
 
 [resource]
 script = ExtResource("spell")

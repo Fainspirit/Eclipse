@@ -10,4 +10,4 @@ description = "Grows vines you can climb up a cliff"
 icon = ExtResource("icon")
 tint = Color(0.439, 0.753, 0.314, 1)
 aim = 1
-reach = 16.0
+reach = 32.0

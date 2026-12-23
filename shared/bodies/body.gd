@@ -5,27 +5,27 @@ class_name Body extends Node2D
 
 enum Weight { LIGHT, NORMAL, HEAVY }
 
-const GRAVITY = 600.0 # Pixels per second, per second. Placeholder
-const FASTEST_FALL = 300.0 # Pixels per second
-const BOUNCE_SPEED = 215.0 # Reaches a bit over two levels. Placeholder
-const HOVER_SPEED = 60.0 # Pixels per second
-const FLIGHT_SPEED = 260.0 # Pixels per second, when pulled somewhere
-const CLIMB_SPEED = 60.0 # Pixels per second
+const GRAVITY = 1200.0 # Pixels per second, per second. Placeholder
+const FASTEST_FALL = 600.0 # Pixels per second
+const BOUNCE_SPEED = 430.0 # Reaches a bit over two levels. Placeholder
+const HOVER_SPEED = 120.0 # Pixels per second
+const FLIGHT_SPEED = 520.0 # Pixels per second, when pulled somewhere
+const CLIMB_SPEED = 120.0 # Pixels per second
 const HISTORY_TICKS = 180 # How far back rewinding goes
-const TIE_LENGTH = 32.0 # Pixels
-const CRUSHING_DROP = 8.0 # Heavy things hurt when falling further than this many pixels
+const TIE_LENGTH = 64.0 # Pixels
+const CRUSHING_DROP = 16.0 # Heavy things hurt when falling further than this many pixels
 const CRUSH_DAMAGE = 2 # Placeholder
 const LIGHT_PUSH_FACTOR = 1.5 # Placeholder
 const AIR_FRICTION_FACTOR = 0.25 # Placeholder
-const NUDGE_SPEED = 40.0 # Pixels per second, placeholder
+const NUDGE_SPEED = 80.0 # Pixels per second, placeholder
 const BURN_SECONDS = 1.0 # Until something burnable is gone. Placeholder
 
 @export var visual: BodyVisual
-@export var footprint := Vector2(10, 10) # Pixels of ground it covers
-@export var tallness := 14.0 # Pixels
+@export var footprint := Vector2(20, 20) # Pixels of ground it covers
+@export var tallness := 28.0 # Pixels
 @export var own_weight := Weight.NORMAL
 @export var carry_gap := 0.0 # Pixels between its top and what it carries
-@export var push_friction := 800.0 # Pixels per second lost each second, placeholder
+@export var push_friction := 1600.0 # Pixels per second lost each second, placeholder
 @export var flight_height := 0.0 # Pixels above the ground, for things that fly
 @export var glow := 0.0 # Pixels of light around it
 @export_multiline var thought := "" # What Mind Read hears
@@ -455,7 +455,7 @@ func _check_ground():
 
 
 func _freeze_water():
-	for cell in space.cells_in(bounds().grow(6.0)):
+	for cell in space.cells_in(bounds().grow(12.0)):
 		if space.ground_at(cell) == Space.Ground.WATER: space.change_ground(cell, Space.Ground.ICE, 3.0)
 
 
@@ -513,7 +513,7 @@ func _fits_without(status: StatusData) -> bool:
 func _make_room() -> bool:
 	if not space.is_blocked(self, bounds(), elevation): return true
 	var start := global_position
-	for distance in range(2, 13, 2):
+	for distance in range(4, 25, 4):
 		for x in [-1, 0, 1]:
 			for y in [-1, 0, 1]:
 				global_position = start + Vector2(x, y) * distance

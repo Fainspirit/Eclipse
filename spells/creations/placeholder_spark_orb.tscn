@@ -7,16 +7,16 @@
 y_sort_enabled = true
 script = ExtResource("body")
 visual = NodePath("Visual")
-footprint = Vector2(6, 6)
-tallness = 14.0
+footprint = Vector2(12, 12)
+tallness = 28.0
 own_weight = 0
 is_fixed = true
-glow = 24.0
+glow = 48.0
 
 [node name="Visual" type="Node2D" parent="."]
 script = ExtResource("visual")
 animations_folder = "res://assets/art/placeholder_spark_orb"
-frame_size = Vector2i(8, 8)
+frame_size = Vector2i(16, 16)
 frames_per_second = 12.0
-art_offset = Vector2(0, -8)
-shadow_width = 6.0
+art_offset = Vector2(0, -16)
+shadow_width = 12.0

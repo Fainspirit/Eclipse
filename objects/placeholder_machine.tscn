@@ -7,8 +7,8 @@
 y_sort_enabled = true
 script = ExtResource("body")
 visual = NodePath("Visual")
-footprint = Vector2(16, 16)
-tallness = 16.0
+footprint = Vector2(32, 32)
+tallness = 32.0
 own_weight = 1
 is_fixed = true
 is_metal = true
@@ -17,7 +17,7 @@ is_always_solid = true
 [node name="Visual" type="Node2D" parent="."]
 script = ExtResource("visual")
 animations_folder = "res://assets/art/placeholder_machine"
-frame_size = Vector2i(16, 32)
+frame_size = Vector2i(32, 64)
 first_animation = "off"
-art_offset = Vector2(0, -8.0)
+art_offset = Vector2(0, -16.0)
 shadow_width = 0.0

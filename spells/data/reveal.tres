@@ -10,6 +10,6 @@ description = "Shows what is hidden"
 icon = ExtResource("icon")
 tint = Color(1.000, 0.953, 0.627, 1)
 aim = 2
-reach = 96.0
+reach = 192.0
 element = 5
 is_auxiliary = true

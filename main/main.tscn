@@ -25,16 +25,16 @@ camera = NodePath("Camera")
 [node name="Field" parent="World" instance=ExtResource("field")]
 
 [node name="Cave" parent="World" instance=ExtResource("cave")]
-position = Vector2(-960, 0)
+position = Vector2(-1920, 0)
 
 [node name="DeepCave" parent="World" instance=ExtResource("deep_cave")]
-position = Vector2(-1600, 0)
+position = Vector2(-3200, 0)
 
 [node name="SpellLab" parent="World" instance=ExtResource("lab")]
-position = Vector2(0, 640)
+position = Vector2(0, 1280)
 
 [node name="Player" parent="World" instance=ExtResource("player")]
-position = Vector2(200, 328)
+position = Vector2(400, 656)
 
 [node name="Camera" type="Camera2D" parent="World"]
 anchor_mode = 0

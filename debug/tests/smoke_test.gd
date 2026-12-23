@@ -35,15 +35,15 @@ func test_walking_speed():
 	await _save_shot("start")
 	var before := _player().global_position
 	await _hold([&"move_right"], 30)
-	_expect_near(_player().global_position.distance_to(before), 40.0, "pixels walked in half a second")
+	_expect_near(_player().global_position.distance_to(before), 80.0, "pixels walked in half a second")
 	before = _player().global_position
 	await _hold([&"move_right", &"move_down"], 30)
-	_expect_near(_player().global_position.distance_to(before), 40.0, "pixels walked diagonally")
+	_expect_near(_player().global_position.distance_to(before), 80.0, "pixels walked diagonally")
 
 
 func test_walls_stop_the_player():
 	await _restart()
-	_player().global_position = Vector2(160, 250)
+	_player().global_position = Vector2(320, 500)
 	await _hold([&"move_left"], 200)
 	var cell := _world().current_room.cell_at(_player().global_position)
 	_expect(_world().current_room.ground_at(cell + Vector2i.LEFT), Space.Ground.WALL, "ground to the left after walking there")
@@ -65,29 +65,29 @@ func test_facing_keeps_until_the_player_turns():
 
 func test_camera_follows_the_player():
 	await _restart()
-	_player().teleport(Vector2(400, 330), 0.0)
+	_player().teleport(Vector2(800, 660), 0.0)
 	await _wait(2)
-	_expect(_world().camera.global_position, Vector2(240, 230), "camera position in the middle of a room")
-	_player().teleport(Vector2(740, 112), 48.0)
+	_expect(_world().camera.global_position, Vector2(480, 460), "camera position in the middle of a room")
+	_player().teleport(Vector2(1480, 224), 96.0)
 	await _wait(60)
-	_expect(_world().camera.global_position.y, -20.0, "camera's y position at the top of a room")
+	_expect(_world().camera.global_position.y, -40.0, "camera's y position at the top of a room")
 	await _save_shot("hills")
-	_player().teleport(Vector2(520, 340), 0.0)
+	_player().teleport(Vector2(1040, 680), 0.0)
 	await _wait(60)
 	await _save_shot("river")
-	_player().teleport(Vector2(200, 120), 16.0)
+	_player().teleport(Vector2(400, 240), 32.0)
 	await _wait(60)
 	await _save_shot("lookout")
-	_player().teleport(Vector2(-432, 232), 32.0)
+	_player().teleport(Vector2(-864, 464), 64.0)
 	await _wait(100)
-	_expect(_world().camera.global_position.y, 100.0, "camera's y position on high ground")
+	_expect(_world().camera.global_position.y, 200.0, "camera's y position on high ground")
 
 
 func test_scrolling_between_rooms():
 	await _restart()
 	var cave := _room("Cave")
 	_expect(cave.can_process(), false, "the other room runs")
-	_player().global_position = Vector2(12, 328)
+	_player().global_position = Vector2(24, 656)
 	Input.action_press(&"move_left")
 	await _wait(25)
 	_expect(_world().is_scrolling, true, "crossing the edge scrolls")
@@ -97,7 +97,7 @@ func test_scrolling_between_rooms():
 	await _wait(2)
 	_expect(_world().current_room, cave, "current room after scrolling")
 	_expect(cave.can_process(), true, "the entered room runs")
-	_expect(_world().camera.global_position, Vector2(-320, 228), "camera position in the second room")
+	_expect(_world().camera.global_position, Vector2(-640, 456), "camera position in the second room")
 	await _hold([&"move_right"], 60)
 	await _wait(20)
 	_expect(_world().current_room.name, &"Field", "current room after going back")
@@ -109,14 +109,14 @@ func test_carried_things_stay_in_their_room():
 	var crate: Body = _room("Field").get_node("Crate")
 	var home := crate.global_position
 	_player().pick_up(crate)
-	await _walk_out(Vector2(10, 328), &"move_left", "Cave")
+	await _walk_out(Vector2(20, 656), &"move_left", "Cave")
 	_expect(crate.is_carried(), false, "the crate is carried into another room")
 	_expect(crate.global_position, home, "position of the crate left behind")
 
 
 func test_player_never_leaves_the_view():
 	await _restart()
-	_player().global_position = Vector2(40, 328)
+	_player().global_position = Vector2(80, 656)
 	Input.action_press(&"move_left")
 	var closest := INF
 	for i in 60:
@@ -125,27 +125,27 @@ func test_player_never_leaves_the_view():
 		closest = minf(closest, _player().global_position.x)
 	Input.action_release(&"move_left")
 	_expect(_world().is_scrolling, true, "the view scrolls")
-	_expect(closest >= 7.0, true, "all of the player is in view before that")
+	_expect(closest >= 13.0, true, "all of the player is in view before that")
 	await _wait(40)
-	_expect(_world().current_room.bounds().grow(-15.0).has_point(_player().global_position), true, "all of the player is in view after that")
+	_expect(_world().current_room.bounds().grow(-30.0).has_point(_player().global_position), true, "all of the player is in view after that")
 
 
 func test_every_room_can_be_entered():
 	await _restart()
-	await _walk_out(Vector2(160, 630), &"move_down", "SpellLab")
+	await _walk_out(Vector2(320, 1260), &"move_down", "SpellLab")
 	await _save_shot("lab")
 	_player().spellbook.cast(load("res://spells/data/barrier.tres"), _player())
-	_player().global_position = Vector2(440, 810)
+	_player().global_position = Vector2(880, 1620)
 	await _wait(5)
 	await _save_shot("lab_south_east")
 	await _restart()
-	await _walk_out(Vector2(10, 328), &"move_left", "Cave")
+	await _walk_out(Vector2(20, 656), &"move_left", "Cave")
 	await _save_shot("cave")
-	for spot: Vector3 in [Vector3(-560, 264, 32), Vector3(-200, 130, 0), Vector3(-420, 600, 0), Vector3(-700, 150, 0)]:
+	for spot: Vector3 in [Vector3(-1120, 528, 64), Vector3(-400, 260, 0), Vector3(-840, 1200, 0), Vector3(-1400, 300, 0)]:
 		_player().teleport(Vector2(spot.x, spot.y), spot.z)
 		await _wait(60)
 		await _save_shot("cave_%d" % -spot.x)
-	await _walk_out(Vector2(-950, 336), &"move_left", "DeepCave")
+	await _walk_out(Vector2(-1900, 672), &"move_left", "DeepCave")
 	_player().spellbook.cast(load("res://spells/data/light.tres"), _player())
 	await _wait(5)
 	await _save_shot("deep_cave")
@@ -185,9 +185,9 @@ func test_menu_readies_spells():
 func test_enemies_stay_in_their_room():
 	await _restart()
 	var slime := _slime()
-	slime.global_position = Vector2(12, 328)
+	slime.global_position = Vector2(24, 656)
 	for i in 5:
-		slime.push(Vector2.LEFT * 300)
+		slime.push(Vector2.LEFT * 600)
 		await _wait(10)
 	_expect(_room("Field").bounds().has_point(slime.global_position), true, "the slime is inside its room")
 
@@ -218,7 +218,7 @@ func test_player_animations():
 	_expect(_animation(), "cast", "animation while casting")
 	await _wait(20)
 	_expect(_animation(), "idle", "animation after casting")
-	_player().teleport(Vector2(200, 440), 0.0) # Away from what the spell made
+	_player().teleport(Vector2(400, 880), 0.0) # Away from what the spell made
 	var crate: Body = _room("Field").get_node("Crate")
 	_player().pick_up(crate)
 	await _wait(2)
@@ -227,7 +227,7 @@ func test_player_animations():
 	await _save_shot("carry")
 	_player().use_hands()
 	await _wait(2)
-	_player().teleport(crate.global_position - Vector2(16, 0), 0.0)
+	_player().teleport(crate.global_position - Vector2(32, 0), 0.0)
 	Input.action_press(&"move_right")
 	await _wait(12)
 	_expect(_animation(), "push", "animation while pushing")
@@ -261,7 +261,7 @@ func test_three_swings_kill_a_slime():
 	await _save_shot("attack")
 	await _wait(28)
 	_expect(slime.health.current, 2, "slime health after one swing")
-	_expect(slime.global_position.x - _player().global_position.x > 25, true, "the slime is knocked back")
+	_expect(slime.global_position.x - _player().global_position.x > 50, true, "the slime is knocked back")
 	for i in 2:
 		await _swing_at(slime)
 		await _wait(28)
@@ -270,11 +270,11 @@ func test_three_swings_kill_a_slime():
 
 func test_touching_a_slime_hurts():
 	await _restart()
-	_slime().global_position = _player().global_position + Vector2(8, 0)
+	_slime().global_position = _player().global_position + Vector2(16, 0)
 	var before := _player().global_position
 	await _wait(20)
 	_expect(_player().health.current, 4, "player health after touching a slime")
-	_expect(_player().global_position.x < before.x - 8, true, "the player is knocked back")
+	_expect(_player().global_position.x < before.x - 16, true, "the player is knocked back")
 	_expect(current_scene.hud.health, 4, "full hearts shown")
 	await _save_shot("hurt")
 
@@ -330,8 +330,8 @@ func _walk_out(from: Vector2, action: StringName, room_name: String):
 
 # Leaves the sword in mid-swing
 func _swing_at(slime: Enemy):
-	slime.global_position = Vector2(220, 330)
-	_player().global_position = Vector2(200, 330)
+	slime.global_position = Vector2(440, 660)
+	_player().global_position = Vector2(400, 660)
 	_player().facing = Vector2.RIGHT
 	await _wait(2)
 	await _hold([&"attack"], 4)

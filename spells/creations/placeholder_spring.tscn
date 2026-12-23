@@ -7,8 +7,8 @@
 y_sort_enabled = true
 script = ExtResource("body")
 visual = NodePath("Visual")
-footprint = Vector2(14, 14)
-tallness = 6.0
+footprint = Vector2(28, 28)
+tallness = 12.0
 own_weight = 2
 is_fixed = true
 is_always_bouncy = true
@@ -17,7 +17,7 @@ is_always_solid = true
 [node name="Visual" type="Node2D" parent="."]
 script = ExtResource("visual")
 animations_folder = "res://assets/art/placeholder_spring"
-frame_size = Vector2i(14, 20)
+frame_size = Vector2i(28, 40)
 frames_per_second = 14.0
-art_offset = Vector2(0, -3.0)
+art_offset = Vector2(0, -6.0)
 shadow_width = 0.0

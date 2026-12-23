@@ -4,18 +4,18 @@ class_name Player extends Actor
 
 const FALL_DAMAGE = 1 # From sinking in water or a pit
 const RECOVERY_SECONDS = 0.5 # Standing still after sinking. Placeholder
-const SWORD_REACH = 22.0 # Pixels
-const ROLL_SPEED = 150.0 # Pixels per second. With the time, crosses two tiles but never three
+const SWORD_REACH = 44.0 # Pixels
+const ROLL_SPEED = 300.0 # Pixels per second. With the time, crosses two tiles but never three
 const ROLL_SECONDS = 0.245 # 15 ticks
-const ROLL_GRACE = 5.0 # Pixels a roll goes on for when it would just miss the ground
+const ROLL_GRACE = 10.0 # Pixels a roll goes on for when it would just miss the ground
 const ROLL_PAUSE = 0.25 # Seconds between rolls, placeholder
-const GRAB_REACH = 8.0 # Pixels
-const PUT_DOWN_DISTANCE = 14.0 # Pixels
-const THROW_SPEED = 240.0 # Pixels per second, placeholder
-const THROW_RISE = 60.0 # Pixels per second, placeholder
+const GRAB_REACH = 16.0 # Pixels
+const PUT_DOWN_DISTANCE = 28.0 # Pixels
+const THROW_SPEED = 480.0 # Pixels per second, placeholder
+const THROW_RISE = 120.0 # Pixels per second, placeholder
 const LEAN_SECONDS = 0.3 # Walking against something before it moves. Placeholder
-const LEAN_WIDTH = 6.0 # Pixels it may be off to the side
-const SLIDE_PUSH_SPEED = 120.0 # Pixels per second, for things that slide. Placeholder
+const LEAN_WIDTH = 12.0 # Pixels it may be off to the side
+const SLIDE_PUSH_SPEED = 240.0 # Pixels per second, for things that slide. Placeholder
 
 @export var weapon: MeleeWeapon
 @export var spellbook: Spellbook
@@ -177,7 +177,7 @@ func _put_down():
 # Pushes what is in the way one tile further, after a moment
 func _lean(delta: float):
 	if direction.normalized().dot(facing) < 0.9: return
-	for body in _solid_bodies_ahead(2.0):
+	for body in _solid_bodies_ahead(4.0):
 		var offset := body.global_position - global_position
 		if absf(offset.dot(facing.orthogonal())) > LEAN_WIDTH or body.is_fixed or body.weight() == Weight.HEAVY: continue
 		_is_leaning = true

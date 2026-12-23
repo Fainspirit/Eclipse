@@ -10,4 +10,4 @@ description = "Pulls you to walls and heavy things, or light things to you"
 icon = ExtResource("icon")
 tint = Color(0.753, 0.784, 0.627, 1)
 aim = 0
-reach = 128.0
+reach = 256.0

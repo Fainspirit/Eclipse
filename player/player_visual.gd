@@ -2,7 +2,7 @@ class_name PlayerVisual extends BodyVisual
 
 # Picks the player's animation from what the player is doing
 
-const STRIDE = 36.0 # Pixels walked per round of the walking animation, placeholder
+const STRIDE = 72.0 # Pixels walked per round of the walking animation, placeholder
 const BLINK_EVERY = 3.5 # Seconds, placeholder
 const BLINK_SECONDS = 0.12
 const CAST_SPEED = 20.0 # Frames per second, for all of it to fit in a cast
