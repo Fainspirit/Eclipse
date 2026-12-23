@@ -18,6 +18,8 @@ var trees: Texture2D # Null for walls of rock
 var is_dark := false
 var ground: Dictionary[Vector2i, Space.Ground] = {}
 var levels: Dictionary[Vector2i, int] = {}
+var bridges: Dictionary[Vector2i, int] = {} # Their levels
+var looks: Dictionary[Vector2i, GroundVisual.Look] = {}
 var bodies: Array[BodyPlan] = []
 var lock_at: Dictionary[Vector2i, String] = {} # Which obstacle a cell is part of. For checks
 var taken: Dictionary[Vector2i, bool] = {} # Cells with a body
@@ -34,8 +36,9 @@ func fill(area: Rect2i, kind: Space.Ground):
 		for x in range(area.position.x, area.end.x): ground[Vector2i(x, y)] = kind
 
 
-# Draws rows of symbols. Triggers in a drawing open its gates
-func draw(rows: Array, corner: Vector2i, obstacle := ""):
+# Draws rows of symbols. Triggers in a drawing open its gates. What it leaves
+# plain gets the looks given
+func draw(rows: Array, corner: Vector2i, obstacle := "", wall_look := GroundVisual.Look.NATURAL, floor_look := GroundVisual.Look.NATURAL):
 	var first := bodies.size()
 	for y in rows.size():
 		for x in rows[y].length():
@@ -45,6 +48,14 @@ func draw(rows: Array, corner: Vector2i, obstacle := ""):
 			ground[cell] = Space.Ground[symbol.get("ground", "FLOOR")]
 			if symbol.has("level"): levels[cell] = int(symbol.level)
 			else: levels.erase(cell)
+			if symbol.has("bridge"): bridges[cell] = int(symbol.bridge)
+			else: bridges.erase(cell)
+			var look := GroundVisual.Look.NATURAL
+			if symbol.has("look"): look = GroundVisual.Look[symbol.look]
+			elif ground[cell] == Space.Ground.WALL: look = wall_look
+			elif ground[cell] == Space.Ground.FLOOR: look = floor_look
+			if look != GroundVisual.Look.NATURAL: looks[cell] = look
+			else: looks.erase(cell)
 			if obstacle: lock_at[cell] = obstacle
 			for body in symbol.get("bodies", []): add_body(body.scene, cell, body.get("with", {}))
 	var drawn := bodies.slice(first)

@@ -35,4 +35,5 @@
   - `world/generator/`: Making worlds from a seed, and playing them alone or in a multiworld. Has its own `CLAUDE.md`.
     - `world/generator/data/`: What worlds can consist of. Adding an entry adds content.
     - `world/generator/worlds/`: Pre-made worlds, one file each.
+    - `world/generator/maps/`: Drawn rooms of pre-made worlds that aren't made of scenes, one file per world.
   - `world/rooms/`: One scene per room.

@@ -39,6 +39,7 @@ func test_premade_locations_are_in_the_game():
 	for file in _files_in(HOME + "/worlds"):
 		var plan: Dictionary = _json(file)
 		_expect(plan.name, file.get_file().get_basename(), "name of the world in " + file)
+		if plan.has("map"): continue # The builder's tests check those
 		var nodes := {}
 		for location in plan.locations:
 			var thing := current_scene.world.get_node_or_null(NodePath(location.node)) as Node
@@ -149,14 +150,14 @@ func test_unfinishable_worlds_are_noticed():
 
 func test_new_data_needs_no_code():
 	var generator := WorldGenerator.new()
-	generator.biomes.append({"name": "swamp", "areas": ["tower"]})
+	generator.biomes.append({"name": "test_marsh", "areas": ["tower"]})
 	generator.areas.append({"name": "tower", "region": "Tower {area}", "from": "dungeon", "obstacles": 1})
 	generator.features.append({"kind": "fishing", "area": "tower", "in_each": true, "location": "Tower {area} Fish {n}", "first_id": 30000,
 		"free_percent": 0, "obstacle_percent": 50, "obstacles": 1, "option": {"name": "fish", "range": [1, 9], "default": 4}})
 	var plan := generator.generate(3)
 	var fishing: Array = plan.locations.filter(func(location: Dictionary) -> bool: return location.kind == "fishing")
 	_expect(fishing.size(), 4, "locations of a new kind")
-	_expect(plan.regions[-1].biome, "swamp", "biome of the new area")
+	_expect(plan.regions[-1].biome, "test_marsh", "biome of the new area")
 
 
 func test_playing_a_premade_world_alone():

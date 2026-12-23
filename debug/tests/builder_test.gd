@@ -43,7 +43,7 @@ func test_biomes_are_complete():
 		for key in ["tiles", "trees"]:
 			if not biome.has(key): continue
 			var texture: Texture2D = load("res://assets/art/%s.png" % biome[key])
-			_expect(texture.get_size(), Vector2(256, 928) if key == "tiles" else Vector2(384, 136), "size of the %s of %s" % [key, biome.name])
+			_expect(texture.get_size(), Vector2(256, 1568) if key == "tiles" else Vector2(384, 136), "size of the %s of %s" % [key, biome.name])
 		for piece in biome.terrain: _expect(terrain.has(piece), true, "%s of %s" % [piece, biome.name])
 
 
@@ -108,16 +108,25 @@ func test_built_worlds_can_be_finished():
 		if not builder.build(plan):
 			_expect(false, true, "rooms for seed %d" % seed_number)
 			continue
-		_expect(builder.places.size(), plan.locations.size(), "locations in the rooms of seed %d" % seed_number)
-		var map := WorldMap.new(builder)
-		var everywhere := map.reach([], false)
-		_expect(map.found_in(everywhere).size(), plan.locations.size(), "reachable locations, seed %d" % seed_number)
-		var ways_back := map.reach([], true)
-		_expect(everywhere.keys().filter(func(cell: Vector2i) -> bool: return not ways_back.has(cell)).size(), 0, "cells without a way back, seed %d" % seed_number)
-		for obstacle in plan.obstacles:
-			var expected: Array = plan.locations.filter(func(location: Dictionary) -> bool: return obstacle not in _obstacles_before(plan, location)).map(func(location: Dictionary) -> int: return location.id)
-			expected.sort()
-			_expect(map.found_in(map.reach([obstacle], false)), expected, "locations without %s, seed %d" % [obstacle, seed_number])
+		_check_rooms(plan, builder, "seed %d" % seed_number)
+
+
+func test_drawn_maps_match_their_plans():
+	for plan in _drawn_plans():
+		var builder := WorldBuilder.for_plan(plan)
+		_expect(builder is MapBuilder, true, "a drawn map for " + plan.name)
+		_expect(builder.build(plan), true, "the rooms of " + plan.name)
+		_check_rooms(plan, builder, plan.name)
+		var taken := {}
+		for room in builder.rooms:
+			for row in MapBuilder.read_map(plan.map).rooms.filter(func(drawn: Dictionary) -> bool: return drawn.name == room.name)[0].rows: _expect(row.length(), room.size.x, "width of a row of " + room.name)
+			for other in builder.rooms: if other != room: _expect(_area_of(room).intersects(_area_of(other)), false, "%s overlaps %s" % [room.name, other.name])
+			for body in room.bodies:
+				var place := Vector2i(room.position / Space.TILE) + body.cell
+				_expect(room.ground.get(body.cell, Space.Ground.WALL) != Space.Ground.WALL, true, "%s of %s is free" % [body.name, room.name])
+				if body.name.begins_with("Location"): _expect(taken.has(place), false, "%s of %s has a cell of its own" % [body.name, room.name])
+				taken[place] = true
+			for cell in room.levels: if not Rect2i(Vector2i.ONE, room.size - Vector2i.ONE * 2).has_point(cell): _expect(room.levels[cell], 0, "level at the edge of %s, %s" % [room.name, cell])
 
 
 func test_the_largest_worlds_can_be_built():
@@ -183,7 +192,87 @@ func test_playing_in_built_rooms():
 	_expect(current_scene.world.get_node_or_null(^"Field") != null, true, "the field is back in a normal game")
 
 
+func test_drawn_bridges_carry():
+	if is_instance_valid(space): space.free()
+	var blueprint := RoomBlueprint.new(Vector2i(14, 12))
+	blueprint.name = "Room"
+	blueprint.draw(["..............", ":::====---::::", "..............", "...~~~~ooo...."], Vector2i(0, 4))
+	for row in [0, 1, 2, 3, 8, 9, 10, 11]: blueprint.fill(Rect2i(0, row, 14, 1), Space.Ground.FLOOR)
+	blueprint.art = load("res://assets/art/field_tiles.png")
+	space = blueprint.to_room()
+	root.add_child(space)
+	player = PLAYER.instantiate()
+	player.position = _point(0.0, 5)
+	space.admit(player)
+	await _wait(3)
+	await _walk(11.0, 5)
+	_expect(space.cell_at(player.global_position), Vector2i(12, 5), "cell past the bridges")
+	_expect(player.health.current, player.health.maximum, "health past the bridges")
+	space.free()
+
+
+func test_playing_a_drawn_map():
+	for plan in _drawn_plans():
+		change_scene_to_file(MAIN)
+		await _settle()
+		var session: RunSession = root.get_node("RunSession")
+		session.console.execute("play_world %s 3" % plan.name)
+		await _settle()
+		_expect(session.run != null, true, "a run of " + plan.name)
+		if not session.run: continue
+		player = current_scene.player
+		for location in session.run.plan.locations:
+			var thing := session._thing_at(location)
+			_expect(thing != null and thing.has_signal("collected"), true, location.name + " can be collected")
+		await _save_map_shots(session)
+		session.run = null
+		session.restart()
+		await _settle()
+
+
 # --- Helpers ---
+
+
+# Pre-made worlds with a drawn map
+func _drawn_plans() -> Array:
+	var plans := []
+	for file in _files_in("res://world/generator/worlds"):
+		var plan := _generator.complete(WorldRun.read_world(file.get_file().get_basename()))
+		if plan.has("map"): plans.append(plan)
+	return plans
+
+
+func _area_of(room: RoomBlueprint) -> Rect2i:
+	return Rect2i(Vector2i(room.position / Space.TILE), room.size)
+
+
+# That exactly what the plan says is out of reach without an obstacle's spells
+func _check_rooms(plan: Dictionary, builder: WorldBuilder, what: String):
+	_expect(builder.places.size(), plan.locations.size(), "locations in the rooms of " + what)
+	var map := WorldMap.new(builder)
+	var everywhere := map.reach([], false)
+	_expect(map.found_in(everywhere).size(), plan.locations.size(), "reachable locations, " + what)
+	var ways_back := map.reach([], true)
+	_expect(everywhere.keys().filter(func(cell: Vector2i) -> bool: return not ways_back.has(cell)).size(), 0, "cells without a way back, " + what)
+	for obstacle in plan.obstacles:
+		var expected: Array = plan.locations.filter(func(location: Dictionary) -> bool: return obstacle not in _obstacles_before(plan, location)).map(func(location: Dictionary) -> int: return int(location.id))
+		expected.sort()
+		_expect(map.found_in(map.reach([obstacle], false)), expected, "locations without %s, %s" % [obstacle, what])
+
+
+# Every room in parts as large as the view
+func _save_map_shots(session: RunSession):
+	if not _shots_folder: return
+	var world: World = current_scene.world
+	player.health.raise_maximum(5)
+	for room in world.get_children():
+		if room is not BuiltRoom: continue
+		var parts := Vector2i((room.size / world.view_size).ceil())
+		for part in parts.x * parts.y:
+			var middle: Vector2 = room.position + (Vector2(part % parts.x, part / parts.x) + Vector2(0.5, 0.5)) * room.size / Vector2(parts)
+			world._put_player(Vector3(middle.x, middle.y, 0.0))
+			await _wait(2)
+			await _save_shot("%s_%d" % [room.name, part])
 
 
 func _save_shots(session: RunSession):
@@ -348,7 +437,8 @@ class WorldMap:
 				var here := corner + cell
 				_ground[here] = room.ground[cell]
 				_level[here] = room.levels.get(cell, 0)
-				if room.ground[cell] in [Space.Ground.WATER, Space.Ground.PIT]: _needs[here] = room.lock_at.get(cell, NEVER) if room.lock_at.get(cell, "") != "hidden_block" else NEVER # Besides the blocks
+				if room.bridges.has(cell): _ground[here] = Space.Ground.FLOOR
+				elif room.ground[cell] in [Space.Ground.WATER, Space.Ground.PIT]: _needs[here] = room.lock_at.get(cell, NEVER) if room.lock_at.get(cell, "") != "hidden_block" else NEVER # Besides the blocks
 			for body in room.bodies:
 				var here := corner + body.cell
 				if body.name.begins_with("Location"):

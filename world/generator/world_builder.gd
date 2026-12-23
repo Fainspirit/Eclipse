@@ -46,14 +46,25 @@ var _plan: Dictionary
 var _start_plot: Vector2i
 
 
-# Whether its rooms aren't made by hand
+# The one that knows how to make the rooms of a plan. Null when they are scenes made by hand
+static func for_plan(plan: Dictionary) -> WorldBuilder:
+	if not can_build(plan): return null
+	return MapBuilder.new() if plan.has("map") else WorldBuilder.new()
+
+
+# Whether its rooms aren't scenes made by hand
 static func can_build(plan: Dictionary) -> bool:
 	return plan.has("regions") and plan.has("locations") and not plan.locations.any(func(location: Dictionary) -> bool: return location.has("node"))
 
 
+# Saves made with another one only keep the player
+func version() -> int:
+	return VERSION
+
+
 # Returns whether it found a way to lay out the rooms
 func build(plan: Dictionary) -> bool:
-	for feature in _read("features"): _scenes[feature.kind] = feature.get("scene", DEFAULT_SCENE)
+	_read_scenes()
 	_plan = plan
 	_random = GeneratorRandom.new(int(plan.get("seed", 0)))
 	_start_plot = Vector2i(_random.below(WorldLayout.PLOTS.x), _random.below(WorldLayout.PLOTS.y))
@@ -114,9 +125,7 @@ func _new_room(region: Dictionary, spot: WorldLayout.Spot) -> RoomBlueprint:
 	var room := RoomBlueprint.new(PLOT * WorldLayout.PLOTS)
 	room.name = "Room%d" % (rooms.size() + 1)
 	room.position = Vector2(spot.cell * room.size * Space.TILE)
-	room.art = load(ART.path_join(biome.tiles + ".png"))
-	if biome.has("trees") and _areas.get(region.kind, {}).get("has_trees", false): room.trees = load(ART.path_join(biome.trees + ".png"))
-	room.is_dark = biome.get("is_dark", false)
+	_dress(room, biome, _areas.get(region.kind, {}).get("has_trees", false))
 	room.fill(Rect2i(Vector2i.ZERO, room.size), Space.Ground.WALL)
 	rooms.append(room)
 	return room
@@ -189,7 +198,7 @@ func _draw_plot(plot: Plot, region_obstacles: Array):
 		for obstacle: String in locks:
 			plot.top = _draw_rows(plot, _locks[obstacle], obstacle)
 			plot.top = _draw_rows(plot, [BETWEEN], "")
-		if plot.vault: _add_location(plot, plot.vault, Vector2i(AREA_LEFT, AREA_TOP) + CHAMBER_CELL)
+		if plot.vault: _add_location(plot.room, plot.vault, plot.origin() + Vector2i(AREA_LEFT, AREA_TOP) + CHAMBER_CELL)
 	room.fill(plot.area(AREA_LEFT, plot.top, AREA_WIDTH, AREA_BOTTOM - plot.top), Space.Ground.FLOOR)
 	if Vector2i.UP in plot.ways: room.fill(plot.area(WAY_NORTH.x, 0, WAY_NORTH.y, plot.top), Space.Ground.FLOOR)
 	if Vector2i.DOWN in plot.ways: room.fill(plot.area(WAY_NORTH.x, AREA_BOTTOM, WAY_NORTH.y, PLOT.y - AREA_BOTTOM), Space.Ground.FLOOR)
@@ -221,7 +230,7 @@ func _fill_plot(plot: Plot, region: Dictionary):
 		var middle := _find_place(plot, START_SPACE) + START_SPACE / 2
 		plot.room.taken[middle] = true
 		start = plot.room.position + (Vector2(middle) + Vector2(0.5, 0.5)) * Space.TILE
-	for location in plot.locations: _add_location(plot, location, _find_place(plot, Vector2i.ONE) - plot.origin())
+	for location in plot.locations: _add_location(plot.room, location, _find_place(plot, Vector2i.ONE))
 	if plot.room.is_dark: for i in TORCHES: _scatter(plot, "placeholder_torch", LIT)
 	if plot.is_entry: return
 	for i in PIECES:
@@ -240,12 +249,11 @@ func _scatter(plot: Plot, scene: String, properties := {}):
 	if cell != WorldLayout.NO_PLOT: plot.room.add_body(scene, cell, properties)
 
 
-# `cell` counts from the corner of the plot
-func _add_location(plot: Plot, location: Dictionary, cell: Vector2i):
+func _add_location(room: RoomBlueprint, location: Dictionary, cell: Vector2i):
 	var body_name := "Location%d" % int(location.id)
 	var is_buried: bool = BURIED in location.obstacles
-	plot.room.add_body(BURIED_SCENE if is_buried else _scenes.get(location.kind, DEFAULT_SCENE), plot.origin() + cell, {"is_buried": true} if is_buried else {}, body_name)
-	places[int(location.id)] = NodePath(plot.room.name + "/" + body_name)
+	room.add_body(BURIED_SCENE if is_buried else _scenes.get(location.kind, DEFAULT_SCENE), cell, {"is_buried": true} if is_buried else {}, body_name)
+	places[int(location.id)] = NodePath(room.name + "/" + body_name)
 
 
 # Somewhere with plain floor around it. NO_PLOT when it found nothing
@@ -268,6 +276,16 @@ func _find_place(plot: Plot, size: Vector2i) -> Vector2i:
 			if plot.room.is_plain(Rect2i(plot.origin() + Vector2i(x, y), size).grow(1)): return plot.origin() + Vector2i(x, y)
 	assert(false, "no place in a plot")
 	return plot.origin()
+
+
+func _dress(room: RoomBlueprint, biome: Dictionary, has_trees: bool):
+	room.art = load(ART.path_join(biome.tiles + ".png"))
+	if biome.has("trees") and has_trees: room.trees = load(ART.path_join(biome.trees + ".png"))
+	room.is_dark = biome.get("is_dark", false)
+
+
+func _read_scenes():
+	for feature in _read("features"): _scenes[feature.kind] = feature.get("scene", DEFAULT_SCENE)
 
 
 func _by_name(parts: Array) -> Dictionary:

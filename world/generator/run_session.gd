@@ -140,14 +140,14 @@ func _build_world():
 		_builder = null
 		return
 	if not _builder or not is_same(_built_plan, run.plan):
-		_builder = WorldBuilder.new()
+		_builder = WorldBuilder.for_plan(run.plan)
 		_built_plan = run.plan
 		if not _builder.build(run.plan): _builder = null
 	if not _builder:
 		console.write("Could not build the rooms of this world")
 		return
-	if run.game and run.layout != WorldBuilder.VERSION: run.game.erase("world")
-	run.layout = WorldBuilder.VERSION
+	if run.game and run.layout != _builder.version(): run.game.erase("world")
+	run.layout = _builder.version()
 	var rooms: Array[Room] = []
 	for blueprint in _builder.rooms: rooms.append(blueprint.to_room())
 	_world.use_rooms(rooms, _builder.start)

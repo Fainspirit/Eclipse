@@ -8,6 +8,7 @@ class_name GroundVisual extends Node2D
 # The shape of a quarter of a tile, going by the neighbors at its corner: nothing ends there, the
 # ground above or below it ends, the ground beside it ends, both end, or only the diagonal one
 enum Shape { FULL, ACROSS, UPRIGHT, OUTER, INNER }
+enum Look { NATURAL, PATH, PAVING, MASONRY, HOUSE } # What people made of a cell: of floor the second and third, of walls the last two
 enum WallPart { NONE, LOWER, UPPER, TOP } # The two southernmost cells of a wall show its front
 
 const TILE = Space.TILE
@@ -23,6 +24,12 @@ const BUSHES = Vector2(0, 104) # Where they are in the sheet, one tile each
 const FOREST_FLOOR = Vector2(128, 104) # Between the trunks
 const TREES_BEYOND = 1 # Rows of trees past the southern edge of a room that reach into it
 const DETAIL_CHANCE = 3 # And one in this many a detail that hides how the pattern repeats
+
+const PATH = Vector2i(0, 29) # A set, one per Shape
+const PAVING = Vector2i(0, 30)
+const FIRST_WALL_ROW = 4 # Of the natural wall
+const BUILT_WALLS: Dictionary[Look, int] = {Look.MASONRY: 31, Look.HOUSE: 40} # Their first rows. Arranged as the natural wall's
+const BUILT_LOW_FRONT = 8 # Rows further down
 
 # Tiles in the sheet. Patterns repeat over several tiles
 const FLOOR = Rect2i(0, 0, 8, 4)
@@ -67,6 +74,7 @@ const LEDGE_CUT: Array[int] = [9, 7, 5, 4, 4, 3, 3, 2] # Pixels missing beside r
 var _space: Space
 var _art: Texture2D
 var _trees: Texture2D # Laid out as above. Null for rock
+var _looks: Dictionary[Vector2i, Look] # Cells without one are natural
 var _size: Vector2i # Cells
 var _rows: Dictionary[int, Array] = {} # Everything to draw again when a row changes
 var _water := Node2D.new()
@@ -78,7 +86,8 @@ var _water_frame := 0
 var _seconds := 0.0
 
 
-func _init(space: Space, art: Texture2D, trees: Texture2D = null) -> void:
+func _init(space: Space, art: Texture2D, trees: Texture2D = null, looks: Dictionary[Vector2i, Look] = {}) -> void:
+	_looks = looks
 	_trees = trees
 	_space = space
 	_art = art
@@ -213,12 +222,12 @@ func _draw_ground(canvas: Node2D, cell: Vector2i, place: Vector2):
 		Space.Ground.ICE: _draw_ice(canvas, cell, place, light)
 		Space.Ground.WEAK: _draw_shapes(canvas, WEAK, place, light, _is_like.bind(cell))
 		Space.Ground.PUDDLE: _draw_tile(canvas, PUDDLE, place, light)
-		Space.Ground.FLOOR: _draw_decor(canvas, cell, place, light)
+		Space.Ground.FLOOR: _draw_open_floor(canvas, cell, place, light)
 	if _is_shaded(cell): _draw_halves(canvas, SHADOW, SHADOW_ENDS, place, Color.WHITE, func(side: Vector2i) -> bool: return _is_shaded(_inside(cell + side)))
 
 
 func _draw_wall(canvas: Node2D, cell: Vector2i, place: Vector2, light: Color):
-	if _trees:
+	if _is_forest(cell):
 		if _is_deep_in_forest(cell): canvas.draw_texture_rect_region(_trees, Rect2(place, Vector2(TILE, TILE)), Rect2(FOREST_FLOOR, Vector2(TILE, TILE)), light)
 		return
 	var part := _wall_part(cell)
@@ -227,11 +236,11 @@ func _draw_wall(canvas: Node2D, cell: Vector2i, place: Vector2, light: Color):
 		return
 	var shapes := _shapes(func(side: Vector2i) -> bool: return _wall_part_beside(cell, side) == WallPart.TOP)
 	if shapes.max() == Shape.FULL:
-		_draw_tile(canvas, _pattern(WALL_TOP[Shape.FULL], cell), place, light)
+		_draw_tile(canvas, _pattern(_wall_tiles(WALL_TOP[Shape.FULL], cell), cell), place, light)
 		return
 	for i in CORNERS.size():
 		if shapes[i] in [Shape.UPRIGHT, Shape.OUTER]: _draw_front_beside(canvas, cell, part, CORNERS[i], place, light)
-		_draw_quarter(canvas, _pattern(WALL_TOP[shapes[i]], cell), CORNERS[i], place, light)
+		_draw_quarter(canvas, _pattern(_wall_tiles(WALL_TOP[shapes[i]], cell), cell), CORNERS[i], place, light)
 
 
 # Trees in one row stand side by side, two cells each, and every next row is shifted by one, so
@@ -275,7 +284,12 @@ func _is_deep_in_forest(cell: Vector2i) -> bool:
 
 
 func _has_forest(cell: Vector2i, level: int) -> bool:
-	return _space.ground_at(_inside(cell)) == Space.Ground.WALL and _space.level_at(_inside(cell)) == level
+	return _is_forest(_inside(cell)) and _space.level_at(_inside(cell)) == level
+
+
+# Whether it is a wall of trees, not of rock or stones
+func _is_forest(cell: Vector2i) -> bool:
+	return _trees != null and _space.ground_at(cell) == Space.Ground.WALL and _look_at(cell) == Look.NATURAL
 
 
 # It ends where the wall beside it stops further north, and is shaded where that goes on
@@ -298,10 +312,10 @@ func _draw_front_beside(canvas: Node2D, cell: Vector2i, part: WallPart, corner: 
 func _draw_front(canvas: Node2D, cell: Vector2i, column: int, is_end: bool, corner: Vector2i, place: Vector2, light: Color):
 	var is_upper := _wall_part(cell) == WallPart.UPPER
 	var is_deep := _is_like(Vector2i.UP, cell)
-	if is_upper and is_deep and not is_end: _draw_quarter(canvas, _pattern(WALL_TOP[Shape.FULL], Vector2i(column, cell.y)), corner, place, light)
+	if is_upper and is_deep and not is_end: _draw_quarter(canvas, _pattern(_wall_tiles(WALL_TOP[Shape.FULL], cell), Vector2i(column, cell.y)), corner, place, light)
 	var tiles := FRONT_ENDS if is_end else FRONT
 	if not is_upper and not is_deep: tiles = LOW_FRONT_ENDS if is_end else LOW_FRONT
-	_draw_quarter(canvas, _pattern(tiles, Vector2i(column, 0 if is_upper else 1)), corner, place, light)
+	_draw_quarter(canvas, _pattern(_wall_tiles(tiles, cell), Vector2i(column, 0 if is_upper else 1)), corner, place, light)
 
 
 # One level of it, below the ground it carries
@@ -347,6 +361,12 @@ func _draw_stairs(canvas: Node2D, cell: Vector2i, place: Vector2):
 		var below := Vector2i(0, half)
 		_draw_halves(canvas, STAIRS_MIDDLE + below, STAIRS + below, place + Vector2(below * TILE), light, _is_like.bind(cell))
 	_draw_tile(canvas, LANDING, place, _light(_space.level_at(cell) + 1))
+
+
+func _draw_open_floor(canvas: Node2D, cell: Vector2i, place: Vector2, light: Color):
+	var look := _look_at(cell)
+	if look == Look.NATURAL: _draw_decor(canvas, cell, place, light)
+	else: _draw_shapes(canvas, PATH if look == Look.PATH else PAVING, place, light, _has_same_floor.bind(cell))
 
 
 func _draw_decor(canvas: Node2D, cell: Vector2i, place: Vector2, light: Color):
@@ -434,6 +454,14 @@ func _pattern(tiles: Rect2i, cell: Vector2i) -> Vector2i:
 	return tiles.position + Vector2i(posmod(cell.x, tiles.size.x), posmod(cell.y, tiles.size.y))
 
 
+# The same tiles of the wall that stands at `cell`
+func _wall_tiles(tiles: Rect2i, cell: Vector2i) -> Rect2i:
+	var look := _look_at(cell)
+	if not BUILT_WALLS.has(look): return tiles
+	var row := BUILT_LOW_FRONT if tiles.position.y == LOW_FRONT.position.y else tiles.position.y - FIRST_WALL_ROW
+	return Rect2i(tiles.position.x, BUILT_WALLS[look] + row, tiles.size.x, tiles.size.y)
+
+
 func _light(level: int) -> Color:
 	var light := Color.WHITE * (1.0 + LEVEL_LIGHT * level)
 	light.a = 1.0
@@ -444,7 +472,19 @@ func _light(level: int) -> Color:
 
 
 func _is_like(side: Vector2i, cell: Vector2i) -> bool:
-	return _ground_beside(cell, side) == _space.ground_at(cell) and _level_beside(cell, side) == _space.level_at(cell)
+	if _ground_beside(cell, side) != _space.ground_at(cell) or _level_beside(cell, side) != _space.level_at(cell): return false
+	return _space.ground_at(cell) != Space.Ground.WALL or _look_at(_inside(cell + side)) == _look_at(cell)
+
+
+# Paths and paving run on under gates, stairs and bridges, and into each other
+func _has_same_floor(side: Vector2i, cell: Vector2i) -> bool:
+	var beside := _inside(cell + side)
+	if _space.level_at(beside) != _space.level_at(cell): return false
+	return _look_at(beside) == _look_at(cell) or _space.ground_at(beside) == Space.Ground.STAIRS or _space.bridge_height(beside) == _space.height_at(cell)
+
+
+func _look_at(cell: Vector2i) -> Look:
+	return _looks.get(cell, Look.NATURAL)
 
 
 # Ice floats on water, so there is no shore between them
@@ -474,7 +514,7 @@ func _is_level_or_leads_on(side: Vector2i, cell: Vector2i) -> bool:
 func _is_shaded(cell: Vector2i) -> bool:
 	if _space.ground_at(cell) == Space.Ground.WALL: return false
 	var difference := _level_beside(cell, Vector2i.UP) - _space.level_at(cell)
-	return difference > 0 or (difference == 0 and not _trees and _ground_beside(cell, Vector2i.UP) == Space.Ground.WALL)
+	return difference > 0 or (difference == 0 and _ground_beside(cell, Vector2i.UP) == Space.Ground.WALL and not _is_forest(_inside(cell + Vector2i.UP)))
 
 
 func _wall_part(cell: Vector2i) -> WallPart:

@@ -12,3 +12,5 @@ func _fresh_copy() -> Room:
 func _read_layers():
 	_ground.assign(blueprint.ground)
 	_levels.assign(blueprint.levels)
+	_bridges.assign(blueprint.bridges)
+	_looks.assign(blueprint.looks)

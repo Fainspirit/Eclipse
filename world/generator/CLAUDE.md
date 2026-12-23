@@ -23,6 +23,13 @@ Each entry shows up in the game's options, the yaml, the ids and the logic by it
 - Any change to the data or the generator changes what a seed gives. Saved worlds and runs keep their plan.
 - Test: `debug/tests/generator_test.gd`. After changing data, also rebuild the apworld.
 
+## Drawn maps of pre-made worlds
+A plan with `map` gets its rooms from `maps/<name>.json`, made by `map_builder.gd` (`WorldBuilder.for_plan` picks the builder). `worlds/old_kingdom.json` is one. Without `map`, its locations need a `node` in the rooms of `main/main.tscn`, as in `placeholder`. All numbers are cells.
+- Map: `version` (raise it when rooms change, so running saves only keep the player), `start`, `rooms`.
+- Room: `name`, `at` (corner in the world), `biome`, `rows` (symbols of `data/symbols.json`; any size at least as large as the view, 14 x 12), and by cell of the room: `locations` (id to cell), `locks` (`obstacle` and corner, drawn over the rows; `look` of its walls and `floor`), `bodies` (`scene`, `at`, `with` properties).
+- Rooms lie side by side without overlap. A side can be crossed where neither room has a wall, at level 0.
+- The plan says what is behind which obstacle, the map only shows it. `builder_test.gd` checks that they agree, that everything can be reached, and that there is a way back from everywhere. `--only=drawn_map --shots=<folder>` takes pictures of every room.
+
 ## Rooms of generated worlds
 - `world_builder.gd`: plan to rooms, always the same for a plan. `world_layout.gd` places the rooms in a grid; `room_blueprint.gd` holds one room as grids and bodies, and makes a `BuiltRoom` from it. `World.use_rooms` swaps them in before the save is loaded.
 - A room is 3 x 2 plots of 18 x 26 cells: an open area in the south, and north of it maybe a vault with a location behind one lock per obstacle. A region with obstacles is entered through a plot that only leads on north, through its lock.

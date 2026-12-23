@@ -16,6 +16,7 @@ const LEVEL_DATA = "level" # TileSet custom data, for the height and bridge laye
 @export var trees: Texture2D # Walls are trees with it, else rock
 @export var is_dark := false # Only what glows can be seen
 
+var _looks: Dictionary[Vector2i, GroundVisual.Look] = {}
 var _lasting: Array[StringName] = [] # Names of things that stay gone
 var _broken: Array[StringName] = [] # Names of objects to bring back
 
@@ -23,7 +24,7 @@ var _broken: Array[StringName] = [] # Names of objects to bring back
 func _ready() -> void:
 	y_sort_enabled = true
 	_read_layers()
-	add_child(GroundVisual.new(self, art, trees))
+	add_child(GroundVisual.new(self, art, trees, _looks))
 	add_child(Mounds.new(self))
 	for child in get_children():
 		if child is not Body: continue

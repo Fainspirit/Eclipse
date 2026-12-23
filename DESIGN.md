@@ -150,6 +150,9 @@ To consider: Burden, which makes something heavy for a while.
 - Volcano: ash-brown floor, black basalt columns with glowing veins. Pits hold lava; water is a teal hot spring, never lava. Its trees are dead, bare and branchy.
 - Winter: pale blue snow, frosted stone with icicles, dark water, blue crevasses.
 - Desert: pale sand, layered red rock, turquoise oases.
+- Swamp: dull green ground, murky water, trees hung with moss.
+- Mountain: ochre ground, brown rock, chasms full of mist.
+- Every land also has paths, paving, stone walls and houses in its own colors.
 - Trees are sorted by where they stand: someone right north of one shows only above its crown, someone south of it stands in front.
 - Spell icons are 32 x 32 pixels with a dark outline and show the effect, not a letter.
 
