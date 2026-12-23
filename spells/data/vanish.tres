@@ -3,6 +3,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/spells/vanish.png" id="icon"]
 [ext_resource type="Script" path="res://spells/types/status_spell.gd" id="spell"]
 [ext_resource type="Script" path="res://shared/bodies/status_data.gd" id="status"]
+[ext_resource type="Texture2D" path="res://assets/art/effects/vanish/hit.png" id="hit_effect"]
 
 [sub_resource type="Resource" id="status"]
 script = ExtResource("status")
@@ -20,3 +21,4 @@ icon = ExtResource("icon")
 tint = Color(0.627, 0.753, 0.816, 1)
 aim = 3
 works_in_air = true
+hit_effect = ExtResource("hit_effect")

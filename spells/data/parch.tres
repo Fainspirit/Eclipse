@@ -2,6 +2,8 @@
 
 [ext_resource type="Texture2D" path="res://assets/art/spells/parch.png" id="icon"]
 [ext_resource type="Script" path="res://spells/types/ground_spell.gd" id="spell"]
+[ext_resource type="Texture2D" path="res://assets/art/effects/parch/hit.png" id="hit_effect"]
+[ext_resource type="Texture2D" path="res://assets/art/effects/parch/ground.png" id="ground_effect"]
 
 [resource]
 script = ExtResource("spell")
@@ -14,3 +16,5 @@ reach = 80.0
 from = Array[int]([2, 5])
 to = 0
 element = 6
+hit_effect = ExtResource("hit_effect")
+ground_effect = ExtResource("ground_effect")

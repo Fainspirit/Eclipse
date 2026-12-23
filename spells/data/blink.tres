@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" path="res://assets/art/spells/blink.png" id="icon"]
 [ext_resource type="Script" path="res://spells/types/blink_spell.gd" id="spell"]
+[ext_resource type="Texture2D" path="res://assets/art/effects/blink/hit.png" id="hit_effect"]
 
 [resource]
 script = ExtResource("spell")
@@ -12,3 +13,4 @@ tint = Color(0.753, 0.627, 1.000, 1)
 aim = 3
 reach = 96.0
 works_in_air = true
+hit_effect = ExtResource("hit_effect")

@@ -31,6 +31,10 @@ func _raise(spell_cast: SpellCast, cell: Vector2i):
 	var space := spell_cast.space
 	var pillar: Pillar = scene.instantiate()
 	pillar.position = space.center_of(cell) - space.global_position
-	spell_cast.book.set_creation(self, func(): if is_instance_valid(pillar): pillar.sink())
+	spell_cast.book.set_creation(self, _sink.bind(pillar))
 	space.admit(pillar, space.height_at(cell))
-	SpellFlash.show_at(space, pillar.global_position, pillar.elevation, tint)
+	show_hit(space, pillar.global_position, pillar.elevation)
+
+
+func _sink(pillar: Variant):
+	if is_instance_valid(pillar): pillar.sink()

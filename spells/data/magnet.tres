@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" path="res://assets/art/spells/magnet.png" id="icon"]
 [ext_resource type="Script" path="res://spells/types/magnet_spell.gd" id="spell"]
+[ext_resource type="Texture2D" path="res://assets/art/effects/magnet/hit.png" id="hit_effect"]
 
 [resource]
 script = ExtResource("spell")
@@ -11,3 +12,4 @@ icon = ExtResource("icon")
 tint = Color(0.541, 0.690, 1.000, 1)
 aim = 2
 reach = 192.0
+hit_effect = ExtResource("hit_effect")

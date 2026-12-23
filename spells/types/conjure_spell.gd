@@ -16,6 +16,6 @@ func cast(spell_cast: SpellCast):
 	if space.is_blocked(body, Rect2(space.center_of(cell) - body.footprint / 2, body.footprint), height):
 		body.free()
 		return
-	spell_cast.book.set_creation(self, func(): if is_instance_valid(body): body.queue_free())
+	spell_cast.book.set_creation(self, _remove.bind(body))
 	space.admit(body, height)
-	SpellFlash.show_at(space, body.global_position, height, tint)
+	show_hit(space, body.global_position, height)

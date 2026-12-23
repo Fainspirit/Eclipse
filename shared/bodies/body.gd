@@ -182,6 +182,10 @@ func remove_status(status: StatusData):
 	_on_statuses_changed()
 
 
+func statuses() -> Array[StatusData]:
+	return _statuses.keys()
+
+
 func has_status(status: StatusData) -> bool:
 	return _statuses.has(status)
 

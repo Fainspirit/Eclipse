@@ -16,8 +16,9 @@ func _affect_body(spell_cast: SpellCast, body: Body):
 		next += 1
 		current.add_status(shock)
 		current.hurt(DAMAGE)
-		if current != body: current.touch(element)
-		SpellFlash.show_at(spell_cast.space, current.global_position, current.elevation, tint)
+		if current != body:
+			current.touch(element)
+			show_hit(spell_cast.space, current.global_position, current.elevation)
 		for other in spell_cast.space.bodies:
 			if other in reached or other == spell_cast.caster or not other.is_reachable(): continue
 			if other.global_position.distance_to(current.global_position) > JUMP_DISTANCE: continue

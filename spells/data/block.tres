@@ -3,6 +3,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/spells/block.png" id="icon"]
 [ext_resource type="Script" path="res://spells/types/conjure_spell.gd" id="spell"]
 [ext_resource type="PackedScene" path="res://spells/creations/placeholder_conjured_block.tscn" id="scene"]
+[ext_resource type="Texture2D" path="res://assets/art/effects/block/hit.png" id="hit_effect"]
 
 [resource]
 script = ExtResource("spell")
@@ -15,3 +16,4 @@ aim = 1
 reach = 32.0
 drop = 88.0
 works_in_air = true
+hit_effect = ExtResource("hit_effect")

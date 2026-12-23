@@ -3,6 +3,9 @@
 [ext_resource type="Texture2D" path="res://assets/art/spells/stop.png" id="icon"]
 [ext_resource type="Script" path="res://spells/types/status_spell.gd" id="spell"]
 [ext_resource type="Script" path="res://shared/bodies/status_data.gd" id="status"]
+[ext_resource type="Texture2D" path="res://assets/art/effects/stop/hit.png" id="hit_effect"]
+[ext_resource type="Texture2D" path="res://assets/art/effects/stop/bolt.png" id="bolt_effect"]
+[ext_resource type="Texture2D" path="res://assets/art/effects/stop/status.png" id="status_effect"]
 
 [sub_resource type="Resource" id="status"]
 script = ExtResource("status")
@@ -11,6 +14,7 @@ tint = Color(1.000, 0.914, 0.627, 1)
 seconds = 4.0
 is_solid = true
 stops_time = true
+effect = ExtResource("status_effect")
 
 [resource]
 script = ExtResource("spell")
@@ -19,3 +23,5 @@ description = "Stops something in time. Pushes add up"
 icon = ExtResource("icon")
 tint = Color(1.000, 0.914, 0.627, 1)
 status = SubResource("status")
+hit_effect = ExtResource("hit_effect")
+bolt_effect = ExtResource("bolt_effect")

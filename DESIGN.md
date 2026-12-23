@@ -146,10 +146,6 @@ To consider: Burden, which makes something heavy for a while.
 
 Nothing here has been started. Items marked with a question need an answer from Open Questions first.
 
-### Art
-
-- Give spells their own effects; all of them share one flash and one bolt.
-
 ### Game
 
 - Save and load: position, health, known spells, opened gates. Tests then need their own `user://` folder.

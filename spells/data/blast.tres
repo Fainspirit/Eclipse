@@ -2,6 +2,8 @@
 
 [ext_resource type="Texture2D" path="res://assets/art/spells/blast.png" id="icon"]
 [ext_resource type="Script" path="res://spells/types/push_spell.gd" id="spell"]
+[ext_resource type="Texture2D" path="res://assets/art/effects/blast/hit.png" id="hit_effect"]
+[ext_resource type="Texture2D" path="res://assets/art/effects/blast/center.png" id="center_effect"]
 
 [resource]
 script = ExtResource("spell")
@@ -12,3 +14,5 @@ tint = Color(1.000, 0.604, 0.290, 1)
 aim = 2
 reach = 96.0
 damage = 1
+hit_effect = ExtResource("hit_effect")
+center_effect = ExtResource("center_effect")

@@ -9,6 +9,8 @@ func test_every_spell_has_a_test():
 		_expect("test_" + file.get_basename() in tests, true, file + " has a test")
 	for spell in Spellbook.load_all():
 		_expect(spell.icon != null and spell.icon.get_size() == Vector2(32, 32), true, spell.resource_path + " has an icon")
+		_expect(spell.hit_effect != null, true, spell.resource_path + " has an effect")
+		_expect(spell.bolt_effect != null, spell.aim == Spell.Aim.TARGET, spell.resource_path + " has a bolt")
 		_expect(spell.title != "" and spell.description != "", true, spell.resource_path + " has a title and description")
 
 
@@ -400,7 +402,7 @@ func test_magnet():
 	var iron := _add(_object("iron_crate"), 200.0)
 	var block := _add(_object("block"), 200.0, 80.0)
 	await _cast("magnet", 40)
-	_expect(iron.global_position.x < 160.0, true, "metal is pulled in")
+	_expect_near(iron.global_position.x, 108.0, "x position of pulled metal", 2.0)
 	_expect(block.global_position.x, 200.0, "x position of a stone block")
 	var before := iron.global_position.x
 	await _cast("magnet", 40)
@@ -483,6 +485,25 @@ func test_recall():
 	player.teleport(Vector2(400, 80), 0.0)
 	await _cast("recall", 1)
 	_expect(player.global_position, Vector2(80, 176), "position after returning")
+
+
+func test_effects_go_away():
+	await _open_space()
+	_add_calm_slime(200.0)
+	for spell in Spellbook.load_all():
+		player.spellbook.cast(spell, player)
+		await _wait(40)
+	player.spellbook.clear_all_creations()
+	await _wait(120)
+	var left := space.get_children().filter(func(node: Node) -> bool: return node is SpellEffect or node is SpellRing or node is SpellBolt)
+	_expect(left.size(), 0, "effects left behind")
+
+
+func test_statuses_show_effects():
+	var slime := await _cast_at_slime("flame")
+	_expect(slime.visual._effects.size(), 1, "effects on a burning slime")
+	await _wait(200)
+	_expect(slime.visual._effects.size(), 0, "effects once the fire is out")
 
 
 func test_blink():

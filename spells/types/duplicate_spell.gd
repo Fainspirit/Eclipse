@@ -13,5 +13,5 @@ func _affect_body(spell_cast: SpellCast, body: Body):
 		var twin: Body = load(body.scene_file_path).instantiate()
 		twin.position = body.position + offset
 		spell_cast.space.admit(twin, body.elevation)
-		spell_cast.book.set_creation(self, func(): if is_instance_valid(twin): twin.queue_free())
+		spell_cast.book.set_creation(self, _remove.bind(twin))
 		return

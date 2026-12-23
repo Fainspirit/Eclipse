@@ -12,6 +12,7 @@ func cast(spell_cast: SpellCast):
 		var cell := space.cell_at(area.get_center())
 		if not space.has_cell(cell) or space.ground_at(cell) in [Space.Ground.WATER, Space.Ground.PIT]: continue
 		if space.is_blocked(caster, area, caster.elevation): continue
-		SpellFlash.show_at(space, caster.global_position, caster.elevation, tint)
+		show_hit(space, caster.global_position, caster.elevation)
 		caster.teleport(area.get_center(), caster.elevation)
+		show_hit(space, caster.global_position, caster.elevation)
 		return

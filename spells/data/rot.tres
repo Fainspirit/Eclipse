@@ -3,6 +3,9 @@
 [ext_resource type="Texture2D" path="res://assets/art/spells/rot.png" id="icon"]
 [ext_resource type="Script" path="res://spells/types/status_spell.gd" id="spell"]
 [ext_resource type="Script" path="res://shared/bodies/status_data.gd" id="status"]
+[ext_resource type="Texture2D" path="res://assets/art/effects/rot/hit.png" id="hit_effect"]
+[ext_resource type="Texture2D" path="res://assets/art/effects/rot/bolt.png" id="bolt_effect"]
+[ext_resource type="Texture2D" path="res://assets/art/effects/rot/status.png" id="status_effect"]
 
 [sub_resource type="Resource" id="status"]
 script = ExtResource("status")
@@ -11,6 +14,7 @@ tint = Color(0.627, 0.424, 0.753, 1)
 seconds = 6.0
 speed_factor = 0.5
 damage_per_second = 0.35
+effect = ExtResource("status_effect")
 
 [resource]
 script = ExtResource("spell")
@@ -21,3 +25,5 @@ tint = Color(0.627, 0.424, 0.753, 1)
 status = SubResource("status")
 is_for_enemies_only = true
 element = 8
+hit_effect = ExtResource("hit_effect")
+bolt_effect = ExtResource("bolt_effect")

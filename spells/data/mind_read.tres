@@ -2,6 +2,8 @@
 
 [ext_resource type="Texture2D" path="res://assets/art/spells/mind_read.png" id="icon"]
 [ext_resource type="Script" path="res://spells/types/mind_read_spell.gd" id="spell"]
+[ext_resource type="Texture2D" path="res://assets/art/effects/mind_read/hit.png" id="hit_effect"]
+[ext_resource type="Texture2D" path="res://assets/art/effects/mind_read/bolt.png" id="bolt_effect"]
 
 [resource]
 script = ExtResource("spell")
@@ -11,3 +13,5 @@ icon = ExtResource("icon")
 tint = Color(0.839, 0.561, 0.839, 1)
 aim = 0
 is_auxiliary = true
+hit_effect = ExtResource("hit_effect")
+bolt_effect = ExtResource("bolt_effect")

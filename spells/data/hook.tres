@@ -2,6 +2,8 @@
 
 [ext_resource type="Texture2D" path="res://assets/art/spells/hook.png" id="icon"]
 [ext_resource type="Script" path="res://spells/types/hook_spell.gd" id="spell"]
+[ext_resource type="Texture2D" path="res://assets/art/effects/hook/hit.png" id="hit_effect"]
+[ext_resource type="Texture2D" path="res://assets/art/effects/hook/bolt.png" id="bolt_effect"]
 
 [resource]
 script = ExtResource("spell")
@@ -10,3 +12,6 @@ description = "Pulls you to walls and heavy things, and light things to you"
 icon = ExtResource("icon")
 tint = Color(0.816, 0.839, 0.910, 1)
 reach = 256.0
+hit_effect = ExtResource("hit_effect")
+bolt_effect = ExtResource("bolt_effect")
+has_rope = true

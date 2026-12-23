@@ -3,6 +3,9 @@
 [ext_resource type="Texture2D" path="res://assets/art/spells/wet.png" id="icon"]
 [ext_resource type="Script" path="res://spells/types/ground_spell.gd" id="spell"]
 [ext_resource type="Script" path="res://shared/bodies/status_data.gd" id="status"]
+[ext_resource type="Texture2D" path="res://assets/art/effects/wet/hit.png" id="hit_effect"]
+[ext_resource type="Texture2D" path="res://assets/art/effects/wet/ground.png" id="ground_effect"]
+[ext_resource type="Texture2D" path="res://assets/art/effects/wet/status.png" id="status_effect"]
 
 [sub_resource type="Resource" id="status"]
 script = ExtResource("status")
@@ -11,6 +14,7 @@ tint = Color(0.478, 0.722, 1.000, 1)
 seconds = 10.0
 ended_by = Array[int]([6])
 is_wet = true
+effect = ExtResource("status_effect")
 
 [resource]
 script = ExtResource("spell")
@@ -24,3 +28,5 @@ reach = 80.0
 from = Array[int]([0])
 to = 5
 element = 2
+hit_effect = ExtResource("hit_effect")
+ground_effect = ExtResource("ground_effect")

@@ -6,12 +6,16 @@ const SPEED = 520.0 # Pixels per second, placeholder
 const SIZE = Vector2(12, 12)
 const STEP = 8.0 # Pixels between checks
 const FLIGHT_HEIGHT = 10.0 # Pixels above the caster's feet
+const FRAMES_PER_SECOND = 14.0 # Placeholder
+const ROPE_WIDTH = 2.0 # Pixels
 
 var _spell: Spell
 var _cast: SpellCast
 var _point: Vector2 # On the ground, in global coordinates
 var _elevation: float
 var _distance_left: float
+var _sprite := Sprite2D.new()
+var _age := 0.0
 
 
 func _init(spell: Spell, spell_cast: SpellCast) -> void:
@@ -23,6 +27,10 @@ func _init(spell: Spell, spell_cast: SpellCast) -> void:
 
 
 func _ready() -> void:
+	_sprite.texture = _spell.bolt_effect
+	_sprite.hframes = SpellEffect.frames_of(_spell.bolt_effect)
+	SpellEffect.turn_sprite(_sprite, _cast.direction)
+	add_child(_sprite)
 	_place()
 
 
@@ -32,10 +40,14 @@ func _physics_process(delta: float) -> void:
 		_advance(minf(STEP, distance))
 		distance -= STEP
 	_place()
+	_age += delta
+	_sprite.frame = int(_age * FRAMES_PER_SECOND) % _sprite.hframes
+	if _spell.has_rope: queue_redraw()
 
 
 func _draw() -> void:
-	draw_circle(Vector2(0, -2.0 * _elevation - FLIGHT_HEIGHT), 6.0, _spell.tint)
+	if not _spell.has_rope or not is_instance_valid(_cast.caster): return
+	draw_line(_cast.caster.global_position - _point + _sprite.position, _sprite.position, _spell.tint, ROPE_WIDTH)
 
 
 func _advance(distance: float):
@@ -60,9 +72,10 @@ func _advance(distance: float):
 
 func _finish(cell: Vector2i):
 	_spell.reach_cell(_cast, cell)
-	SpellFlash.show_at(_cast.space, _point, _elevation, _spell.tint)
+	_spell.show_hit(_cast.space, _point, _elevation)
 	queue_free()
 
 
 func _place():
 	global_position = _point + Vector2(0, _elevation + 1.0)
+	_sprite.position.y = -2.0 * _elevation - FLIGHT_HEIGHT

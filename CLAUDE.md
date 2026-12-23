@@ -24,7 +24,7 @@ Move: arrows, WASD. Sword: Space, Z. Roll: X, K. Pick up, throw, put down: F, J.
 - `Actor`: base of `Player` and `Enemy`: a body with `Health`, `Hurtbox` and a `StateMachine`. Hooks: `_act`, `_on_died`.
 - `State`: hooks `enter`, `exit`, `tick`, all given the actor. Ends by emitting `finished(next)`.
 - `Hitbox` gives hits (`AttackData`); `Hurtbox` reports them. Areas, plus a height check.
-- `Spell`: `aim` picks what it reaches, subclasses in `spells/types/` override `_affect_body`, `_affect_cell` or `cast`. `Spellbook` holds known and ready spells, creations and marks.
+- `Spell`: `aim` picks what it reaches, subclasses in `spells/types/` override `_affect_body`, `_affect_cell` or `cast`. Its effects are strips of square frames, played by `SpellEffect`; `StatusData.effect` loops on the body. `Spellbook` holds known and ready spells, creations and marks.
 - `Seed` (`objects/seed.gd`): subclasses say what it grows into. `Pillar`: what Raise makes; it is a body, not ground. `Body.bury` and `unearth` put things under the ground, `bind_to` makes one copy another's moves.
 - `World` scrolls between its `Room` children, placed side by side in `main/main.tscn`. `main/main.gd` connects player, world, HUD and menu.
 
@@ -33,7 +33,7 @@ Move: arrows, WASD. Sword: Space, Z. Roll: X, K. Pick up, throw, put down: F, J.
 - A hurtbox's `invulnerable_time` must outlast a swing, or one swing hits twice.
 - In scene files, a node's `script` line goes before the properties that script defines, or they are silently lost.
 - Room edges next to each other must be at level 0 where the player crosses.
-- New spell: a file in `spells/data/` with an icon in `assets/art/spells/`, plus a test `test_<file name>` (checked).
+- New spell: a file in `spells/data/` with an icon in `assets/art/spells/`, a `hit_effect` (and a `bolt_effect` when it aims at a target), plus a test `test_<file name>` (checked).
 - New enemy: a scene in `enemies/` with `enemy.gd` on its root (copy `placeholder_slime.tscn`), its attack in `enemies/data/`, placed in a room scene.
 - New room: copy one in `world/rooms/`. Make it several screens large. The Ground, Heights and Bridges layers use `placeholder_tiles.tres`, which is only for editing, and are hidden in the game. Walls are at least 3 cells tall, so their front fits.
 

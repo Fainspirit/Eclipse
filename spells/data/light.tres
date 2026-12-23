@@ -3,6 +3,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/spells/light.png" id="icon"]
 [ext_resource type="Script" path="res://spells/types/status_spell.gd" id="spell"]
 [ext_resource type="Script" path="res://shared/bodies/status_data.gd" id="status"]
+[ext_resource type="Texture2D" path="res://assets/art/effects/light/hit.png" id="hit_effect"]
 
 [sub_resource type="Resource" id="status"]
 script = ExtResource("status")
@@ -22,3 +23,4 @@ status = SubResource("status")
 aim = 3
 works_in_air = true
 is_auxiliary = true
+hit_effect = ExtResource("hit_effect")

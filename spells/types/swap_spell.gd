@@ -10,3 +10,4 @@ func _affect_body(spell_cast: SpellCast, body: Body):
 	var height := caster.elevation
 	caster.teleport(body.global_position, body.elevation)
 	body.teleport(point, height)
+	show_hit(spell_cast.space, point, height)

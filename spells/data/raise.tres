@@ -3,6 +3,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/spells/raise.png" id="icon"]
 [ext_resource type="Script" path="res://spells/types/raise_spell.gd" id="spell"]
 [ext_resource type="PackedScene" path="res://spells/creations/placeholder_pillar.tscn" id="scene"]
+[ext_resource type="Texture2D" path="res://assets/art/effects/raise/hit.png" id="hit_effect"]
 
 [resource]
 script = ExtResource("spell")
@@ -13,3 +14,4 @@ tint = Color(0.561, 0.808, 0.478, 1)
 scene = ExtResource("scene")
 aim = 1
 reach = 32.0
+hit_effect = ExtResource("hit_effect")

@@ -9,6 +9,7 @@ enum Mood { NONE, FRIENDLY }
 @export var title := ""
 @export var seconds := 4.0 # 0: until something removes it
 @export var tint := Color.WHITE
+@export var effect: Texture2D # Loops over the body: square frames from left to right
 @export var ended_by: Array[Element.Kind] = []
 
 @export_group("Stops")

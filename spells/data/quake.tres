@@ -3,6 +3,9 @@
 [ext_resource type="Texture2D" path="res://assets/art/spells/quake.png" id="icon"]
 [ext_resource type="Script" path="res://spells/types/status_spell.gd" id="spell"]
 [ext_resource type="Script" path="res://shared/bodies/status_data.gd" id="status"]
+[ext_resource type="Texture2D" path="res://assets/art/effects/quake/hit.png" id="hit_effect"]
+[ext_resource type="Texture2D" path="res://assets/art/effects/quake/ground.png" id="ground_effect"]
+[ext_resource type="Texture2D" path="res://assets/art/effects/quake/status.png" id="status_effect"]
 
 [sub_resource type="Resource" id="status"]
 script = ExtResource("status")
@@ -10,6 +13,7 @@ title = "Quake"
 tint = Color(0.761, 0.659, 0.471, 1)
 seconds = 2.0
 stops_acting = true
+effect = ExtResource("status_effect")
 
 [resource]
 script = ExtResource("spell")
@@ -22,3 +26,5 @@ aim = 2
 reach = 112.0
 element = 4
 is_grounded_only = true
+hit_effect = ExtResource("hit_effect")
+ground_effect = ExtResource("ground_effect")

@@ -8,6 +8,7 @@ class_name BodyVisual extends Node2D
 
 const DIRECTION_ROWS = 3
 const BLINK_TICKS = 4 # How long each half of a blink lasts, placeholder
+const EFFECT_FRAMES_PER_SECOND = 10.0 # Of statuses, placeholder
 const SHADOW_COLOR = Color(0, 0, 0, 0.35)
 
 @export var texture: Texture2D # Without animations
@@ -22,6 +23,7 @@ var _shadow: Node2D
 var _sorted: Node2D # Sits where y-sorting needs it
 var _picture: Node2D # Sits where it is seen
 var _sprite: Sprite2D
+var _effects: Dictionary[StatusData, Sprite2D] = {} # Over the picture
 var _is_blinking := false
 var _animations: Dictionary[String, Texture2D] = {}
 var _animation := ""
@@ -91,10 +93,11 @@ func show_body(body: Body, surface_height: float):
 	_sorted.position.y = body.elevation + 0.5
 	_picture.position.y = -2.0 * body.elevation - 0.5
 	_shadow.position.y = surface_height
-	modulate = body.tint()
+	_picture.modulate = body.tint()
 	_shadow.visible = not body.is_buried
 	var is_shown := not _is_blinking or Engine.get_physics_frames() % (BLINK_TICKS * 2) < BLINK_TICKS
 	_picture.visible = is_shown and not body.is_buried
+	_show_effects(body)
 	_shadow.queue_redraw()
 
 
@@ -114,6 +117,31 @@ func blink(is_blinking: bool):
 # Hook: picks the animation, every tick
 func _animate(_body: Body):
 	play(first_animation)
+
+
+func _show_effects(body: Body):
+	for status: StatusData in _effects.keys():
+		if not body.has_status(status): _remove_effect(status)
+	for status in body.statuses():
+		if not status.effect: continue
+		if not _effects.has(status): _add_effect(status)
+		var sprite := _effects[status]
+		sprite.visible = not body.is_buried
+		sprite.position = _picture.position + art_offset
+		sprite.frame = int(Engine.get_physics_frames() * EFFECT_FRAMES_PER_SECOND / Engine.physics_ticks_per_second) % sprite.hframes
+
+
+func _add_effect(status: StatusData):
+	var sprite := Sprite2D.new()
+	sprite.texture = status.effect
+	sprite.hframes = status.effect.get_width() / status.effect.get_height()
+	_sorted.add_child(sprite)
+	_effects[status] = sprite
+
+
+func _remove_effect(status: StatusData):
+	_effects[status].queue_free()
+	_effects.erase(status)
 
 
 func _go_on_once():
