@@ -32,6 +32,7 @@ func show_spells(spells: Array[Spell]):
 
 
 func _toggle():
+	if get_tree().paused and not visible: return # The picker or the console is open
 	visible = not visible
 	get_tree().paused = visible
 	if visible and grid.get_child_count() > 0: (grid.get_child(0) as Control).grab_focus()

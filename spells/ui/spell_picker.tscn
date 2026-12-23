@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://spells/ui/spell_picker.gd" id="picker"]
+[ext_resource type="Script" path="res://shared/panel.gd" id="panel_script"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/box.png" id="box"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/right_click.png" id="right_click"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/space.png" id="space"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/controller_y.png" id="controller_y"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/controller_right_trigger.png" id="controller_right_trigger"]
+[ext_resource type="Script" path="res://hud/button_picture.gd" id="button_picture"]
+
+[node name="SpellPicker" type="Control" node_paths=PackedStringArray("grid", "title_label", "button_pictures")]
+process_mode = 3
+visible = false
+layout_mode = 3
+anchors_preset = 0
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+script = ExtResource("picker")
+grid = NodePath("Grid")
+title_label = NodePath("Title")
+button_pictures = [NodePath("Button1"), NodePath("Button2")]
+
+[node name="Box" type="Control" parent="."]
+anchors_preset = 0
+offset_left = 132.0
+offset_top = 64.0
+offset_right = 508.0
+offset_bottom = 296.0
+mouse_filter = 2
+script = ExtResource("panel_script")
+texture = ExtResource("box")
+corner = 8
+
+[node name="Grid" type="GridContainer" parent="."]
+offset_left = 146.0
+offset_top = 76.0
+offset_right = 494.0
+offset_bottom = 248.0
+mouse_filter = 2
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 4
+columns = 8
+
+[node name="Button1" type="TextureRect" parent="."]
+offset_left = 146.0
+offset_top = 258.0
+offset_right = 186.0
+offset_bottom = 282.0
+mouse_filter = 2
+stretch_mode = 3
+script = ExtResource("button_picture")
+texture = ExtResource("right_click")
+controller_texture = ExtResource("controller_y")
+
+[node name="Button2" type="TextureRect" parent="."]
+offset_left = 146.0
+offset_top = 258.0
+offset_right = 186.0
+offset_bottom = 282.0
+mouse_filter = 2
+stretch_mode = 3
+script = ExtResource("button_picture")
+texture = ExtResource("space")
+controller_texture = ExtResource("controller_right_trigger")
+
+[node name="Title" type="Label" parent="."]
+offset_left = 196.0
+offset_top = 258.0
+offset_right = 494.0
+offset_bottom = 282.0
+theme_override_colors/font_color = Color(0.957, 0.769, 0.298, 1)
+theme_override_font_sizes/font_size = 16
+vertical_alignment = 1

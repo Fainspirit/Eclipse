@@ -252,6 +252,43 @@ func test_menu_and_quick_swap_keys():
 	_expect(paused, false, "E closes the menu")
 
 
+func test_holding_quick_swap_picks_a_spell():
+	await _restart()
+	var picker: SpellPicker = current_scene.spell_picker
+	var book: Spellbook = _player().spellbook
+	var all := Spellbook.load_all()
+	for slot in Spellbook.SLOTS:
+		book.equip(0, all[0])
+		book.equip(1, all[9])
+		var other: Spell = book.slots[1 - slot]
+		var action := &"next_spell_%d" % (slot + 1)
+		Input.action_press(action)
+		await _wait(20)
+		_expect(picker.visible and paused, true, "holding opens it and pauses")
+		await _save_shot("spell_picker_%d" % slot)
+		await _press_in_menu(&"move_right")
+		await _press_in_menu(&"move_down")
+		await _press_in_menu(&"menu")
+		_expect(current_scene.spell_menu.visible, false, "the menu over the picker")
+		Input.action_release(action)
+		await _wait(5)
+		_expect(picker.visible or paused, false, "letting go closes it")
+		_expect(book.slots[slot], all[9 if slot == 0 else 18], "the spell under the cursor, slot %d" % slot)
+		_expect(book.slots[1 - slot], all[0] if slot == 0 else other, "the other slot, after slot %d" % slot)
+	# Only known spells, also around the edges
+	book.forget_all()
+	for i in [2, 5, 26]: book.learn(all[i])
+	book.equip(0, all[2])
+	Input.action_press(&"next_spell_1")
+	await _wait(20)
+	for step: Array in [[&"move_right", 5], [&"move_right", 2], [&"move_left", 5], [&"move_left", 2], [&"move_down", 26], [&"move_down", 2]]:
+		await _press_in_menu(step[0])
+		_expect(picker._cursor, step[1], "cursor after " + step[0])
+	Input.action_release(&"next_spell_1")
+	await _wait(5)
+	_expect(book.slots[0], all[2], "the same spell again")
+
+
 func test_button_pictures_follow_the_device():
 	await _restart()
 	var picture: TextureRect = current_scene.hud.get_node("Button2")

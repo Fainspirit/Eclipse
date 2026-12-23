@@ -1,11 +1,12 @@
 extends Node2D
 
-# Connects the player, world, HUD and spell menu
+# Connects the player, world, HUD, spell menu and spell picker
 
 @export var player: Player
 @export var world: World
 @export var hud: Hud
 @export var spell_menu: SpellMenu
+@export var spell_picker: SpellPicker
 @export var saver: GameSaver
 
 
@@ -19,6 +20,9 @@ func _ready() -> void:
 	player.reward_taken.connect(func(reward: Reward): hud.show_message("You got " + reward.describe()))
 	world.leaving_room.connect(player.let_go)
 	spell_menu.spell_chosen.connect(player.spellbook.equip)
+	spell_picker.spell_chosen.connect(player.spellbook.equip)
+	spell_picker.next_wanted.connect(player.spellbook.equip_next)
+	player.spellbook.slots_changed.connect(spell_picker.show_slots)
 	var session := RunSession.attach(player, world, hud, spell_menu)
 	Multiworld.attach(session)
 	saver.begin(session)
@@ -26,7 +30,10 @@ func _ready() -> void:
 	hud.show_scales(player.scales)
 	hud.show_spells(player.spellbook.slots)
 	spell_menu.show_spells(player.spellbook.known)
+	spell_picker.show_slots(player.spellbook.slots)
+	spell_picker.show_known(player.spellbook.known)
 	player.spellbook.known_changed.connect(spell_menu.show_spells)
+	player.spellbook.known_changed.connect(spell_picker.show_known)
 
 
 # Deferred, because the player is still in the middle of its tick

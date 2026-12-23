@@ -74,7 +74,7 @@ Agents may make decisions here when they are logical and make sense. The owner c
 1. Every spell has exactly one effect. The same spells affect both enemies and objects, except auxiliary spells, which may only help.
 2. Spells are free to cast.
 3. Spells are learned one by one, each from a key area. Until those exist, the player knows all of them.
-4. Two spells are ready at once, each on its own button, which never holds anything else. Quick swap and the spell menu change them.
+4. Two spells are ready at once, each on its own button, which never holds anything else. Quick swap and the spell menu change them. A tap on quick swap takes the next spell; holding it pauses the game and shows all spells, each always in the same place, and letting go picks the one under the cursor.
 5. The player stops for a moment to cast. Being hit before the spell comes out cancels it.
 6. In mid-air, only spells cast on the player work, plus Block.
 7. Each spell can have one creation at a time. Casting it again replaces the creation; swapping the spell out or leaving the room removes it.
@@ -146,7 +146,7 @@ To consider: Burden, which makes something heavy for a while.
 - What can be walked on is calm and light; walls are darker on top and show a rocky front two tiles high. Every edge someone can fall from has a light rim.
 - Ground of different kinds meets in rounded, slightly uneven edges, never in straight tile borders.
 - The player is a half-dragon girl: white hair, ivory horns, amber eyes, pointed ears, red wings and a red tail, in a teal tunic with a bell skirt, gold trim and a gold belt. She is small with a big head, never tall. Wings and tail reach past her body and are only looks. Spell icons that show a person show her.
-- Fields: soft green meadows, forests of deep green round crowns and lighter layered ones in overlapping rows, and brown cliffs with grass hanging over them.
+- Fields: soft green meadows, forests of deep green round crowns and lighter layered ones in overlapping rows, with shade and fallen leaves on the ground under them, and brown cliffs with grass hanging over them.
 - Caves: gray-brown floors, warm rock, near-black wall tops, and small accents such as crystals and mushrooms.
 - Volcano: ash-brown floor, black basalt columns with glowing veins. Pits hold lava; water is a teal hot spring, never lava. Its trees are dead, bare and branchy.
 - Winter: pale blue snow, frosted stone with icicles, dark water, blue crevasses.
@@ -169,7 +169,6 @@ To consider: Burden, which makes something heavy for a while.
 - **Which area teaches which spell, and in what order?** No areas exist yet.
 - **How does the player become able to swim?** They can't yet.
 - **Do auxiliary spells use the two spell buttons?** For now they do.
-- **Does quick swap go through every spell, or only favorites?** For now every spell.
 
 ## TODO (Agentic)
 

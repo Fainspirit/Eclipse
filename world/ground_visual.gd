@@ -22,6 +22,8 @@ const TREE_SIZE = Vector2(96, 104) # Pixels. The foot is in the middle
 const TREE_FOOT = 100.0 # Pixels from the top. Below it is only shadow
 const BUSHES = Vector2(0, 104) # Where they are in the sheet, one tile each
 const FOREST_FLOOR = Vector2(128, 104) # Between the trunks
+const LITTER = Vector2(160, 104) # Shade and leaves around the trunks, one tile per Shape. May be empty
+const LITTERS: Array[int] = [0, 5, 6] # Tiles of it that are FULL
 const TREES_BEYOND = 1 # Rows of trees past the southern edge of a room that reach into it
 const DETAIL_CHANCE = 3 # And one in this many a detail that hides how the pattern repeats
 
@@ -231,6 +233,7 @@ func _draw_ground(canvas: Node2D, cell: Vector2i, place: Vector2):
 func _draw_wall(canvas: Node2D, cell: Vector2i, place: Vector2, light: Color):
 	if _is_forest(cell):
 		if _is_deep_in_forest(cell): canvas.draw_texture_rect_region(_trees, Rect2(place, Vector2(TILE, TILE)), Rect2(FOREST_FLOOR, Vector2(TILE, TILE)), light)
+		else: _draw_litter(canvas, LITTERS[absi(hash(cell)) % LITTERS.size()], Rect2(0, 0, TILE, TILE), place, light)
 		return
 	var part := _wall_part(cell)
 	if part != WallPart.TOP:
@@ -378,7 +381,21 @@ func _draw_stairs(canvas: Node2D, cell: Vector2i, place: Vector2):
 func _draw_open_floor(canvas: Node2D, cell: Vector2i, place: Vector2, light: Color):
 	var look := _look_at(cell)
 	if BUILT_FLOORS.has(look): _draw_shapes(canvas, BUILT_FLOORS[look], place, light, _has_same_floor.bind(cell))
-	else: _draw_decor(canvas, cell, place, light)
+	else:
+		if _trees: _draw_litter_beside(canvas, cell, place, light)
+		_draw_decor(canvas, cell, place, light)
+
+
+# What reaches out from under the trees around an open cell
+func _draw_litter_beside(canvas: Node2D, cell: Vector2i, place: Vector2, light: Color):
+	var level := _space.level_at(cell)
+	var shapes := _shapes(func(side: Vector2i) -> bool: return not _has_forest(cell + side, level))
+	for i in CORNERS.size():
+		if shapes[i] != Shape.FULL: _draw_litter(canvas, shapes[i], Rect2((CORNERS[i] + Vector2i.ONE) / 2 * HALF, Vector2(HALF, HALF)), place, light)
+
+
+func _draw_litter(canvas: Node2D, tile: int, part: Rect2, place: Vector2, light: Color):
+	canvas.draw_texture_rect_region(_trees, Rect2(place + part.position, part.size), Rect2(LITTER + Vector2(tile * TILE, 0) + part.position, part.size), light)
 
 
 func _draw_decor(canvas: Node2D, cell: Vector2i, place: Vector2, light: Color):
