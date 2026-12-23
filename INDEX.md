@@ -11,7 +11,7 @@
 - `enemies/`: Everything only enemies use: their base type and one scene per enemy.
   - `enemies/data/`: Enemy attacks.
   - `enemies/states/`: Enemy behaviors, one script each.
-- `hud/`: The bar above the world view.
+- `hud/`: The panels beside the world view.
 - `main/`: The main scene, which connects the player, world and HUD.
 - `objects/`: Things in rooms that aren't actors: blocks, triggers and gates.
 - `player/`: The player's scene and weapon.

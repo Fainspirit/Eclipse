@@ -3,6 +3,7 @@ class_name Body extends Node2D
 # Anything with a place and a height: actors, objects and what spells create. It moves, falls,
 # carries statuses and reacts to elements. A Space has to admit it first
 
+signal bond_broken # By getting too far away
 signal broken # By fire, rot, a quake or a blast
 
 enum Weight { LIGHT, NORMAL, HEAVY }
@@ -68,6 +69,7 @@ var _home := Vector3.INF # Where it returns to after falling into a hole
 var _flight_goal := Vector3.INF
 var _is_climbing := false
 var _burn := 0.0
+var _bond_length := INF # Pixels it can be away from what it is bound to
 var _bond_height := 0.0 # Pixels above what it is bound to
 var _buried_left := INF # Seconds
 var _sink_left := 0.0 # Seconds
@@ -300,9 +302,11 @@ func unearth():
 	_on_statuses_changed()
 
 
-# Copies every movement of another body from now on, at the same distance. Null ends that
-func bind_to(body: Body):
+# Copies every movement of another body from now on, at the same distance, until they are
+# further apart than `length`. Null ends that
+func bind_to(body: Body, length := INF):
 	bound_to = body
+	_bond_length = length
 	if body: _bond_height = maxf(elevation - body.elevation, 0.0)
 	is_grounded = false
 	_peak = elevation
@@ -555,6 +559,9 @@ func _follow_bond(delta: float):
 	var goal := maxf(surface.height, bound_to.elevation + _bond_height)
 	var next := move_toward(elevation, goal, FLIGHT_SPEED * delta)
 	if next < elevation or not space.is_blocked(self, bounds(), next): elevation = next
+	if global_position.distance_to(bound_to.global_position) <= _bond_length: return
+	bind_to(null)
+	bond_broken.emit()
 
 
 # --- Helpers ---

@@ -26,7 +26,7 @@ Move: arrows, WASD. Sword: left mouse button, Space, Z. Roll: Shift, X, K. Pick 
 - `Hitbox` gives hits (`AttackData`); `Hurtbox` reports them. Areas, plus a height check.
 - `Spell`: `aim` picks what it reaches, subclasses in `spells/types/` override `_affect_body`, `_affect_cell` or `cast`. Its effects are strips of square frames, played by `Effect`; `StatusData.effect` loops on the body. `Spellbook` holds known and ready spells, creations and marks.
 - `Seed` (`objects/seed.gd`): subclasses say what it grows into. `Pillar`: what Raise makes; it is a body, not ground. `Body.bury` and `unearth` put things under the ground, `bind_to` makes one copy another's moves.
-- `World` scrolls between its `Room` children, placed side by side in `main/main.tscn`. `main/main.gd` connects player, world, HUD and menu.
+- `World` shows 448x360 pixels, between the HUD's two panels (`view_size`, `view_offset`), and scrolls between its `Room` children, placed side by side in `main/main.tscn`. `main/main.gd` connects player, world, HUD and menu.
 
 ## Rules that shape code
 - Physics layers: 3 `player_attacks`, 4 `enemy_attacks`. Hitboxes sit on an attack layer; hurtboxes mask the other side's.

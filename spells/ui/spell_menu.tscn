@@ -19,52 +19,56 @@ description_label = NodePath("Description")
 
 [node name="Background" type="Control" parent="."]
 anchors_preset = 0
-offset_top = 40.0
-offset_right = 640.0
+offset_left = 96.0
+offset_right = 544.0
 offset_bottom = 360.0
 mouse_filter = 2
 script = ExtResource("panel_script")
 texture = ExtResource("panel")
 
 [node name="Grid" type="GridContainer" parent="."]
-offset_left = 36.0
-offset_top = 56.0
-offset_right = 604.0
-offset_bottom = 268.0
+offset_left = 132.0
+offset_top = 20.0
+offset_right = 508.0
+offset_bottom = 204.0
 theme_override_constants/h_separation = 8
-theme_override_constants/v_separation = 3
-columns = 12
+theme_override_constants/v_separation = 8
+columns = 8
 
 [node name="DescriptionBox" type="Control" parent="."]
-offset_left = 24.0
-offset_top = 274.0
-offset_right = 616.0
-offset_bottom = 326.0
+offset_left = 116.0
+offset_top = 212.0
+offset_right = 524.0
+offset_bottom = 290.0
 mouse_filter = 2
 script = ExtResource("panel_script")
 texture = ExtResource("box")
 corner = 8
 
 [node name="Title" type="Label" parent="."]
-offset_left = 36.0
-offset_top = 276.0
-offset_right = 604.0
-offset_bottom = 300.0
+offset_left = 128.0
+offset_top = 215.0
+offset_right = 512.0
+offset_bottom = 239.0
 theme_override_colors/font_color = Color(0.957, 0.769, 0.298, 1)
 theme_override_font_sizes/font_size = 16
 
 [node name="Description" type="Label" parent="."]
-offset_left = 36.0
-offset_top = 299.0
-offset_right = 604.0
-offset_bottom = 324.0
+offset_left = 128.0
+offset_top = 238.0
+offset_right = 512.0
+offset_bottom = 286.0
 theme_override_font_sizes/font_size = 16
+autowrap_mode = 2
+theme_override_constants/line_spacing = 0
 
 [node name="Help" type="Label" parent="."]
-offset_left = 36.0
-offset_top = 328.0
-offset_right = 604.0
-offset_bottom = 350.0
+offset_left = 128.0
+offset_top = 296.0
+offset_right = 512.0
+offset_bottom = 342.0
 theme_override_colors/font_color = Color(0.58, 0.69, 0.76, 1)
 theme_override_font_sizes/font_size = 14
 text = "Press a spell's button to ready it there. Right click: first, left click: second"
+autowrap_mode = 2
+theme_override_constants/line_spacing = 0

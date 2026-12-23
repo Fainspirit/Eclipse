@@ -478,6 +478,35 @@ func test_bind():
 	_expect(block.global_position, before, "position after letting go")
 
 
+func test_bind_lets_go_far_away():
+	await _open_space()
+	_fill(Space.Ground.WALL, 7, 0, 1, 10)
+	var block := _add(_object("block"), 200.0)
+	await _cast("bind")
+	_expect(block.is_bound(), true, "bound from within four tiles")
+	await _hold([&"move_left"], 20)
+	_expect(block.is_bound(), true, "bound while it keeps up")
+	player.teleport(Vector2(48, 176), 0.0)
+	block.teleport(Vector2(205, 176), 0.0)
+	await _wait(2)
+	_expect(block.is_bound(), true, "bound within five tiles")
+	block.teleport(Vector2(212, 176), 0.0)
+	await _wait(2)
+	_expect(block.is_bound() or _has(block, "bind"), false, "still bound past five tiles")
+	player.teleport(Vector2(120, 176), 0.0)
+	player.facing = Vector2.RIGHT
+	await _cast("bind")
+	_expect(block.is_bound(), true, "the next cast binds again")
+	player.teleport(Vector2(50, 80), 0.0)
+	block.teleport(Vector2(210, 240), 0.0)
+	await _wait(2)
+	player.teleport(Vector2(80, 80), 0.0)
+	player.facing = Vector2.RIGHT
+	_add(_object("block"), 200.0, 80.0)
+	await _wait(2)
+	_expect(block.is_bound(), false, "still bound after getting away again")
+
+
 func test_bound_things_rise_with_the_caster():
 	await _open_space()
 	var block := _add(_object("block"), 200.0)

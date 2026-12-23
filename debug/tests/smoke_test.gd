@@ -67,10 +67,10 @@ func test_camera_follows_the_player():
 	await _restart()
 	_player().teleport(Vector2(800, 660), 0.0)
 	await _wait(2)
-	_expect(_world().camera.global_position, Vector2(480, 460), "camera position in the middle of a room")
+	_expect(_world().camera.global_position, Vector2(480, 480), "camera position in the middle of a room")
 	_player().teleport(Vector2(1480, 224), 96.0)
 	await _wait(60)
-	_expect(_world().camera.global_position.y, -40.0, "camera's y position at the top of a room")
+	_expect(_world().camera.global_position.y, 0.0, "camera's y position at the top of a room")
 	await _save_shot("hills")
 	_player().teleport(Vector2(1040, 680), 0.0)
 	await _wait(60)
@@ -80,7 +80,7 @@ func test_camera_follows_the_player():
 	await _save_shot("lookout")
 	_player().teleport(Vector2(-864, 464), 64.0)
 	await _wait(100)
-	_expect(_world().camera.global_position.y, 200.0, "camera's y position on high ground")
+	_expect(_world().camera.global_position.y, 220.0, "camera's y position on high ground")
 
 
 func test_scrolling_between_rooms():
@@ -97,7 +97,7 @@ func test_scrolling_between_rooms():
 	await _wait(2)
 	_expect(_world().current_room, cave, "current room after scrolling")
 	_expect(cave.can_process(), true, "the entered room runs")
-	_expect(_world().camera.global_position, Vector2(-640, 456), "camera position in the second room")
+	_expect(_world().camera.global_position, Vector2(-544, 476), "camera position in the second room")
 	await _hold([&"move_right"], 60)
 	await _wait(20)
 	_expect(_world().current_room.name, &"Field", "current room after going back")

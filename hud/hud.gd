@@ -1,13 +1,14 @@
 class_name Hud extends Control
 
-# The bar above the world: one heart per health point and the ready spells. Messages appear
-# at the bottom of the screen
+# On both sides of the world: one heart per health point on the left and the ready spells on
+# the right. Messages appear at the bottom of the world
 
-const BAR = preload("res://assets/art/ui/bar.png") # Repeats sideways
+const SIDE = preload("res://assets/art/ui/side.png") # The left one. Repeats downwards
 const FULL_HEART = preload("res://assets/art/ui/heart_full.png")
 const EMPTY_HEART = preload("res://assets/art/ui/heart_empty.png")
-const HEART_SPACING = 23 # Pixels from one heart to the next
-const MARGIN = Vector2(12, 9)
+const HEART_SPACING = Vector2i(26, 24) # Pixels from one heart to the next
+const HEARTS_PER_ROW = 3
+const MARGIN = Vector2i(9, 14)
 const MESSAGE_SECONDS = 4.0 # Placeholder
 
 # Shown until the first update, so the scene also runs by itself
@@ -30,9 +31,13 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_texture_rect(BAR, Rect2(Vector2.ZERO, size), true)
+	var side := Rect2(0, 0, SIDE.get_width(), size.y)
+	draw_texture_rect(SIDE, side, true)
+	draw_set_transform(Vector2(size.x, 0), 0.0, Vector2(-1, 1))
+	draw_texture_rect(SIDE, side, true)
+	draw_set_transform(Vector2.ZERO)
 	for i in maximum_health:
-		draw_texture(FULL_HEART if i < health else EMPTY_HEART, MARGIN + Vector2(i * HEART_SPACING, 0))
+		draw_texture(FULL_HEART if i < health else EMPTY_HEART, MARGIN + Vector2i(i % HEARTS_PER_ROW, i / HEARTS_PER_ROW) * HEART_SPACING)
 
 
 func show_health(current: int, maximum: int):
