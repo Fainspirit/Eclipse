@@ -3,6 +3,7 @@ class_name Player extends Actor
 # The player: an actor with a sword, a roll, two hands and spells
 
 signal scales_changed(count: int)
+signal reward_taken(reward: Reward) # From a chest or a pedestal
 signal death_shown # Some time after she died
 const FALL_DAMAGE = 1 # From sinking in water or a pit
 const RECOVERY_SECONDS = 0.5 # Standing still after sinking. Placeholder
@@ -72,12 +73,14 @@ func roll():
 	_roll_left = ROLL_SECONDS
 
 
-# Picks up what is ahead. With something in her hands, throws it when walking and puts it
+# Opens or picks up what is ahead. With something in her hands, throws it when walking and puts it
 # down when standing
 func use_hands():
 	if not is_instance_valid(carrying):
+		var holder := _find_holder()
 		var body := _find_carriable()
-		if body: pick_up(body)
+		if holder: _take_from(holder)
+		elif body: pick_up(body)
 	elif direction != Vector2.ZERO: throw(facing * THROW_SPEED, THROW_RISE)
 	else: _put_down()
 
@@ -196,13 +199,35 @@ func _is_over_hole(point: Vector2) -> bool:
 	return space.ground_at(space.cell_at(point)) in [Space.Ground.WATER, Space.Ground.PIT]
 
 
+func _take_from(holder: RewardHolder):
+	var reward := holder.take()
+	if not reward: return
+	if reward.spell: spellbook.learn(reward.spell)
+	if reward.more_health > 0: health.raise_maximum(reward.more_health)
+	health.heal(reward.healing)
+	if reward.scales > 0: add_scales(reward.scales)
+	reward_taken.emit(reward)
+
+
+# Null when there is nothing left to take ahead
+func _find_holder() -> RewardHolder:
+	for body in _bodies_in_reach():
+		var holder := body as RewardHolder
+		if holder and not holder.is_taken: return holder
+	return null
+
+
 # Null when there is nothing. Only light things, and nobody alive
 func _find_carriable() -> Body:
-	var area := bounds()
-	area.position += facing * GRAB_REACH
-	for body in space.bodies_in(area.merge(bounds()), elevation, top(), self):
+	for body in _bodies_in_reach():
 		if body is not Actor and body is not Pickup and not body.is_fixed and body.weight() == Weight.LIGHT: return body
 	return null
+
+
+func _bodies_in_reach() -> Array[Body]:
+	var area := bounds()
+	area.position += facing * GRAB_REACH
+	return space.bodies_in(area.merge(bounds()), elevation, top(), self)
 
 
 # Keeps it when there is no place

@@ -15,6 +15,7 @@ func _ready() -> void:
 	player.spellbook.slots_changed.connect(hud.show_spells)
 	player.spellbook.thought_heard.connect(hud.show_message)
 	world.leaving_room.connect(player.spellbook.clear_all_creations)
+	player.reward_taken.connect(func(reward: Reward): hud.show_message("You got " + reward.describe()))
 	world.leaving_room.connect(player.let_go)
 	spell_menu.spell_chosen.connect(player.spellbook.equip)
 	hud.show_health(player.health.current, player.health.maximum)

@@ -24,6 +24,14 @@
 		{"id": 14, "name": "Deep Cave Golden Scale 3", "region": "Deep Cave", "kind": "reward", "obstacles": ["buried_treasure"], "node": "DeepCave/GoldenScale3"},
 		{"id": 15, "name": "Spell Lab Golden Scale 1", "region": "Spell Lab", "kind": "chest", "obstacles": [], "node": "SpellLab/GoldenScale1"},
 		{"id": 16, "name": "Spell Lab Golden Scale 2", "region": "Spell Lab", "kind": "chest", "obstacles": ["buried_treasure"], "node": "SpellLab/GoldenScale2"},
-		{"id": 17, "name": "Spell Lab Dragon Heart", "region": "Spell Lab", "kind": "reward", "obstacles": [], "node": "SpellLab/DragonHeart"}
+		{"id": 17, "name": "Spell Lab Dragon Heart", "region": "Spell Lab", "kind": "reward", "obstacles": [], "node": "SpellLab/DragonHeart"},
+		{"id": 18, "name": "Field Chest 1", "region": "Field", "kind": "chest", "obstacles": [], "node": "Field/Chest1"},
+		{"id": 19, "name": "Field Chest 2", "region": "Field", "kind": "chest", "obstacles": [], "node": "Field/Chest2"},
+		{"id": 20, "name": "Cave Chest", "region": "Cave", "kind": "chest", "obstacles": [], "node": "Cave/Chest"},
+		{"id": 21, "name": "Cave Pedestal", "region": "Cave", "kind": "chest", "obstacles": [], "node": "Cave/Pedestal"},
+		{"id": 22, "name": "Deep Cave Chest", "region": "Deep Cave", "kind": "chest", "obstacles": [], "node": "DeepCave/Chest"},
+		{"id": 23, "name": "Deep Cave Pedestal", "region": "Deep Cave", "kind": "chest", "obstacles": [], "node": "DeepCave/Pedestal"},
+		{"id": 24, "name": "Spell Lab Chest", "region": "Spell Lab", "kind": "chest", "obstacles": [], "node": "SpellLab/Chest"},
+		{"id": 25, "name": "Spell Lab Pedestal", "region": "Spell Lab", "kind": "chest", "obstacles": [], "node": "SpellLab/Pedestal"}
 	]
 }

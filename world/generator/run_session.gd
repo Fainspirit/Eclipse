@@ -116,7 +116,7 @@ func mark_checked(locations: Array[int]):
 		if location.id not in locations or location.id in run.checked: continue
 		run.checked.append(location.id)
 		var thing := _thing_at(location)
-		if thing: thing.queue_free()
+		if thing: thing.mark_collected()
 	save()
 
 
@@ -132,7 +132,7 @@ func _set_up_game():
 	for location: Dictionary in run.plan.locations:
 		var thing := _thing_at(location)
 		if not thing: missing += int(location.id not in run.checked)
-		elif location.id in run.checked: thing.queue_free()
+		elif location.id in run.checked: thing.mark_collected()
 		else:
 			thing.clear_reward()
 			thing.collected.connect(check.bind(location.id))
@@ -141,7 +141,7 @@ func _set_up_game():
 
 
 # Null when the game has nothing there. Anything can be a location that has the signal
-# `collected` and the function `clear_reward`, as Pickup does
+# `collected` and the functions `clear_reward` and `mark_collected`, as RewardHolder and Pickup do
 func _thing_at(location: Dictionary) -> Node:
 	return _world.get_node_or_null(NodePath(location.node)) if location.has("node") and is_instance_valid(_world) else null
 

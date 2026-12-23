@@ -1,5 +1,7 @@
 [gd_scene format=4]
 
+[ext_resource type="PackedScene" path="res://objects/placeholder_pedestal.tscn" id="placeholder_pedestal"]
+[ext_resource type="PackedScene" path="res://objects/placeholder_chest.tscn" id="placeholder_chest"]
 [ext_resource type="Texture2D" path="res://assets/art/trees.png" id="trees"]
 [ext_resource type="PackedScene" path="res://objects/placeholder_dragon_heart.tscn" id="dragon_heart"]
 [ext_resource type="Script" path="res://world/room.gd" id="1_bga8c"]
@@ -116,3 +118,9 @@ is_buried = true
 
 [node name="DragonHeart" parent="." instance=ExtResource("dragon_heart")]
 position = Vector2(272, 80)
+
+[node name="Chest" parent="." instance=ExtResource("placeholder_chest")]
+position = Vector2(592, 80)
+
+[node name="Pedestal" parent="." instance=ExtResource("placeholder_pedestal")]
+position = Vector2(816, 208)

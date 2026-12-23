@@ -410,6 +410,35 @@ func test_dying_restarts_the_game():
 	_expect(_animation(), "idle", "animation after restarting")
 
 
+# --- Chests ---
+
+
+func test_chests_and_pedestals_give_once():
+	await _restart()
+	var chest := _room("Field").get_node("Chest1") as RewardHolder
+	_player().teleport(chest.global_position + Vector2(0, 26), 0.0)
+	_player().facing = Vector2.UP
+	await _wait(5)
+	await _save_shot("chest_closed")
+	for i in 2:
+		await _hold([&"grab"], 2)
+		_expect(chest.is_taken, true, "the chest is empty")
+		_expect(_player().scales, 5, "golden scales from the chest")
+		_expect(_player().carrying, null, "what she carries")
+	await _save_shot("chest_open")
+	var health := _player().health.maximum
+	var pedestal := load("res://objects/placeholder_pedestal.tscn").instantiate() as RewardHolder
+	pedestal.position = chest.position + Vector2(0, 96)
+	_room("Field").admit(pedestal)
+	await _wait(3)
+	await _save_shot("pedestal")
+	_player().teleport(pedestal.global_position + Vector2(0, 24), 0.0)
+	_player().facing = Vector2.UP
+	await _wait(5)
+	await _hold([&"grab"], 2)
+	_expect(_player().health.maximum, health + 1, "health from the pedestal")
+
+
 # --- Helpers ---
 
 

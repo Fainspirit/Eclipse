@@ -43,7 +43,7 @@ func test_premade_locations_are_in_the_game():
 		for location in plan.locations:
 			var thing := current_scene.world.get_node_or_null(NodePath(location.node)) as Node
 			nodes[location.node] = true
-			_expect(thing != null and thing.has_signal("collected") and thing.has_method("clear_reward"), true, location.name + " can be collected")
+			_expect(thing != null and thing.has_signal("collected") and thing.has_method("clear_reward") and thing.has_method("mark_collected"), true, location.name + " can be collected")
 		_expect(nodes.size(), plan.locations.size(), "different things in " + file)
 
 
@@ -67,6 +67,20 @@ func test_a_run_changes_what_things_give():
 	await _take("Field/GoldenScale1")
 	_expect(_session().run.checked, [2, 1] as Array[int], "checked locations")
 	_expect(_player().scales, 1, "golden scales after taking someone's item")
+	await _end()
+
+
+func test_a_run_decides_what_chests_hold():
+	await _begin([], [19])
+	_expect(_thing("Field/Chest2").is_taken, true, "a chest checked before is open")
+	var chest := _thing("Field/Chest1") as RewardHolder
+	_player().teleport(chest.global_position + Vector2(0, 26), 0.0)
+	_player().facing = Vector2.UP
+	await _wait(5)
+	await _hold([&"grab"], 2)
+	_expect(chest.is_taken, true, "opened")
+	_expect(_session().run.checked, [19, 18] as Array[int], "checked locations")
+	_expect(_player().scales, 0, "golden scales from someone's chest")
 	await _end()
 
 
@@ -163,7 +177,7 @@ func test_playing_a_premade_world_alone():
 	_session().run = null
 	_session().console.execute("resume")
 	await _wait(5)
-	_expect(_session().run.checked.size(), 17, "checked locations after resuming")
+	_expect(_session().run.checked.size(), _session().run.plan.locations.size(), "checked locations after resuming")
 	_expect(_player().spellbook.known.size(), spells, "known spells after resuming")
 	await _end()
 

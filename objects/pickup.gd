@@ -20,6 +20,11 @@ func clear_reward():
 	healing = 0
 
 
+# Gone without anyone taking it now
+func mark_collected():
+	queue_free()
+
+
 # Jumps out of something, such as a defeated enemy
 func pop_out():
 	is_grounded = false
