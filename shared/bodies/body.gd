@@ -75,6 +75,7 @@ var _flight_goal := Vector3.INF
 var _is_climbing := false
 var _burn := 0.0
 var _bond_length := INF # Pixels it can be away from what it is bound to
+var _was_let_go := false # From a bond, and not landed since
 var _went_ahead := Vector2.ZERO # Of who it is bound to, this tick
 var _bond_height := 0.0 # Pixels above what it is bound to
 var _buried_left := INF # Seconds
@@ -343,9 +344,10 @@ func unearth():
 
 
 # Copies every movement of another body from now on, at the same distance, until they are
-# further apart than `length`. Null ends that
+# further apart than `length`, which only happens by magic: walking stops there. Null ends that
 func bind_to(body: Body, length := INF):
 	bound_to = body
+	_was_let_go = body == null
 	_went_ahead = Vector2.ZERO
 	_nudge = Vector2.ZERO
 	_bond_length = length
@@ -509,7 +511,16 @@ func _leads(step: Vector2) -> bool:
 func _can_go(step: Vector2) -> bool:
 	var area := bounds()
 	area.position += step
-	return not space.is_blocked(self, area, elevation) and not _fears(step)
+	return not space.is_blocked(self, area, elevation) and not _fears(step) and not _is_held_back(step)
+
+
+# Whether a step leads too far away from something bound to it
+func _is_held_back(step: Vector2) -> bool:
+	for body in space.bodies:
+		if body.bound_to != self: continue
+		var distance := body.global_position.distance_to(global_position + step)
+		if distance > body._bond_length and distance > body.global_position.distance_to(global_position): return true
+	return false
 
 
 func is_sliding() -> bool:
@@ -575,13 +586,14 @@ func _land():
 	rise_speed = 0.0
 	is_grounded = true
 	if can_crush() and drop > CRUSHING_DROP:
-		_has_dropped = true
+		_has_dropped = not _was_let_go
 		for body in space.bodies_in(bounds(), elevation - 1.0, top(), self):
 			if body != _thrower: body.hurt(CRUSH_DAMAGE)
 	_thrower = null
+	_was_let_go = false
 
 
-# To the middle of the tile it was dropped on, once it lies still
+# To the middle of the tile it was dropped on, once it lies still. Not when a bond let it go
 func _snap():
 	if not _has_dropped or not is_grounded or is_pushed(): return
 	_has_dropped = false
@@ -648,7 +660,7 @@ func _follow_bond(delta: float):
 	var goal := maxf(surface.height, bound_to.elevation + _bond_height)
 	var next := move_toward(elevation, goal, FLIGHT_SPEED * delta)
 	if next < elevation or not space.is_blocked(self, bounds(), next): elevation = next
-	if global_position.distance_to(bound_to.global_position) <= _bond_length: return
+	if global_position.distance_to(bound_to.global_position) <= _bond_length + 1.0: return
 	bind_to(null)
 	bond_broken.emit()
 

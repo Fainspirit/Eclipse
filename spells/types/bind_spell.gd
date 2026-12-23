@@ -1,7 +1,7 @@
 class_name BindSpell extends Spell
 
-# Something copies the caster's movement at the same distance, until the next cast or until it
-# is left behind
+# Something copies the caster's movement at the same distance, until the next cast. Stuck, it
+# holds the caster back. Only magic, such as Blink, gets far enough away to break the bond
 
 @export var status: StatusData # While it lasts
 @export var length := 160.0 # Pixels it can get away from the caster. More than `reach`

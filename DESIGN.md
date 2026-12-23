@@ -64,7 +64,7 @@ Agents may make decisions here when they are logical and make sense. The owner c
 1. Light things float on water, are pushed further, and don't press pressure plates.
 2. Heavy things can't be pushed or carried. They fill water and pits, break weak floors, and hurt what they fall on.
 3. Other objects that sink return to where they started. Enemies that sink die.
-4. Light things can be picked up. With something in her hands the player can only walk; the same button throws it when walking and puts it down on the tile ahead when standing. A hit drops it. What falls from more than half a level hurts who is below it, badly, and snaps to its tile. Left behind in another room, it returns to where it started.
+4. Light things can be picked up. With something in her hands the player can only walk; the same button throws it when walking and puts it down on the tile ahead when standing. A hit drops it. What falls from more than half a level hurts who is below it, badly, and snaps to its tile, unless Bind let it go. Left behind in another room, it returns to where it started.
 5. Walking against something solid for a moment pushes it one tile, unless it is heavy. Things on ice, and frozen enemies, slide until something stops them.
 6. Gates open while all their triggers are on: pressure plates need weight, torches fire, machines a spark.
 
@@ -104,7 +104,7 @@ The spells:
   - Lift: floats something one level up.
   - Hook: pulls the caster to walls and heavy things, or lighter things to the caster.
   - Magnet: works on metal only, and switches between pulling and pushing with each cast. Heavy or fixed metal moves the caster instead.
-  - Bind: something copies the caster's movement at the same distance until the next cast. It reaches four tiles, and lets go of what gets more than five tiles away, so nothing bound leaves the view. It floats over water and pits, rises when the caster climbs, and shoves enemies along, or stops when they can not go further.
+  - Bind: something copies the caster's movement at the same distance until the next cast. It reaches four tiles, and something stuck holds the caster back at five tiles, so nothing bound leaves the view. Getting further away by magic, such as Blink, ends it. It floats over water and pits, rises when the caster climbs, and shoves enemies along, or stops when they can not go further.
 - **Time and space**
   - Stop: stops something in time.
   - Rewind: puts something back where it was five seconds ago.

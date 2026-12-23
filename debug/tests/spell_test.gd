@@ -531,6 +531,39 @@ func test_bound_things_shove_enemies():
 	_expect(slime.bounds().end.x <= 288.0 and not slime.bounds().grow(-0.5).intersects(block.bounds()), true, "a slime against a wall stops the block")
 
 
+func test_what_is_bound_holds_the_caster_back():
+	await _open_space()
+	_fill(Space.Ground.WALL, 7, 0, 1, 10)
+	var block := _add(_object("block"), 260.0)
+	player.teleport(Vector2(290, 176), 0.0)
+	player.facing = Vector2.LEFT
+	await _cast("bind")
+	await _hold([&"move_right"], 150)
+	_expect(block.is_bound(), true, "still bound at the limit")
+	var before := player.global_position.x
+	_expect_near(before - block.global_position.x, 160.0, "distance at the limit", 2.0)
+	await _hold([&"move_right"], 20)
+	_expect_near(player.global_position.x, before, "x position while held back")
+	await _hold([&"move_left"], 20)
+	_expect(player.global_position.x < before - 10.0, true, "she can walk back")
+
+
+func test_what_a_bond_lets_go_does_not_snap():
+	await _open_space()
+	var block := _add(_object("block"), 150.0)
+	await _cast("bind")
+	block.elevation = 60.0
+	var slime := _add_calm_slime(150.0)
+	slime.teleport(slime.global_position, 0.0) # Under the block, not on it
+	await _cast("bind", 60)
+	_expect(block.elevation, 0.0, "height once let go")
+	_expect_near(block.global_position.x, 150.0, "x position, not the middle of its tile", 0.5)
+	_expect(is_instance_valid(slime), false, "the slime below survives")
+	block.teleport(Vector2(150, 176), 60.0)
+	await _wait(60)
+	_expect_near(block.global_position.x, 144.0, "x position after another fall", 0.5)
+
+
 func test_bind_lets_go_far_away():
 	await _open_space()
 	_fill(Space.Ground.WALL, 7, 0, 1, 10)
