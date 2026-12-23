@@ -16,7 +16,7 @@ can_be_targeted = false
 [node name="Visual" type="Node2D" parent="."]
 script = ExtResource("visual")
 is_flat = true
-animations_folder = "res://assets/art/placeholder_pressure_plate"
+animations_folder = "res://assets/art/pressure_plate"
 frame_size = Vector2i(28, 30)
 first_animation = "off"
 art_offset = Vector2(0, 0)

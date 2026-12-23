@@ -14,7 +14,7 @@ thought = "What is on the other side?"
 
 [node name="Visual" type="Node2D" parent="."]
 script = ExtResource("visual")
-animations_folder = "res://assets/art/placeholder_bridge_seed"
+animations_folder = "res://assets/art/bridge_seed"
 frame_size = Vector2i(24, 24)
 first_animation = "idle"
 art_offset = Vector2(0, -6)

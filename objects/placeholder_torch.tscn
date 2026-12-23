@@ -15,7 +15,7 @@ is_always_solid = true
 
 [node name="Visual" type="Node2D" parent="."]
 script = ExtResource("visual")
-animations_folder = "res://assets/art/placeholder_torch"
+animations_folder = "res://assets/art/torch"
 frame_size = Vector2i(16, 64)
 first_animation = "off"
 frames_per_second = 10.0

@@ -15,7 +15,7 @@ is_always_solid = true
 
 [node name="Visual" type="Node2D" parent="."]
 script = ExtResource("visual")
-animations_folder = "res://assets/art/placeholder_gate"
+animations_folder = "res://assets/art/gate"
 frame_size = Vector2i(32, 80)
 first_animation = "closed"
 art_offset = Vector2(0, -24.0)

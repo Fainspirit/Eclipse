@@ -21,7 +21,7 @@ Move: arrows, WASD. Sword: left mouse button, Z. Roll: Shift, X, K. Pick up, thr
 - `Body`: anything with a place and an `elevation`. Moves by its own code, not Godot physics; `global_position` is where it touches the ground, never shifted by height. A space must `admit` it.
 - `StatusData`: a timed change to a body; most new effects only need new data. `Element`: what bodies and ground react to in `_on_touched` and `touch_ground`.
 - `BodyVisual`: draws a body at its height. Y-sorting uses position plus height, so every parent up to `World` needs `y_sort_enabled`. `is_flat` puts it under whoever stands on it; `_cover_sides` hides wings under higher ground beside them.
-- Animations: one PNG each in `assets/art/<thing>/`, named after the animation, frames left to right, one row or three (down, up, right). `BodyVisual.animations_folder` loads them all by name; `play`, `play_at` and `play_once` show them. `PlayerVisual`, `EnemyVisual` and `gate_visual.gd` pick which. Her sea form has its own copies in `player_sea/`, with `swim`; change them along with `player/`. Triggers need `on` and `off`, seeds `idle` and `grown`, enemies may have `walk`, `hurt` and `die`.
+- Animations: one PNG each in `assets/art/<thing>/`, named after the animation, frames left to right, one row or three (down, up, right). `BodyVisual.animations_folder` loads them all by name; `play`, `play_at` and `play_once` show them. `PlayerVisual`, `EnemyVisual` and `gate_visual.gd` pick which. Her sea form has its own copies in `player_sea/`, with `swim`; change them along with `player/`. Triggers need `on` and `off`, reward holders `full`, `take` and `taken`, seeds `idle` and `grown`, enemies may have `walk`, `hurt` and `die`.
 - `Actor`: base of `Player` and `Enemy`: a body with `Health`, `Hurtbox` and a `StateMachine`. Hooks: `_act`, `_on_died`.
 - `State`: hooks `enter`, `exit`, `tick`, all given the actor. Ends by emitting `finished(next)`.
 - `Hitbox` gives hits (`AttackData`); `Hurtbox` reports them. Areas, plus a height check.
@@ -45,5 +45,5 @@ Move: arrows, WASD. Sword: left mouse button, Z. Roll: Shift, X, K. Pick up, thr
 ## Not implemented
 - Saved are her place, health, scales, spells, what was taken or broken, and torches. Not enemies, moved objects or changed ground.
 - Learning spells, ladders.
-- Final art and rooms: everything named `placeholder_*`.
+- Final rooms, and final numbers of objects and enemies: everything named `placeholder_*`. Their art is final and has no prefix.
 - The full list of pending work is in the TODO sections of `DESIGN.md`.

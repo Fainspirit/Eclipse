@@ -15,7 +15,7 @@ more_health = 1
 
 [node name="Visual" type="Node2D" parent="."]
 script = ExtResource("visual")
-animations_folder = "res://assets/art/placeholder_dragon_heart"
+animations_folder = "res://assets/art/dragon_heart"
 frame_size = Vector2i(40, 32)
 first_animation = "idle"
 art_offset = Vector2(0, -10)
