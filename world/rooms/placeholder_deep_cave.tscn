@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/cave_tiles.png" id="art"]
 [ext_resource type="PackedScene" path="res://objects/placeholder_torch.tscn" id="placeholder_torch"]
 [ext_resource type="PackedScene" path="res://enemies/placeholder_slime.tscn" id="placeholder_slime"]
+[ext_resource type="PackedScene" path="res://enemies/placeholder_horned_slime.tscn" id="placeholder_horned_slime"]
 [ext_resource type="PackedScene" path="res://enemies/placeholder_bat.tscn" id="placeholder_bat"]
 [ext_resource type="PackedScene" path="res://objects/placeholder_hidden_block.tscn" id="placeholder_hidden_block"]
 [ext_resource type="PackedScene" path="res://objects/placeholder_golden_scale.tscn" id="placeholder_golden_scale"]
@@ -54,7 +55,7 @@ position = Vector2(912, 720)
 [node name="Slime2" parent="." instance=ExtResource("placeholder_slime")]
 position = Vector2(592, 432)
 
-[node name="Slime3" parent="." instance=ExtResource("placeholder_slime")]
+[node name="Slime3" parent="." instance=ExtResource("placeholder_horned_slime")]
 position = Vector2(336, 240)
 
 [node name="Slime4" parent="." instance=ExtResource("placeholder_slime")]

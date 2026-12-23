@@ -5,13 +5,13 @@ class_name WorldBuilder extends RefCounted
 # per obstacle. The same plan always gives the same rooms. What there is to build with comes from
 # the files in data/
 
-const VERSION = 1 # Raise it when plans give other rooms than before. Saves then only keep the player
+const VERSION = 2 # Raise it when plans give other rooms than before. Saves then only keep the player
 const FOLDER = "res://world/generator/data"
 const ART = "res://assets/art"
 const BURIED = "buried_treasure" # Needs no lock: the location itself is under the ground
 const BURIED_SCENE = "placeholder_golden_scale"
 const DEFAULT_SCENE = "placeholder_pedestal"
-const PLOT = Vector2i(18, 26) # Cells. Even, so the squares of trees fit
+const PLOT = Vector2i(18, 26) # Cells
 const AREA_LEFT = 1 # Columns of the open area and the vault
 const AREA_WIDTH = 16
 const AREA_TOP = 2 # Rows from the top of the plot, without a vault
@@ -231,7 +231,8 @@ func _fill_plot(plot: Plot, region: Dictionary):
 		if corner != WorldLayout.NO_PLOT: plot.room.draw(piece, corner)
 	if _random.below(100) < CRATE_PERCENT: _scatter(plot, "placeholder_crate")
 	if plot.is_start: return
-	for i in _random.below(MOST_ENEMIES + 1): _scatter(plot, _random.pick(biome.get("enemies", ["placeholder_slime", "placeholder_bat"])))
+	var enemies: Array = biome.get("enemies", ["placeholder_slime", "placeholder_bat"]) + _areas.get(region.kind, {}).get("enemies", [])
+	for i in _random.below(MOST_ENEMIES + 1): _scatter(plot, _random.pick(enemies))
 
 
 func _scatter(plot: Plot, scene: String, properties := {}):
