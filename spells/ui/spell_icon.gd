@@ -4,6 +4,9 @@ class_name SpellIcon extends Control
 
 signal chosen(slot: int)
 
+const SLOT = preload("res://assets/art/ui/slot.png")
+const FOCUSED_SLOT = preload("res://assets/art/ui/slot_focused.png")
+
 @export var spell: Spell: set = _set_spell
 
 
@@ -21,8 +24,7 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), UiColors.FOCUS if has_focus() else UiColors.HUD_BACKGROUND)
-	draw_rect(Rect2(Vector2.ONE, size - Vector2(2, 2)), UiColors.EMPTY_SLOT)
+	draw_texture(FOCUSED_SLOT if has_focus() else SLOT, Vector2.ZERO)
 	if spell: draw_texture(spell.icon, ((size - spell.icon.get_size()) / 2).floor())
 
 

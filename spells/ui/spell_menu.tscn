@@ -1,7 +1,9 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://spells/ui/spell_menu.gd" id="menu"]
-[ext_resource type="Script" path="res://shared/panel.gd" id="panel"]
+[ext_resource type="Script" path="res://shared/panel.gd" id="panel_script"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/panel.png" id="panel"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/box.png" id="box"]
 
 [node name="SpellMenu" type="Control" node_paths=PackedStringArray("grid", "title_label", "description_label")]
 process_mode = 3
@@ -17,38 +19,52 @@ description_label = NodePath("Description")
 
 [node name="Background" type="Control" parent="."]
 anchors_preset = 0
+offset_top = 40.0
 offset_right = 640.0
 offset_bottom = 360.0
 mouse_filter = 2
-script = ExtResource("panel")
+script = ExtResource("panel_script")
+texture = ExtResource("panel")
 
 [node name="Grid" type="GridContainer" parent="."]
-offset_left = 16.0
-offset_top = 48.0
-offset_right = 624.0
-offset_bottom = 280.0
-theme_override_constants/h_separation = 12
-theme_override_constants/v_separation = 8
+offset_left = 36.0
+offset_top = 56.0
+offset_right = 604.0
+offset_bottom = 268.0
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 3
 columns = 12
 
+[node name="DescriptionBox" type="Control" parent="."]
+offset_left = 24.0
+offset_top = 274.0
+offset_right = 616.0
+offset_bottom = 326.0
+mouse_filter = 2
+script = ExtResource("panel_script")
+texture = ExtResource("box")
+corner = 8
+
 [node name="Title" type="Label" parent="."]
-offset_left = 16.0
+offset_left = 36.0
 offset_top = 276.0
-offset_right = 624.0
+offset_right = 604.0
 offset_bottom = 300.0
+theme_override_colors/font_color = Color(0.957, 0.769, 0.298, 1)
 theme_override_font_sizes/font_size = 16
 
 [node name="Description" type="Label" parent="."]
-offset_left = 16.0
-offset_top = 300.0
-offset_right = 624.0
-offset_bottom = 328.0
+offset_left = 36.0
+offset_top = 299.0
+offset_right = 604.0
+offset_bottom = 324.0
 theme_override_font_sizes/font_size = 16
 
 [node name="Help" type="Label" parent="."]
-offset_left = 16.0
+offset_left = 36.0
 offset_top = 328.0
-offset_right = 624.0
-offset_bottom = 356.0
-theme_override_font_sizes/font_size = 16
+offset_right = 604.0
+offset_bottom = 350.0
+theme_override_colors/font_color = Color(0.58, 0.69, 0.76, 1)
+theme_override_font_sizes/font_size = 14
 text = "Press a spell button, or left or right click, to ready a spell"

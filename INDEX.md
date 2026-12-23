@@ -3,6 +3,7 @@
 - `assets/`: Files made outside Godot, grouped by type.
   - `assets/art/`: Sprites and tile images.
     - `assets/art/<thing>/`: One file per animation of a character or object, such as `player/walk.png`.
+    - `assets/art/ui/`: Frames, slots and hearts.
     - `assets/art/spells/`: One icon per spell, named after its file.
 - `debug/`: Tools and tests the finished game doesn't need.
   - `debug/tests/`: Headless test scripts.
