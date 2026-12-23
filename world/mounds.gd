@@ -28,7 +28,7 @@ func _add_sprite():
 	_sprites.append(sprite)
 
 
-# Sorted like the picture of a body
+# Sorted like something flat
 func _show_over(sprite: Sprite2D, body: Body):
-	sprite.global_position = body.global_position + Vector2(0, body.elevation + 0.5)
-	sprite.offset.y = -2.0 * body.elevation - 0.5
+	sprite.global_position = body.global_position + Vector2(0, body.elevation + 0.5 - BodyVisual.FLAT_SORTING)
+	sprite.offset.y = BodyVisual.FLAT_SORTING - 2.0 * body.elevation - 0.5

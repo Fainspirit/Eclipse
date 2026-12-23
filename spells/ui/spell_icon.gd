@@ -2,7 +2,7 @@ class_name SpellIcon extends Control
 
 # Shows a spell's picture. Used by the HUD and the spell menu
 
-signal chosen(slot: int)
+signal chosen # With a left click
 
 const SLOT = preload("res://assets/art/ui/slot.png")
 const FOCUSED_SLOT = preload("res://assets/art/ui/slot_focused.png")
@@ -18,9 +18,7 @@ func _ready() -> void:
 
 func _gui_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
-	if not click or not click.pressed: return
-	if click.button_index == MOUSE_BUTTON_LEFT: chosen.emit(0)
-	if click.button_index == MOUSE_BUTTON_RIGHT: chosen.emit(1)
+	if click and click.pressed and click.button_index == MOUSE_BUTTON_LEFT: chosen.emit()
 
 
 func _draw() -> void:

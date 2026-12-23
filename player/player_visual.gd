@@ -20,7 +20,8 @@ func _animate(body: Body):
 	_stood = 0.0 if is_moving else _stood + seconds
 	var is_carrying := is_instance_valid(player.carrying)
 	var stride := fmod(_walked / STRIDE, 1.0)
-	if player.is_hurt(): play("hurt", 10.0, false)
+	if player.is_sinking(): play("fall")
+	elif player.is_hurt(): play("hurt", 10.0, false)
 	elif player.is_rolling(): play_at("roll", player.roll_progress())
 	elif player.weapon.is_swinging(): play_at("swing", player.weapon.progress())
 	elif player.is_casting: play("cast", CAST_SPEED, false)

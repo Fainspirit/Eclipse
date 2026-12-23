@@ -1,9 +1,9 @@
-class_name SpellEffect extends Node2D
+class_name Effect extends Node2D
 
 # Plays an animation somewhere in a space and disappears: square frames from left to right
 
 const FRAMES_PER_SECOND = 18.0 # Placeholder
-const LAYER = 3 # Above darkness, so spells can be seen in the dark
+const LAYER = 3 # Above darkness, so it can be seen in the dark
 
 var _sprite := Sprite2D.new()
 var _age := 0.0
@@ -13,7 +13,7 @@ var _loops := false
 # Nothing happens without a texture. A delay is in seconds
 static func play(space: Space, texture: Texture2D, point: Vector2, elevation: float, delay := 0.0, direction := Vector2.RIGHT):
 	if not texture: return
-	var effect := SpellEffect.new()
+	var effect := Effect.new()
 	effect._sprite.texture = texture
 	effect._age = -delay
 	effect._turn(direction)
@@ -22,7 +22,7 @@ static func play(space: Space, texture: Texture2D, point: Vector2, elevation: fl
 
 # Like play, but flat on a tile, under whoever stands there
 static func play_on_ground(space: Space, texture: Texture2D, cell: Vector2i, delay: float, direction: Vector2):
-	var effect := SpellEffect.new()
+	var effect := Effect.new()
 	effect._sprite.texture = texture
 	effect._age = -delay
 	effect._turn(direction)
@@ -33,8 +33,8 @@ static func play_on_ground(space: Space, texture: Texture2D, cell: Vector2i, del
 
 
 # Flat on the ground too. Goes on until it is freed
-static func play_on(space: Space, texture: Texture2D, point: Vector2, elevation: float) -> SpellEffect:
-	var effect := SpellEffect.new()
+static func play_on(space: Space, texture: Texture2D, point: Vector2, elevation: float) -> Effect:
+	var effect := Effect.new()
 	effect._sprite.texture = texture
 	effect._loops = true
 	effect._place(space, point, elevation)

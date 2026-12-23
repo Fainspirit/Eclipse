@@ -54,6 +54,43 @@ func test_bridge_over_and_under():
 		_expect(player.elevation, level * 32.0, "stands on the bridge")
 
 
+func test_bridges_cover_who_is_under_them():
+	await _open_space()
+	for level: int in [1, 2]:
+		space.set_bridge(Vector2i(6, 5), level)
+		var bridge := (5 + level) * 32.0 - Space.BRIDGE_SORTING
+		for y: float in [162.0, 176.0, 190.0]:
+			player.teleport(Vector2(208, y), 0.0)
+			await _wait(1)
+			_expect(player.visual._sorted.global_position.y < bridge, true, "drawn below a bridge at level %d from y %d" % [level, y])
+			player.teleport(Vector2(208, y), level * 32.0)
+			await _wait(1)
+			_expect(player.visual._sorted.global_position.y > bridge, true, "drawn above a bridge at level %d from y %d" % [level, y])
+
+
+func test_wings_show_beside_raised_ground():
+	await _open_space()
+	_raise(1, 6, 3, 2, 5)
+	player.teleport(Vector2(180, 176), 0.0)
+	await _wait(1)
+	_expect(player.visual._sides.visible, true, "shown beside a ledge")
+	player.teleport(Vector2(208, 80), 0.0)
+	await _wait(1)
+	_expect(player.visual._sides.visible, false, "shown behind a ledge")
+	player.teleport(Vector2(208, 176), 32.0)
+	await _wait(1)
+	_expect(player.visual._sides.visible, false, "shown on a ledge")
+
+
+func test_plates_lie_under_who_stands_on_them():
+	await _open_space()
+	var plate := _add(_object("pressure_plate"), 208.0)
+	for y: float in [156.0, 176.0, 196.0]:
+		player.teleport(Vector2(208, y), 0.0)
+		await _wait(2)
+		_expect(plate.visual._sorted.global_position.y < player.visual._sorted.global_position.y, true, "the plate is drawn first from y %d" % y)
+
+
 func test_things_fit_under_a_bridge():
 	await _open_space()
 	for y in 10: space.set_bridge(Vector2i(6, y), 1)
@@ -71,7 +108,10 @@ func test_water_and_pits_cost_health():
 		await _open_space()
 		_fill(ground, 5, 0, 3, 10)
 		await _hold([&"move_right"], 40)
-		await _wait(5)
+		_expect(player.is_sinking(), true, "she sinks first")
+		_expect(player.health.current, 5, "health while sinking")
+		await _wait(40)
+		_expect(player.is_sinking(), false, "still sinking later")
 		_expect(player.health.current, 4, "health after sinking")
 		_expect(player.global_position.x < 160.0, true, "back at the edge")
 
@@ -84,6 +124,7 @@ func test_rolling_over_gaps():
 			player.teleport(Vector2(176, 176), 0.0)
 			await _wait(2)
 			await _hold([&"roll"], 40)
+			await _wait(40)
 			_expect(player.health.current, 5 if width == 2 else 4, "health after rolling over %d tiles" % width)
 			_expect(player.global_position.x > 256.0, width == 2, "reaches the other side of %d tiles" % width)
 
@@ -185,11 +226,32 @@ func test_sword_misses_other_levels():
 	_expect(slime.health.current, 3, "health of a slime two levels up")
 
 
+func test_returning_to_safe_ground():
+	await _open_space()
+	for x in range(3, 8): space.set_bridge(Vector2i(x, 5), 1)
+	_fill(Space.Ground.PIT, 3, 6, 5, 3)
+	player.teleport(Vector2(176, 176), 32.0)
+	await _hold([&"move_down"], 40)
+	await _wait(60)
+	_expect(player.elevation, 32.0, "height after falling off a bridge")
+	_expect_near(player.global_position.x, 176.0, "x position after falling off a bridge", 1.0)
+
+
+func test_ground_from_spells_is_not_safe():
+	await _open_space()
+	_fill(Space.Ground.WATER, 4, 0, 4, 10)
+	for x in range(4, 8): space.change_ground(Vector2i(x, 5), Space.Ground.FLOOR, 1.0)
+	await _hold([&"move_right"], 40)
+	await _wait(120)
+	_expect(player.health.current, 4, "health after the water came back")
+	_expect(player.global_position.x < 128.0, true, "back where the ground stays")
+
+
 func test_heavy_things_fill_water():
 	await _open_space()
 	_fill(Space.Ground.WATER, 6, 5, 1, 1)
 	_add(_object("boulder"), 208.0)
-	await _wait(10)
+	await _wait(50)
 	_expect(space.ground_at(Vector2i(6, 5)), Space.Ground.FLOOR, "ground after a boulder sank")
 
 

@@ -31,6 +31,10 @@ func _on_died():
 	pass
 
 
+func _on_statuses_changed():
+	hurtbox.is_dodging = is_under()
+
+
 func _decide(delta: float):
 	if can_act(): _act(delta)
 	else: direction = Vector2.ZERO

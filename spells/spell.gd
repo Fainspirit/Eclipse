@@ -52,7 +52,7 @@ func reach_cell(spell_cast: SpellCast, cell: Vector2i):
 
 
 func show_hit(space: Space, point: Vector2, elevation: float):
-	SpellEffect.play(space, hit_effect, point, elevation + HIT_HEIGHT)
+	Effect.play(space, hit_effect, point, elevation + HIT_HEIGHT)
 
 
 # Undoes a creation, which may be gone already
@@ -83,7 +83,7 @@ func _cast_ahead(spell_cast: SpellCast):
 func _cast_around(spell_cast: SpellCast):
 	var center := spell_cast.caster.global_position
 	var area := Rect2(center, Vector2.ZERO).grow(reach)
-	if center_effect: SpellEffect.play(spell_cast.space, center_effect, center, spell_cast.caster.elevation + HIT_HEIGHT)
+	if center_effect: Effect.play(spell_cast.space, center_effect, center, spell_cast.caster.elevation + HIT_HEIGHT)
 	else: SpellRing.show_at(spell_cast.space, center, spell_cast.caster.elevation, tint, reach)
 	for body in spell_cast.space.bodies_in(area, -INF, INF, spell_cast.caster):
 		if body.can_be_targeted and body.global_position.distance_to(center) <= reach: reach_body(spell_cast, body)
@@ -102,4 +102,4 @@ func _show_on_ground(spell_cast: SpellCast, cell: Vector2i):
 		if pick % 5 < 2: return
 		direction = Vector2.LEFT if pick % 2 == 0 else Vector2.RIGHT
 	var delay := space.center_of(cell).distance_to(spell_cast.caster.global_position) / SPREAD_SPEED
-	SpellEffect.play_on_ground(space, ground_effect, cell, delay, direction)
+	Effect.play_on_ground(space, ground_effect, cell, delay, direction)

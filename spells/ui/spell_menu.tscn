@@ -67,4 +67,4 @@ offset_right = 604.0
 offset_bottom = 350.0
 theme_override_colors/font_color = Color(0.58, 0.69, 0.76, 1)
 theme_override_font_sizes/font_size = 14
-text = "Press a spell button, or left or right click, to ready a spell"
+text = "Press a spell's button to ready it there. Right click: first, left click: second"

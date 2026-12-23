@@ -19,6 +19,8 @@ const LIGHT_PUSH_FACTOR = 1.5 # Placeholder
 const AIR_FRICTION_FACTOR = 0.25 # Placeholder
 const NUDGE_SPEED = 80.0 # Pixels per second, placeholder
 const CRUMBLE_SECONDS = 1.0 # Until something that burns or rots is gone. Placeholder
+const SINK_SECONDS = 0.6 # Placeholder
+const SINK_DRIFT = 60.0 # Pixels per second towards the middle of what it sinks in
 const UNEARTH_SPEED = 300.0 # Pixels per second, placeholder
 
 @export var visual: BodyVisual
@@ -68,6 +70,8 @@ var _is_climbing := false
 var _burn := 0.0
 var _bond_height := 0.0 # Pixels above what it is bound to
 var _buried_left := INF # Seconds
+var _sink_left := 0.0 # Seconds
+var _sink_cell: Vector2i
 var _history := PackedVector3Array() # Oldest first: x, y, height
 
 
@@ -78,6 +82,7 @@ func _physics_process(delta: float) -> void:
 	var before := global_position
 	if is_carried(): _follow_carrier()
 	elif is_buried: _tick_burial(delta)
+	elif is_sinking(): _tick_sinking(delta)
 	elif is_bound(): _follow_bond(delta)
 	elif not _has_status(&"stops_time"):
 		_remember()
@@ -115,11 +120,30 @@ func weight() -> Weight:
 
 
 func is_solid() -> bool:
-	return (is_always_solid or _has_status(&"is_solid")) and not is_carried() and not is_buried and not is_queued_for_deletion()
+	return (is_always_solid or _has_status(&"is_solid")) and not is_carried() and not is_under() and not is_queued_for_deletion()
 
 
 func is_carried() -> bool:
 	return is_instance_valid(_carrier)
+
+
+func is_sinking() -> bool:
+	return _sink_left > 0.0
+
+
+# From 0 to 1. What is carried goes down with whoever carries it
+func sink_progress() -> float:
+	if is_carried(): return _carrier.sink_progress()
+	return 1.0 - _sink_left / SINK_SECONDS if is_sinking() else 0.0
+
+
+func is_sinking_in_water() -> bool:
+	return is_sinking() and space.ground_at(_sink_cell) == Space.Ground.WATER
+
+
+# Buried or sinking, where nothing else touches it
+func is_under() -> bool:
+	return is_buried or is_sinking()
 
 
 func is_bound() -> bool:
@@ -140,12 +164,12 @@ func is_pushed() -> bool:
 
 
 func can_act() -> bool:
-	return not is_buried and not _has_status(&"stops_acting") and not _has_status(&"stops_time")
+	return not is_under() and not _has_status(&"stops_acting") and not _has_status(&"stops_time")
 
 
 # Whether spells can reach it
 func is_reachable() -> bool:
-	return can_be_targeted and not is_buried and not is_carried() and not is_queued_for_deletion()
+	return can_be_targeted and not is_under() and not is_carried() and not is_queued_for_deletion()
 
 
 func light_radius() -> float:
@@ -225,6 +249,7 @@ func teleport(point: Vector2, height: float):
 	_nudge = Vector2.ZERO
 	_peak = height
 	_flight_goal = Vector3.INF
+	_sink_left = 0.0
 
 
 # Pulls it through the air until it arrives or gets stuck
@@ -359,7 +384,7 @@ func _floats() -> bool:
 	return weight() == Weight.LIGHT
 
 
-# In water or a pit. Heavy things fill it, others come back
+# At the end of sinking in water or a pit. Heavy things fill it, others come back
 func _on_sank(cell: Vector2i):
 	if weight() == Weight.HEAVY:
 		space.set_ground(cell, Space.Ground.FLOOR)
@@ -487,7 +512,7 @@ func _fly(delta: float):
 
 func _check_ground():
 	if stands_on(Space.Ground.WATER) and not _floats() or stands_on(Space.Ground.PIT):
-		_on_sank(space.cell_at(global_position))
+		_start_sinking(space.cell_at(global_position))
 	elif stands_on(Space.Ground.WEAK) and weight() == Weight.HEAVY:
 		space.set_ground(space.cell_at(global_position), Space.Ground.PIT)
 
@@ -496,6 +521,23 @@ func _follow_carrier():
 	global_position = _carrier.global_position + Vector2(0, 0.1)
 	elevation = _carrier.top() + _carrier.carry_gap
 	_surface_height = elevation
+
+
+func _start_sinking(cell: Vector2i):
+	_sink_cell = cell
+	_sink_left = SINK_SECONDS
+	_push = Vector2.ZERO
+	_nudge = Vector2.ZERO
+	_on_statuses_changed()
+	space.sinking_started.emit(self)
+
+
+func _tick_sinking(delta: float):
+	_sink_left -= delta
+	global_position = global_position.move_toward(space.center_of(_sink_cell), SINK_DRIFT * delta)
+	if is_sinking(): return
+	_on_statuses_changed()
+	_on_sank(_sink_cell)
 
 
 func _tick_burial(delta: float):

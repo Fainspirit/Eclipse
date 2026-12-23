@@ -5,6 +5,7 @@ class_name Space extends Node2D
 # visuals
 
 signal ground_changed(cell: Vector2i)
+signal sinking_started(body: Body) # In water or a pit
 
 enum Ground { FLOOR, WALL, WATER, PIT, WEAK, PUDDLE, ICE, STAIRS } # Stairs go up to the north
 
@@ -12,6 +13,7 @@ const TILE = 32 # Pixels, also the height of one level
 const HIGHEST_LEVEL = 4
 const STEP = 8.0 # Height differences up to this many pixels don't block or drop anyone
 const NO_BRIDGE = -1
+const BRIDGE_SORTING = 15.0 # Pixels further north than its height says, where y-sorting puts a bridge
 const ICE_SECONDS = 8.0 # Until frozen water melts, placeholder
 
 @export var size := Vector2(640, 320) # Pixels
@@ -52,11 +54,11 @@ func admit(body: Body, elevation := INF):
 	body.teleport(body.global_position, elevation)
 
 
-# Bodies touching a box, from one height to another. Not what is carried or under the ground
+# Bodies touching a box, from one height to another. Not what is carried, buried or sinking
 func bodies_in(area: Rect2, bottom: float, top: float, except: Body = null) -> Array[Body]:
 	var found: Array[Body] = []
 	for body in bodies:
-		if body == except or body.is_queued_for_deletion() or body.is_carried() or body.is_buried: continue
+		if body == except or body.is_queued_for_deletion() or body.is_carried() or body.is_under(): continue
 		if body.elevation < top and body.top() > bottom and body.bounds().intersects(area): found.append(body)
 	return found
 
@@ -138,12 +140,46 @@ func bridge_height(cell: Vector2i) -> float:
 	return _bridges[cell] * float(TILE) if _bridges.has(cell) else -INF
 
 
+# Where y-sorting puts the lowest bridge over a body, from the top of the space. INF without one
+func bridge_sorting_over(body: Body) -> float:
+	var row := cell_at(body.global_position).y
+	var lowest := INF
+	for cell in cells_in(body.bounds()):
+		if cell.y == row and bridge_height(cell) > body.elevation + STEP: lowest = minf(lowest, row * TILE + bridge_height(cell) - BRIDGE_SORTING)
+	return lowest
+
+
+# Whether raised ground is right beside a body, up to a distance to one side of its middle
+func is_ground_beside(body: Body, distance: float) -> bool:
+	var start := cell_at(body.global_position)
+	var end := cell_at(body.global_position + Vector2(distance, 0))
+	for x in range(mini(start.x, end.x), maxi(start.x, end.x) + 1):
+		if height_at(Vector2i(x, start.y)) > body.elevation + STEP: return true
+	return false
+
+
+# Whether raised ground further south hides some of a body
+func is_ground_in_front(body: Body) -> bool:
+	var row := cell_at(body.global_position).y
+	for cell in cells_in(body.bounds()):
+		for i in range(1, HIGHEST_LEVEL + 1):
+			if height_at(Vector2i(cell.x, row + i)) - body.elevation >= i * TILE: return true
+	return false
+
+
 func bridged_cells() -> Array[Vector2i]:
 	return _bridges.keys()
 
 
 func cells_with(ground: Ground) -> Array[Vector2i]:
 	return _ground.keys().filter(func(cell: Vector2i) -> bool: return _ground[cell] == ground)
+
+
+# Whether someone can be put back there later: no weak floors, burning bridges or ground that
+# only a spell made
+func is_safe(cell: Vector2i, height: float) -> bool:
+	if bridge_height(cell) == height: return not _vine_bridges.has(cell)
+	return _lasting_ground(cell) == Ground.FLOOR and height_at(cell) == height
 
 
 func can_climb(cell: Vector2i) -> bool:

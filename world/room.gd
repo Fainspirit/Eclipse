@@ -4,6 +4,8 @@ class_name Room extends Space
 # layers, which are only for editing; a GroundVisual draws it. Child bodies live in it
 
 const GROUND_DATA = "ground" # TileSet custom data: a Space.Ground
+const SPLASH = preload("res://assets/art/splash.png")
+const SPLASH_DEPTH = 8.0 # Pixels, to where the water covers a body
 const LEVEL_DATA = "level" # TileSet custom data, for the height and bridge layers
 
 @export var ground_layer: TileMapLayer
@@ -23,6 +25,7 @@ func _ready() -> void:
 	for child in get_children():
 		if child is Body: _place(child)
 	if is_dark: add_child(Darkness.new(self))
+	sinking_started.connect(_on_sinking_started)
 
 
 func set_running(is_running: bool):
@@ -57,3 +60,7 @@ func _read_layers():
 	for cell in bridge_layer.get_used_cells():
 		_bridges[cell] = bridge_layer.get_cell_tile_data(cell).get_custom_data(LEVEL_DATA)
 	for layer: TileMapLayer in [ground_layer, height_layer, bridge_layer]: layer.hide()
+
+
+func _on_sinking_started(body: Body):
+	if body.is_sinking_in_water(): Effect.play(self, SPLASH, body.global_position, body.elevation - SPLASH_DEPTH)

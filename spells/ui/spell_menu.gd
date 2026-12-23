@@ -4,6 +4,7 @@ class_name SpellMenu extends Control
 
 signal spell_chosen(slot: int, spell: Spell)
 
+const CLICKED_SLOT = 1 # The right mouse button already is the first spell's
 const ICON = preload("res://spells/ui/spell_icon.tscn")
 
 @export var grid: GridContainer
@@ -26,7 +27,7 @@ func show_spells(spells: Array[Spell]):
 		icon.spell = spell
 		icon.focus_mode = FOCUS_ALL
 		icon.focus_entered.connect(_describe.bind(spell))
-		icon.chosen.connect(func(slot: int): spell_chosen.emit(slot, spell))
+		icon.chosen.connect(func(): spell_chosen.emit(CLICKED_SLOT, spell))
 		grid.add_child(icon)
 
 

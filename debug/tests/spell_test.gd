@@ -540,7 +540,7 @@ func test_effects_go_away():
 		await _wait(40)
 	player.spellbook.clear_all_creations()
 	await _wait(120)
-	var left := space.get_children().filter(func(node: Node) -> bool: return node is SpellEffect or node is SpellRing or node is SpellBolt)
+	var left := space.get_children().filter(func(node: Node) -> bool: return node is Effect or node is SpellRing or node is SpellBolt)
 	_expect(left.size(), 0, "effects left behind")
 
 

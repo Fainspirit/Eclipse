@@ -94,7 +94,7 @@ func _decide(delta: float):
 	hurtbox.is_dodging = is_rolling()
 	if is_hurt() and is_instance_valid(carrying): throw(Vector2.ZERO, 0.0)
 	weapon.hitbox.elevation = elevation
-	if stands_on(Space.Ground.FLOOR): _remember_safe_place()
+	if is_grounded: _remember_safe_place()
 
 
 func _walk_velocity(delta: float) -> Vector2:
@@ -128,7 +128,7 @@ func _on_sank(_cell: Vector2i):
 
 func _remember_safe_place():
 	for cell in space.cells_in(bounds()):
-		if space.ground_at(cell) != Space.Ground.FLOOR or space.height_at(cell) != elevation: return
+		if not space.is_safe(cell, elevation): return
 	_safe_place = Vector3(global_position.x, global_position.y, elevation)
 
 

@@ -28,8 +28,8 @@ func _init(spell: Spell, spell_cast: SpellCast) -> void:
 
 func _ready() -> void:
 	_sprite.texture = _spell.bolt_effect
-	_sprite.hframes = SpellEffect.frames_of(_spell.bolt_effect)
-	SpellEffect.turn_sprite(_sprite, _cast.direction)
+	_sprite.hframes = Effect.frames_of(_spell.bolt_effect)
+	Effect.turn_sprite(_sprite, _cast.direction)
 	add_child(_sprite)
 	_place()
 

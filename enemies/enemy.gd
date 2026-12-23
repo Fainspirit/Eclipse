@@ -44,9 +44,9 @@ func _closest(candidates: Array[Body]) -> Body:
 
 
 func _on_statuses_changed():
+	super()
 	var is_dangerous := can_act() and _mood() != StatusData.Mood.FRIENDLY
 	if hitbox.is_active != is_dangerous: hitbox.is_active = is_dangerous
-	hurtbox.is_dodging = is_buried
 
 
 func _fears(step: Vector2) -> bool:
@@ -59,7 +59,7 @@ func _fears(step: Vector2) -> bool:
 
 func _on_sank(cell: Vector2i):
 	if weight() == Weight.HEAVY: super(cell)
-	else: _on_died()
+	else: queue_free()
 
 
 func _on_died():
