@@ -14,7 +14,7 @@ Agents may make decisions here when they are logical and make sense. The owner c
 - **Creation**: something a spell made and that stays, such as a block or changed ground.
 - **Element**: what a spell or weapon carries: fire, water, spark, quake, cold, dryness, growth, decay or blast. Each body decides how it reacts.
 - **Facing**: which of the four directions an actor looks and attacks in.
-- **Health**: how much damage an actor can take, shown as one heart per point for the player.
+- **Health**: how much damage an actor can take, shown as a bar with one part per point for the player.
 - **Invulnerable**: can't be hit, for a short time after each hit. Shown by blinking.
 - **Knockback**: the slide away from whatever hit you. Overrides walking.
 - **Level**: one step of ground height, as high as a tile is wide.

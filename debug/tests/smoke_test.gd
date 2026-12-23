@@ -372,7 +372,7 @@ func test_touching_a_slime_hurts():
 	await _wait(20)
 	_expect(_player().health.current, 4, "player health after touching a slime")
 	_expect(_player().global_position.x < before.x - 16, true, "the player is knocked back")
-	_expect(current_scene.hud.health, 4, "full hearts shown")
+	_expect(current_scene.hud.health, 4, "health shown")
 	await _save_shot("hurt")
 
 
