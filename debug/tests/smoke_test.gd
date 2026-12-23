@@ -188,6 +188,27 @@ func test_room_edges_fit_together():
 				if next: _expect(room.level_at(cell) + next.level_at(next.cell_at(beside)), 0, "levels at " + place)
 
 
+func test_mouse_and_shift():
+	await _restart()
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.position = Vector2(300, 200)
+	await _press_event(click)
+	_expect(_animation(), "swing", "animation after a click")
+	await _wait(30)
+	var shift := InputEventKey.new()
+	shift.physical_keycode = KEY_SHIFT
+	await _press_event(shift)
+	_expect(_player().is_rolling(), true, "Shift rolls")
+	await _wait(30)
+	Input.action_press(&"move_right")
+	await _wait(30)
+	await _press_event(shift)
+	_expect(_player().is_rolling(), true, "Shift rolls while walking")
+	Input.action_release(&"move_right")
+	await _wait(30)
+
+
 func test_menu_readies_spells():
 	await _restart()
 	await _press_in_menu(&"menu")
@@ -346,6 +367,16 @@ func _walk_out(from: Vector2, action: StringName, room_name: String):
 	await _hold([action], 20)
 	await _wait(40)
 	_expect(_world().current_room.name, StringName(room_name), "room after " + action)
+
+
+func _press_event(event: InputEvent):
+	event.pressed = true
+	Input.parse_input_event(event)
+	await _wait(3)
+	var release := event.duplicate()
+	release.pressed = false
+	Input.parse_input_event(release)
+	await _wait(1)
 
 
 # Leaves the sword in mid-swing

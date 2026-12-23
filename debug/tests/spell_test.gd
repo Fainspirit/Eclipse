@@ -183,7 +183,11 @@ func test_gust():
 	var boulder := _add(_object("boulder"), 180.0, 160.0)
 	var before := boulder.global_position
 	var slime := _add_calm_slime(190.0)
+	var bat: Enemy = _add(BAT, 150.0, 204.0)
+	bat.speed = 0.0
+	await _wait(20)
 	await _cast("gust", 40)
+	_expect(bat.global_position.x > 400.0, true, "the bat is blown far away")
 	_expect(crate.global_position.x > 148.0, true, "the crate is blown away")
 	_expect(boulder.global_position, before, "position of the boulder")
 	_expect(slime.global_position.x, 190.0, "x position of a slime, which isn't light")

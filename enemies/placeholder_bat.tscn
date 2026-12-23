@@ -24,6 +24,7 @@ hitbox = NodePath("Hitbox")
 footprint = Vector2(24, 20)
 thought = "The air is mine. Unless I get heavy."
 speed = 80.0
+own_weight = 0
 flight_height = 18.0
 
 [node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial")]
