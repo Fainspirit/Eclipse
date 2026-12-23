@@ -64,7 +64,7 @@ shape = SubResource("body")
 
 [node name="Visual" type="Node2D" parent="."]
 script = ExtResource("visual")
-animations_folder = "res://assets/art/placeholder_slime"
+animations_folder = "res://assets/art/slime"
 frame_size = Vector2i(40, 40)
 frames_per_second = 12.0
 art_offset = Vector2(0, -8)

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dipt4n0tumem5"
-path="res://.godot/imported/fly.png-56cf1d973db30f31ad798f3681750a76.ctex"
+uid="uid://cfbic10k8pkkj"
+path="res://.godot/imported/die.png-d7dfedd0e5dfff22847dbe0d468b2318.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/placeholder_bat/fly.png"
-dest_files=["res://.godot/imported/fly.png-56cf1d973db30f31ad798f3681750a76.ctex"]
+source_file="res://assets/art/slime/die.png"
+dest_files=["res://.godot/imported/die.png-d7dfedd0e5dfff22847dbe0d468b2318.ctex"]
 
 [params]
 

@@ -67,7 +67,7 @@ shape = SubResource("body")
 
 [node name="Visual" type="Node2D" parent="."]
 script = ExtResource("visual")
-animations_folder = "res://assets/art/placeholder_bat"
+animations_folder = "res://assets/art/bat"
 first_animation = "fly"
 frame_size = Vector2i(48, 40)
 frames_per_second = 18.0

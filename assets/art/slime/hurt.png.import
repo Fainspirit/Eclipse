@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cfbic10k8pkkj"
-path="res://.godot/imported/die.png-21628d76b7a882a125f521cb63300b27.ctex"
+uid="uid://v0ifw6bwiswa"
+path="res://.godot/imported/hurt.png-03a716f08830e256ea65626454c74148.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/placeholder_slime/die.png"
-dest_files=["res://.godot/imported/die.png-21628d76b7a882a125f521cb63300b27.ctex"]
+source_file="res://assets/art/slime/hurt.png"
+dest_files=["res://.godot/imported/hurt.png-03a716f08830e256ea65626454c74148.ctex"]
 
 [params]
 
