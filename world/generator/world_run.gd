@@ -17,6 +17,8 @@ var goal := {} # item: a name, count
 var received: Array[int] = [] # Item ids, in the server's order
 var checked: Array[int] = [] # Location ids
 var placed: Array[int] = [] # Item ids, in the order of the plan's locations. Empty in a multiworld
+var game := {} # What GameSaver keeps, and how many items were given by then
+var given := 0 # How many of the received items the game being played has. Not saved here
 
 
 # The saved run of this seed, or a new one
@@ -52,7 +54,7 @@ func path() -> String:
 static func read_world(world_name: String) -> Dictionary:
 	for place: String in [PREMADE_FOLDER, folder.path_join(WORLDS)]:
 		var file := place.path_join(world_name.validate_filename() + ".json")
-		if FileAccess.file_exists(file): return whole_numbers(JSON.parse_string(FileAccess.get_file_as_string(file)))
+		if FileAccess.file_exists(file): return SaveFile.read(file)
 	return {}
 
 
@@ -63,11 +65,11 @@ func item_at(location: int) -> int:
 
 
 func to_data() -> Dictionary:
-	return {"server": server, "slot": slot, "seed_name": seed_name, "plan": plan, "goal": goal, "received": received, "checked": checked, "placed": placed}
+	return {"server": server, "slot": slot, "seed_name": seed_name, "plan": plan, "goal": goal, "received": received, "checked": checked, "placed": placed, "game": game}
 
 
 func save() -> bool:
-	return _write(path(), to_data())
+	return SaveFile.write(path(), to_data())
 
 
 # Keeps this run's world for future seeds. Returns what went wrong, or nothing
@@ -79,7 +81,7 @@ func save_world(world_name: String) -> String:
 		return "There already is a world called " + world_name
 	var world := plan.duplicate(true)
 	world.name = world_name
-	return "" if _write(file, world) else "Could not write " + file
+	return "" if SaveFile.write(file, world) else "Could not write " + file
 
 
 func is_goal_reached(items: RunItems) -> bool:
@@ -89,20 +91,9 @@ func is_goal_reached(items: RunItems) -> bool:
 	return goal.has("count") and count >= goal.count
 
 
-# JSON only has decimal numbers; ids have to stay whole
-static func whole_numbers(value: Variant) -> Variant:
-	if value is float and value == floorf(value): return int(value)
-	if value is Array: return value.map(whole_numbers)
-	if value is Dictionary:
-		var result := {}
-		for key in value: result[key] = whole_numbers(value[key])
-		return result
-	return value
-
-
 func _read(file: String) -> bool:
-	var data: Variant = whole_numbers(JSON.parse_string(FileAccess.get_file_as_string(file)))
-	if data is not Dictionary: return false
+	var data := SaveFile.read(file)
+	if not data: return false
 	server = data.get("server", "")
 	slot = data.get("slot", "")
 	seed_name = data.get("seed_name", "")
@@ -111,14 +102,5 @@ func _read(file: String) -> bool:
 	received.assign(data.get("received", []))
 	checked.assign(data.get("checked", []))
 	placed.assign(data.get("placed", []))
+	game = data.get("game", {})
 	return true
-
-
-# Through a second file, so a crash can't leave half a save
-func _write(file: String, data: Dictionary) -> bool:
-	DirAccess.make_dir_recursive_absolute(file.get_base_dir())
-	var writer := FileAccess.open(file + ".new", FileAccess.WRITE)
-	if not writer: return false
-	writer.store_string(JSON.stringify(data, "\t"))
-	writer.close()
-	return DirAccess.rename_absolute(file + ".new", file) == OK

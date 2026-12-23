@@ -25,6 +25,7 @@ func _ready() -> void:
 	client.locations_checked.connect(_on_locations_checked)
 	client.message_received.connect(console.write)
 	_session.run_started.connect(_on_run_started)
+	_session.run_left.connect(client.close)
 	_session.location_checked.connect(func(id: int): if _is_ours(): client.check([id] as Array[int]))
 	_session.items_changed.connect(_tell_goal)
 	console.add_command("connect", "connect <host:port> <slot> [password]", "join a multiworld", 2, 3, _connect)

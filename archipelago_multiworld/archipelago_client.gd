@@ -121,7 +121,7 @@ func _send(packet: Dictionary):
 
 
 func _read_packet(text: String):
-	var packets: Variant = WorldRun.whole_numbers(JSON.parse_string(text))
+	var packets: Variant = SaveFile.whole_numbers(JSON.parse_string(text))
 	if packets is not Array: return
 	for packet: Dictionary in packets: _read_command(packet)
 

@@ -4,6 +4,8 @@ class_name RunSession extends Node
 # with a multiworld that brings the items. Stays beside the main scene, so it survives restarts,
 # and does nothing until a run starts
 
+signal leaving_game # Before another game takes its place
+signal run_left
 signal run_started(run: WorldRun)
 signal location_checked(id: int) # By the player
 signal items_changed
@@ -49,6 +51,7 @@ func _ready() -> void:
 	console.add_command("options", "options", "what new_world and play_world can be given", 0, 0, _show_options)
 	console.add_command("play_world", "play_world <name> [seed] [option=value ...]", "play a pre-made or saved world alone", 1, 99, _play_world)
 	console.add_command("resume", "resume", "go on with the last run", 0, 0, _resume)
+	console.add_command("leave_run", "leave_run", "go back to the normal game. resume returns to the run", 0, 0, _leave_run)
 	console.add_command("status", "status", "goal, items and checks", 0, 0, _show_status)
 	console.add_command("save_world", "save_world <name>", "keep this run's world for play_world, or premade_world in a yaml", 1, 1, _save_world)
 	if OS.is_debug_build():
@@ -60,13 +63,18 @@ func _ready() -> void:
 
 # From the start of the game, so nothing is left of what was played before
 func start(new_run: WorldRun):
+	leaving_game.emit()
 	run = new_run
 	save()
+	restart()
+	run_started.emit(run)
+
+
+func restart():
 	_was_paused = false
 	if console.visible: console.toggle()
 	get_tree().paused = false
 	get_tree().reload_current_scene()
-	run_started.emit(run)
 
 
 # Plays a world without a server. Returns what went wrong, or nothing
@@ -101,8 +109,7 @@ func receive(new_items: Array[int]):
 	var had_reached_goal := run.is_goal_reached(items)
 	run.received.append_array(new_items)
 	save()
-	for id in new_items:
-		if is_instance_valid(_player) and not _player.is_dead(): items.give(id, _player)
+	_give_missing()
 	_show("Received " + (items.name_of(new_items[0]) if new_items.size() == 1 else "%d items" % new_items.size()))
 	if run.is_goal_reached(items) and not had_reached_goal:
 		console.write("Goal reached!")
@@ -127,7 +134,8 @@ func save():
 # Makes a fresh game match the run
 func _set_up_game():
 	if not run or not is_instance_valid(_player): return
-	_player.spellbook.forget_all()
+	run.given = run.game.get("given", 0)
+	if not run.game: _player.spellbook.forget_all()
 	var missing := 0
 	for location: Dictionary in run.plan.locations:
 		var thing := _thing_at(location)
@@ -136,8 +144,15 @@ func _set_up_game():
 		else:
 			thing.clear_reward()
 			thing.collected.connect(check.bind(location.id))
-	for id in run.received: items.give(id, _player)
+	_give_missing()
 	if missing > 0: console.write("%d locations are not in the game yet. Test builds can use check <location>" % missing)
+
+
+# Whatever arrived since the game was saved, or while she was dead
+func _give_missing():
+	if not is_instance_valid(_player) or _player.is_dead(): return
+	for id in run.received.slice(run.given): items.give(id, _player)
+	run.given = run.received.size()
 
 
 # Null when the game has nothing there. Anything can be a location that has the signal
@@ -232,9 +247,20 @@ func _show_options(_words: PackedStringArray, _text: String):
 
 
 func _resume(_words: PackedStringArray, _text: String):
+	leaving_game.emit() # So the file is up to date
 	var latest := WorldRun.latest()
 	if not latest: console.write("There is no saved run")
 	else: start(latest)
+
+
+func _leave_run(_words: PackedStringArray, _text: String):
+	if not run:
+		console.write("There is no run")
+		return
+	leaving_game.emit()
+	run = null
+	restart()
+	run_left.emit()
 
 
 func _show_status(_words: PackedStringArray, _text: String):

@@ -215,7 +215,7 @@ func _begin(received: Array[int], checked: Array[int]):
 	var run := WorldRun.new()
 	run.seed_name = "test"
 	run.slot = "Tester"
-	run.plan = WorldRun.whole_numbers(_json(HOME + "/worlds/placeholder.json"))
+	run.plan = SaveFile.whole_numbers(_json(HOME + "/worlds/placeholder.json"))
 	run.goal = {"item": "Gemstone", "count": 3}
 	run.received = received
 	run.checked = checked

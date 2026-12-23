@@ -35,6 +35,21 @@ var _leaned := 0.0 # Seconds
 var _is_leaning := false
 
 
+func to_data() -> Dictionary:
+	return {"scales": scales, "health": health.to_data(), "spellbook": spellbook.to_data()}
+
+
+func load_data(data: Dictionary):
+	scales = data.get("scales", 0)
+	health.load_data(data.get("health", {}))
+	if data.has("spellbook"): spellbook.load_data(data.spellbook)
+
+
+# The last safe ground she stood on: x, y, height. INF before there was any
+func safe_place() -> Vector3:
+	return _safe_place
+
+
 func add_scales(count: int):
 	scales += count
 	scales_changed.emit(scales)

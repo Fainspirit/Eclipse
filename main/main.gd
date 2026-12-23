@@ -6,6 +6,7 @@ extends Node2D
 @export var world: World
 @export var hud: Hud
 @export var spell_menu: SpellMenu
+@export var saver: GameSaver
 
 
 func _ready() -> void:
@@ -18,14 +19,17 @@ func _ready() -> void:
 	player.reward_taken.connect(func(reward: Reward): hud.show_message("You got " + reward.describe()))
 	world.leaving_room.connect(player.let_go)
 	spell_menu.spell_chosen.connect(player.spellbook.equip)
+	var session := RunSession.attach(player, world, hud, spell_menu)
+	Multiworld.attach(session)
+	saver.begin(session)
 	hud.show_health(player.health.current, player.health.maximum)
 	hud.show_scales(player.scales)
 	hud.show_spells(player.spellbook.slots)
 	spell_menu.show_spells(player.spellbook.known)
 	player.spellbook.known_changed.connect(spell_menu.show_spells)
-	Multiworld.attach(RunSession.attach(player, world, hud, spell_menu))
 
 
 # Deferred, because the player is still in the middle of its tick
 func _on_death_shown():
+	saver.save_after_death()
 	get_tree().reload_current_scene.call_deferred()

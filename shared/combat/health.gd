@@ -28,6 +28,16 @@ func raise_maximum(amount: int):
 	changed.emit(current, maximum)
 
 
+func to_data() -> Dictionary:
+	return {"current": current, "maximum": maximum}
+
+
+func load_data(data: Dictionary):
+	maximum = data.get("maximum", maximum)
+	current = clampi(data.get("current", maximum), 1, maximum)
+	changed.emit(current, maximum)
+
+
 # Doesn't bring back the dead
 func heal(amount: int):
 	if is_empty(): return

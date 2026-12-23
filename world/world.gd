@@ -5,7 +5,7 @@ class_name World extends Node2D
 
 signal leaving_room
 
-@export var player: Body
+@export var player: Player
 @export var camera: Camera2D # Anchored at the top left
 @export var view_size := Vector2(448, 360) # Pixels of the screen that show the world
 @export var view_offset := Vector2(96, 0) # Where that part starts, beside the HUD
@@ -16,6 +16,8 @@ signal leaving_room
 
 var current_room: Room
 var is_scrolling := false
+
+var _entry := Vector3.INF # Where the player came into the room: x, y, height
 
 var _seen_elevation := 0.0 # Height the camera is at
 
@@ -31,6 +33,7 @@ func _ready() -> void:
 	current_room.show()
 	current_room.set_running(true)
 	current_room.admit(player)
+	_entry = _place_of_player()
 	camera.global_position = _camera_position(current_room, player.global_position)
 
 
@@ -47,6 +50,52 @@ func _physics_process(delta: float) -> void:
 	if player.is_grounded: # So bouncing doesn't shake the view
 		_seen_elevation = move_toward(_seen_elevation, player.elevation, climb_speed * delta)
 	camera.global_position = _camera_position(current_room, player.global_position)
+
+
+# Places are x, y and height
+func to_data() -> Dictionary:
+	var rooms := {}
+	for child in get_children(): if child is Room: rooms[child.name] = child.to_data()
+	var safe := player.safe_place()
+	return {"rooms": rooms, "place": _to_list(safe if safe != Vector3.INF else _entry), "entry": _to_list(_entry)}
+
+
+func load_data(data: Dictionary):
+	var rooms: Dictionary = data.get("rooms", {})
+	for room_name in rooms: if has_node(NodePath(room_name)): (get_node(NodePath(room_name)) as Room).load_data(rooms[room_name])
+	var place := _from_list(data.get("place", []))
+	if not _put_player(place): return
+	var entry := _from_list(data.get("entry", []))
+	_entry = entry if entry != Vector3.INF and room_at(Vector2(entry.x, entry.y)) == current_room else place
+
+
+# At once, without scrolling. False where there is no room
+func _put_player(place: Vector3) -> bool:
+	var room := room_at(Vector2(place.x, place.y)) if place != Vector3.INF else null
+	if not room: return false
+	current_room.set_running(false)
+	current_room.hide()
+	current_room = room
+	room.show()
+	room.set_running(true)
+	room.admit(player)
+	player.teleport(Vector2(place.x, place.y), place.z)
+	player.forget_past()
+	_seen_elevation = place.z
+	camera.global_position = _camera_position(room, player.global_position)
+	return true
+
+
+func _place_of_player() -> Vector3:
+	return Vector3(player.global_position.x, player.global_position.y, player.elevation)
+
+
+func _to_list(place: Vector3) -> Array:
+	return [place.x, place.y, place.z]
+
+
+func _from_list(list: Array) -> Vector3:
+	return Vector3(list[0], list[1], list[2]) if list.size() == 3 else Vector3.INF
 
 
 # Null where there is no room
@@ -82,6 +131,7 @@ func _scroll_to(room: Room):
 	current_room = room
 	room.set_running(true)
 	room.admit(player)
+	_entry = _place_of_player()
 	player.forget_past()
 	player.process_mode = PROCESS_MODE_INHERIT
 	is_scrolling = false

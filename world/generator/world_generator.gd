@@ -186,4 +186,4 @@ func _names(parts: Array) -> Array:
 
 
 func _read(file: String) -> Variant:
-	return WorldRun.whole_numbers(JSON.parse_string(FileAccess.get_file_as_string(FOLDER.path_join(file + ".json"))))
+	return SaveFile.whole_numbers(JSON.parse_string(FileAccess.get_file_as_string(FOLDER.path_join(file + ".json"))))

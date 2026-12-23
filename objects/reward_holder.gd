@@ -10,6 +10,14 @@ signal collected
 var is_taken := false
 
 
+func to_data() -> Dictionary:
+	return {"is_taken": true} if is_taken else {}
+
+
+func load_data(data: Dictionary):
+	if data.get("is_taken", false): mark_collected()
+
+
 # May return null, also the first time
 func take() -> Reward:
 	if is_taken: return null

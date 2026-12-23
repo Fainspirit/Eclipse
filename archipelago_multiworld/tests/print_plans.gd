@@ -8,7 +8,7 @@ func _initialize() -> void:
 	for argument in OS.get_cmdline_user_args(): files[argument.get_slice("=", 0)] = argument.substr(argument.find("=") + 1)
 	var generator := WorldGenerator.new()
 	var made := []
-	for case in WorldRun.whole_numbers(JSON.parse_string(FileAccess.get_file_as_string(files["--cases"]))):
+	for case in SaveFile.whole_numbers(JSON.parse_string(FileAccess.get_file_as_string(files["--cases"]))):
 		var plan := generator.generate(case.seed, case.options)
 		made.append({"plan": plan, "pool": generator.make_pool(plan, case.seed, case.options)})
 	var placeholder := generator.complete(WorldRun.read_world("placeholder"))

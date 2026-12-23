@@ -13,6 +13,10 @@ func can_crush() -> bool:
 	return false
 
 
+func stays_gone() -> bool:
+	return true
+
+
 # For whoever decides itself what taking it gives, such as a multiworld
 func clear_reward():
 	scales = 0

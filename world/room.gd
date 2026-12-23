@@ -16,6 +16,7 @@ const LEVEL_DATA = "level" # TileSet custom data, for the height and bridge laye
 @export var trees: Texture2D # Walls are trees with it, else rock
 @export var is_dark := false # Only what glows can be seen
 
+var _lasting: Array[StringName] = [] # Names of things that stay gone
 var _broken: Array[StringName] = [] # Names of objects to bring back
 
 
@@ -25,13 +26,32 @@ func _ready() -> void:
 	add_child(GroundVisual.new(self, art, trees))
 	add_child(Mounds.new(self))
 	for child in get_children():
-		if child is Body: _place(child)
+		if child is not Body: continue
+		if child.stays_gone(): _lasting.append(child.name)
+		_place(child)
 	if is_dark: add_child(Darkness.new(self))
 	splashed.connect(_on_splashed)
 
 
 func set_running(is_running: bool):
 	process_mode = PROCESS_MODE_INHERIT if is_running else PROCESS_MODE_DISABLED
+
+
+# What stays changed when the player leaves
+func to_data() -> Dictionary:
+	var states := {}
+	for child in get_children():
+		if child is not Body or child is Actor: continue
+		var state: Dictionary = child.to_data()
+		if state: states[child.name] = state
+	return {"gone": _lasting.filter(_is_gone), "states": states}
+
+
+# Skips what isn't in the room any more
+func load_data(data: Dictionary):
+	for body_name in data.get("gone", []): if has_node(NodePath(body_name)): get_node(NodePath(body_name)).queue_free()
+	var states: Dictionary = data.get("states", {})
+	for body_name in states: if has_node(NodePath(body_name)): (get_node(NodePath(body_name)) as Body).load_data(states[body_name])
 
 
 # Puts broken objects back where they started, so no puzzle loses what it needs. What is fixed,
@@ -52,6 +72,10 @@ func _place(body: Body):
 	admit(body)
 	body.set_home()
 	if not body.is_fixed and body is not Actor: body.broken.connect(_broken.append.bind(body.name))
+
+
+func _is_gone(body_name: StringName) -> bool:
+	return not has_node(NodePath(body_name)) or get_node(NodePath(body_name)).is_queued_for_deletion()
 
 
 func _read_layers():

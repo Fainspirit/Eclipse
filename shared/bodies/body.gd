@@ -112,6 +112,24 @@ func _exit_tree() -> void:
 	if is_instance_valid(space): space.bodies.erase(self)
 
 
+# --- Saving ---
+
+
+# Hook: whether it never comes back once it is gone
+func stays_gone() -> bool:
+	return is_fixed
+
+
+# Hook: plain data that load_data gets back. Empty when it is as it was at the start
+func to_data() -> Dictionary:
+	return {}
+
+
+# Hook
+func load_data(_data: Dictionary):
+	pass
+
+
 # --- Measures ---
 
 

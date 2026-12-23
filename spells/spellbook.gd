@@ -42,6 +42,20 @@ func learn(spell: Spell):
 	known_changed.emit(known)
 
 
+func to_data() -> Dictionary:
+	var name_of := func(spell: Spell) -> String: return ResourceUID.path_to_uid(spell.resource_path) if spell else ""
+	return {"known": known.map(name_of), "slots": slots.map(name_of)}
+
+
+# Skips spells that don't exist any more
+func load_data(data: Dictionary):
+	forget_all()
+	for spell in data.get("known", []): if ResourceLoader.exists(spell): learn(load(spell))
+	var saved_slots: Array = data.get("slots", [])
+	for i in mini(SLOTS, saved_slots.size()):
+		if ResourceLoader.exists(saved_slots[i]) and load(saved_slots[i]) in known: equip(i, load(saved_slots[i]))
+
+
 func forget_all():
 	clear_all_creations()
 	known.clear()

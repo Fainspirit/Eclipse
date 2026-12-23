@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://main/main.gd" id="main"]
 [ext_resource type="Script" path="res://world/world.gd" id="world"]
+[ext_resource type="Script" path="res://main/game_saver.gd" id="saver"]
 [ext_resource type="PackedScene" path="res://hud/hud.tscn" id="hud"]
 [ext_resource type="PackedScene" path="res://world/rooms/placeholder_field.tscn" id="field"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="player"]
@@ -10,12 +11,13 @@
 [ext_resource type="PackedScene" path="res://world/rooms/placeholder_spell_lab.tscn" id="lab"]
 [ext_resource type="PackedScene" path="res://spells/ui/spell_menu.tscn" id="menu"]
 
-[node name="Main" type="Node2D" node_paths=PackedStringArray("player", "world", "hud", "spell_menu")]
+[node name="Main" type="Node2D" node_paths=PackedStringArray("player", "world", "hud", "spell_menu", "saver")]
 script = ExtResource("main")
 player = NodePath("World/Player")
 world = NodePath("World")
 hud = NodePath("HudLayer/Hud")
 spell_menu = NodePath("HudLayer/SpellMenu")
+saver = NodePath("Saver")
 
 [node name="World" type="Node2D" parent="." node_paths=PackedStringArray("player", "camera")]
 script = ExtResource("world")
@@ -44,3 +46,8 @@ anchor_mode = 0
 [node name="Hud" parent="HudLayer" instance=ExtResource("hud")]
 
 [node name="SpellMenu" parent="HudLayer" instance=ExtResource("menu")]
+
+[node name="Saver" type="Node" parent="." node_paths=PackedStringArray("player", "world")]
+script = ExtResource("saver")
+player = NodePath("../World/Player")
+world = NodePath("../World")

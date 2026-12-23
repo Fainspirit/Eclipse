@@ -1,0 +1,172 @@
+extends TestCase
+
+# Checks that the game is saved and goes on where it was, in a folder of its own
+
+const MAIN = "res://main/main.tscn"
+const FOLDER = "user://test_saves_%d"
+
+
+func _run():
+	GameSaver.file = (FOLDER % OS.get_process_id()).path_join("game.json")
+	WorldRun.folder = FOLDER % OS.get_process_id()
+	await super()
+
+
+func _finalize() -> void:
+	_forget()
+	for folder in ["runs", ""]: DirAccess.remove_absolute(WorldRun.folder.path_join(folder))
+
+
+func test_the_game_goes_on():
+	_forget()
+	await _restart()
+	var fresh_health := _player().health.maximum
+	_saver().save()
+	await _restart()
+	_expect(_player().health.maximum, fresh_health, "health when nothing happened")
+	_expect(_player().spellbook.known.size(), Spellbook.load_all().size(), "known spells")
+	_player().add_scales(3)
+	_player().health.raise_maximum(2)
+	_player().health.damage(4)
+	var spell := _player().spellbook.known[12]
+	_player().spellbook.equip(1, spell)
+	_room("Field").get_node("Chest1").take()
+	_room("Field").get_node("GoldenScale3").queue_free()
+	_room("Cave").get_node("CrackedRock").touch(Element.Kind.BLAST)
+	_room("Cave").get_node("Torch").touch(Element.Kind.FIRE)
+	_player().teleport(Vector2(1480, 224), 96.0)
+	await _wait(10)
+	_saver().save()
+	await _restart()
+	_expect(_player().scales, 3, "golden scales")
+	_expect(_player().health.maximum, fresh_health + 2, "most health")
+	_expect(_player().health.current, fresh_health - 2, "health")
+	_expect(_player().spellbook.slots[1].title, spell.title, "ready spell")
+	_expect(_player().global_position, Vector2(1480, 224), "place")
+	_expect(_player().elevation, 96.0, "height")
+	_expect(_room("Field").get_node("Chest1").is_taken, true, "opened chest")
+	_expect(_room("Field").get_node("Chest2").is_taken, false, "other chest")
+	_expect(_room("Field").has_node("GoldenScale3"), false, "a golden scale taken before")
+	_expect(_room("Cave").has_node("CrackedRock"), false, "a cracked rock broken before")
+	_expect(_room("Cave").get_node("Torch").is_on, true, "a torch lit before")
+	_expect(_room("Field").has_node("Slime"), true, "enemies come back")
+
+
+func test_the_room_is_kept():
+	_forget()
+	await _restart()
+	_player().teleport(Vector2(24, 656), 0.0)
+	await _hold([&"move_left"], 25)
+	await _wait(60)
+	_expect(_world().current_room.name, &"Cave", "room before saving")
+	_saver().save()
+	var place := _player().global_position
+	await _restart()
+	_expect(_world().current_room.name, &"Cave", "room")
+	_expect(_player().global_position.distance_to(place) < 8.0, true, "near the place before")
+	_expect(_room("Cave").can_process(), true, "the room runs")
+	_expect(_room("Field").can_process(), false, "the first room runs")
+
+
+func test_dying_goes_back_to_the_entrance():
+	_forget()
+	await _restart()
+	var entrance := _player().global_position
+	_player().add_scales(2)
+	_player().teleport(Vector2(1480, 224), 96.0)
+	await _wait(10)
+	_player().health.damage(99)
+	await _wait(150)
+	_expect(_player().is_dead(), false, "alive again")
+	_expect(_player().health.current, _player().health.maximum, "health")
+	_expect(_player().global_position.distance_to(entrance) < 4.0, true, "back where she came in")
+	_expect(_player().scales, 2, "golden scales")
+
+
+func test_broken_saves_are_put_aside():
+	_forget()
+	SaveFile.write(GameSaver.file, {})
+	FileAccess.open(GameSaver.file, FileAccess.WRITE).store_string("{nonsense")
+	await _restart()
+	_expect(_player().scales, 0, "a fresh game")
+	_expect(FileAccess.file_exists(GameSaver.file + ".broken"), true, "the broken save is kept")
+
+
+func test_runs_keep_their_own_game():
+	_forget()
+	await _restart()
+	_player().add_scales(7)
+	_session().console.execute("play_world placeholder 5")
+	await _wait(5)
+	_expect(_player().scales, 0, "golden scales at the start of a run")
+	var known := _player().spellbook.known.size()
+	_session().receive([3001, 2001] as Array[int])
+	var health := _player().health.maximum
+	_player().add_scales(-1) # Spent
+	_player().teleport(Vector2(1480, 224), 96.0)
+	await _wait(10)
+	_session().console.execute("leave_run")
+	await _wait(5)
+	_expect(_player().scales, 7, "golden scales back in the normal game")
+	_expect(_player().spellbook.known.size(), Spellbook.load_all().size(), "known spells there")
+	_session().console.execute("resume")
+	await _wait(5)
+	_expect(_player().scales, 0, "what was spent stays spent")
+	_expect(_player().health.maximum, health, "health is given once")
+	_expect(_player().spellbook.known.size(), known, "known spells")
+	_expect(_player().global_position, Vector2(1480, 224), "place")
+	var run := _session().run
+	run.received.append(3001) # Arrived just before a crash
+	run.save()
+	_session().leaving_game.disconnect(_saver().save)
+	_session().console.execute("resume")
+	await _wait(5)
+	_expect(_player().scales, 1, "an item the saved game doesn't have yet")
+	_session().console.execute("leave_run")
+	await _wait(5)
+
+
+func test_starting_over():
+	_forget()
+	await _restart()
+	_player().add_scales(4)
+	_saver().save()
+	_session().console.execute("new_game")
+	await _wait(5)
+	_expect(_player().scales, 0, "golden scales")
+	_expect(SaveFile.read(GameSaver.file + ".old").player.scales, 4, "in the old save")
+
+
+# --- Helpers ---
+
+
+# Without a scene that would save again
+func _forget():
+	if current_scene and current_scene.has_node("Saver"): _saver().set_physics_process(false)
+	for file in _files_in(WorldRun.folder) if DirAccess.dir_exists_absolute(WorldRun.folder) else PackedStringArray(): DirAccess.remove_absolute(file)
+
+
+func _restart():
+	change_scene_to_file(MAIN)
+	await process_frame
+	await _wait(5)
+
+
+func _saver() -> GameSaver:
+	return current_scene.saver
+
+
+func _player() -> Player:
+	return current_scene.player
+
+
+func _world() -> World:
+	return current_scene.world
+
+
+func _room(room_name: String) -> Room:
+	return _world().get_node(room_name)
+
+
+func _session() -> RunSession:
+	return root.get_node("RunSession")
