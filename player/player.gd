@@ -4,7 +4,6 @@ class_name Player extends Actor
 
 const FALL_DAMAGE = 1 # From sinking in water or a pit
 const RECOVERY_SECONDS = 0.5 # Standing still after sinking. Placeholder
-const SWORD_REACH = 44.0 # Pixels
 const ROLL_SPEED = 300.0 # Pixels per second. With the time, crosses two tiles but never three
 const ROLL_SECONDS = 0.245 # 15 ticks
 const ROLL_GRACE = 10.0 # Pixels a roll goes on for when it would just miss the ground
@@ -31,17 +30,8 @@ var _leaned := 0.0 # Seconds
 var _is_leaning := false
 
 
-# Also works on things that aren't hurt by it, such as torches
 func swing_sword():
-	var element := Element.Kind.NONE
-	for status in _statuses:
-		if status.weapon_element != Element.Kind.NONE: element = status.weapon_element
-	weapon.hitbox.element = element
 	weapon.swing(facing)
-	var area := bounds().expand(global_position + facing * SWORD_REACH)
-	for body in space.bodies_in(area, elevation, top(), self):
-		if body is not Actor: body.touch(element)
-	space.touch_ground(space.cell_at(global_position + facing * SWORD_REACH), element)
 
 
 # While a hit throws it back
@@ -159,7 +149,9 @@ func _is_over_hole(point: Vector2) -> bool:
 
 # Null when there is nothing. Only light things, and nobody alive
 func _find_carriable() -> Body:
-	for body in _solid_bodies_ahead(GRAB_REACH):
+	var area := bounds()
+	area.position += facing * GRAB_REACH
+	for body in space.bodies_in(area.merge(bounds()), elevation, top(), self):
 		if body is not Actor and not body.is_fixed and body.weight() == Weight.LIGHT: return body
 	return null
 

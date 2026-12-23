@@ -72,6 +72,10 @@ func set_creation(spell: Spell, undo: Callable):
 	_undos[spell] = undo
 
 
+func has_creation(spell: Spell) -> bool:
+	return _undos.has(spell)
+
+
 func clear_creation(spell: Spell):
 	_marks.erase(spell)
 	if not _undos.has(spell): return

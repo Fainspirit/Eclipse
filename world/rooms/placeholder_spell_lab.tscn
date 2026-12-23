@@ -17,6 +17,8 @@
 [ext_resource type="PackedScene" path="res://objects/placeholder_torch.tscn" id="14_h4ovg"]
 [ext_resource type="PackedScene" path="res://objects/placeholder_machine.tscn" id="15_14380"]
 [ext_resource type="PackedScene" path="res://objects/placeholder_gate.tscn" id="16_hrcyu"]
+[ext_resource type="PackedScene" path="res://objects/placeholder_vine_seed.tscn" id="17_vine"]
+[ext_resource type="PackedScene" path="res://objects/placeholder_bridge_seed.tscn" id="18_bridge"]
 
 [node name="SpellLab" type="Node2D" unique_id=1379128219 node_paths=PackedStringArray("ground_layer", "height_layer", "bridge_layer")]
 y_sort_enabled = true
@@ -94,3 +96,9 @@ triggers = [NodePath("../Torch")]
 [node name="Gate3" parent="." unique_id=774407105 node_paths=PackedStringArray("triggers") instance=ExtResource("16_hrcyu")]
 position = Vector2(1168, 528)
 triggers = [NodePath("../Machine")]
+
+[node name="VineSeed" parent="." instance=ExtResource("17_vine")]
+position = Vector2(912, 176)
+
+[node name="BridgeSeed" parent="." instance=ExtResource("18_bridge")]
+position = Vector2(208, 304)

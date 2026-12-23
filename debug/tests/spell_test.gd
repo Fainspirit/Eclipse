@@ -17,12 +17,12 @@ func test_every_spell_has_a_test():
 
 func test_buttons_cast_the_ready_spells():
 	await _open_space()
-	player.spellbook.equip(0, _spell("haste"))
-	player.spellbook.equip(1, _spell("stone"))
+	player.spellbook.equip(0, _spell("vanish"))
+	player.spellbook.equip(1, _spell("block"))
 	await _hold([&"spell_1"], 20)
-	_expect(_has(player, "haste"), true, "the first button casts")
+	_expect(_has(player, "vanish"), true, "the first button casts")
 	await _hold([&"spell_2"], 20)
-	_expect(_find("Stone") != null, true, "the second button casts")
+	_expect(_find("ConjuredBlock") != null, true, "the second button casts")
 
 
 func test_casting_stops_the_player():
@@ -44,43 +44,59 @@ func test_only_some_spells_work_in_the_air():
 	await _open_space()
 	var slime := _add_calm_slime(160.0)
 	player.spellbook.equip(0, _spell("freeze"))
-	player.spellbook.equip(1, _spell("haste"))
+	player.spellbook.equip(1, _spell("vanish"))
 	player.teleport(player.global_position, 96.0)
 	await _hold([&"spell_1"], 3)
 	await _hold([&"spell_2"], 3)
 	await _wait(20)
 	_expect(_has(slime, "freeze"), false, "a target spell works in the air")
-	_expect(_has(player, "haste"), true, "a self spell works in the air")
+	_expect(_has(player, "vanish"), true, "a self spell works in the air")
 
 
 func test_one_creation_per_spell():
 	await _open_space()
-	await _cast("stone", 60)
+	await _cast("block", 60)
 	player.teleport(Vector2(80, 80), 0.0)
-	await _cast("stone", 60)
-	_expect(_count_named("Stone"), 1, "stones after two casts")
+	await _cast("block", 60)
+	_expect(_count_named("ConjuredBlock"), 1, "blocks after two casts")
 	player.teleport(Vector2(80, 240), 0.0)
-	await _cast("spring")
-	_expect(_count_named("Stone") + _count_named("Spring"), 2, "creations of two spells")
+	await _cast("raise")
+	_expect(_count_named("ConjuredBlock") + _count_named("Pillar"), 2, "creations of two spells")
 
 
 func test_swapping_out_removes_creations():
 	await _open_space()
-	player.spellbook.equip(0, _spell("stone"))
-	player.spellbook.equip(1, _spell("spring"))
-	await _cast("stone", 60)
+	player.spellbook.equip(0, _spell("block"))
+	player.spellbook.equip(1, _spell("raise"))
+	await _cast("block", 60)
 	player.teleport(Vector2(80, 80), 0.0)
-	await _cast("spring")
-	player.spellbook.equip(0, _spell("spring"))
-	await _wait(2)
-	_expect(_count_named("Stone") + _count_named("Spring"), 2, "creations after trading buttons")
-	player.spellbook.equip(1, _spell("haste"))
-	await _wait(2)
-	_expect(_count_named("Stone"), 0, "stones after swapping it out")
-	_expect(_count_named("Spring"), 1, "springs after swapping stone out")
+	await _cast("raise", 60)
+	player.spellbook.equip(0, _spell("raise"))
+	await _wait(60)
+	_expect(_count_named("ConjuredBlock") + _count_named("Pillar"), 2, "creations after trading buttons")
+	player.spellbook.equip(1, _spell("vanish"))
+	await _wait(60)
+	_expect(_count_named("ConjuredBlock"), 0, "blocks after swapping it out")
+	_expect(_count_named("Pillar"), 1, "pillars after swapping the block out")
 
 
-# --- Statuses on a target ---
+# --- Elements ---
+
+
+func test_flame():
+	var slime := await _cast_at_slime("flame")
+	await _wait(200)
+	_expect(slime.health.current, 1, "health after burning")
+	var torch: Trigger = _add(_object("torch"), 160.0)
+	await _cast("flame")
+	_expect(torch.is_on, true, "the torch is lit")
+	torch.queue_free()
+	var crate := _add(_object("crate"), 160.0)
+	await _cast("flame", 90)
+	_expect(is_instance_valid(crate), false, "the crate is left after burning")
+	space.set_ground(Vector2i(4, 5), Space.Ground.ICE)
+	await _cast("flame")
+	_expect(space.ground_at(Vector2i(4, 5)), Space.Ground.WATER, "ice after fire")
 
 
 func test_freeze():
@@ -93,238 +109,139 @@ func test_freeze():
 	_expect(_has(slime, "freeze"), false, "still frozen after fire")
 
 
-func test_petrify():
-	var slime := await _cast_at_slime("petrify")
-	_expect(slime.weight(), Body.Weight.HEAVY, "weight of a stone slime")
-	slime.hurt(3)
-	_expect(slime.health.current, 3, "health of a stone slime")
-	await _wait(6 * 60)
-	_expect(_has(slime, "petrify"), false, "still stone after a while")
-
-
-func test_root():
-	var slime := await _cast_at_slime("root")
-	slime.speed = 120.0
-	var before := slime.global_position
-	await _wait(30)
-	_expect(slime.global_position, before, "position of a rooted slime")
-
-
-func test_levitate():
-	var slime := await _cast_at_slime("levitate")
-	await _wait(30)
-	_expect(slime.elevation, 32.0, "height of a levitating slime")
-
-
-func test_bubble():
+func test_freeze_makes_a_path_over_water():
 	await _open_space()
-	_fill(Space.Ground.PIT, 8, 0, 6, 10)
-	var slime := _add_calm_slime(200.0)
-	await _cast("bubble")
-	slime.push(Vector2.RIGHT * 120)
-	await _wait(60)
-	_expect(is_instance_valid(slime) and slime.global_position.x > 300.0, true, "a bubble floats over a pit")
+	_fill(Space.Ground.WATER, 3, 0, 4, 10)
+	await _cast("freeze")
+	_expect(space.ground_at(Vector2i(6, 5)), Space.Ground.ICE, "ground at the far end")
+	_expect(space.ground_at(Vector2i(6, 4)), Space.Ground.WATER, "ground beside the path")
+	await _hold([&"move_right"], 120)
+	_expect(player.health.current, 5, "health after crossing")
+	await _wait(8 * 60)
+	_expect(space.ground_at(Vector2i(6, 5)), Space.Ground.WATER, "ground after it melts")
+
+
+func test_wet():
+	await _open_space()
+	var torch: Trigger = _add(_object("torch"), 120.0)
+	var crate := _add(_object("crate"), 80.0, 128.0)
+	torch.touch(Element.Kind.FIRE)
+	await _cast("wet", 1)
+	_expect(torch.is_on, false, "the torch still burns")
+	_expect(space.ground_at(Vector2i(3, 5)), Space.Ground.PUDDLE, "ground after soaking it")
+	_expect(crate.is_conductive(), true, "a wet crate conducts")
+	player.facing = Vector2.UP
+	await _cast("flame", 90)
+	_expect(is_instance_valid(crate), true, "a wet crate only dries in fire")
+	_expect(_has(crate, "wet"), false, "still wet after fire")
+	await _cast("flame", 90)
+	_expect(is_instance_valid(crate), false, "a dry crate is left after fire")
+
+
+func test_parch():
+	await _open_space()
+	_fill(Space.Ground.WATER, 3, 0, 1, 10)
+	var crate := _add(_object("crate"), 80.0, 128.0)
+	crate.add_status(_status_of("wet"))
+	await _cast("parch", 1)
+	_expect(space.ground_at(Vector2i(3, 5)), Space.Ground.FLOOR, "ground after drying")
+	_expect(_has(crate, "wet"), false, "the crate is wet")
+
+
+func test_ground_changes_do_not_get_stuck():
+	await _open_space()
+	space.set_ground(Vector2i(3, 5), Space.Ground.WATER)
+	await _cast("parch", 60)
+	await _cast("wet", 60)
+	player.facing = Vector2.RIGHT
+	await _cast("freeze", 10 * 60)
+	_expect(space.ground_at(Vector2i(3, 5)), Space.Ground.WATER, "ground after all changes ended")
+	_expect(space.ground_at(Vector2i(4, 5)), Space.Ground.FLOOR, "dry ground after all changes ended")
+
+
+func test_bolt():
+	await _open_space()
+	var slime := _add_calm_slime(160.0)
+	var iron := _add(_object("iron_crate"), 220.0)
+	var machine: Trigger = _add(_object("machine"), 290.0)
+	var dry := _add_calm_slime(160.0, 120.0)
+	var wet := _add_calm_slime(160.0, 232.0)
+	wet.add_status(_status_of("wet"))
+	await _cast("bolt")
+	_expect(slime.health.current, 2, "health after a shock")
+	_expect(iron.has_status((_spell("bolt") as BoltSpell).shock), true, "it jumps to metal")
+	_expect(machine.is_on, true, "it powers the machine")
+	_expect(dry.health.current, 3, "health of a dry slime nearby")
+	_expect(wet.health.current, 2, "health of a wet slime nearby")
+
+
+func test_gust():
+	await _open_space()
+	var crate := _add(_object("crate"), 140.0)
+	var boulder := _add(_object("boulder"), 180.0, 160.0)
+	var before := boulder.global_position
+	await _cast("gust", 40)
+	_expect(crate.global_position.x > 148.0, true, "the crate is blown away")
+	_expect(boulder.global_position, before, "position of the boulder")
+
+
+# --- Life ---
 
 
 func test_grow():
 	await _open_space()
-	var crate := _add(_object("crate"), 200.0)
+	_raise(2, 0, 0, 30, 5)
+	player.teleport(Vector2(48, 176), 0.0)
+	var seed: Seed = _add(_object("vine_seed"), 80.0)
 	await _cast("grow")
-	_expect(crate.weight(), Body.Weight.HEAVY, "weight of a big crate")
-	_expect(crate.tall(), 48.0, "height of a big crate")
+	_expect(seed.is_grown, true, "the seed grew")
+	player.teleport(Vector2(80, 172), 0.0)
+	await _hold([&"move_up"], 90)
+	_expect(player.elevation, 64.0, "height after climbing the vine")
+	player.teleport(Vector2(48, 176), 0.0)
+	player.facing = Vector2.RIGHT
+	await _cast("flame")
+	_expect(space.can_climb(Vector2i(2, 4)), false, "the vine is left after fire")
+	_expect(is_instance_valid(seed) and not seed.is_grown, true, "a burned plant is a seed again")
 
 
-func test_shrink():
+func test_grow_a_bridge():
 	await _open_space()
-	var boulder := _add(_object("boulder"), 200.0)
-	await _cast("shrink")
-	_expect(boulder.weight(), Body.Weight.LIGHT, "weight of a small boulder")
-	_expect(boulder.tall(), 16.0, "height of a small boulder")
+	_fill(Space.Ground.PIT, 5, 0, 5, 10)
+	var seed: Seed = _add(_object("bridge_seed"), 144.0)
+	await _cast("grow")
+	_expect(seed.is_grown, true, "the seed grew")
+	await _hold([&"move_right"], 120)
+	_expect(player.health.current, 5, "health after crossing")
+	_expect(player.global_position.x > 320.0, true, "crosses the gap")
+	player.facing = Vector2.LEFT
+	await _cast("rot", 30)
+	_expect(space.bridge_height(Vector2i(7, 5)), -INF, "bridge after rotting")
+	_expect(seed.is_grown, false, "the plant is left after rotting")
 
 
-func test_halt():
-	var slime := await _cast_at_slime("halt")
-	var before := slime.global_position
-	for i in 3: slime.push(Vector2.RIGHT * 300)
-	await _wait(60)
-	_expect(slime.global_position, before, "position while halted")
-	await _wait(200)
-	_expect(slime.global_position.x > before.x + 200.0, true, "saved pushes add up")
+func test_seeds_need_a_place_to_grow():
+	await _open_space()
+	var vine_seed: Seed = _add(_object("vine_seed"), 120.0)
+	var bridge_seed: Seed = _add(_object("bridge_seed"), 150.0)
+	await _cast("grow")
+	_expect(vine_seed.is_grown or bridge_seed.is_grown, false, "a seed grew in the open")
+	_expect(vine_seed.can_be_nudged(), true, "it can still be moved")
 
 
-func test_fireball():
-	var slime := await _cast_at_slime("fireball")
-	await _wait(200)
-	_expect(slime.health.current, 1, "health after burning")
-	var torch: Trigger = _add(_object("torch"), 160.0)
-	await _cast("fireball")
-	_expect(torch.is_on, true, "the torch is lit")
-	torch.queue_free()
+func test_rot():
+	var slime := await _cast_at_slime("rot")
+	await _wait(5 * 60)
+	_expect(slime.health.current < 3, true, "it loses health")
 	var crate := _add(_object("crate"), 160.0)
-	await _cast("fireball", 90)
-	_expect(is_instance_valid(crate), false, "the crate is left after burning")
+	await _cast("rot", 90)
+	_expect(is_instance_valid(crate), false, "wood is left after rotting")
+	var block := _add(_object("block"), 160.0)
+	await _cast("rot", 90)
+	_expect(is_instance_valid(block), true, "stone withstands it")
 
 
-func test_charm():
-	var slime := await _cast_at_slime("charm")
-	slime.speed = 120.0
-	await _wait(120)
-	_expect(player.health.current, 5, "health next to a charmed slime")
-	_expect_near(slime.global_position.distance_to(player.global_position), 48.0, "distance it follows at", 6.0)
-
-
-func test_frighten():
-	var slime := await _cast_at_slime("frighten")
-	slime.speed = 60.0
-	var before := slime.global_position.x
-	await _wait(60)
-	_expect(slime.global_position.x > before + 40.0, true, "it runs away")
-
-
-func test_sleep():
-	var slime := await _cast_at_slime("sleep")
-	slime.speed = 120.0
-	var before := slime.global_position
-	await _wait(60)
-	_expect(slime.global_position, before, "position while asleep")
-	slime.hurtbox.hit.emit(load("res://player/data/sword_attack.tres"), Vector2.RIGHT, Element.Kind.NONE)
-	_expect(_has(slime, "sleep"), false, "still asleep after a hit")
-
-
-func test_enrage():
-	await _open_space()
-	var slime := _add_calm_slime(200.0)
-	var other := _add_calm_slime(280.0)
-	await _cast("enrage")
-	slime.speed = 120.0
-	await _wait(60)
-	_expect(other.health.current < 3, true, "it hurts the other slime")
-
-
-func test_expose():
-	var slime := await _cast_at_slime("expose")
-	slime.hurt(1)
-	await _wait(1)
-	_expect(is_instance_valid(slime), false, "a slime survives an exposed hit")
-
-
-func test_burden():
-	await _open_space()
-	var bat: Enemy = _add(BAT, 200.0)
-	bat.speed = 0.0
-	await _wait(20)
-	_expect(bat.elevation, 18.0, "height of a flying bat")
-	await _cast("burden", 60)
-	_expect(bat.elevation, 0.0, "height of a heavy bat")
-
-
-func test_lighten():
-	await _open_space()
-	var boulder := _add(_object("boulder"), 200.0)
-	await _cast("lighten")
-	await _cast("shove", 40)
-	_expect(boulder.global_position.x > 240.0, true, "a light boulder can be shoved")
-
-
-func test_rubberize():
-	await _open_space()
-	var block := _add(_object("block"), 200.0)
-	await _cast("rubberize")
-	player.teleport(block.global_position, 48.0)
-	await _wait(35)
-	_expect(player.elevation > 68.0, true, "bounces two levels up")
-
-
-# --- Statuses on the player ---
-
-
-func test_haste():
-	await _open_space()
-	await _cast("haste", 1)
-	var before := player.global_position.x
-	await _hold([&"move_right"], 30)
-	_expect_near(player.global_position.x - before, 128.0, "pixels walked in half a second", 1.5)
-
-
-func test_vanish():
-	await _open_space()
-	var slime: Enemy = _add(SLIME, 160.0)
-	_expect(slime.find_target(), player, "target before vanishing")
-	await _cast("vanish", 1)
-	_expect(slime.find_target(), null, "target after vanishing")
-
-
-func test_feather_fall():
-	await _open_space()
-	player.teleport(player.global_position, 96.0)
-	await _cast("feather_fall", 30)
-	_expect(player.elevation > 50.0, true, "still in the air after half a second")
-
-
-func test_tiny():
-	await _open_space()
-	for y in 10: space.set_bridge(Vector2i(5, y), 1)
-	await _hold([&"move_right"], 60)
-	_expect(player.global_position.x < 160.0, true, "too big for a low gap")
-	await _cast("tiny", 1)
-	await _hold([&"move_right"], 60)
-	_expect(player.global_position.x > 192.0, true, "fits when tiny")
-
-
-func test_tiny_waits_for_room():
-	await _open_space()
-	for y in 10: space.set_bridge(Vector2i(5, y), 1)
-	player.teleport(Vector2(176, 176), 0.0)
-	await _cast("tiny", 7 * 60)
-	_expect(_has(player, "tiny"), true, "still tiny in a low gap")
-	player.teleport(Vector2(400, 176), 0.0)
-	await _wait(3)
-	_expect(_has(player, "tiny"), false, "still tiny in the open")
-
-
-func test_giant():
-	await _open_space()
-	_fill(Space.Ground.WEAK, 6, 0, 1, 10)
-	await _cast("giant", 1)
-	_expect(player.weight(), Body.Weight.HEAVY, "weight of a giant")
-	_expect(player.size_factor(), 1.5, "size of a giant")
-
-
-func test_flame_sword():
-	await _open_space()
-	var torch: Trigger = _add(_object("torch"), 120.0)
-	await _hold([&"attack"], 20)
-	_expect(torch.is_on, false, "a plain sword lights a torch")
-	await _cast("flame_sword", 1)
-	await _hold([&"attack"], 20)
-	_expect(torch.is_on, true, "a burning sword lights a torch")
-
-
-func test_frost_step():
-	await _open_space()
-	_fill(Space.Ground.WATER, 5, 0, 6, 10)
-	await _cast("frost_step", 1)
-	await _hold([&"move_right"], 150)
-	_expect(player.health.current, 5, "health after crossing water")
-	_expect(player.global_position.x > 352.0, true, "crosses the water")
-
-
-func test_light():
-	await _open_space()
-	await _cast("light", 1)
-	_expect(player.light_radius(), 128.0, "pixels of light")
-
-
-# --- Around the player ---
-
-
-func test_slow_time():
-	await _open_space()
-	var slime := _add_calm_slime(200.0)
-	var crate := _add(_object("crate"), 120.0, 80.0)
-	await _cast("slow_time")
-	_expect(_has(slime, "slow_time"), true, "the slime is slow")
-	_expect(_has(crate, "slow_time"), false, "the crate is slow")
+# --- Earth ---
 
 
 func test_quake():
@@ -341,55 +258,115 @@ func test_quake():
 	_expect(space.ground_at(Vector2i(3, 3)), Space.Ground.PIT, "weak ground after a quake")
 
 
-# --- Moving things ---
+func test_raise():
+	await _open_space()
+	var block := _add(_object("block"), 112.0)
+	await _cast("raise", 20)
+	_expect(block.elevation > 0.0 and block.elevation < 64.0, true, "it rises slowly")
+	await _wait(60)
+	_expect(block.elevation, 64.0, "height of a raised block")
+	await _hold([&"move_right"], 30)
+	_expect(player.elevation, 0.0, "height of the player")
+	await _wait(10 * 60)
+	_expect(block.elevation, 0.0, "height after it sinks back")
+	_expect(_count_named("Pillar"), 0, "pillars after it sank back")
 
 
-func test_shove():
-	var slime := await _cast_at_slime("shove")
+func test_raise_leaves_the_caster_down():
+	await _open_space()
+	player.teleport(Vector2(92, 176), 0.0)
+	await _cast("raise", 90)
+	_expect(player.elevation, 0.0, "height of the caster")
+	_expect(_find("Pillar").global_position.x, 144.0, "x position of the pillar")
+
+
+func test_seeds_grow_up_a_pillar():
+	await _open_space()
+	player.teleport(Vector2(144, 240), 0.0)
+	player.facing = Vector2.UP
+	var seed: Seed = _add(_object("vine_seed"), 144.0, 208.0)
+	player.teleport(Vector2(144, 208), 0.0)
+	await _cast("raise", 60)
+	player.teleport(Vector2(144, 244), 0.0)
+	await _cast("grow")
+	_expect(_find("Pillar").has_vines, true, "the pillar has vines")
+	await _hold([&"move_up"], 50)
+	_expect(player.elevation, 64.0, "height after climbing the pillar")
+	await _wait(9 * 60)
+	_expect(player.elevation, 0.0, "height after the pillar sank")
+	_expect(seed.is_grown, false, "the plant is left without the pillar")
+
+
+func test_block():
+	await _open_space()
+	var slime := _add_calm_slime(112.0)
+	await _cast("block", 60)
+	_expect(slime.health.current, 1, "health after a block lands on it")
+	_expect(_find("ConjuredBlock").elevation, 0.0, "height of the block")
+
+
+func test_bury():
+	var slime := await _cast_at_slime("bury")
+	_expect(slime.is_buried and not slime.can_act(), true, "the slime is under the ground")
+	await _wait(5 * 60)
+	_expect(slime.is_buried, false, "it stays under the ground")
+	var seed: Seed = _add(_object("bridge_seed"), 160.0)
+	await _cast("bury", 5 * 60)
+	_expect(seed.is_buried, true, "the seed stays under the ground")
+	var boulder := _add(_object("boulder"), 130.0)
+	await _cast("bury")
+	_expect(boulder.is_buried, false, "a heavy boulder is under the ground")
+
+
+func test_buried_seeds_grow():
+	await _open_space()
+	_raise(2, 0, 0, 30, 5)
+	player.teleport(Vector2(48, 176), 0.0)
+	var seed: Seed = _add(_object("vine_seed"), 80.0)
+	await _cast("bury")
+	_expect(seed.is_buried, true, "the seed is buried")
+	await _cast("grow")
+	_expect(space.can_climb(Vector2i(2, 4)), true, "the vine grew")
+	_expect(seed.is_buried, false, "the plant is under the ground")
+	await _cast("rot")
+	_expect(seed.is_buried, true, "it is a buried seed again")
+
+
+func test_erupt():
+	await _open_space()
+	var seed: Seed = _add(_object("vine_seed"), 144.0)
+	await _wait(2)
+	seed.bury()
+	await _cast("erupt", 5)
+	_expect(seed.is_buried, false, "the seed is still buried")
+	_expect(seed.elevation > 0.0, true, "it is thrown up")
+	await _wait(60)
+	_expect(seed.elevation, 0.0, "height after it landed")
+
+
+# --- Force ---
+
+
+func test_strike():
+	var slime := await _cast_at_slime("strike")
 	await _wait(30)
 	_expect(slime.global_position.x > 260.0, true, "it is pushed away")
+	_expect(slime.health.current, 2, "health after a strike")
 
 
-func test_pull():
-	var slime := await _cast_at_slime("pull")
-	await _wait(30)
-	_expect(slime.global_position.x < 140.0, true, "it is pulled closer")
-
-
-func test_gust():
-	await _open_space()
-	var crate := _add(_object("crate"), 140.0)
-	var boulder := _add(_object("boulder"), 180.0, 160.0)
-	var before := boulder.global_position
-	await _cast("gust", 40)
-	_expect(crate.global_position.x > 148.0, true, "the crate is blown away")
-	_expect(boulder.global_position, before, "position of the boulder")
-
-
-func test_magnet():
-	await _open_space()
-	var iron := _add(_object("iron_crate"), 200.0)
-	var block := _add(_object("block"), 200.0, 80.0)
-	await _cast("magnet", 40)
-	_expect(iron.global_position.x < 160.0, true, "metal is pulled in")
-	_expect(block.global_position.x, 200.0, "x position of a stone block")
-
-
-func test_repel():
+func test_blast():
 	await _open_space()
 	var right := _add_calm_slime(128.0)
 	var left := _add_calm_slime(40.0)
-	await _cast("repel", 2)
+	await _cast("blast", 2)
 	_expect(right.last_motion.x > 0.0 and left.last_motion.x < 0.0, true, "both are pushed away")
+	_expect(right.health.current, 2, "health after a blast")
 
 
-func test_swap():
-	await _open_space()
-	_fill(Space.Ground.PIT, 4, 0, 1, 10)
-	var block := _add(_object("block"), 200.0)
-	await _cast("swap")
-	_expect_near(player.global_position.x, 200.0, "player's x position")
-	_expect_near(block.global_position.x, 80.0, "block's x position")
+func test_lift():
+	var slime := await _cast_at_slime("lift")
+	await _wait(30)
+	_expect(slime.elevation, 32.0, "height of a floating slime")
 
 
 func test_hook():
@@ -405,18 +382,66 @@ func test_hook():
 	_expect_near(crate.global_position.x, 308.0, "x position of a hooked crate", 1.5)
 
 
-func test_tie():
+func test_magnet():
 	await _open_space()
-	var first := _add(_object("block"), 200.0)
-	await _cast("tie")
-	first.teleport(Vector2(400, 80), 0.0)
-	var second := _add(_object("block"), 200.0)
-	await _cast("tie")
-	await _wait(5)
-	_expect(first.global_position.distance_to(second.global_position) < 80.0, true, "they are drawn together")
-	await _cast("tie", 1)
-	player.spellbook.clear_all_creations()
-	_expect(first.tied_to, null, "still tied after untying")
+	var iron := _add(_object("iron_crate"), 200.0)
+	var block := _add(_object("block"), 200.0, 80.0)
+	await _cast("magnet", 40)
+	_expect(iron.global_position.x < 160.0, true, "metal is pulled in")
+	_expect(block.global_position.x, 200.0, "x position of a stone block")
+	var before := iron.global_position.x
+	await _cast("magnet", 40)
+	_expect(iron.global_position.x > before + 40.0, true, "the next cast pushes it away")
+
+
+func test_magnet_moves_the_caster():
+	await _open_space()
+	_add(_object("machine"), 240.0)
+	await _cast("magnet", 60)
+	_expect_near(player.global_position.x, 212.0, "x position next to the machine", 4.0)
+	await _cast("magnet", 60)
+	_expect_near(player.global_position.x, 84.0, "x position after being pushed", 4.0)
+
+
+func test_bind():
+	await _open_space()
+	_fill(Space.Ground.PIT, 5, 7, 4, 3)
+	var block := _add(_object("block"), 144.0)
+	await _cast("bind")
+	block.teleport(Vector2(144, 240), 0.0)
+	await _hold([&"move_right"], 60)
+	_expect_near(block.global_position.x - player.global_position.x, 64.0, "distance while walking", 3.0)
+	_expect(block.elevation, 0.0, "height over a pit")
+	await _hold([&"move_right"], 40)
+	await _cast("bind")
+	var before := block.global_position
+	await _hold([&"move_left"], 30)
+	_expect(block.global_position, before, "position after letting go")
+
+
+func test_bound_things_rise_with_the_caster():
+	await _open_space()
+	var block := _add(_object("block"), 200.0)
+	await _cast("bind")
+	player.teleport(player.global_position, 64.0)
+	player.is_grounded = false
+	await _wait(3)
+	_expect(block.elevation > 10.0, true, "it rises too")
+	await _wait(60)
+	_expect(block.elevation, 0.0, "height once the player is down")
+
+
+# --- Time and space ---
+
+
+func test_stop():
+	var slime := await _cast_at_slime("stop")
+	var before := slime.global_position
+	for i in 3: slime.push(Vector2.RIGHT * 300)
+	await _wait(60)
+	_expect(slime.global_position, before, "position while stopped")
+	await _wait(200)
+	_expect(slime.global_position.x > before.x + 200.0, true, "saved pushes add up")
 
 
 func test_rewind():
@@ -430,11 +455,28 @@ func test_rewind():
 	_expect_near(block.global_position.x, 200.0, "x position after rewinding")
 
 
-func test_undo():
+func test_swap():
 	await _open_space()
-	await _hold([&"move_right"], 60)
-	await _cast("undo", 1)
-	_expect_near(player.global_position.x, 80.0, "x position after undoing", 0.5)
+	_fill(Space.Ground.PIT, 4, 0, 1, 10)
+	var block := _add(_object("block"), 200.0)
+	await _cast("swap")
+	_expect_near(player.global_position.x, 200.0, "player's x position")
+	_expect_near(block.global_position.x, 80.0, "block's x position")
+
+
+func test_recall():
+	await _open_space()
+	await _cast("recall", 1)
+	player.teleport(Vector2(400, 80), 0.0)
+	await _cast("recall", 1)
+	_expect(player.global_position, Vector2(80, 176), "position after returning")
+
+
+func test_blink():
+	await _open_space()
+	_fill(Space.Ground.WALL, 3, 0, 2, 10)
+	await _cast("blink", 1)
+	_expect_near(player.global_position.x, 176.0, "x position past the wall")
 
 
 func test_duplicate():
@@ -447,188 +489,15 @@ func test_duplicate():
 	_expect(is_instance_valid(slime) and _count_type(Enemy) == 1, true, "enemies are not copied")
 
 
-# --- Ground ---
+# --- Mind and senses ---
 
 
-func test_ice_path():
-	await _open_space()
-	_fill(Space.Ground.WATER, 3, 0, 4, 10)
-	await _cast("ice_path", 1)
-	_expect(space.ground_at(Vector2i(6, 5)), Space.Ground.ICE, "ground at the far end")
-	_expect(space.ground_at(Vector2i(6, 4)), Space.Ground.WATER, "ground beside the path")
-	await _hold([&"move_right"], 120)
-	_expect(player.health.current, 5, "health after crossing")
-	await _wait(8 * 60)
-	_expect(space.ground_at(Vector2i(6, 5)), Space.Ground.WATER, "ground after it melts")
-
-
-func test_dry():
-	await _open_space()
-	_fill(Space.Ground.WATER, 3, 0, 1, 10)
-	await _cast("dry", 1)
-	_expect(space.ground_at(Vector2i(3, 5)), Space.Ground.FLOOR, "ground after drying")
-
-
-func test_rain():
-	await _open_space()
-	var torch: Trigger = _add(_object("torch"), 120.0)
-	torch.touch(Element.Kind.FIRE)
-	await _cast("rain", 1)
-	_expect(torch.is_on, false, "the torch still burns")
-	_expect(space.ground_at(Vector2i(3, 5)), Space.Ground.PUDDLE, "ground after rain")
-
-
-func test_hole():
-	await _open_space()
-	var slime := _add_calm_slime(112.0)
-	await _cast("hole", 5)
-	_expect(is_instance_valid(slime), false, "the slime is still there")
-	await _wait(4 * 60)
-	_expect(space.ground_at(Vector2i(3, 5)), Space.Ground.FLOOR, "ground after it closes")
-
-
-func test_raise():
-	await _open_space()
-	var block := _add(_object("block"), 112.0)
-	await _cast("raise", 2)
-	_expect(block.elevation, 32.0, "height of a raised block")
-	await _wait(8 * 60 + 60)
-	_expect(block.elevation, 0.0, "height after it sinks back")
-
-
-func test_sink():
-	await _open_space()
-	_raise(1, 3, 5, 1, 1)
-	await _cast("sink", 1)
-	_expect(space.level_at(Vector2i(3, 5)), 0, "level after sinking")
-
-
-func test_vine_bridge():
-	await _open_space()
-	_fill(Space.Ground.PIT, 3, 0, 5, 10)
-	await _cast("vine_bridge", 1)
-	await _hold([&"move_right"], 80)
-	_expect(player.health.current, 5, "health after crossing")
-	_expect(player.global_position.x > 256.0, true, "crosses the gap")
-	player.facing = Vector2.LEFT
-	await _cast("fireball", 30)
-	_expect(space.bridge_height(Vector2i(6, 5)), -INF, "bridge after fire")
-
-
-func test_vine_ladder():
-	await _open_space()
-	_raise(3, 3, 0, 10, 10)
-	await _cast("vine_ladder", 1)
-	await _hold([&"move_right"], 90)
-	_expect(player.elevation, 96.0, "height after climbing three levels")
-
-
-# --- Creations ---
-
-
-func test_stone():
-	await _open_space()
-	var slime := _add_calm_slime(112.0)
-	await _cast("stone", 60)
-	_expect(slime.health.current, 1, "health after a stone lands on it")
-	_expect(_find("Stone").elevation, 0.0, "height of the stone")
-
-
-func test_ice_pillar():
-	await _open_space()
-	await _cast("ice_pillar", 1)
-	_expect(_count_named("IcePillar"), 0, "pillars on dry ground")
-	space.set_ground(Vector2i(3, 5), Space.Ground.WATER)
-	await _cast("ice_pillar", 1)
-	_expect(_find("IcePillar").is_solid(), true, "the pillar is solid")
-	_find("IcePillar").touch(Element.Kind.FIRE)
-	await _wait(70)
-	_expect(_count_named("IcePillar"), 0, "pillars after fire")
-
-
-func test_spring():
-	await _open_space()
-	await _cast("spring", 1)
-	player.teleport(_find("Spring").global_position, 40.0)
-	await _wait(35)
-	_expect(player.elevation > 60.0, true, "bounces up")
-
-
-func test_spark_orb():
-	await _open_space()
-	var machine: Trigger = _add(_object("machine"), 160.0)
-	await _cast("spark_orb", 5)
-	_expect(machine.is_on, true, "the machine runs")
-
-
-func test_barrier():
-	await _open_space()
-	await _cast("barrier", 1)
-	_expect(_count_starting_with("Barrier"), 3, "pieces of the barrier")
-	await _hold([&"move_right"], 60)
-	_expect(player.global_position.x < 96.0, true, "it blocks the way")
-
-
-func test_decoy():
-	await _open_space()
-	var slime := _add_calm_slime(180.0)
-	await _cast("decoy", 1)
-	player.teleport(Vector2(600, 176), 0.0)
-	_expect(slime.find_target() is Player, false, "the slime goes for the player")
-
-
-func test_updraft():
-	await _open_space()
-	await _cast("updraft", 50)
-	_expect(player.elevation > 60.0, true, "it lifts the player")
-
-
-# --- Moving the player ---
-
-
-func test_dash():
-	await _open_space()
-	await _cast("dash", 30)
-	_expect(player.global_position.x > 180.0, true, "it moves the player ahead")
-
-
-func test_blink():
-	await _open_space()
-	_fill(Space.Ground.WALL, 3, 0, 2, 10)
-	await _cast("blink", 1)
-	_expect_near(player.global_position.x, 176.0, "x position past the wall")
-
-
-func test_recall():
-	await _open_space()
-	await _cast("recall", 1)
-	player.teleport(Vector2(400, 80), 0.0)
-	await _cast("recall", 1)
-	_expect(player.global_position, Vector2(80, 176), "position after returning")
-
-
-# --- Others ---
-
-
-func test_spark():
-	await _open_space()
-	var slime := _add_calm_slime(160.0)
-	var iron := _add(_object("iron_crate"), 220.0)
-	var machine: Trigger = _add(_object("machine"), 290.0)
-	var dry := _add_calm_slime(160.0, 120.0)
-	await _cast("spark")
-	_expect(slime.health.current, 2, "health after a shock")
-	_expect(_has_status_titled(iron, "Spark"), true, "it jumps to metal")
-	_expect(machine.is_on, true, "it powers the machine")
-	_expect(dry.health.current, 3, "health of a dry slime nearby")
-
-
-func test_reveal():
-	await _open_space()
-	var block := _add(_object("hidden_block"), 200.0)
-	_expect(block.is_solid(), false, "a hidden block is solid")
-	await _cast("reveal", 2)
-	_expect(block.is_solid() and block.visible, true, "a revealed block is solid")
+func test_charm():
+	var slime := await _cast_at_slime("charm")
+	slime.speed = 120.0
+	await _wait(120)
+	_expect(player.health.current, 5, "health next to a charmed slime")
+	_expect_near(slime.global_position.distance_to(player.global_position), 48.0, "distance it follows at", 6.0)
 
 
 func test_mind_read():
@@ -638,6 +507,27 @@ func test_mind_read():
 	player.spellbook.thought_heard.connect(func(text: String): heard.append(text))
 	await _cast("mind_read")
 	_expect(heard.size() == 1 and heard[0].contains("gates"), true, "the villager's thought is heard")
+
+
+func test_vanish():
+	await _open_space()
+	var slime: Enemy = _add(SLIME, 160.0)
+	_expect(slime.find_target(), player, "target before vanishing")
+	await _cast("vanish", 1)
+	_expect(slime.find_target(), null, "target after vanishing")
+
+
+func test_light():
+	await _open_space()
+	var block := _add(_object("hidden_block"), 160.0)
+	await _wait(2)
+	_expect(block.is_solid() or block.visible, false, "a hidden block is there")
+	await _cast("light", 2)
+	_expect(player.light_radius(), 128.0, "pixels of light")
+	_expect(block.is_solid() and block.visible, true, "the light shows it")
+	player.teleport(Vector2(400, 176), 0.0)
+	await _wait(2)
+	_expect(block.is_solid(), false, "it stays away from the light")
 
 
 # --- Helpers ---
@@ -660,11 +550,11 @@ func _cast_at_slime(file: String) -> Enemy:
 
 
 func _has(body: Body, file: String) -> bool:
-	return body.has_status((_spell(file) as StatusSpell).status)
+	return body.has_status(_status_of(file))
 
 
-func _has_status_titled(body: Body, title: String) -> bool:
-	return body.has_status((_spell(title.to_lower()) as SparkSpell).shock)
+func _status_of(file: String) -> StatusData:
+	return _spell(file).get(&"status")
 
 
 func _find(node_name: String) -> Body:
@@ -675,10 +565,6 @@ func _find(node_name: String) -> Body:
 
 func _count_named(node_name: String) -> int:
 	return space.bodies.filter(func(body: Body) -> bool: return _kind_of(body) == node_name).size()
-
-
-func _count_starting_with(text: String) -> int:
-	return space.bodies.filter(func(body: Body) -> bool: return _kind_of(body).begins_with(text)).size()
 
 
 func _count_type(type: Variant) -> int:

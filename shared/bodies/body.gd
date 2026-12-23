@@ -7,18 +7,17 @@ enum Weight { LIGHT, NORMAL, HEAVY }
 
 const GRAVITY = 1200.0 # Pixels per second, per second. Placeholder
 const FASTEST_FALL = 600.0 # Pixels per second
-const BOUNCE_SPEED = 430.0 # Reaches a bit over two levels. Placeholder
 const HOVER_SPEED = 120.0 # Pixels per second
 const FLIGHT_SPEED = 520.0 # Pixels per second, when pulled somewhere
 const CLIMB_SPEED = 120.0 # Pixels per second
 const HISTORY_TICKS = 180 # How far back rewinding goes
-const TIE_LENGTH = 64.0 # Pixels
 const CRUSHING_DROP = 16.0 # Heavy things hurt when falling further than this many pixels
 const CRUSH_DAMAGE = 2 # Placeholder
 const LIGHT_PUSH_FACTOR = 1.5 # Placeholder
 const AIR_FRICTION_FACTOR = 0.25 # Placeholder
 const NUDGE_SPEED = 80.0 # Pixels per second, placeholder
-const BURN_SECONDS = 1.0 # Until something burnable is gone. Placeholder
+const CRUMBLE_SECONDS = 1.0 # Until something that burns or rots is gone. Placeholder
+const UNEARTH_SPEED = 300.0 # Pixels per second, placeholder
 
 @export var visual: BodyVisual
 @export var footprint := Vector2(20, 20) # Pixels of ground it covers
@@ -32,11 +31,12 @@ const BURN_SECONDS = 1.0 # Until something burnable is gone. Placeholder
 
 @export_group("Traits")
 @export var is_always_solid := false
-@export var is_always_bouncy := false
 @export var is_fixed := false # Never moves
 @export var is_metal := false
-@export var is_burnable := false
+@export var is_burnable := false # And rots
 @export var is_fragile := false # Breaks in a quake
+@export var is_buried := false # Under the ground, where little reaches it
+@export var can_hold_vines := false # On its south side, to climb it
 @export var can_be_targeted := true
 @export var can_leave_room := false
 
@@ -46,7 +46,8 @@ var rise_speed := 0.0 # Pixels per second, negative when falling
 var is_grounded := false
 var last_motion := Vector2.ZERO
 var carrying: Body
-var tied_to: Body
+var bound_to: Body # Copies how this one moves
+var has_vines := false
 var seconds_left := INF
 
 var _statuses: Dictionary[StatusData, float] = {} # Seconds left of each
@@ -61,6 +62,8 @@ var _home := Vector3.INF # Where it returns to after falling into a hole
 var _flight_goal := Vector3.INF
 var _is_climbing := false
 var _burn := 0.0
+var _bond_height := 0.0 # Pixels above what it is bound to
+var _buried_left := INF # Seconds
 var _history := PackedVector3Array() # Oldest first: x, y, height
 
 
@@ -70,6 +73,8 @@ func _physics_process(delta: float) -> void:
 	if is_queued_for_deletion(): return
 	var before := global_position
 	if is_carried(): _follow_carrier()
+	elif is_buried: _tick_burial(delta)
+	elif is_bound(): _follow_bond(delta)
 	elif not _has_status(&"stops_time"):
 		_remember()
 		_decide(delta)
@@ -78,7 +83,6 @@ func _physics_process(delta: float) -> void:
 			else:
 				_move(delta)
 				_rise_and_fall(delta)
-			_follow_tie()
 			if is_grounded and not _is_held_up(): _check_ground()
 	last_motion = global_position - before
 	if visual: visual.show_body(self, _surface_height)
@@ -92,20 +96,11 @@ func _exit_tree() -> void:
 
 
 func bounds() -> Rect2:
-	var area := footprint * size_factor()
-	return Rect2(global_position - area / 2, area)
-
-
-func tall() -> float:
-	return tallness * size_factor()
+	return Rect2(global_position - footprint / 2, footprint)
 
 
 func top() -> float:
-	return elevation + tall()
-
-
-func size_factor() -> float:
-	return _status_factor(&"size_factor")
+	return elevation + tallness
 
 
 func weight() -> Weight:
@@ -116,15 +111,20 @@ func weight() -> Weight:
 
 
 func is_solid() -> bool:
-	return (is_always_solid or _has_status(&"is_solid")) and not is_carried() and not is_queued_for_deletion()
-
-
-func is_bouncy() -> bool:
-	return is_always_bouncy or _has_status(&"is_bouncy")
+	return (is_always_solid or _has_status(&"is_solid")) and not is_carried() and not is_buried and not is_queued_for_deletion()
 
 
 func is_carried() -> bool:
 	return is_instance_valid(_carrier)
+
+
+func is_bound() -> bool:
+	return is_instance_valid(bound_to)
+
+
+# Whether sparks jump to it
+func is_conductive() -> bool:
+	return is_metal or _has_status(&"is_wet") or stands_on(Space.Ground.PUDDLE)
 
 
 func is_unseen() -> bool:
@@ -135,18 +135,24 @@ func is_pushed() -> bool:
 	return _push != Vector2.ZERO
 
 
-func can_walk() -> bool:
-	return can_act() and not _has_status(&"stops_walking")
-
-
 func can_act() -> bool:
-	return not _has_status(&"stops_acting") and not _has_status(&"stops_time")
+	return not is_buried and not _has_status(&"stops_acting") and not _has_status(&"stops_time")
+
+
+# Whether spells can reach it
+func is_reachable() -> bool:
+	return can_be_targeted and not is_buried and not is_carried() and not is_queued_for_deletion()
 
 
 func light_radius() -> float:
 	var radius := glow
 	for status in _statuses: radius = maxf(radius, status.glow)
 	return radius
+
+
+# Pixels around it where hidden things show
+func reveal_radius() -> float:
+	return light_radius() if _has_status(&"reveals") else 0.0
 
 
 func tint() -> Color:
@@ -158,11 +164,13 @@ func tint() -> Color:
 # --- Statuses ---
 
 
-# Starts over when it already has it. Refused when growing would not fit
+# Starts over when it already has it. Something wet only dries instead of catching fire
 func add_status(status: StatusData):
-	var is_new := not _statuses.has(status)
-	_statuses[status] = status.seconds
-	if is_new and status.size_factor > 1.0 and not _make_room(): _statuses.erase(status)
+	if Element.Kind.WATER in status.ended_by and _has_status(&"is_wet"):
+		for other: StatusData in _statuses.keys():
+			if other.is_wet: remove_status(other)
+		return
+	_statuses[status] = status.seconds if status.seconds > 0.0 else INF
 	_on_statuses_changed()
 
 
@@ -236,6 +244,36 @@ func forget_past():
 	_history.clear()
 
 
+# Under the ground, until it is dug out or the time is up. Not in water, ice or weak floors,
+# nor on bridges and other bodies
+func bury(seconds := INF):
+	if is_fixed or not (stands_on(Space.Ground.FLOOR) or stands_on(Space.Ground.PUDDLE)): return
+	is_buried = true
+	_buried_left = seconds
+	_push = Vector2.ZERO
+	_nudge = Vector2.ZERO
+	_on_statuses_changed()
+
+
+# Jumps out of the ground
+func unearth():
+	if not is_buried: return
+	is_buried = false
+	is_grounded = false
+	rise_speed = UNEARTH_SPEED
+	_peak = elevation
+	_on_statuses_changed()
+
+
+# Copies every movement of another body from now on, at the same distance. Null ends that
+func bind_to(body: Body):
+	bound_to = body
+	if body: _bond_height = maxf(elevation - body.elevation, 0.0)
+	is_grounded = false
+	_peak = elevation
+	_push = Vector2.ZERO
+
+
 func pick_up(body: Body):
 	carrying = body
 	body._carrier = self
@@ -254,10 +292,10 @@ func throw(throw_velocity: Vector2, rise: float):
 
 func touch(element: Element.Kind):
 	if element == Element.Kind.NONE: return
-	if element == Element.Kind.FIRE:
-		for status: StatusData in _statuses.keys():
-			if status.ends_in_fire: remove_status(status)
-		if is_burnable: seconds_left = minf(seconds_left, BURN_SECONDS)
+	for status: StatusData in _statuses.keys():
+		if element in status.ended_by: remove_status(status)
+	var is_withering := element == Element.Kind.DECAY or (element == Element.Kind.FIRE and not _has_status(&"is_wet"))
+	if is_withering and is_burnable: seconds_left = minf(seconds_left, CRUMBLE_SECONDS)
 	if element == Element.Kind.QUAKE and is_fragile: queue_free()
 	_on_touched(element)
 
@@ -329,7 +367,6 @@ func _move(delta: float):
 	var nudging := _nudge.limit_length(NUDGE_SPEED * delta)
 	_nudge -= nudging
 	motion += nudging
-	if _has_status(&"freezes_water"): _freeze_water()
 	var is_x_blocked := _slide(Vector2(motion.x, 0))
 	var is_y_blocked := _slide(Vector2(0, motion.y))
 	if is_x_blocked or is_y_blocked: _nudge = Vector2.ZERO
@@ -394,7 +431,6 @@ func _rise_and_fall(delta: float):
 	if (is_grounded or _is_held_up()) and elevation - surface.height <= Space.STEP:
 		elevation = surface.height
 		is_grounded = true
-		if is_instance_valid(_support) and _support.is_bouncy(): _bounce()
 		return
 	if is_grounded or _is_held_up():
 		is_grounded = false
@@ -402,8 +438,7 @@ func _rise_and_fall(delta: float):
 	if _is_held_up():
 		rise_speed = 0.0
 		return
-	var fall_factor := _status_factor(&"fall_factor")
-	rise_speed = maxf(rise_speed - GRAVITY * delta * (fall_factor if rise_speed <= 0.0 else 1.0), -FASTEST_FALL * fall_factor)
+	rise_speed = maxf(rise_speed - GRAVITY * delta, -FASTEST_FALL)
 	var next := elevation + rise_speed * delta
 	if rise_speed > 0.0 and space.is_blocked(self, bounds(), next):
 		rise_speed = 0.0
@@ -427,14 +462,6 @@ func _land():
 	is_grounded = true
 	if weight() == Weight.HEAVY and drop > CRUSHING_DROP:
 		for body in space.bodies_in(bounds(), elevation - 1.0, top(), self): body.hurt(CRUSH_DAMAGE)
-	if is_instance_valid(_support) and _support.is_bouncy(): _bounce()
-
-
-func _bounce():
-	if _support.visual: _support.visual.play_once("bounce")
-	is_grounded = false
-	rise_speed = BOUNCE_SPEED
-	_peak = elevation
 
 
 func _fly(delta: float):
@@ -454,26 +481,27 @@ func _check_ground():
 		space.set_ground(space.cell_at(global_position), Space.Ground.PIT)
 
 
-func _freeze_water():
-	for cell in space.cells_in(bounds().grow(12.0)):
-		if space.ground_at(cell) == Space.Ground.WATER: space.change_ground(cell, Space.Ground.ICE, 3.0)
-
-
 func _follow_carrier():
 	global_position = _carrier.global_position + Vector2(0, 0.1)
 	elevation = _carrier.top() + _carrier.carry_gap
 	_surface_height = elevation
 
 
-# The lighter one gives way
-func _follow_tie():
-	if not is_instance_valid(tied_to) or weight() > tied_to.weight(): return
-	var offset := tied_to.global_position - global_position
-	var excess := offset.length() - TIE_LENGTH
-	if excess <= 0.0: return
-	var pull := offset.normalized() * excess
-	_slide(Vector2(pull.x, 0))
-	_slide(Vector2(0, pull.y))
+func _tick_burial(delta: float):
+	_buried_left -= delta
+	_surface_height = elevation
+	if _buried_left <= 0.0: unearth()
+
+
+# Floats over water and pits, and up along with the other one, but never into the ground
+func _follow_bond(delta: float):
+	_slide(Vector2(bound_to.last_motion.x, 0))
+	_slide(Vector2(0, bound_to.last_motion.y))
+	var surface := space.surface_under(self, bounds(), elevation)
+	_surface_height = surface.height
+	var goal := maxf(surface.height, bound_to.elevation + _bond_height)
+	var next := move_toward(elevation, goal, FLIGHT_SPEED * delta)
+	if next < elevation or not space.is_blocked(self, bounds(), next): elevation = next
 
 
 # --- Helpers ---
@@ -488,7 +516,6 @@ func _tick_time(delta: float):
 		_burn += status.damage_per_second * delta
 		_statuses[status] -= delta
 		if _statuses[status] > 0.0: continue
-		if status.size_factor < 1.0 and not _fits_without(status): continue
 		remove_status(status)
 	if _burn < 1.0: return
 	_burn -= 1.0
@@ -498,28 +525,6 @@ func _tick_time(delta: float):
 func _remember():
 	_history.append(Vector3(global_position.x, global_position.y, elevation))
 	if _history.size() > HISTORY_TICKS: _history.remove_at(0)
-
-
-# Growing back in a small gap would get it stuck
-func _fits_without(status: StatusData) -> bool:
-	var time_left := _statuses[status]
-	_statuses.erase(status)
-	var fits := not space.is_blocked(self, bounds(), elevation)
-	_statuses[status] = time_left
-	return fits
-
-
-# Moves aside a little when it no longer fits
-func _make_room() -> bool:
-	if not space.is_blocked(self, bounds(), elevation): return true
-	var start := global_position
-	for distance in range(4, 25, 4):
-		for x in [-1, 0, 1]:
-			for y in [-1, 0, 1]:
-				global_position = start + Vector2(x, y) * distance
-				if not space.is_blocked(self, bounds(), elevation): return true
-	global_position = start
-	return false
 
 
 func _has_status(property: StringName) -> bool:

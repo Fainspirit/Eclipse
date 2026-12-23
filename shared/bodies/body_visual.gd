@@ -90,11 +90,11 @@ func show_body(body: Body, surface_height: float):
 	elif _animations: _animate(body)
 	_sorted.position.y = body.elevation + 0.5
 	_picture.position.y = -2.0 * body.elevation - 0.5
-	_picture.scale = Vector2.ONE * body.size_factor()
 	_shadow.position.y = surface_height
-	_shadow.scale = Vector2.ONE * body.size_factor()
 	modulate = body.tint()
-	_picture.visible = not _is_blinking or Engine.get_physics_frames() % (BLINK_TICKS * 2) < BLINK_TICKS
+	_shadow.visible = not body.is_buried
+	var is_shown := not _is_blinking or Engine.get_physics_frames() % (BLINK_TICKS * 2) < BLINK_TICKS
+	_picture.visible = is_shown and not body.is_buried
 	_shadow.queue_redraw()
 
 
@@ -141,6 +141,6 @@ func _show_frame(frame: int):
 
 func _draw_shadow():
 	if shadow_width <= 0.0: return
-	var center := Vector2(0, -2.0 * _shadow.position.y / _shadow.scale.y + 8.0)
+	var center := Vector2(0, -2.0 * _shadow.position.y + 8.0)
 	_shadow.draw_set_transform(center, 0.0, Vector2(1.0, 0.5))
 	_shadow.draw_circle(Vector2.ZERO, shadow_width / 2, SHADOW_COLOR)

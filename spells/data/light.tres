@@ -7,17 +7,18 @@
 [sub_resource type="Resource" id="status"]
 script = ExtResource("status")
 title = "Light"
-tint = Color(1.000, 0.953, 0.627, 1)
+tint = Color(1.000, 0.914, 0.627, 1)
 seconds = 30.0
 glow = 128.0
+reveals = true
 
 [resource]
 script = ExtResource("spell")
-status = SubResource("status")
 title = "Light"
-description = "Makes you glow in the dark"
+description = "Lights the dark and shows what is hidden"
 icon = ExtResource("icon")
-tint = Color(1.000, 0.953, 0.627, 1)
+tint = Color(1.000, 0.914, 0.627, 1)
+status = SubResource("status")
 aim = 3
-is_auxiliary = true
 works_in_air = true
+is_auxiliary = true

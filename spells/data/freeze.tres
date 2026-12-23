@@ -8,18 +8,18 @@
 script = ExtResource("status")
 title = "Freeze"
 tint = Color(0.451, 0.937, 0.969, 1)
-stops_acting = true
 seconds = 6.0
+ended_by = Array[int]([1])
+stops_acting = true
 is_solid = true
 is_slippery = true
 weight = 1
-ends_in_fire = true
 
 [resource]
 script = ExtResource("spell")
-status = SubResource("status")
 title = "Freeze"
-description = "Turns it into a block of ice that slides when pushed"
+description = "Turns things and water to ice"
 icon = ExtResource("icon")
 tint = Color(0.451, 0.937, 0.969, 1)
-aim = 0
+status = SubResource("status")
+element = 5

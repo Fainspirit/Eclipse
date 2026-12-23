@@ -20,11 +20,12 @@ Move: arrows, WASD. Sword: Space, Z. Roll: X, K. Pick up, throw, put down: F, J.
 - `Body`: anything with a place and an `elevation`. Moves by its own code, not Godot physics; `global_position` is where it touches the ground, never shifted by height. A space must `admit` it.
 - `StatusData`: a timed change to a body; most new effects only need new data. `Element`: what bodies and ground react to in `_on_touched` and `touch_ground`.
 - `BodyVisual`: draws a body at its height. Y-sorting uses position plus height, so every parent up to `World` needs `y_sort_enabled`.
-- Animations: one PNG each in `assets/art/<thing>/`, named after the animation, frames left to right, one row or three (down, up, right). `BodyVisual.animations_folder` loads them all by name; `play`, `play_at` and `play_once` show them. `PlayerVisual`, `EnemyVisual` and `gate_visual.gd` pick which. Triggers need `on` and `off`, enemies may have `walk`, `hurt` and `die`, bouncy things `bounce`.
+- Animations: one PNG each in `assets/art/<thing>/`, named after the animation, frames left to right, one row or three (down, up, right). `BodyVisual.animations_folder` loads them all by name; `play`, `play_at` and `play_once` show them. `PlayerVisual`, `EnemyVisual` and `gate_visual.gd` pick which. Triggers need `on` and `off`, seeds `idle` and `grown`, enemies may have `walk`, `hurt` and `die`.
 - `Actor`: base of `Player` and `Enemy`: a body with `Health`, `Hurtbox` and a `StateMachine`. Hooks: `_act`, `_on_died`.
 - `State`: hooks `enter`, `exit`, `tick`, all given the actor. Ends by emitting `finished(next)`.
 - `Hitbox` gives hits (`AttackData`); `Hurtbox` reports them. Areas, plus a height check.
 - `Spell`: `aim` picks what it reaches, subclasses in `spells/types/` override `_affect_body`, `_affect_cell` or `cast`. `Spellbook` holds known and ready spells, creations and marks.
+- `Seed` (`objects/seed.gd`): subclasses say what it grows into. `Pillar`: what Raise makes; it is a body, not ground. `Body.bury` and `unearth` put things under the ground, `bind_to` makes one copy another's moves.
 - `World` scrolls between its `Room` children, placed side by side in `main/main.tscn`. `main/main.gd` connects player, world, HUD and menu.
 
 ## Rules that shape code
@@ -38,7 +39,6 @@ Move: arrows, WASD. Sword: Space, Z. Roll: X, K. Pick up, throw, put down: F, J.
 
 ## Not implemented
 - Saving. Once it exists, tests need their own temporary `user://` folder.
-- The spell list in `DESIGN.md`; `spells/data/` still holds the older, larger set.
-- Learning spells, ladders, seeds, swimming.
+- Learning spells, ladders, swimming.
 - Final art and rooms: everything named `placeholder_*`.
 - The full list of pending work is in the TODO sections of `DESIGN.md`.

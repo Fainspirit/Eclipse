@@ -6,9 +6,9 @@
 [resource]
 script = ExtResource("spell")
 title = "Gust"
-description = "Blows everything ahead away"
+description = "Blows away everything ahead"
 icon = ExtResource("icon")
-tint = Color(0.875, 0.965, 0.961, 1)
+tint = Color(0.847, 0.957, 0.941, 1)
 aim = 1
 reach = 128.0
 push_speed = 440.0

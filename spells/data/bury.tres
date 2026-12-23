@@ -1,0 +1,12 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/spells/bury.png" id="icon"]
+[ext_resource type="Script" path="res://spells/types/bury_spell.gd" id="spell"]
+
+[resource]
+script = ExtResource("spell")
+title = "Bury"
+description = "Puts something under the ground"
+icon = ExtResource("icon")
+tint = Color(0.690, 0.478, 0.290, 1)
+

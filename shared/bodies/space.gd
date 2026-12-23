@@ -13,6 +13,7 @@ const HIGHEST_LEVEL = 4
 const STEP = 8.0 # Height differences up to this many pixels don't block or drop anyone
 const BRIDGE_THICKNESS = 8.0 # Pixels
 const NO_BRIDGE = -1
+const ICE_SECONDS = 8.0 # Until frozen water melts, placeholder
 
 @export var size := Vector2(640, 320) # Pixels
 
@@ -23,6 +24,7 @@ var _levels: Dictionary[Vector2i, int] = {}
 var _bridges: Dictionary[Vector2i, int] = {}
 var _vine_bridges: Dictionary[Vector2i, bool] = {} # Bridges that burn
 var _vines: Dictionary[Vector2i, bool] = {} # Cliffs that can be climbed
+var _changes: Dictionary[Vector2i, GroundChange] = {} # The latest temporary one of each cell
 var _timers: Array[SpaceTimer] = []
 
 
@@ -51,13 +53,17 @@ func admit(body: Body, elevation := INF):
 	body.teleport(body.global_position, elevation)
 
 
-# Bodies touching a box, from one height to another
+# Bodies touching a box, from one height to another. Not what is carried or under the ground
 func bodies_in(area: Rect2, bottom: float, top: float, except: Body = null) -> Array[Body]:
 	var found: Array[Body] = []
 	for body in bodies:
-		if body == except or body.is_queued_for_deletion() or body.is_carried(): continue
+		if body == except or body.is_queued_for_deletion() or body.is_carried() or body.is_buried: continue
 		if body.elevation < top and body.top() > bottom and body.bounds().intersects(area): found.append(body)
 	return found
+
+
+func bodies_buried_at(cell: Vector2i) -> Array[Body]:
+	return bodies.filter(func(body: Body) -> bool: return body.is_buried and cell_at(body.global_position) == cell)
 
 
 # The highest thing that can be stood on from a height
@@ -83,11 +89,11 @@ func is_blocked(body: Body, area: Rect2, height: float) -> bool:
 	for cell in cells_in(area):
 		if _top_of(cell, area) > height + STEP: return true
 		var bridge := bridge_height(cell)
-		if bridge > height + STEP and bridge - BRIDGE_THICKNESS < height + body.tall(): return true
+		if bridge > height + STEP and bridge - BRIDGE_THICKNESS < height + body.tallness: return true
 	var here := body.bounds() if body.is_inside_tree() else Rect2()
 	for other in bodies:
 		if other == body or not other.is_solid() or not other.bounds().intersects(area): continue
-		if other.top() <= height + STEP or other.elevation >= height + body.tall(): continue
+		if other.top() <= height + STEP or other.elevation >= height + body.tallness: continue
 		if not other.bounds().intersects(here) or other.elevation >= body.top(): return true
 	return false
 
@@ -146,6 +152,7 @@ func can_climb(cell: Vector2i) -> bool:
 
 
 func set_ground(cell: Vector2i, ground: Ground):
+	_changes.erase(cell)
 	_ground[cell] = ground
 	ground_changed.emit(cell)
 
@@ -175,21 +182,14 @@ func set_vine(cell: Vector2i, is_there: bool):
 	ground_changed.emit(cell)
 
 
-# Changes the ground until the returned function is called or the time is up (0: never)
+# Changes the ground until the returned function is called or the time is up (0: never).
+# Changing it again before that makes only the last change count
 func change_ground(cell: Vector2i, ground: Ground, seconds := 0.0) -> Callable:
-	var before := ground_at(cell)
+	var lasting := _lasting_ground(cell)
 	set_ground(cell, ground)
-	var undo := func(): if ground_at(cell) == ground: set_ground(cell, before)
-	if seconds > 0.0: after(seconds, undo)
-	return undo
-
-
-# Like change_ground, for a level up or down
-func change_level(cell: Vector2i, amount: int, seconds := 0.0) -> Callable:
-	var before := level_at(cell)
-	var changed := clampi(before + amount, 0, HIGHEST_LEVEL)
-	set_level(cell, changed)
-	var undo := func(): if level_at(cell) == changed: set_level(cell, before)
+	var change := GroundChange.new(lasting)
+	_changes[cell] = change
+	var undo := func(): if _changes.get(cell) == change: set_ground(cell, lasting)
 	if seconds > 0.0: after(seconds, undo)
 	return undo
 
@@ -201,11 +201,25 @@ func after(seconds: float, action: Callable):
 func touch_ground(cell: Vector2i, element: Element.Kind):
 	match element:
 		Element.Kind.FIRE:
-			if ground_at(cell) == Ground.ICE: set_ground(cell, Ground.WATER)
-			if can_climb(cell): set_vine(cell, false)
-			if _vine_bridges.has(cell): set_bridge(cell, NO_BRIDGE)
+			if ground_at(cell) == Ground.ICE: set_ground(cell, _lasting_ground(cell) if _changes.has(cell) else Ground.WATER)
+			_wither(cell)
+		Element.Kind.DECAY: _wither(cell)
+		Element.Kind.COLD:
+			if ground_at(cell) in [Ground.WATER, Ground.PUDDLE]: change_ground(cell, Ground.ICE, ICE_SECONDS)
+		Element.Kind.GROWTH:
+			for body in bodies_buried_at(cell): body.touch(element)
 		Element.Kind.QUAKE:
 			if ground_at(cell) == Ground.WEAK: set_ground(cell, Ground.PIT)
+
+
+# Without temporary changes
+func _lasting_ground(cell: Vector2i) -> Ground:
+	return _changes[cell].before if _changes.has(cell) else ground_at(cell)
+
+
+func _wither(cell: Vector2i):
+	if can_climb(cell): set_vine(cell, false)
+	if _vine_bridges.has(cell): set_bridge(cell, NO_BRIDGE)
 
 
 func _top_of(cell: Vector2i, area: Rect2) -> float:
@@ -215,6 +229,14 @@ func _top_of(cell: Vector2i, area: Rect2) -> float:
 			var south := global_position.y + (cell.y + 1) * TILE
 			return height_at(cell) + clampf(south - area.position.y, 0.0, TILE)
 	return height_at(cell)
+
+
+class GroundChange:
+	var before: Ground
+
+
+	func _init(ground_before: Ground) -> void:
+		before = ground_before
 
 
 class SpaceTimer:

@@ -17,6 +17,7 @@ func _ready() -> void:
 	y_sort_enabled = true
 	_read_layers()
 	add_child(GroundVisual.new(self, art))
+	add_child(Mounds.new(self))
 	for child in get_children():
 		if child is not Body: continue
 		admit(child)

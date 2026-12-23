@@ -1,0 +1,28 @@
+class_name RaiseSpell extends Spell
+
+# Raises a pillar ahead, with whatever stands there except the caster
+
+const UNMOVABLE = [Space.Ground.WALL, Space.Ground.STAIRS]
+const FURTHEST = 2 # Tiles ahead, when the caster stands in the way of the first
+
+@export var scene: PackedScene
+
+
+func cast(spell_cast: SpellCast):
+	var space := spell_cast.space
+	for i in range(1, FURTHEST + 1):
+		var cell := spell_cast.cell_ahead(i)
+		if not space.has_cell(cell) or space.ground_at(cell) in UNMOVABLE: return
+		if cell in space.cells_in(spell_cast.caster.bounds()): continue
+		if space.height_at(cell) > spell_cast.caster.elevation + Space.STEP: return
+		_raise(spell_cast, cell)
+		return
+
+
+func _raise(spell_cast: SpellCast, cell: Vector2i):
+	var space := spell_cast.space
+	var pillar: Pillar = scene.instantiate()
+	pillar.position = space.center_of(cell) - space.global_position
+	spell_cast.book.set_creation(self, func(): if is_instance_valid(pillar): pillar.sink())
+	space.admit(pillar, space.height_at(cell))
+	SpellFlash.show_at(space, pillar.global_position, pillar.elevation, tint)

@@ -23,7 +23,7 @@ func _ready() -> void:
 
 
 func hurt(amount: int):
-	health.damage(ceili(amount * _status_factor(&"damage_factor")))
+	health.damage(amount)
 
 
 # Hook: called once, when health runs out
@@ -45,12 +45,12 @@ func _act(delta: float):
 
 
 func _walk_velocity(delta: float) -> Vector2:
-	var wanted := direction * speed * _status_factor(&"speed_factor") if can_walk() else Vector2.ZERO
+	var wanted := direction * speed * _status_factor(&"speed_factor") if can_act() else Vector2.ZERO
 	_walking = _walking.move_toward(wanted, ICE_GRIP * delta) if stands_on(Space.Ground.ICE) else wanted
 	return _walking
 
 
-# The same in the air, so dashing and being hit in mid-air don't carry too far
+# The same in the air, so being hit in mid-air doesn't carry too far
 func _current_push_friction() -> float:
 	return push_friction
 
@@ -60,8 +60,7 @@ func _on_walk_blocked(walking: Vector2, _delta: float):
 	if walking.x != 0.0 and walking.y != 0.0: return
 	var ahead := walking.sign()
 	var side := Vector2(ahead.y, ahead.x).abs()
-	var wall := space.cell_at(global_position + ahead * (footprint.x / 2 + 4.0))
-	if space.can_climb(wall) and space.height_at(wall) > elevation:
+	if _can_climb_at(global_position + ahead * (footprint.x / 2 + 4.0)):
 		_is_climbing = true
 		return
 	for distance in range(1, CORNER_REACH + 1):
@@ -71,11 +70,15 @@ func _on_walk_blocked(walking: Vector2, _delta: float):
 			return
 
 
+func _can_climb_at(point: Vector2) -> bool:
+	var cell := space.cell_at(point)
+	if space.can_climb(cell) and space.height_at(cell) > elevation: return true
+	return space.bodies_in(Rect2(point, Vector2.ONE), elevation, INF, self).any(func(body: Body) -> bool: return body.has_vines)
+
+
 func _on_hit(attack: AttackData, away: Vector2, element: Element.Kind):
 	if health.is_empty(): return
 	touch(element)
-	for status: StatusData in _statuses.keys():
-		if status.ends_on_hit: remove_status(status)
 	push(away * attack.knockback)
 	hurt(attack.damage)
 

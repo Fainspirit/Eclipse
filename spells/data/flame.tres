@@ -1,0 +1,23 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/spells/flame.png" id="icon"]
+[ext_resource type="Script" path="res://spells/types/status_spell.gd" id="spell"]
+[ext_resource type="Script" path="res://shared/bodies/status_data.gd" id="status"]
+
+[sub_resource type="Resource" id="status"]
+script = ExtResource("status")
+title = "Flame"
+tint = Color(1.000, 0.549, 0.259, 1)
+seconds = 3.0
+ended_by = Array[int]([2, 5])
+damage_per_second = 0.7
+glow = 48.0
+
+[resource]
+script = ExtResource("spell")
+title = "Flame"
+description = "Burns things and melts ice"
+icon = ExtResource("icon")
+tint = Color(1.000, 0.549, 0.259, 1)
+status = SubResource("status")
+element = 1

@@ -1,13 +1,15 @@
 [gd_resource type="Resource" format=3]
 
 [ext_resource type="Texture2D" path="res://assets/art/spells/raise.png" id="icon"]
-[ext_resource type="Script" path="res://spells/types/level_spell.gd" id="spell"]
+[ext_resource type="Script" path="res://spells/types/raise_spell.gd" id="spell"]
+[ext_resource type="PackedScene" path="res://spells/creations/placeholder_pillar.tscn" id="scene"]
 
 [resource]
 script = ExtResource("spell")
 title = "Raise"
-description = "Raises the ground ahead"
+description = "Raises a tall pillar ahead, with what stands there"
 icon = ExtResource("icon")
-tint = Color(0.761, 0.659, 0.471, 1)
+tint = Color(0.561, 0.808, 0.478, 1)
+scene = ExtResource("scene")
 aim = 1
 reach = 32.0

@@ -11,8 +11,8 @@ Agents may make decisions here when they are logical and make sense. The owner c
 - **Actor**: a body that walks and gets hit: the player and enemies.
 - **Attack**: what a hit does: damage and knockback.
 - **Body**: anything with a place and a height: actors, objects and creations.
-- **Creation**: something a spell made and that stays, such as a stone or changed ground.
-- **Element**: what a spell or weapon carries: fire, water, spark, quake or reveal. Each body decides how it reacts.
+- **Creation**: something a spell made and that stays, such as a block or changed ground.
+- **Element**: what a spell or weapon carries: fire, water, spark, quake, cold, dryness, growth or decay. Each body decides how it reacts.
 - **Facing**: which of the four directions an actor looks and attacks in.
 - **Health**: how much damage an actor can take, shown as one heart per point for the player.
 - **Invulnerable**: can't be hit, for a short time after each hit. Shown by blinking.
@@ -20,6 +20,7 @@ Agents may make decisions here when they are logical and make sense. The owner c
 - **Level**: one step of ground height, as high as a tile is wide.
 - **Roll**: a quick tumble two tiles ahead, across gaps and past attacks.
 - **Room**: one screen or more of the world.
+- **Seed**: something light that Grow turns into a plant.
 - **Spell**: magic with one effect, cast in real time.
 - **Status**: something that changes a body for a while, such as being frozen.
 - **Weight**: light, normal or heavy.
@@ -73,38 +74,38 @@ Agents may make decisions here when they are logical and make sense. The owner c
 3. Spells are learned one by one, each from a key area. Until those exist, the player knows all of them.
 4. Two spells are ready at once, each on its own button, which never holds anything else. Quick swap and the spell menu change them.
 5. The player stops for a moment to cast. Being hit before the spell comes out cancels it.
-6. In mid-air, only spells cast on the player work, plus Stone.
+6. In mid-air, only spells cast on the player work, plus Block.
 7. Each spell can have one creation at a time. Casting it again replaces the creation; swapping the spell out or leaving the room removes it.
 8. Some spells cross wider gaps than a roll.
 9. Bolts fly at the caster's height and stop at higher ground, so Hook and Swap never lead up.
 
-These 29 spells are decided. The game still has the older set in `spells/data/`; the TODO section covers the change.
+The spells:
 
 - **Elements**
-  - Flame: burns and melts. Was Fireball.
-  - Freeze: turns things and water to ice. Takes over Ice Path, Ice Pillar and Frost Step.
-  - Wet: makes things and ground wet, and puts out fires. Was Rain.
-  - Parch: dries water and wet things. Was Dry.
-  - Bolt: shocks, and jumps on to metal and wet things. Was Spark.
+  - Flame: burns and melts.
+  - Freeze: turns things and water to ice.
+  - Wet: makes things and ground wet, and puts out fires. Something wet dries in fire instead of burning.
+  - Parch: dries water and wet things.
+  - Bolt: shocks, and jumps on to metal and wet things.
   - Gust: blows everything ahead away.
 - **Life**
-  - Grow: makes seeds and plants grow, each into its own thing, such as a vine or a bridge. Does nothing without one. Takes over Vine Bridge, Vine Ladder and Root.
-  - Rot: withers living things and wood. New.
+  - Grow: makes seeds and plants grow, each into its own thing, such as a vine or a bridge. Does nothing without one. What burns or withers is a seed again.
+  - Rot: withers living things and wood.
 - **Earth**
   - Quake: shakes the ground, toppling enemies and breaking weak things.
   - Raise: slowly raises a pillar two levels high ahead, with what stands there. It is not a way up for the caster. A seed on the tile below it can grow up its side; that vine goes when the pillar sinks.
-  - Block: makes a cube. Was Stone.
-  - Bury: puts something under the ground, such as a seed. Enemies dig themselves out. New.
-  - Erupt: throws up what is in the ground, at once. Digs out seeds, to plant elsewhere. New.
+  - Block: makes a cube.
+  - Bury: puts something under the ground, such as a seed. Enemies dig themselves out, and heavy things stay where they are.
+  - Erupt: throws up what is in the ground, at once. Digs out seeds, to plant elsewhere.
 - **Force**
-  - Strike: one forceful hit. Was Shove, now with damage.
-  - Blast: an explosion. Was Repel, now with damage.
-  - Lift: floats something one level up. Was Levitate.
-  - Hook: pulls the caster to walls and heavy things, or lighter things to the caster. Takes over Pull.
+  - Strike: one forceful hit.
+  - Blast: an explosion.
+  - Lift: floats something one level up.
+  - Hook: pulls the caster to walls and heavy things, or lighter things to the caster.
   - Magnet: works on metal only, and switches between pulling and pushing with each cast. Heavy or fixed metal moves the caster instead.
-  - Bind: something copies the caster's movement at the same distance until the next cast. It floats over water and pits, and rises when the caster climbs. Was Tie.
+  - Bind: something copies the caster's movement at the same distance until the next cast. It floats over water and pits, and rises when the caster climbs.
 - **Time and space**
-  - Stop: stops something in time. Was Halt.
+  - Stop: stops something in time.
   - Rewind: puts something back where it was three seconds ago.
   - Swap: trades places with something.
   - Recall: marks a place, then returns there.
@@ -114,7 +115,7 @@ These 29 spells are decided. The game still has the older set in `spells/data/`;
   - Charm: makes an enemy follow peacefully.
   - Mind Read: hears thoughts, for hints and story.
   - Vanish: hides the caster from enemies.
-  - Light: lights the dark and shows what is hidden. Takes over Reveal.
+  - Light: lights the dark and shows what is hidden.
 
 To consider: Burden, which makes something heavy for a while.
 
@@ -147,16 +148,14 @@ Nothing here has been started. Items marked with a question need an answer from 
 
 ### Art
 
-- Put in the new spell icons when the spells change; the old ones are 16 px art shown at double size.
 - Give spells their own effects; all of them share one flash and one bolt.
 
 ### Game
 
 - Save and load: position, health, known spells, opened gates. Tests then need their own `user://` folder.
 - Learn spells one by one from key areas; until then `Spellbook.knows_everything` is on. (Which area teaches which?)
-- Change the spells to the list in Mechanics: remove and rename first, then change, then add. Nothing of this is done yet, except that Carry became a basic action.
-- Ladders as part of rooms; only stairs and the Vine Ladder spell lead up now.
-- Seeds and other plants that Grow works on.
+- Ladders as part of rooms; only stairs and vines lead up now.
+- More plants for Grow. So far there is a seed that grows a vine up what is north of it, and one that grows a bridge over the narrowest gap beside it. Both only lie in the spell lab.
 - Swimming. (How is it gained?)
 - Health pickups; nothing restores health yet.
 - A title screen, a pause menu with settings, and what happens on death. (What should happen?)

@@ -134,7 +134,7 @@ func test_every_room_can_be_entered():
 	await _restart()
 	await _walk_out(Vector2(320, 1260), &"move_down", "SpellLab")
 	await _save_shot("lab")
-	_player().spellbook.cast(load("res://spells/data/barrier.tres"), _player())
+	_player().spellbook.cast(load("res://spells/data/block.tres"), _player())
 	_player().global_position = Vector2(880, 1620)
 	await _wait(5)
 	await _save_shot("lab_south_east")

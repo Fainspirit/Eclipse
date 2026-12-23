@@ -1,15 +1,13 @@
 [gd_resource type="Resource" format=3]
 
 [ext_resource type="Texture2D" path="res://assets/art/spells/magnet.png" id="icon"]
-[ext_resource type="Script" path="res://spells/types/push_spell.gd" id="spell"]
+[ext_resource type="Script" path="res://spells/types/magnet_spell.gd" id="spell"]
 
 [resource]
 script = ExtResource("spell")
 title = "Magnet"
-description = "Pulls in all metal nearby"
+description = "Pulls metal, then pushes it with the next cast. Heavy metal moves you"
 icon = ExtResource("icon")
-tint = Color(0.690, 0.722, 0.816, 1)
+tint = Color(0.541, 0.690, 1.000, 1)
 aim = 2
 reach = 192.0
-is_pull = true
-is_for_metal_only = true

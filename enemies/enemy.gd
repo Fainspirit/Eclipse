@@ -4,8 +4,6 @@ class_name Enemy extends Actor
 
 const TARGET_GROUP = &"enemy_targets" # The player, and things that pass for them
 const FOLLOW_DISTANCE = 48.0 # Pixels, placeholder
-const PLAYER_LAYER = 4 # Bit value of "player_attacks": hurts enemies
-const ENEMY_LAYER = 8 # Bit value of "enemy_attacks": hurts the player
 
 @export var hitbox: Hitbox
 
@@ -23,9 +21,7 @@ func _act(delta: float):
 	hitbox.elevation = elevation
 	match _mood():
 		StatusData.Mood.NONE: super(delta)
-		StatusData.Mood.FRIENDLY: _walk_relative_to(find_target(), 1.0, FOLLOW_DISTANCE)
-		StatusData.Mood.AFRAID: _walk_relative_to(find_target(), -1.0, 0.0)
-		StatusData.Mood.ANGRY: _walk_relative_to(_closest_enemy(), 1.0, 0.0)
+		StatusData.Mood.FRIENDLY: _follow(find_target())
 
 
 func _mood() -> StatusData.Mood:
@@ -34,17 +30,10 @@ func _mood() -> StatusData.Mood:
 	return StatusData.Mood.NONE
 
 
-func _walk_relative_to(body: Body, way: float, stop_distance: float):
+func _follow(body: Body):
 	direction = Vector2.ZERO
-	if not body or global_position.distance_to(body.global_position) < stop_distance: return
-	direction = global_position.direction_to(body.global_position) * way
-
-
-func _closest_enemy() -> Body:
-	var enemies: Array[Body] = []
-	for body in space.bodies:
-		if body is Enemy and body != self: enemies.append(body)
-	return _closest(enemies)
+	if not body or global_position.distance_to(body.global_position) < FOLLOW_DISTANCE: return
+	direction = global_position.direction_to(body.global_position)
 
 
 func _closest(candidates: Array[Body]) -> Body:
@@ -57,7 +46,7 @@ func _closest(candidates: Array[Body]) -> Body:
 func _on_statuses_changed():
 	var is_dangerous := can_act() and _mood() != StatusData.Mood.FRIENDLY
 	if hitbox.is_active != is_dangerous: hitbox.is_active = is_dangerous
-	hitbox.collision_layer = ENEMY_LAYER | PLAYER_LAYER if _mood() == StatusData.Mood.ANGRY else ENEMY_LAYER
+	hurtbox.is_dodging = is_buried
 
 
 func _fears(step: Vector2) -> bool:

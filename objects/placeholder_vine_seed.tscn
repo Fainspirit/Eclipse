@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://objects/vine_seed.gd" id="body"]
+[ext_resource type="Script" path="res://shared/bodies/body_visual.gd" id="visual"]
+
+[node name="VineSeed" type="Node2D" node_paths=PackedStringArray("visual")]
+y_sort_enabled = true
+script = ExtResource("body")
+visual = NodePath("Visual")
+footprint = Vector2(12, 12)
+tallness = 8.0
+own_weight = 0
+thought = "Up, up, up the wall to the north!"
+
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("visual")
+animations_folder = "res://assets/art/placeholder_vine_seed"
+frame_size = Vector2i(24, 24)
+first_animation = "idle"
+art_offset = Vector2(0, -6)
+shadow_width = 12.0
