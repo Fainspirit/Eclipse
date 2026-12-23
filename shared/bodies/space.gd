@@ -11,7 +11,6 @@ enum Ground { FLOOR, WALL, WATER, PIT, WEAK, PUDDLE, ICE, STAIRS } # Stairs go u
 const TILE = 32 # Pixels, also the height of one level
 const HIGHEST_LEVEL = 4
 const STEP = 8.0 # Height differences up to this many pixels don't block or drop anyone
-const BRIDGE_THICKNESS = 8.0 # Pixels
 const NO_BRIDGE = -1
 const ICE_SECONDS = 8.0 # Until frozen water melts, placeholder
 
@@ -89,7 +88,7 @@ func is_blocked(body: Body, area: Rect2, height: float) -> bool:
 	for cell in cells_in(area):
 		if _top_of(cell, area) > height + STEP: return true
 		var bridge := bridge_height(cell)
-		if bridge > height + STEP and bridge - BRIDGE_THICKNESS < height + body.tallness: return true
+		if bridge > height + STEP and bridge < height + body.tallness: return true
 	var here := body.bounds() if body.is_inside_tree() else Rect2()
 	for other in bodies:
 		if other == body or not other.is_solid() or not other.bounds().intersects(area): continue

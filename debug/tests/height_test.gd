@@ -43,12 +43,27 @@ func test_stairs():
 
 func test_bridge_over_and_under():
 	await _open_space()
-	for y in 10: space.set_bridge(Vector2i(6, y), 2)
-	await _hold([&"move_right"], 80)
-	_expect(player.global_position.x > 240.0, true, "walks under a bridge")
-	player.teleport(Vector2(208, 176), 64.0)
-	await _wait(5)
-	_expect(player.elevation, 64.0, "stands on the bridge")
+	for level: int in [1, 2]:
+		player.teleport(Vector2(80, 176), 0.0)
+		for y in 10: space.set_bridge(Vector2i(6, y), level)
+		await _hold([&"move_right"], 80)
+		_expect(player.global_position.x > 240.0, true, "walks under a bridge at level %d" % level)
+		_expect(player.elevation, 0.0, "height after walking under it")
+		player.teleport(Vector2(208, 176), level * 32.0)
+		await _wait(5)
+		_expect(player.elevation, level * 32.0, "stands on the bridge")
+
+
+func test_things_fit_under_a_bridge():
+	await _open_space()
+	for y in 10: space.set_bridge(Vector2i(6, y), 1)
+	var block := _add(_object("block"), 176.0)
+	block.push(Vector2.RIGHT * 500)
+	await _wait(60)
+	_expect(block.global_position.x > 230.0, true, "a block slides under a bridge")
+	player.teleport(Vector2(144, 176), 0.0)
+	await _hold([&"roll", &"move_right"], 30)
+	_expect(player.global_position.x > 200.0 and player.elevation == 0.0, true, "rolls under a bridge")
 
 
 func test_water_and_pits_cost_health():
