@@ -16,8 +16,11 @@ const WATER_FRAMES = 4
 const WATER_FRAME_SECONDS = 0.3 # Placeholder
 const LEVEL_LIGHT = 0.07 # How much brighter each level is
 const DECOR_CHANCE = 14 # One in this many floor tiles has something on it, placeholder
-const TREES = 4 # Different ones
-const TREE_GRID = Vector2i(1, 0) # A cell where a square of it starts, so rooms fit together
+const TREES = 4 # Different ones, in the first row of their sheet
+const TREE_SIZE = Vector2(96, 96) # Pixels. The foot is at the bottom, in the middle
+const BUSHES = Vector2(0, 96) # Where they are in the sheet, one tile each
+const FOREST_FLOOR = Vector2(128, 96) # Between the trunks
+const TREES_BEYOND = 1 # Rows of trees past the southern edge of a room that reach into it
 const DETAIL_CHANCE = 3 # And one in this many a detail that hides how the pattern repeats
 
 # Tiles in the sheet. Patterns repeat over several tiles
@@ -62,7 +65,7 @@ const LEDGE_CUT: Array[int] = [9, 7, 5, 4, 4, 3, 3, 2] # Pixels missing beside r
 
 var _space: Space
 var _art: Texture2D
-var _trees: Texture2D # Big ones in a row, with small ones of a tile each below. Null for rock
+var _trees: Texture2D # Laid out as above. Null for rock
 var _size: Vector2i # Cells
 var _rows: Dictionary[int, Array] = {} # Everything to draw again when a row changes
 var _water := Node2D.new()
@@ -98,6 +101,9 @@ func _ready() -> void:
 		for level in range(1, Space.HIGHEST_LEVEL + 2):
 			_add_canvas(row, Space.ground_sorting(row, level), _draw_slice.bind(row, level))
 			_add_canvas(row, (row + level) * TILE - Space.BRIDGE_SORTING, _draw_bridges.bind(row, level))
+	if _trees:
+		for row in _size.y + TREES_BEYOND:
+			for level in Space.HIGHEST_LEVEL + 1: _add_canvas(row, Space.standing_sorting(row, level), _draw_trees.bind(row, level))
 	_space.ground_changed.connect(_on_ground_changed)
 
 
@@ -115,7 +121,7 @@ func _add_canvas(row: int, y: float, draw_action: Callable) -> Node2D:
 	canvas.position.y = y
 	canvas.draw.connect(func(): draw_action.call(canvas))
 	add_child(canvas)
-	_rows[row].append(canvas)
+	_rows.get_or_add(row, []).append(canvas)
 	return canvas
 
 
@@ -212,7 +218,7 @@ func _draw_ground(canvas: Node2D, cell: Vector2i, place: Vector2):
 
 func _draw_wall(canvas: Node2D, cell: Vector2i, place: Vector2, light: Color):
 	if _trees:
-		_draw_tree(canvas, cell, place, light)
+		if _is_deep_in_forest(cell): canvas.draw_texture_rect_region(_trees, Rect2(place, Vector2(TILE, TILE)), Rect2(FOREST_FLOOR, Vector2(TILE, TILE)), light)
 		return
 	var part := _wall_part(cell)
 	if part != WallPart.TOP:
@@ -227,16 +233,48 @@ func _draw_wall(canvas: Node2D, cell: Vector2i, place: Vector2, light: Color):
 		_draw_quarter(canvas, _pattern(WALL_TOP[shapes[i]], cell), CORNERS[i], place, light)
 
 
-# Trees stand in squares of 2 x 2 cells, all in one grid. Cells that don't fill a square are bushes
-func _draw_tree(canvas: Node2D, cell: Vector2i, place: Vector2, light: Color):
-	var part := Vector2i(posmod(cell.x - TREE_GRID.x, 2), posmod(cell.y - TREE_GRID.y, 2))
-	var square := cell - part
-	var is_big := true
-	for corner: Vector2i in [Vector2i.ZERO, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.ONE]:
-		var other := square + corner
-		if _space.has_cell(other) and not _is_like(other - cell, cell): is_big = false
-	var tile := Vector2i(absi(hash(square)) % TREES * 2, 0) + part if is_big else Vector2i(absi(hash(cell)) % TREES, 2)
-	canvas.draw_texture_rect_region(_trees, Rect2(place, Vector2(TILE, TILE)), Rect2(tile * TILE, Vector2(TILE, TILE)), light)
+# Trees in one row stand side by side, two cells each, and every next row is shifted by one, so
+# each tree covers the gap behind it. They are sorted like someone standing in their row: who is
+# north of them is behind them, who is south is in front
+func _draw_trees(canvas: Node2D, row: int, level: int):
+	var bottom := (row + 1 - level) * TILE - canvas.position.y
+	var light := _light(level)
+	for column in range(-1, _size.x + 1):
+		var cell := Vector2i(column, row)
+		if _stands_tree(cell, level):
+			var tree := Rect2(Vector2(absi(hash(cell)) % TREES * TREE_SIZE.x, 0), TREE_SIZE)
+			canvas.draw_texture_rect_region(_trees, Rect2(Vector2((column + 1) * TILE - TREE_SIZE.x / 2, bottom - TREE_SIZE.y), TREE_SIZE), tree, light)
+		elif _has_forest(cell, level) and not _is_under_tree(cell, level):
+			var bush := Rect2(BUSHES + Vector2(absi(hash(cell)) % TREES * TILE, 0), Vector2(TILE, TILE))
+			canvas.draw_texture_rect_region(_trees, Rect2(Vector2(column * TILE, bottom - TILE), bush.size), bush, light)
+
+
+# Whether a tree has its foot on this cell and the next to the east. It needs one more row of
+# forest behind it, so its crown never hides much ground
+func _stands_tree(cell: Vector2i, level: int) -> bool:
+	if posmod(cell.x + cell.y, 2) != 0: return false
+	for corner: Vector2i in [Vector2i.ZERO, Vector2i.RIGHT, Vector2i.UP, Vector2i(1, -1)]:
+		if not _has_forest(cell + corner, level): return false
+	return true
+
+
+# By one in its own row or the next to the south
+func _is_under_tree(cell: Vector2i, level: int) -> bool:
+	for below in 2:
+		for left in 2:
+			if _stands_tree(cell + Vector2i(-left, below), level): return true
+	return false
+
+
+func _is_deep_in_forest(cell: Vector2i) -> bool:
+	for y in range(-1, 2):
+		for x in range(-1, 2):
+			if not _has_forest(cell + Vector2i(x, y), _space.level_at(cell)): return false
+	return true
+
+
+func _has_forest(cell: Vector2i, level: int) -> bool:
+	return _space.ground_at(_inside(cell)) == Space.Ground.WALL and _space.level_at(_inside(cell)) == level
 
 
 # It ends where the wall beside it stops further north, and is shaded where that goes on

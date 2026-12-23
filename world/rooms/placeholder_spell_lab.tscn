@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://objects/placeholder_pedestal.tscn" id="placeholder_pedestal"]
 [ext_resource type="PackedScene" path="res://objects/placeholder_chest.tscn" id="placeholder_chest"]
-[ext_resource type="Texture2D" path="res://assets/art/trees.png" id="trees"]
+[ext_resource type="Texture2D" path="res://assets/art/field_trees.png" id="trees"]
 [ext_resource type="PackedScene" path="res://objects/placeholder_dragon_heart.tscn" id="dragon_heart"]
 [ext_resource type="Script" path="res://world/room.gd" id="1_bga8c"]
 [ext_resource type="TileSet" path="res://world/data/placeholder_tiles.tres" id="2_phxai"]

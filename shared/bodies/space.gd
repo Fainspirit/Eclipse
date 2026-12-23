@@ -168,6 +168,11 @@ static func ground_sorting(row: int, level: int) -> float:
 	return (row + level - 1) * TILE
 
 
+# Where y-sorting puts something standing in a row, from the top of the space
+static func standing_sorting(row: int, level: int) -> float:
+	return (row + level + 0.5) * TILE
+
+
 # Where y-sorting puts the raised ground further south that hides some of a body. INF without any
 func ground_sorting_over(body: Body) -> float:
 	var row := cell_at(body.global_position).y

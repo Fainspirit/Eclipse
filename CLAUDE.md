@@ -38,7 +38,7 @@ Move: arrows, WASD. Sword: left mouse button, Z. Roll: Shift, X, K. Pick up, thr
 - Room edges next to each other must be at level 0 where the player crosses.
 - New spell: a file in `spells/data/` with an icon in `assets/art/spells/`, a line in `world/generator/data/items.json`, a `hit_effect` (and a `bolt_effect` when it aims at a target), plus a test `test_<file name>` (checked).
 - New enemy: a scene in `enemies/` with `enemy.gd` on its root (copy `placeholder_slime.tscn`), its attack and drops (`DropTable`) in `enemies/data/`, placed in a room scene.
-- New room: copy one in `world/rooms/`. Make it several screens large. The Ground, Heights and Bridges layers use `placeholder_tiles.tres`, which is only for editing, and are hidden in the game. Rock walls are at least 3 cells tall, so their front fits. With `trees` set, walls are big trees of 2 x 2 cells, whose squares start at odd columns and even rows; what fills no square becomes bushes.
+- New room: copy one in `world/rooms/`. Make it several screens large. The Ground, Heights and Bridges layers use `placeholder_tiles.tres`, which is only for editing, and are hidden in the game. Rock walls are at least 3 cells tall, so their front fits. With `trees` set (`<land>_trees.png`, layout in `GroundVisual`), walls are big trees in overlapping rows, each over 2 x 2 cells; what no tree covers becomes bushes. Crowns reach one cell further north than the walls and hide what lies there, so leave that free of things to find.
 
 - Generated worlds and runs: read `world/generator/CLAUDE.md` first. Archipelago: `archipelago_multiworld/CLAUDE.md`.
 

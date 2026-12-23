@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bj6knsw4xi1fs"
-path="res://.godot/imported/trees.png-7d15b93e76b6ea93769cd00d5c3c5f9c.ctex"
+uid="uid://cxf0wq2iiuv3v"
+path="res://.godot/imported/desert_trees.png-54f8e2909a671bfd313ba715a1be1f15.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/trees.png"
-dest_files=["res://.godot/imported/trees.png-7d15b93e76b6ea93769cd00d5c3c5f9c.ctex"]
+source_file="res://assets/art/desert_trees.png"
+dest_files=["res://.godot/imported/desert_trees.png-54f8e2909a671bfd313ba715a1be1f15.ctex"]
 
 [params]
 

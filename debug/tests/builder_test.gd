@@ -43,7 +43,7 @@ func test_biomes_are_complete():
 		for key in ["tiles", "trees"]:
 			if not biome.has(key): continue
 			var texture: Texture2D = load("res://assets/art/%s.png" % biome[key])
-			_expect(texture.get_size(), Vector2(256, 928 if key == "tiles" else 96), "size of the %s of %s" % [key, biome.name])
+			_expect(texture.get_size(), Vector2(256, 928) if key == "tiles" else Vector2(384, 128), "size of the %s of %s" % [key, biome.name])
 		for piece in biome.terrain: _expect(terrain.has(piece), true, "%s of %s" % [piece, biome.name])
 
 
@@ -328,7 +328,7 @@ func _find_gate() -> Gate:
 # Which cells of a whole world lead to which, and through what
 class WorldMap:
 	const CLOSED = ["placeholder_cracked_rock", "placeholder_boulder", "placeholder_gate"]
-	const OPEN = ["placeholder_vine_seed", "placeholder_bridge_seed", "placeholder_golden_scale", "placeholder_slime", "placeholder_bat"]
+	const OPEN = ["placeholder_vine_seed", "placeholder_bridge_seed", "placeholder_golden_scale", "placeholder_slime", "placeholder_horned_slime", "placeholder_bat"]
 
 	var _start: Vector2i
 	var _places: Dictionary[Vector2i, int] = {} # Locations

@@ -136,7 +136,7 @@ To consider: Burden, which makes something heavy for a while.
 3. Spells come from chests in caves and dungeons, quests and shops. Quests and shops don't exist yet: generated worlds have pedestals instead, and the placeholder world uses the golden scales and dragon hearts that lie around.
 4. The goal is either gemstones, one for clearing each dungeon, or enough trinkets hidden anywhere. Both names are placeholders.
 5. Spells that don't fit into a world's locations are known from the start.
-6. The rooms of a generated world are built from its plan, the same ones every time. What needs a spell lies behind a lock for it, such as a wide gap, a gate with an unlit torch or cracked rock. Every lock can be passed both ways with any of its spells, so nobody gets trapped. Other spells may get past some, such as Blink through thin walls.
+6. The rooms of a generated world are built from its plan, the same ones every time. What needs a spell lies behind a lock for it, such as a wide gap, a gate with an unlit torch or cracked rock. Every lock can be passed both ways with any of its spells, so nobody gets trapped. Blink may skip locks through thin walls; that is what it is for.
 7. The gate of a lock stays open once it was opened. Dark rooms have lit torches.
 
 ## Style Guide
@@ -145,11 +145,12 @@ To consider: Burden, which makes something heavy for a while.
 - What can be walked on is calm and light; walls are darker on top and show a rocky front two tiles high. Every edge someone can fall from has a light rim.
 - Ground of different kinds meets in rounded, slightly uneven edges, never in straight tile borders.
 - The player is a half-dragon girl: white hair, ivory horns, amber eyes, pointed ears, red wings and a red tail, in a teal tunic with a bell skirt, gold trim and a gold belt. She is small with a big head, never tall. Wings and tail reach past her body and are only looks. Spell icons that show a person show her.
-- Fields: soft green meadows, forests of round crowns over dark trunks, and brown cliffs with grass hanging over them.
+- Fields: soft green meadows, forests of round crowns in overlapping rows, and brown cliffs with grass hanging over them.
 - Caves: gray-brown floors, warm rock, near-black wall tops, and small accents such as crystals and mushrooms.
 - Volcano: ash-brown floor, black basalt columns with glowing veins. Pits hold lava; water is a teal hot spring, never lava.
 - Winter: pale blue snow, frosted stone with icicles, dark water, blue crevasses.
 - Desert: pale sand, layered red rock, turquoise oases.
+- Trees are sorted by where they stand: someone right north of one shows only above its crown, someone south of it stands in front.
 - Spell icons are 32 x 32 pixels with a dark outline and show the effect, not a letter.
 
 ## Open Questions
@@ -158,7 +159,7 @@ To consider: Burden, which makes something heavy for a while.
 - **Do killed enemies come back?** For now they stay dead until the game restarts or she dies.
 - **What is the player's name, and what is her story?** So far she is a half-dragon girl without either.
 - **Do her wings and tail do anything?** For now they are only looks.
-- **What are the first enemies?** For now there are a placeholder slime and a flying placeholder bat, which wander and chase the player when close.
+- **What are the first enemies?** For now there are a placeholder slime and a flying placeholder bat, which wander and chase the player when close. A horned slime is the tougher kind for dungeons and the deep cave: twice the health and damage, faster, and it drops more.
 - **What are the first rooms?** For now there are placeholder rooms: a field with hills and a river, a cave, a dark deep cave behind it, and a spell lab for testing.
 - **Which area teaches which spell, and in what order?** No areas exist yet.
 - **How does the player become able to swim?** They can't yet.
@@ -178,7 +179,6 @@ Nothing here has been started. Items marked with a question need an answer from 
 - What golden scales buy, and where more come from. For now some lie in the rooms, or under loose earth for Erupt, enemies sometimes drop one, and they are only counted. (What are they for?)
 - Final odds of hearts and golden scales from enemies.
 - Quests, shops and dungeons, each usable as a location of a run.
-- Trees in overlapping rows, as in A Link to the Past, for the field and the new lands. Waits for the owner to pick a mockup; until then only the field has trees.
 - Lava that moves, enemies of their own for each land.
 - A title screen, a pause menu with settings, and what happens after dying. For now she falls down and goes on from the entrance of the room. (What should happen?)
 - Sounds and music; there are none.

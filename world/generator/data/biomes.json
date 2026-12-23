@@ -1,8 +1,8 @@
 [
-	{"name": "field", "areas": ["overworld"], "tiles": "field_tiles", "trees": "trees", "terrain": ["pond", "hill", "hill", "thicket", "thicket"]},
+	{"name": "field", "areas": ["overworld"], "tiles": "field_tiles", "trees": "field_trees", "terrain": ["pond", "hill", "hill", "thicket", "thicket"]},
 	{"name": "cave", "areas": ["overworld", "dungeon"], "tiles": "cave_tiles", "terrain": ["pit", "pond", "puddles", "thicket", "hill"]},
 	{"name": "dark_cave", "areas": ["overworld", "dungeon"], "tiles": "cave_tiles", "is_dark": true, "terrain": ["pit", "puddles", "thicket", "hill"]},
-	{"name": "volcano", "areas": ["overworld", "dungeon"], "tiles": "volcano_tiles", "terrain": ["pit", "pit", "cracked_floor", "thicket", "hill", "pond"]},
-	{"name": "winter", "areas": ["overworld", "dungeon"], "tiles": "winter_tiles", "terrain": ["frozen_pond", "frozen_pond", "pond", "thicket", "hill", "pit"]},
-	{"name": "desert", "areas": ["overworld", "dungeon"], "tiles": "desert_tiles", "terrain": ["hill", "hill", "thicket", "pit", "pond"]}
+	{"name": "volcano", "areas": ["overworld", "dungeon"], "tiles": "volcano_tiles", "trees": "volcano_trees", "terrain": ["pit", "pit", "cracked_floor", "thicket", "hill", "pond"]},
+	{"name": "winter", "areas": ["overworld", "dungeon"], "tiles": "winter_tiles", "trees": "winter_trees", "terrain": ["frozen_pond", "frozen_pond", "pond", "thicket", "hill", "pit"]},
+	{"name": "desert", "areas": ["overworld", "dungeon"], "tiles": "desert_tiles", "trees": "desert_trees", "terrain": ["hill", "hill", "thicket", "pit", "pond"]}
 ]
