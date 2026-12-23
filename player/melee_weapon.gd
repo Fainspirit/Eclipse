@@ -33,6 +33,7 @@ func progress() -> float:
 func swing(direction: Vector2):
 	rotation = direction.angle()
 	_time_left = duration
+	picture.show_behind_parent = direction == Vector2.UP # The hand and hair cover the grip
 	_turn_picture()
 	hitbox.is_active = true
 	picture.show()
