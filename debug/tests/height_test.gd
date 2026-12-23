@@ -3,32 +3,22 @@ extends TestCase
 # Checks the rules on heights, water, pits and objects in DESIGN.md
 
 
-func test_jumping_onto_a_level():
+func test_rolling_never_goes_up():
 	await _open_space()
 	_raise(1, 6, 0, 10, 10)
 	await _hold([&"move_right"], 60)
 	_expect(player.global_position.x < 92.0, true, "a level blocks walking")
 	Input.action_press(&"move_right")
-	await _hold([&"jump"], 40)
+	await _hold([&"roll"], 40)
 	Input.action_release(&"move_right")
-	_expect(player.elevation, 16.0, "height after jumping up")
+	_expect(player.elevation, 0.0, "height after rolling at a level")
+	_expect(player.global_position.x < 92.0, true, "a level blocks rolling")
 
 
-func test_two_levels_are_too_high():
+func test_roll_distance():
 	await _open_space()
-	_raise(2, 6, 0, 10, 10)
-	await _hold([&"move_right"], 40)
-	Input.action_press(&"move_right")
-	await _hold([&"jump"], 40)
-	Input.action_release(&"move_right")
-	_expect(player.elevation, 0.0, "height after jumping at two levels")
-
-
-func test_no_jumping_without_the_feather():
-	await _open_space()
-	player.has_feather = false
-	await _hold([&"jump"], 5)
-	_expect(player.elevation, 0.0, "height without the feather")
+	await _hold([&"roll"], 40)
+	_expect_near(player.global_position.x, 77.5, "x position after a roll", 0.5)
 
 
 func test_falling_does_not_hurt():
@@ -71,15 +61,95 @@ func test_water_and_pits_cost_health():
 		_expect(player.global_position.x < 80.0, true, "back at the edge")
 
 
-func test_jumping_over_a_gap():
+func test_rolling_over_gaps():
+	for ground: Space.Ground in [Space.Ground.WATER, Space.Ground.PIT]:
+		for width: int in [2, 3]:
+			await _open_space()
+			_fill(ground, 6, 0, width, 10)
+			player.teleport(Vector2(88, 88), 0.0)
+			await _wait(2)
+			await _hold([&"roll"], 40)
+			_expect(player.health.current, 5 if width == 2 else 4, "health after rolling over %d tiles" % width)
+			_expect(player.global_position.x > 128.0, width == 2, "reaches the other side of %d tiles" % width)
+
+
+func test_rolling_between_ledges():
+	for width: int in [2, 3]:
+		await _open_space()
+		_raise(1, 0, 0, 30, 10)
+		_raise(0, 6, 0, width, 10)
+		player.teleport(Vector2(96, 88), 16.0)
+		await _wait(2)
+		Input.action_press(&"move_right")
+		await _hold([&"roll"], 30)
+		Input.action_release(&"move_right")
+		_expect(player.elevation, 16.0 if width == 2 else 0.0, "height after rolling over %d lower tiles" % width)
+
+
+func test_rolling_dodges():
 	await _open_space()
-	_fill(Space.Ground.PIT, 6, 0, 2, 10)
+	_add_calm_slime(64.0)
+	await _hold([&"roll"], 30)
+	_expect(player.health.current, 5, "health after rolling through a slime")
+
+
+func test_light_things_can_be_carried():
+	await _open_space()
+	var crate := _add(_object("crate"), 53.0)
+	await _hold([&"grab"], 3)
+	_expect(crate.is_carried(), true, "the crate is carried")
+	_expect(crate.elevation, 14.0, "height of a carried crate")
+	await _hold([&"attack"], 3)
+	_expect(player.weapon.is_swinging(), false, "swings while carrying")
+	await _hold([&"grab"], 5)
+	_expect(crate.is_carried(), false, "the crate is still carried")
+	_expect_near(crate.global_position.x, 54.0, "x position of the crate put down")
+	await _hold([&"grab"], 3)
 	Input.action_press(&"move_right")
-	await _wait(38)
-	await _hold([&"jump"], 40)
+	await _hold([&"grab"], 60)
 	Input.action_release(&"move_right")
-	_expect(player.health.current, 5, "health after a jump")
-	_expect(player.global_position.x > 128.0, true, "reaches the other side")
+	_expect(crate.global_position.x > 100.0 and crate.elevation == 0.0, true, "it was thrown")
+
+
+func test_only_light_things_can_be_carried():
+	await _open_space()
+	var block := _add(_object("block"), 53.0)
+	await _hold([&"grab"], 3)
+	_expect(block.is_carried(), false, "a block is carried")
+
+
+func test_a_hit_drops_what_is_carried():
+	await _open_space()
+	var crate := _add(_object("crate"), 53.0)
+	await _hold([&"grab"], 3)
+	_add_calm_slime(44.0)
+	await _wait(10)
+	_expect(crate.is_carried(), false, "the crate is carried after a hit")
+
+
+func test_pushing_moves_one_tile():
+	await _open_space()
+	var block := _add(_object("block"), 56.0)
+	await _hold([&"move_right"], 12)
+	_expect(block.global_position.x, 56.0, "x position of a block touched briefly")
+	await _hold([&"move_right"], 25)
+	await _wait(30)
+	_expect_near(block.global_position.x, 72.0, "x position of a pushed block")
+
+
+func test_heavy_things_cannot_be_pushed():
+	await _open_space()
+	var boulder := _add(_object("boulder"), 56.0)
+	await _hold([&"move_right"], 60)
+	_expect(boulder.global_position.x, 56.0, "x position of a boulder")
+
+
+func test_frozen_enemies_slide_when_pushed():
+	await _open_space()
+	var slime := _add_calm_slime(56.0)
+	slime.add_status(load("res://spells/data/freeze.tres").status)
+	await _hold([&"move_right"], 60)
+	_expect(slime.global_position.x > 90.0, true, "the frozen slime slid away")
 
 
 func test_enemies_avoid_edges():

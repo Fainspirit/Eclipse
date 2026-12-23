@@ -17,6 +17,7 @@ const CRUSHING_DROP = 8.0 # Heavy things hurt when falling further than this man
 const CRUSH_DAMAGE = 2 # Placeholder
 const LIGHT_PUSH_FACTOR = 1.5 # Placeholder
 const AIR_FRICTION_FACTOR = 0.25 # Placeholder
+const NUDGE_SPEED = 40.0 # Pixels per second, placeholder
 const BURN_SECONDS = 1.0 # Until something burnable is gone. Placeholder
 
 @export var visual: BodyVisual
@@ -50,6 +51,7 @@ var seconds_left := INF
 var _statuses: Dictionary[StatusData, float] = {} # Seconds left of each
 var _push := Vector2.ZERO
 var _saved_push := Vector2.ZERO
+var _nudge := Vector2.ZERO # Pixels it still has to be moved
 var _carrier: Body
 var _support: Body
 var _surface_height := 0.0
@@ -76,7 +78,7 @@ func _physics_process(delta: float) -> void:
 				_move(delta)
 				_rise_and_fall(delta)
 			_follow_tie()
-			if is_grounded: _check_ground()
+			if is_grounded and not _is_held_up(): _check_ground()
 	last_motion = global_position - before
 	if visual: visual.show_body(self, _surface_height)
 
@@ -186,11 +188,13 @@ func push(push_velocity: Vector2, strength := Weight.NORMAL):
 	else: _push = push_velocity
 
 
-func jump(speed: float):
-	if not is_grounded: return
-	is_grounded = false
-	rise_speed = speed
-	_peak = elevation
+# Moves it slowly by an exact distance, or until something is in the way
+func nudge(motion: Vector2):
+	if can_be_nudged(): _nudge = motion
+
+
+func can_be_nudged() -> bool:
+	return not is_fixed and weight() != Weight.HEAVY and _nudge == Vector2.ZERO and not is_pushed() and not _has_status(&"stops_time")
 
 
 func teleport(point: Vector2, height: float):
@@ -199,6 +203,7 @@ func teleport(point: Vector2, height: float):
 	rise_speed = 0.0
 	is_grounded = is_fixed
 	_push = Vector2.ZERO
+	_nudge = Vector2.ZERO
 	_peak = height
 	_flight_goal = Vector3.INF
 
@@ -220,6 +225,10 @@ func rewind():
 
 func set_home():
 	_home = Vector3(global_position.x, global_position.y, elevation)
+
+
+func go_home():
+	if _home != Vector3.INF: teleport(Vector2(_home.x, _home.y), _home.z)
 
 
 func forget_past():
@@ -291,6 +300,11 @@ func _current_push_friction() -> float:
 	return push_friction * (1.0 if is_grounded or _hover_height() > 0.0 else AIR_FRICTION_FACTOR)
 
 
+# Whether it crosses gaps, water and pits without falling
+func _is_held_up() -> bool:
+	return false
+
+
 func _floats() -> bool:
 	return weight() == Weight.LIGHT
 
@@ -300,7 +314,7 @@ func _on_sank(cell: Vector2i):
 	if weight() == Weight.HEAVY:
 		space.set_ground(cell, Space.Ground.FLOOR)
 		queue_free()
-	elif _home != Vector3.INF: teleport(Vector2(_home.x, _home.y), _home.z)
+	elif _home != Vector3.INF: go_home()
 	else: queue_free()
 
 
@@ -311,13 +325,17 @@ func _move(delta: float):
 	var walking := _walk_velocity(delta)
 	var motion := (_push if is_pushed() else walking) * delta
 	if is_instance_valid(_support) and is_grounded: motion += _support.last_motion
+	var nudging := _nudge.limit_length(NUDGE_SPEED * delta)
+	_nudge -= nudging
+	motion += nudging
 	if _has_status(&"freezes_water"): _freeze_water()
 	var is_x_blocked := _slide(Vector2(motion.x, 0))
 	var is_y_blocked := _slide(Vector2(0, motion.y))
+	if is_x_blocked or is_y_blocked: _nudge = Vector2.ZERO
 	if is_pushed():
 		if is_x_blocked: _push.x = 0.0
 		if is_y_blocked: _push.y = 0.0
-		if not _is_sliding(): _push = _push.move_toward(Vector2.ZERO, _current_push_friction() * delta)
+		if not is_sliding(): _push = _push.move_toward(Vector2.ZERO, _current_push_friction() * delta)
 	elif is_x_blocked or is_y_blocked: _on_walk_blocked(walking, delta)
 
 
@@ -342,7 +360,7 @@ func _can_go(step: Vector2) -> bool:
 	return not space.is_blocked(self, area, elevation) and not _fears(step)
 
 
-func _is_sliding() -> bool:
+func is_sliding() -> bool:
 	return _has_status(&"is_slippery") or stands_on(Space.Ground.ICE)
 
 
@@ -372,13 +390,17 @@ func _rise_and_fall(delta: float):
 		elevation = move_toward(elevation, surface.height + hover, HOVER_SPEED * delta)
 		_peak = elevation
 		return
-	if is_grounded and elevation - surface.height <= Space.STEP:
+	if (is_grounded or _is_held_up()) and elevation - surface.height <= Space.STEP:
 		elevation = surface.height
+		is_grounded = true
 		if is_instance_valid(_support) and _support.is_bouncy(): _bounce()
 		return
-	if is_grounded:
+	if is_grounded or _is_held_up():
 		is_grounded = false
 		_peak = elevation
+	if _is_held_up():
+		rise_speed = 0.0
+		return
 	var fall_factor := _status_factor(&"fall_factor")
 	rise_speed = maxf(rise_speed - GRAVITY * delta * (fall_factor if rise_speed <= 0.0 else 1.0), -FASTEST_FALL * fall_factor)
 	var next := elevation + rise_speed * delta

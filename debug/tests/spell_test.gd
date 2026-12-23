@@ -45,7 +45,7 @@ func test_only_some_spells_work_in_the_air():
 	var slime := _add_calm_slime(80.0)
 	player.spellbook.equip(0, _spell("freeze"))
 	player.spellbook.equip(1, _spell("haste"))
-	player.jump_with_feather()
+	player.teleport(player.global_position, 48.0)
 	await _hold([&"spell_1"], 3)
 	await _hold([&"spell_2"], 3)
 	await _wait(20)
@@ -381,17 +381,6 @@ func test_repel():
 	var left := _add_calm_slime(20.0)
 	await _cast("repel", 2)
 	_expect(right.last_motion.x > 0.0 and left.last_motion.x < 0.0, true, "both are pushed away")
-
-
-func test_carry():
-	await _open_space()
-	var block := _add(_object("block"), 60.0)
-	await _cast("carry")
-	_expect(block.is_carried(), true, "the block is carried")
-	_expect(block.elevation, 14.0, "height of a carried block")
-	await _cast("carry", 60)
-	_expect(block.is_carried(), false, "the block is still carried")
-	_expect(block.global_position.x > 80.0 and block.elevation == 0.0, true, "it was thrown")
 
 
 func test_swap():

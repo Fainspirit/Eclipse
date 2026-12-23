@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://player/states/player_walk.gd" id="walk"]
 [ext_resource type="Script" path="res://player/states/player_attack.gd" id="attack"]
 [ext_resource type="Script" path="res://player/states/player_cast.gd" id="cast"]
+[ext_resource type="Script" path="res://player/states/player_roll.gd" id="roll"]
 [ext_resource type="Script" path="res://spells/spellbook.gd" id="spellbook"]
 [ext_resource type="Script" path="res://player/player.gd" id="actor"]
 [ext_resource type="Script" path="res://player/player_visual.gd" id="visual"]
@@ -36,15 +37,20 @@ can_leave_room = true
 script = ExtResource("machine")
 initial = NodePath("Walk")
 
-[node name="Walk" type="Node" parent="StateMachine" node_paths=PackedStringArray("attack_state", "cast_states")]
+[node name="Walk" type="Node" parent="StateMachine" node_paths=PackedStringArray("attack_state", "roll_state", "cast_states")]
 script = ExtResource("walk")
 attack_state = NodePath("../Attack")
+roll_state = NodePath("../Roll")
 cast_states = [NodePath("../Cast1"), NodePath("../Cast2")]
 
 [node name="Attack" type="Node" parent="StateMachine" node_paths=PackedStringArray("walk_state", "weapon")]
 script = ExtResource("attack")
 walk_state = NodePath("../Walk")
 weapon = NodePath("../../Sword")
+
+[node name="Roll" type="Node" parent="StateMachine" node_paths=PackedStringArray("walk_state")]
+script = ExtResource("roll")
+walk_state = NodePath("../Walk")
 
 [node name="Cast1" type="Node" parent="StateMachine" node_paths=PackedStringArray("walk_state")]
 script = ExtResource("cast")

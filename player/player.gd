@@ -1,20 +1,34 @@
 class_name Player extends Actor
 
-# The player: an actor with a sword, the Magic White Feather and spells
+# The player: an actor with a sword, a roll, two hands and spells
 
 const FALL_DAMAGE = 1 # From sinking in water or a pit
 const RECOVERY_SECONDS = 0.5 # Standing still after sinking. Placeholder
 const SWORD_REACH = 22.0 # Pixels
+const ROLL_SPEED = 150.0 # Pixels per second. With the time, crosses two tiles but never three
+const ROLL_SECONDS = 0.245 # 15 ticks
+const ROLL_GRACE = 5.0 # Pixels a roll goes on for when it would just miss the ground
+const ROLL_PAUSE = 0.25 # Seconds between rolls, placeholder
+const GRAB_REACH = 8.0 # Pixels
+const PUT_DOWN_DISTANCE = 14.0 # Pixels
+const THROW_SPEED = 240.0 # Pixels per second, placeholder
+const THROW_RISE = 60.0 # Pixels per second, placeholder
+const LEAN_SECONDS = 0.3 # Walking against something before it moves. Placeholder
+const LEAN_WIDTH = 6.0 # Pixels it may be off to the side
+const SLIDE_PUSH_SPEED = 120.0 # Pixels per second, for things that slide. Placeholder
 
 @export var weapon: MeleeWeapon
 @export var spellbook: Spellbook
-@export var has_feather := true # Until there is a place to find it
-@export var jump_speed := 165.0 # Pixels per second; reaches a bit over one level. Placeholder
 
 var is_casting := false
 
 var _safe_place := Vector3.INF # Where it returns to after sinking
 var _recovery_left := 0.0
+var _roll_direction := Vector2.ZERO
+var _roll_left := -INF # Seconds, below zero while pausing
+var _has_rolled_off := false # Falling after a roll, which goes straight down
+var _leaned := 0.0 # Seconds
+var _is_leaning := false
 
 
 # Also works on things that aren't hurt by it, such as torches
@@ -35,8 +49,41 @@ func is_hurt() -> bool:
 	return is_pushed() and hurtbox.is_invulnerable()
 
 
-func jump_with_feather():
-	if has_feather: jump(jump_speed)
+func is_rolling() -> bool:
+	return _roll_left > 0.0
+
+
+# From 0 to 1
+func roll_progress() -> float:
+	return 1.0 - _roll_left / ROLL_SECONDS
+
+
+func can_roll() -> bool:
+	return is_grounded and _roll_left <= -ROLL_PAUSE and not is_pushed()
+
+
+# Where she is walking, or else ahead
+func roll():
+	_roll_direction = direction.normalized() if direction != Vector2.ZERO else facing
+	_roll_left = ROLL_SECONDS
+
+
+# Picks up what is ahead. With something in her hands, throws it when walking and puts it
+# down when standing
+func use_hands():
+	if not is_instance_valid(carrying):
+		var body := _find_carriable()
+		if body: pick_up(body)
+	elif direction != Vector2.ZERO: throw(facing * THROW_SPEED, THROW_RISE)
+	else: _put_down()
+
+
+# What she carries can't leave its room, so it goes back to where it started
+func let_go():
+	if not is_instance_valid(carrying): return
+	var body := carrying
+	throw(Vector2.ZERO, 0.0)
+	body.go_home()
 
 
 func can_act() -> bool:
@@ -45,9 +92,33 @@ func can_act() -> bool:
 
 func _decide(delta: float):
 	_recovery_left -= delta
+	_tick_roll(delta)
+	if not _is_leaning: _leaned = 0.0
+	_is_leaning = false
 	super(delta)
+	hurtbox.is_dodging = is_rolling()
+	if is_hurt() and is_instance_valid(carrying): throw(Vector2.ZERO, 0.0)
 	weapon.hitbox.elevation = elevation
 	if stands_on(Space.Ground.FLOOR): _remember_safe_place()
+
+
+func _walk_velocity(delta: float) -> Vector2:
+	var walking := super(delta)
+	if is_rolling():
+		_has_rolled_off = not is_grounded
+		return _roll_direction * ROLL_SPEED
+	if is_grounded: _has_rolled_off = false
+	return Vector2.ZERO if _has_rolled_off else walking
+
+
+func _on_walk_blocked(walking: Vector2, delta: float):
+	if is_rolling(): return
+	super(walking, delta)
+	if is_grounded and not is_instance_valid(carrying): _lean(delta)
+
+
+func _is_held_up() -> bool:
+	return is_rolling()
 
 
 func _floats() -> bool:
@@ -64,3 +135,56 @@ func _remember_safe_place():
 	for cell in space.cells_in(bounds()):
 		if space.ground_at(cell) != Space.Ground.FLOOR or space.height_at(cell) != elevation: return
 	_safe_place = Vector3(global_position.x, global_position.y, elevation)
+
+
+func _tick_roll(delta: float):
+	var was_rolling := is_rolling()
+	_roll_left -= delta
+	if was_rolling and not is_rolling() and _is_almost_across(): _roll_left = delta / 2
+
+
+func _is_almost_across() -> bool:
+	if not _is_over_hole(global_position): return false
+	return not _is_over_hole(global_position + _roll_direction * ROLL_GRACE)
+
+
+func _is_over_hole(point: Vector2) -> bool:
+	return space.ground_at(space.cell_at(point)) in [Space.Ground.WATER, Space.Ground.PIT]
+
+
+# Null when there is nothing. Only light things, and nobody alive
+func _find_carriable() -> Body:
+	for body in _solid_bodies_ahead(GRAB_REACH):
+		if body is not Actor and not body.is_fixed and body.weight() == Weight.LIGHT: return body
+	return null
+
+
+# Keeps it when there is no place
+func _put_down():
+	var body := carrying
+	var area := body.bounds()
+	area.position = global_position + facing * PUT_DOWN_DISTANCE - area.size / 2
+	if space.is_blocked(body, area, elevation): return
+	throw(Vector2.ZERO, 0.0)
+	body.teleport(area.get_center(), elevation)
+
+
+# Pushes what is in the way one tile further, after a moment
+func _lean(delta: float):
+	if direction.normalized().dot(facing) < 0.9: return
+	for body in _solid_bodies_ahead(2.0):
+		var offset := body.global_position - global_position
+		if absf(offset.dot(facing.orthogonal())) > LEAN_WIDTH or not body.can_be_nudged(): continue
+		_is_leaning = true
+		_leaned += delta
+		if _leaned < LEAN_SECONDS: return
+		_leaned = 0.0
+		if body.is_sliding(): body.push(facing * SLIDE_PUSH_SPEED)
+		else: body.nudge(facing * Space.TILE)
+		return
+
+
+func _solid_bodies_ahead(distance: float) -> Array[Body]:
+	var area := bounds()
+	area.position += facing * distance
+	return space.bodies_in(area, elevation + Space.STEP, top(), self).filter(func(body: Body) -> bool: return body.is_solid())

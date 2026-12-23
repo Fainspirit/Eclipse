@@ -44,7 +44,7 @@ func _physics_process(delta: float) -> void:
 			_scroll_to(next)
 			return
 		player.global_position = nearest
-	if player.is_grounded: # So jumping doesn't shake the view
+	if player.is_grounded: # So bouncing doesn't shake the view
 		_seen_elevation = move_toward(_seen_elevation, player.elevation, climb_speed * delta)
 	camera.global_position = _camera_position(current_room, player.global_position)
 

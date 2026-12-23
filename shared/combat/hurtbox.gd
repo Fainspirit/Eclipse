@@ -12,13 +12,14 @@ const TALLNESS = 14.0 # Pixels
 @export var own_hitbox: Hitbox # Never hurts its owner
 
 var elevation := 0.0 # Set by the owner
+var is_dodging := false # Set by the owner. Hits pass by without a trace
 
 var _invulnerable_left := 0.0
 
 
 func _physics_process(delta: float) -> void:
 	_invulnerable_left = maxf(0.0, _invulnerable_left - delta)
-	if is_invulnerable(): return
+	if is_invulnerable() or is_dodging: return
 	for area in get_overlapping_areas():
 		var hitbox := area as Hitbox
 		if not hitbox or hitbox == own_hitbox or not hitbox.is_active: continue

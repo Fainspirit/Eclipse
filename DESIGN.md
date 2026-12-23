@@ -18,6 +18,7 @@ Agents may make decisions here when they are logical and make sense. The owner c
 - **Invulnerable**: can't be hit, for a short time after each hit. Shown by blinking.
 - **Knockback**: the slide away from whatever hit you. Overrides walking.
 - **Level**: one step of ground height, as high as a tile is wide.
+- **Roll**: a quick tumble two tiles ahead, across gaps and past attacks.
 - **Room**: one screen or more of the world.
 - **Spell**: magic with one effect, cast in real time.
 - **Status**: something that changes a body for a while, such as being frozen.
@@ -33,7 +34,7 @@ Agents may make decisions here when they are logical and make sense. The owner c
 
 ### 2. Rooms
 
-1. Rooms are large areas, usually several screens wide and tall, with winding paths, heights and more than one way around. The view follows the player, also up heights, but not while they jump.
+1. Rooms are large areas, usually several screens wide and tall, with winding paths, heights and more than one way around. The view follows the player, also up heights, but not while they are in the air.
 2. Reaching a room's edge scrolls the view to the next room, before any of the player leaves the view. Everything stands still meanwhile.
 3. Only the room the player is in runs.
 4. Enemies can't leave their room.
@@ -48,12 +49,12 @@ Agents may make decisions here when they are logical and make sense. The owner c
 
 ### 4. Height
 
-1. Ground has levels. A higher level blocks walking; stairs, jumps and spells lead up.
-2. Jumping takes the Magic White Feather and has its own button. A jump reaches one level up and crosses gaps of two tiles.
-3. Walking off an edge without jumping means falling. Falling to lower ground doesn't hurt.
+1. Ground has levels. A higher level blocks walking. Only stairs, ladders and vines lead up.
+2. Rolling has its own button and works from the start. A roll goes two tiles the way the player walks, or else faces. It crosses gaps, water and pits that wide, and never goes up. Attacks miss during it, and there is a short pause between rolls.
+3. Walking off an edge means falling, and so does a roll that ends past one. Falling to lower ground doesn't hurt.
 4. Sinking in water or a pit costs one health and puts the player back at the edge, unless they can swim. They stand still for a moment first.
 5. Bridges can be walked over and, from two levels up, under.
-6. Attacks only hit at similar heights. The player can attack in mid-air.
+6. Attacks only hit at similar heights. The player can attack while falling.
 7. Enemies stay away from edges, water and pits, but can be pushed in.
 
 ### 5. Weight and objects
@@ -61,7 +62,9 @@ Agents may make decisions here when they are logical and make sense. The owner c
 1. Light things float on water, are pushed further, and don't press pressure plates.
 2. Heavy things can't be pushed or carried. They fill water and pits, break weak floors, and hurt what they fall on.
 3. Other objects that sink return to where they started. Enemies that sink die.
-4. Gates open while all their triggers are on: pressure plates need weight, torches fire, machines a spark.
+4. Light things can be picked up. With something in her hands the player can only walk; the same button throws it when walking and puts it down when standing. A hit drops it. Left behind in another room, it returns to where it started.
+5. Walking against something solid for a moment pushes it one tile, unless it is heavy. Things on ice, and frozen enemies, slide until something stops them.
+6. Gates open while all their triggers are on: pressure plates need weight, torches fire, machines a spark.
 
 ### 6. Spells
 
@@ -72,17 +75,48 @@ Agents may make decisions here when they are logical and make sense. The owner c
 5. The player stops for a moment to cast. Being hit before the spell comes out cancels it.
 6. In mid-air, only spells cast on the player work, plus Stone.
 7. Each spell can have one creation at a time. Casting it again replaces the creation; swapping the spell out or leaving the room removes it.
-8. Spells learned later may cross gaps better than the Magic White Feather.
+8. Some spells cross wider gaps than a roll.
+9. Bolts fly at the caster's height and stop at higher ground, so Hook and Swap never lead up.
 
-There are many on purpose, to test them and remove some. Each file in `spells/data/` describes its spell:
+These 29 spells are decided. The game still has the older set in `spells/data/`; the TODO section covers the change.
 
-- **Change a target**: Freeze, Petrify, Root, Levitate, Bubble, Grow, Shrink, Halt, Fireball, Burden, Lighten, Rubberize, Spark
-- **Change an enemy's mind**: Charm, Frighten, Sleep, Enrage, Expose, Slow Time
-- **Move things**: Shove, Pull, Gust, Magnet, Repel, Carry, Swap, Hook, Tie, Rewind, Duplicate
-- **Change the ground**: Ice Path, Dry, Rain, Hole, Raise, Sink, Vine Bridge, Vine Ladder, Quake
-- **Create something**: Stone, Ice Pillar, Spring, Spark Orb, Barrier, Decoy, Updraft
-- **Change the player**: Haste, Vanish, Feather Fall, Tiny, Giant, Flame Sword, Frost Step, Dash, Blink, Recall, Undo
-- **Auxiliary**: Light, Reveal, Mind Read
+- **Elements**
+  - Flame: burns and melts. Was Fireball.
+  - Freeze: turns things and water to ice. Takes over Ice Path, Ice Pillar and Frost Step.
+  - Wet: makes things and ground wet, and puts out fires. Was Rain.
+  - Parch: dries water and wet things. Was Dry.
+  - Bolt: shocks, and jumps on to metal and wet things. Was Spark.
+  - Gust: blows everything ahead away.
+- **Life**
+  - Grow: makes seeds and plants grow, each into its own thing, such as a vine or a bridge. Does nothing without one. Takes over Vine Bridge, Vine Ladder and Root.
+  - Rot: withers living things and wood. New.
+- **Earth**
+  - Quake: shakes the ground, toppling enemies and breaking weak things.
+  - Raise: slowly raises a pillar two levels high ahead, with what stands there. It is not a way up for the caster. A seed on the tile below it can grow up its side; that vine goes when the pillar sinks.
+  - Block: makes a cube. Was Stone.
+  - Bury: puts something under the ground, such as a seed. Enemies dig themselves out. New.
+  - Erupt: throws up what is in the ground, at once. Digs out seeds, to plant elsewhere. New.
+- **Force**
+  - Strike: one forceful hit. Was Shove, now with damage.
+  - Blast: an explosion. Was Repel, now with damage.
+  - Lift: floats something one level up. Was Levitate.
+  - Hook: pulls the caster to walls and heavy things, or lighter things to the caster. Takes over Pull.
+  - Magnet: works on metal only, and switches between pulling and pushing with each cast. Heavy or fixed metal moves the caster instead.
+  - Bind: something copies the caster's movement at the same distance until the next cast. It floats over water and pits, and rises when the caster climbs. Was Tie.
+- **Time and space**
+  - Stop: stops something in time. Was Halt.
+  - Rewind: puts something back where it was three seconds ago.
+  - Swap: trades places with something.
+  - Recall: marks a place, then returns there.
+  - Blink: skips the caster three tiles ahead. Late in the game.
+  - Duplicate: makes a second one of an object. Late in the game.
+- **Mind and senses**
+  - Charm: makes an enemy follow peacefully.
+  - Mind Read: hears thoughts, for hints and story.
+  - Vanish: hides the caster from enemies.
+  - Light: lights the dark and shows what is hidden. Takes over Reveal.
+
+To consider: Burden, which makes something heavy for a while.
 
 ## Style Guide
 
@@ -99,12 +133,10 @@ There are many on purpose, to test them and remove some. Each file in `spells/da
 - **What happens when the player dies?** For now the game restarts.
 - **Do killed enemies come back?** For now they stay dead until the game restarts.
 - **What is the player's name, and what is her story?** So far she is a half-dragon girl without either.
-- **Do her wings and tail do anything?** For now they are only looks; jumping still takes the Magic White Feather.
+- **Do her wings and tail do anything?** For now they are only looks.
 - **What are the first enemies?** For now there are a placeholder slime and a flying placeholder bat, which wander and chase the player when close.
 - **What are the first rooms?** For now there are placeholder rooms: a field with hills and a river, a cave, a dark deep cave behind it, and a spell lab for testing.
-- **Which spells stay?** For now all of them do.
 - **Which area teaches which spell, and in what order?** No areas exist yet.
-- **Where is the Magic White Feather found?** For now the player has it from the start.
 - **How does the player become able to swim?** They can't yet.
 - **Do auxiliary spells use the two spell buttons?** For now they do.
 - **Does quick swap go through every spell, or only favorites?** For now every spell.
@@ -125,9 +157,11 @@ Nothing here has been started. Items marked with a question need an answer from 
 
 ### Game
 
-- Save and load: position, health, known spells, feather, opened gates. Tests then need their own `user://` folder.
+- Save and load: position, health, known spells, opened gates. Tests then need their own `user://` folder.
 - Learn spells one by one from key areas; until then `Spellbook.knows_everything` is on. (Which area teaches which?)
-- Find the Magic White Feather; until then `Player.has_feather` is on. (Where?)
+- Change the spells to the list in Mechanics: remove and rename first, then change, then add. Nothing of this is done yet, except that Carry became a basic action.
+- Ladders as part of rooms; only stairs and the Vine Ladder spell lead up now.
+- Seeds and other plants that Grow works on.
 - Swimming. (How is it gained?)
 - Health pickups; nothing restores health yet.
 - A title screen, a pause menu with settings, and what happens on death. (What should happen?)
@@ -155,8 +189,7 @@ The player types a wish in the game, and Claude or a smaller self-hosted model (
 ## TODO (Manual)
 
 - Play the field, cave, deep cave and spell lab. Nobody has played any of this by hand; only tests and screenshots were checked.
-- Judge the feel: walking, jump height, sword reach, casting pause, scrolling and how the camera follows heights. All numbers are guesses.
-- Try all 60 spells and say which to keep, change or remove.
+- Judge the feel: walking, rolling, pushing, throwing, sword reach, casting pause, scrolling and how the camera follows heights. All numbers are guesses.
 - Try a controller; it was never tested with a real one.
 - Say what to change about the player's looks, the terrain and the spell icons.
 - Answer the Open Questions.

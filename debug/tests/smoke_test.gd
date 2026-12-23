@@ -104,6 +104,16 @@ func test_scrolling_between_rooms():
 	_expect(cave.can_process(), false, "the room left behind runs")
 
 
+func test_carried_things_stay_in_their_room():
+	await _restart()
+	var crate: Body = _room("Field").get_node("Crate")
+	var home := crate.global_position
+	_player().pick_up(crate)
+	await _walk_out(Vector2(10, 328), &"move_left", "Cave")
+	_expect(crate.is_carried(), false, "the crate is carried into another room")
+	_expect(crate.global_position, home, "position of the crate left behind")
+
+
 func test_player_never_leaves_the_view():
 	await _restart()
 	_player().global_position = Vector2(40, 328)
@@ -197,9 +207,9 @@ func test_player_poses():
 	poses.sort()
 	_expect(poses, [PlayerVisual.Pose.STAND, PlayerVisual.Pose.STEP_LEFT, PlayerVisual.Pose.STEP_RIGHT] as Array[int], "poses while walking")
 	await _wait(2)
-	await _hold([&"jump"], 8)
-	_expect(_pose(), PlayerVisual.Pose.JUMP, "pose in the air")
-	await _save_shot("jump")
+	await _hold([&"roll"], 8)
+	_expect(_pose(), PlayerVisual.Pose.TUCK, "pose while rolling")
+	await _save_shot("roll")
 	await _wait(40)
 	await _hold([&"attack"], 3)
 	_expect(_pose(), PlayerVisual.Pose.SWING, "pose while attacking")
@@ -276,7 +286,7 @@ func _restart():
 
 
 func _walk_out(from: Vector2, action: StringName, room_name: String):
-	_player().global_position = from
+	_player().teleport(from, 0.0) # Also ends any knockback
 	await _hold([action], 20)
 	await _wait(40)
 	_expect(_world().current_room.name, StringName(room_name), "room after " + action)

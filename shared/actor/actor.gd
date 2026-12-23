@@ -49,7 +49,7 @@ func _walk_velocity(delta: float) -> Vector2:
 	return _walking
 
 
-# The same in the air, so dashing and being hit in a jump don't carry too far
+# The same in the air, so dashing and being hit in mid-air don't carry too far
 func _current_push_friction() -> float:
 	return push_friction
 
