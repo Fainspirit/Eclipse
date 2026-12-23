@@ -51,7 +51,7 @@ Agents may make decisions here when they are logical and make sense. The owner c
 
 ### 4. Height
 
-1. Ground has levels. A higher level blocks walking. Only stairs, ladders and vines lead up.
+1. Ground has levels. A higher level blocks walking. Only stairs, ladders and vines lead up. Stairs are climbed at half speed, so it looks as fast as walking.
 2. Rolling has its own button and works from the start. A roll goes two tiles the way the player walks, or else faces. It crosses gaps, water and pits that wide, and never goes up. Attacks miss during it, and there is a short pause between rolls.
 3. Walking off an edge means falling, and so does a roll that ends past one. Falling to lower ground doesn't hurt.
 4. Whoever falls into water or a pit sinks for a moment, seen going under or down. It costs the player one health and puts them back on the last safe ground they stood on, unless they can swim, where they stand still for a moment. Weak floors, grown bridges and ground that only a spell made aren't safe.
@@ -85,7 +85,7 @@ The spells:
 - **Elements**
   - Flame: burns and melts.
   - Freeze: turns things and water to ice.
-  - Wet: makes things and ground wet, and puts out fires. Something wet dries in fire instead of burning.
+  - Wet: makes the tile ahead and things on it wet, and puts out fires. Something wet dries in fire instead of burning.
   - Parch: dries water and wet things.
   - Bolt: shocks, and jumps on to metal and wet things.
   - Gust: blows light things ahead away, straight on over gaps and edges until something is in the way. Everything else stays.

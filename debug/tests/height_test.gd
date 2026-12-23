@@ -35,9 +35,16 @@ func test_stairs():
 	await _open_space()
 	_raise(1, 0, 0, 30, 4)
 	space.set_ground(Vector2i(2, 4), Space.Ground.STAIRS)
-	await _hold([&"move_up"], 40)
+	var ticks := 0
+	Input.action_press(&"move_up")
+	while player.elevation < 32.0 and ticks < 120:
+		await _wait(1)
+		if player.elevation > 0.0: ticks += 1
+	Input.action_release(&"move_up")
+	var walking_ticks := 32.0 / player.speed * Engine.physics_ticks_per_second
+	_expect_near(ticks, walking_ticks * 2, "ticks to climb a tile, twice those to walk one", 2.0)
 	_expect(player.elevation, 32.0, "height after the stairs")
-	await _hold([&"move_down"], 40)
+	await _hold([&"move_down"], 60)
 	_expect(player.elevation, 0.0, "height after going back down")
 
 
@@ -68,18 +75,44 @@ func test_bridges_cover_who_is_under_them():
 			_expect(player.visual._sorted.global_position.y > bridge, true, "drawn above a bridge at level %d from y %d" % [level, y])
 
 
-func test_wings_show_beside_raised_ground():
+func test_higher_ground_covers_who_flies_behind_it():
+	await _open_space()
+	_raise(1, 4, 5, 6, 3)
+	for y: float in [130.0, 140.0, 149.0]:
+		for elevation: float in [0.0, 8.0, 24.0, 28.0]:
+			player.teleport(Vector2(208, y), elevation)
+			await _wait(1)
+			_expect(player.visual._sorted.global_position.y < Space.ground_sorting(5, 1), true, "drawn below the ground from y %d at height %d" % [y, elevation])
+	player.teleport(Vector2(208, 149), 48.0)
+	await _wait(1)
+	_expect(player.visual._sorted.global_position.y > Space.ground_sorting(5, 1), true, "drawn above ground that is lower")
+
+
+func test_higher_ground_covers_wings_beside_it():
 	await _open_space()
 	_raise(1, 6, 3, 2, 5)
-	player.teleport(Vector2(180, 176), 0.0)
+	for y in range(100, 252, 4): # All along it, so nothing flickers
+		player.teleport(Vector2(180, y), 0.0)
+		await _wait(1)
+		_expect(_covers(), [-Space.FAR_AWAY, 192.0], "ends of the picture beside a ledge at y %d" % y)
+	space.set_bridge(Vector2i(5, 5), 1)
+	player.teleport(Vector2(180, 180), 0.0)
 	await _wait(1)
-	_expect(player.visual._sides.visible, true, "shown beside a ledge")
-	player.teleport(Vector2(208, 80), 0.0)
+	_expect(_covers(), [-Space.FAR_AWAY, 192.0], "ends under a bridge")
+	player.teleport(Vector2(268, 180), 0.0)
 	await _wait(1)
-	_expect(player.visual._sides.visible, false, "shown behind a ledge")
+	_expect(_covers(), [256.0, Space.FAR_AWAY], "ends on the other side")
+	player.teleport(Vector2(180, 270), 0.0)
+	await _wait(1)
+	_expect(_covers(), [-Space.FAR_AWAY, Space.FAR_AWAY], "ends in front of the ledge")
 	player.teleport(Vector2(208, 176), 32.0)
 	await _wait(1)
-	_expect(player.visual._sides.visible, false, "shown on a ledge")
+	_expect(_covers(), [-Space.FAR_AWAY, Space.FAR_AWAY], "ends on top")
+
+
+func _covers() -> Array:
+	var material: ShaderMaterial = player.visual._sprite.material
+	return [material.get_shader_parameter(&"left_end"), material.get_shader_parameter(&"right_end")]
 
 
 func test_plates_lie_under_who_stands_on_them():

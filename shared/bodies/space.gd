@@ -13,6 +13,8 @@ const TILE = 32 # Pixels, also the height of one level
 const HIGHEST_LEVEL = 4
 const STEP = 8.0 # Height differences up to this many pixels don't block or drop anyone
 const NO_BRIDGE = -1
+const HANGS_BELOW = 16.0 # Pixels pictures can reach below the feet
+const FAR_AWAY = 1e9 # Pixels
 const BRIDGE_SORTING = 15.0 # Pixels further north than its height says, where y-sorting puts a bridge
 const ICE_SECONDS = 8.0 # Until frozen water melts, placeholder
 
@@ -149,22 +151,33 @@ func bridge_sorting_over(body: Body) -> float:
 	return lowest
 
 
-# Whether raised ground is right beside a body, up to a distance to one side of its middle
-func is_ground_beside(body: Body, distance: float) -> bool:
-	var start := cell_at(body.global_position)
+# Global x position of the closest edge of higher ground in the body's row, up to a distance to
+# one side. Far away without any
+func higher_ground_beside(body: Body, distance: float) -> float:
+	var side := 1 if distance > 0.0 else -1
+	var cell := cell_at(body.global_position)
 	var end := cell_at(body.global_position + Vector2(distance, 0))
-	for x in range(mini(start.x, end.x), maxi(start.x, end.x) + 1):
-		if height_at(Vector2i(x, start.y)) > body.elevation + STEP: return true
-	return false
+	while cell.x != end.x:
+		cell.x += side
+		if height_at(cell) > body.elevation + STEP: return global_position.x + (cell.x + (0 if side > 0 else 1)) * TILE
+	return side * FAR_AWAY
 
 
-# Whether raised ground further south hides some of a body
-func is_ground_in_front(body: Body) -> bool:
+# Where y-sorting puts a row of raised ground, from the top of the space
+static func ground_sorting(row: int, level: int) -> float:
+	return (row + level - 1) * TILE
+
+
+# Where y-sorting puts the raised ground further south that hides some of a body. INF without any
+func ground_sorting_over(body: Body) -> float:
 	var row := cell_at(body.global_position).y
+	var bottom := body.global_position.y - global_position.y - body.elevation + HANGS_BELOW # As seen
+	var lowest := INF
 	for cell in cells_in(body.bounds()):
-		for i in range(1, HIGHEST_LEVEL + 1):
-			if height_at(Vector2i(cell.x, row + i)) - body.elevation >= i * TILE: return true
-	return false
+		for next in range(row + 1, row + HIGHEST_LEVEL + 1):
+			var level := level_at(Vector2i(cell.x, next))
+			if level * TILE > body.elevation + 1.0 and (next - level) * TILE < bottom: lowest = minf(lowest, ground_sorting(next, level))
+	return lowest
 
 
 func bridged_cells() -> Array[Vector2i]:
@@ -255,6 +268,13 @@ func _lasting_ground(cell: Vector2i) -> Ground:
 func _wither(cell: Vector2i):
 	if can_climb(cell): set_vine(cell, false)
 	if _vine_bridges.has(cell): set_bridge(cell, NO_BRIDGE)
+
+
+# Whether a body's height is that of the stairs under its north edge
+func is_on_stairs(body: Body) -> bool:
+	var area := body.bounds()
+	var cell := cell_at(Vector2(body.global_position.x, area.position.y))
+	return body.is_grounded and ground_at(cell) == Ground.STAIRS and absf(_top_of(cell, area) - body.elevation) <= STEP
 
 
 func _top_of(cell: Vector2i, area: Rect2) -> float:

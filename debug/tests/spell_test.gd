@@ -131,8 +131,12 @@ func test_wet():
 	await _cast("wet", 1)
 	_expect(torch.is_on, false, "the torch still burns")
 	_expect(space.ground_at(Vector2i(3, 5)), Space.Ground.PUDDLE, "ground after soaking it")
-	_expect(crate.is_conductive(), true, "a wet crate conducts")
+	for cell: Vector2i in [Vector2i(1, 5), Vector2i(2, 4), Vector2i(2, 6), Vector2i(3, 4), Vector2i(4, 5)]:
+		_expect(space.ground_at(cell), Space.Ground.FLOOR, "ground at %s" % cell)
+	_expect(_has(crate, "wet"), false, "wet beside the caster")
 	player.facing = Vector2.UP
+	await _cast("wet")
+	_expect(crate.is_conductive(), true, "a wet crate conducts")
 	await _cast("flame", 90)
 	_expect(is_instance_valid(crate), true, "a wet crate only dries in fire")
 	_expect(_has(crate, "wet"), false, "still wet after fire")

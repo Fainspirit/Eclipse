@@ -92,7 +92,7 @@ func _ready() -> void:
 	_low_bridges.draw.connect(_draw_low_bridges)
 	for row in _size.y:
 		for level in range(1, Space.HIGHEST_LEVEL + 2):
-			_add_canvas(row, (row + level - 1) * TILE, _draw_slice.bind(row, level))
+			_add_canvas(row, Space.ground_sorting(row, level), _draw_slice.bind(row, level))
 			_add_canvas(row, (row + level) * TILE - Space.BRIDGE_SORTING, _draw_bridges.bind(row, level))
 	_space.ground_changed.connect(_on_ground_changed)
 

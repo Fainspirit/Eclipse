@@ -1,7 +1,7 @@
 class_name Hud extends Control
 
-# On both sides of the world: one heart per health point on the left and the ready spells on
-# the right. Messages appear at the bottom of the world
+# On both sides of the world: one heart per health point on the left and the ready spells
+# with their buttons on the right. Messages appear at the bottom of the world
 
 const SIDE = preload("res://assets/art/ui/side.png") # The left one. Repeats downwards
 const FULL_HEART = preload("res://assets/art/ui/heart_full.png")

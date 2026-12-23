@@ -3,6 +3,7 @@ class_name Actor extends Body
 # Base for anything that walks and gets hit. Each tick its state decides, then the body moves
 
 const ICE_GRIP = 240.0 # Pixels per second its speed can change each second on ice, placeholder
+const STAIRS_FACTOR = 0.5 # Of the speed up and down stairs. They look twice as long as they are
 const CORNER_SPEED = 2.0 # Pixels each tick, around a corner
 const CORNER_REACH = 12 # Pixels of a corner it slides around
 
@@ -50,6 +51,7 @@ func _act(delta: float):
 
 func _walk_velocity(delta: float) -> Vector2:
 	var wanted := direction * speed * _status_factor(&"speed_factor") if can_act() else Vector2.ZERO
+	if space.is_on_stairs(self): wanted.y *= STAIRS_FACTOR
 	_walking = _walking.move_toward(wanted, ICE_GRIP * delta) if stands_on(Space.Ground.ICE) else wanted
 	return _walking
 

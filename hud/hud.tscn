@@ -4,6 +4,8 @@
 [ext_resource type="Script" path="res://shared/panel.gd" id="panel"]
 [ext_resource type="PackedScene" path="res://spells/ui/spell_icon.tscn" id="icon"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/box.png" id="box"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/right_click.png" id="right_click"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/space.png" id="space"]
 
 [node name="Hud" type="Control" node_paths=PackedStringArray("spell_icons", "message_box", "message_label")]
 custom_minimum_size = Vector2(640, 360)
@@ -28,10 +30,26 @@ mouse_filter = 2
 [node name="Spell2" parent="." instance=ExtResource("icon")]
 layout_mode = 0
 offset_left = 573.0
-offset_top = 62.0
+offset_top = 96.0
 offset_right = 613.0
-offset_bottom = 102.0
+offset_bottom = 136.0
 mouse_filter = 2
+
+[node name="Button1" type="TextureRect" parent="."]
+offset_left = 584.0
+offset_top = 58.0
+offset_right = 602.0
+offset_bottom = 82.0
+mouse_filter = 2
+texture = ExtResource("right_click")
+
+[node name="Button2" type="TextureRect" parent="."]
+offset_left = 573.0
+offset_top = 140.0
+offset_right = 613.0
+offset_bottom = 158.0
+mouse_filter = 2
+texture = ExtResource("space")
 
 [node name="Message" type="Control" parent="."]
 visible = false

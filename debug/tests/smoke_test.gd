@@ -188,6 +188,22 @@ func test_room_edges_fit_together():
 				if next: _expect(room.level_at(cell) + next.level_at(next.cell_at(beside)), 0, "levels at " + place)
 
 
+# Their front is two cells tall, so thinner walls look like steps of the wrong height
+func test_walls_are_tall_enough():
+	await _restart()
+	for room in _world().get_children():
+		if room is not Room: continue
+		var last: int = int(room.size.y / Space.TILE) - 1
+		for x in int(room.size.x / Space.TILE):
+			var tall := 0
+			for y in last + 1:
+				if room.ground_at(Vector2i(x, y)) == Space.Ground.WALL:
+					tall += 1
+					continue
+				if tall > 0 and tall < y: _expect(tall >= 3, true, "%s: height of the wall above %s" % [room.name, Vector2i(x, y)])
+				tall = 0
+
+
 func test_mouse_and_shift():
 	await _restart()
 	var click := InputEventMouseButton.new()
@@ -218,6 +234,10 @@ func test_menu_and_quick_swap_keys():
 		var changed := 0 if key == KEY_Q else 1
 		_expect(slots[changed] != before[changed], true, "%s swaps its spell" % OS.get_keycode_string(key))
 		_expect(slots[1 - changed], before[1 - changed], "the other spell")
+	for key: Key in [KEY_SPACE, KEY_V]:
+		await _press_key(key)
+		_expect(_animation(), "cast", "animation after pressing " + OS.get_keycode_string(key))
+		await _wait(40)
 	await _press_key(KEY_E)
 	_expect(paused, true, "E opens the menu")
 	await _press_key(KEY_E)

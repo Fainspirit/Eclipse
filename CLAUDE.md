@@ -13,13 +13,13 @@ Number every list of questions to the owner, so they can answer by number.
 - Look at screenshots after changing visuals; the tests barely check them.
 
 ## Controls
-Move: arrows, WASD. Sword: left mouse button, Space, Z. Roll: Shift, X, K. Pick up, throw, put down: F, J. Push: walk against it. Spells: right mouse button, C or L for the first, V or semicolon for the second. Quick swap: Q, R. Menu: E, Tab, Enter. Controller: X sword, B roll, A pick up, Y and right trigger spells, bumpers quick swap, Start menu.
+Move: arrows, WASD. Sword: left mouse button, Z. Roll: Shift, X, K. Pick up, throw, put down: F, J. Push: walk against it. Spells: right mouse button, C or L for the first, Space, V or semicolon for the second (the HUD shows right click and Space, as pictures). Quick swap: Q, R. Menu: E, Tab, Enter. Controller: X sword, B roll, A pick up, Y and right trigger spells, bumpers quick swap, Start menu.
 
 ## Key types
 - `Space`: the ground (kind, level, bridge and vines per cell) and the bodies on it. Works without visuals. `Room` extends it: reads tile layers. `GroundVisual` draws it from the room's `art`; every tile sheet has the layout in its constants (copy `cave_tiles.png`). Edges are drawn per quarter of a tile, by `Shape`.
 - `Body`: anything with a place and an `elevation`. Moves by its own code, not Godot physics; `global_position` is where it touches the ground, never shifted by height. A space must `admit` it.
 - `StatusData`: a timed change to a body; most new effects only need new data. `Element`: what bodies and ground react to in `_on_touched` and `touch_ground`.
-- `BodyVisual`: draws a body at its height. Y-sorting uses position plus height, so every parent up to `World` needs `y_sort_enabled`. `is_flat` puts it under whoever stands on it; `_show_sides` keeps wings from being cut off by raised ground.
+- `BodyVisual`: draws a body at its height. Y-sorting uses position plus height, so every parent up to `World` needs `y_sort_enabled`. `is_flat` puts it under whoever stands on it; `_cover_sides` hides wings under higher ground beside them.
 - Animations: one PNG each in `assets/art/<thing>/`, named after the animation, frames left to right, one row or three (down, up, right). `BodyVisual.animations_folder` loads them all by name; `play`, `play_at` and `play_once` show them. `PlayerVisual`, `EnemyVisual` and `gate_visual.gd` pick which. Triggers need `on` and `off`, seeds `idle` and `grown`, enemies may have `walk`, `hurt` and `die`.
 - `Actor`: base of `Player` and `Enemy`: a body with `Health`, `Hurtbox` and a `StateMachine`. Hooks: `_act`, `_on_died`.
 - `State`: hooks `enter`, `exit`, `tick`, all given the actor. Ends by emitting `finished(next)`.
