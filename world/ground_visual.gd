@@ -1,46 +1,61 @@
 class_name GroundVisual extends Node2D
 
 # Draws a space's ground with heights. Raised ground is drawn in slices, one per row and level,
-# which are y-sorted with the bodies: see BodyVisual. Every tile sheet has the same layout
+# which are y-sorted with the bodies: see BodyVisual. Every tile sheet has the same layout.
+# Where kinds of ground meet, each quarter of a tile gets its own shape. What is past the edge is
+# see-through, so whatever lies there is drawn first
+
+# The shape of a quarter of a tile, going by the neighbors at its corner: nothing ends there, the
+# ground above or below it ends, the ground beside it ends, both end, or only the diagonal one
+enum Shape { FULL, ACROSS, UPRIGHT, OUTER, INNER }
+enum WallPart { NONE, LOWER, UPPER, TOP } # The two southernmost cells of a wall show its front
 
 const TILE = Space.TILE
+const HALF = TILE / 2
 const WATER_FRAMES = 4
 const WATER_FRAME_SECONDS = 0.3 # Placeholder
 const LEVEL_LIGHT = 0.07 # How much brighter each level is
 const DECOR_CHANCE = 14 # One in this many floor tiles has something on it, placeholder
+const DETAIL_CHANCE = 3 # And one in this many a detail that hides how the pattern repeats
 
 # Tiles in the sheet. Patterns repeat over several tiles
-const FLOOR = Rect2i(0, 0, 4, 2)
-const WALL_TOP = Rect2i(4, 0, 4, 2)
-const WALL_UPPER = Rect2i(0, 2, 4, 1)
-const WALL_LOWER = Rect2i(4, 5, 4, 1)
-const CLIFF = Rect2i(4, 2, 4, 1)
-const WATER = Vector2i(0, 3) # The frames are next to each other
-const ICE = Vector2i(4, 3)
-const PUDDLE = Vector2i(5, 3)
-const CRACKS = Vector2i(6, 3)
-const PIT = Vector2i(0, 4)
-const PIT_TOP = Vector2i(1, 4)
-const STAIRS = Vector2i(2, 4) # Two tiles tall
-const BRIDGE_ACROSS = Vector2i(3, 4) # Leads east and west
-const VINES = Vector2i(4, 4)
-const BRIDGE_ALONG = Vector2i(5, 4) # Leads north and south
-const WALL_EDGES = Vector2i(0, 6) # North, east, south and west, next to each other
-const LEDGE_EDGES = Vector2i(4, 6)
-const HOLE_EDGES = Vector2i(0, 7) # Around water and pits
-const ICE_EDGES = Vector2i(0, 11)
-const WALL_CORNERS = Vector2i(0, 8) # In the order of CORNERS: four outer ones, then four inner ones
-const HOLE_CORNERS = Vector2i(0, 9)
-const LEDGE_CORNERS = Vector2i(0, 10)
-const ICE_CORNERS = Vector2i(0, 12)
-const WALL_UPPER_SIDES = Vector2i(4, 11) # West and east
-const WALL_LOWER_SIDES = Vector2i(6, 11)
-const CLIFF_SIDES = Vector2i(0, 13)
-const CLIFF_LIP = Rect2i(2, 13, 4, 1) # What hangs over the top of a cliff
-const SHADOW = Vector2i(4, 7)
-const DECOR: Array[Vector2i] = [Vector2i(0, 5), Vector2i(1, 5), Vector2i(3, 5), Vector2i(5, 7), Vector2i(6, 7), Vector2i(7, 7), Vector2i(6, 7), Vector2i(7, 7)]
-const SIDES: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
+const FLOOR = Rect2i(0, 0, 8, 4)
+const CLIFF = Rect2i(4, 4, 4, 1)
+const CLIFF_ENDS = Rect2i(4, 5, 4, 1) # The left half ends in the west, the right half in the east
+const CLIFF_FEET = Rect2i(0, 13, 4, 1) # Ends at the bottom of a cliff
+const LIP = Rect2i(0, 12, 4, 1) # What hangs over the top of a cliff
+const LIP_ENDS = Rect2i(4, 12, 4, 1)
+const FRONT = Rect2i(0, 10, 4, 2) # Of a wall: its upper and its lower part
+const FRONT_ENDS = Rect2i(4, 10, 4, 2)
+const LOW_FRONT = Rect2i(0, 27, 4, 1) # Of a wall that is only one cell deep
+const LOW_FRONT_ENDS = Rect2i(4, 27, 4, 1)
+const WALL_TOP: Array[Rect2i] = [Rect2i(0, 4, 4, 2), Rect2i(0, 6, 4, 2), Rect2i(4, 6, 4, 2), Rect2i(0, 8, 4, 2), Rect2i(4, 8, 4, 2)] # One per Shape
+const SHADOW = Vector2i(4, 13)
+const SHADOW_ENDS = Vector2i(5, 13)
+const NOOK = Vector2i(6, 13) # Shade on a front, beside something that reaches further south
+const PUDDLE = Vector2i(7, 13)
+const DETAILS = Rect2i(0, 14, 8, 1)
+const STAIRS = Vector2i(5, 15) # Two tiles tall
+const STAIRS_MIDDLE = Vector2i(6, 15) # With more stairs beside them
+const LANDING = Vector2i(7, 15) # Ground over the highest step
+const VINES = Vector2i(7, 16)
+const DECOR: Array[Vector2i] = [Vector2i(5, 17), Vector2i(6, 17), Vector2i(7, 17), Vector2i(5, 18), Vector2i(6, 18), Vector2i(7, 18), Vector2i(6, 18), Vector2i(7, 18)]
+
+# Sets of tiles next to each other, one per Shape
+const WATER = Vector2i(0, 15) # The frames are below each other
+const PIT = Vector2i(0, 19)
+const PIT_TOP = Vector2i(0, 20)
+const ICE = Vector2i(0, 21)
+const FLOE = Vector2i(-1, 22) # Ice where it meets water. There is no FULL one
+const WEAK = Vector2i(0, 23)
+const LEDGE = Vector2i(0, 24) # The rim of raised ground
+const BRIDGE_ACROSS = Vector2i(0, 25) # Leads east and west
+const BRIDGE_ALONG = Vector2i(0, 26) # Leads north and south
+const FLOE_BESIDE_LAND = Vector2i(4, 22) # Land beside it, water above or below
+const FLOE_BESIDE_WATER = Vector2i(5, 22) # The other way around
+
 const CORNERS: Array[Vector2i] = [Vector2i(-1, -1), Vector2i(1, -1), Vector2i(1, 1), Vector2i(-1, 1)]
+const LEDGE_CUT: Array[int] = [9, 7, 5, 4, 4, 3, 3, 2] # Pixels missing beside raised ground, for each row from its corner on. The last one goes on
 
 var _space: Space
 var _art: Texture2D
@@ -49,6 +64,7 @@ var _rows: Dictionary[int, Array] = {} # Everything to draw again when a row cha
 var _water := Node2D.new()
 var _low_bridges := Node2D.new()
 var _water_cells: Array[Vector2i] = [] # At level 0
+var _wall_parts: Dictionary[Vector2i, WallPart] = {} # Known ones, until the ground changes
 var _is_water_known := false
 var _water_frame := 0
 var _seconds := 0.0
@@ -98,10 +114,11 @@ func _add_canvas(row: int, y: float, draw_action: Callable) -> Node2D:
 	return canvas
 
 
-# Edges and walls also depend on the rows around them
+# Edges and walls also depend on the cells around them, walls up to two rows further south
 func _on_ground_changed(cell: Vector2i):
-	for row in range(cell.y - 2, cell.y + 2):
+	for row in range(cell.y - 3, cell.y + 2):
 		for canvas: Node2D in _rows.get(row, []): canvas.queue_redraw()
+	_wall_parts.clear()
 	_is_water_known = false # Many cells can change at once, so look when drawing
 	_water.queue_redraw()
 	_low_bridges.queue_redraw()
@@ -109,8 +126,8 @@ func _on_ground_changed(cell: Vector2i):
 
 func _find_water():
 	_is_water_known = true
-	var is_low_water := func(cell: Vector2i) -> bool: return _space.ground_at(cell) == Space.Ground.WATER and _space.level_at(cell) == 0
-	_water_cells = _space.cells_with(Space.Ground.WATER).filter(is_low_water)
+	var cells := _space.cells_with(Space.Ground.WATER) + _space.cells_with(Space.Ground.ICE)
+	_water_cells.assign(cells.filter(_is_afloat))
 
 
 # --- Canvases ---
@@ -119,7 +136,9 @@ func _find_water():
 func _draw_flat(canvas: Node2D, row: int):
 	for column in _size.x:
 		var cell := Vector2i(column, row)
-		if _space.level_at(cell) == 0: _draw_ground(canvas, cell, cell * TILE)
+		if _space.level_at(cell) != 0: continue
+		_draw_floor(canvas, cell, cell * TILE)
+		if not _is_afloat(cell): _draw_ground(canvas, cell, cell * TILE)
 
 
 func _draw_water():
@@ -135,17 +154,16 @@ func _draw_low_bridges():
 func _draw_slice(canvas: Node2D, row: int, level: int):
 	for column in _size.x:
 		var cell := Vector2i(column, row)
+		var cell_level := _space.level_at(cell)
+		if cell_level < level - 1: continue
 		var place := Vector2(column * TILE, (row - level) * TILE - canvas.position.y)
-		if _space.ground_at(cell) == Space.Ground.STAIRS and _space.level_at(cell) == level - 1:
-			var target := Rect2(place, Vector2(TILE, TILE * 2))
-			canvas.draw_texture_rect_region(_art, target, Rect2(STAIRS * TILE, target.size))
-		if _space.level_at(cell) < level: continue
-		var below := place + Vector2(0, TILE)
-		_draw_tile(canvas, _pattern(CLIFF, cell), below)
-		_draw_sides(canvas, CLIFF_SIDES, below, func(side: Vector2i) -> bool: return _level_beside(cell, side) >= level)
-		if _space.level_at(cell) == level and _space.ground_at(cell) != Space.Ground.WALL: _draw_tile(canvas, _pattern(CLIFF_LIP, cell), below)
-		if _space.can_climb(cell): _draw_tile(canvas, VINES, below)
-		if _space.level_at(cell) == level: _draw_ground(canvas, cell, place)
+		if cell_level == level - 1:
+			if _space.ground_at(cell) == Space.Ground.STAIRS: _draw_stairs(canvas, cell, place)
+			continue
+		_draw_cliff(canvas, cell, place + Vector2(0, TILE), level)
+		if cell_level > level: continue
+		_draw_floor(canvas, cell, place)
+		_draw_ground(canvas, cell, place)
 
 
 func _draw_bridges(canvas: Node2D, row: int, level: int):
@@ -155,73 +173,133 @@ func _draw_bridges(canvas: Node2D, row: int, level: int):
 		_draw_bridge(canvas, cell, Vector2(column * TILE, (row - level) * TILE - canvas.position.y))
 
 
-# --- Tiles ---
+# --- Kinds of ground ---
+
+
+# Lies under every other kind, up to the rim of raised ground
+func _draw_floor(canvas: Node2D, cell: Vector2i, place: Vector2):
+	var tile := _pattern(FLOOR, cell)
+	var level := _space.level_at(cell)
+	var light := _light(level)
+	var shapes: Array[Shape] = [Shape.FULL, Shape.FULL, Shape.FULL, Shape.FULL]
+	if level > 0: shapes = _shapes(_is_level_or_leads_on.bind(cell))
+	if shapes.max() == Shape.FULL:
+		_draw_tile(canvas, tile, place, light)
+		return
+	for i in CORNERS.size():
+		if shapes[i] == Shape.OUTER and CORNERS[i].y > 0: _draw_quarter(canvas, _pattern(CLIFF_ENDS, cell), CORNERS[i], place, light)
+		_draw_ledge_quarter(canvas, tile, CORNERS[i], place, light, shapes[i])
+		if shapes[i] != Shape.FULL: _draw_quarter(canvas, LEDGE + Vector2i(shapes[i], 0), CORNERS[i], place, light)
 
 
 func _draw_ground(canvas: Node2D, cell: Vector2i, place: Vector2):
-	var ground := _space.ground_at(cell)
-	var level := _space.level_at(cell)
-	var light := Color.WHITE * (1.0 + LEVEL_LIGHT * level)
-	light.a = 1.0
-	if ground == Space.Ground.WALL:
-		_draw_wall(canvas, cell, place, light)
-		return
-	match ground:
-		Space.Ground.WATER: _draw_tile(canvas, WATER + Vector2i(_water_frame, 0), place, light)
-		Space.Ground.PIT: _draw_tile(canvas, PIT if _is_like(cell, Vector2i.UP) else PIT_TOP, place)
-		Space.Ground.ICE: _draw_tile(canvas, ICE, place, light)
-		_: _draw_tile(canvas, _pattern(FLOOR, cell), place, light)
-	match ground:
-		Space.Ground.PUDDLE: _draw_tile(canvas, PUDDLE, place)
-		Space.Ground.WEAK: _draw_tile(canvas, CRACKS, place)
-		Space.Ground.FLOOR: _draw_decor(canvas, cell, place)
-	if ground in [Space.Ground.WATER, Space.Ground.PIT]:
-		_draw_edges(canvas, HOLE_EDGES, HOLE_CORNERS, place, light, _continues.bind(cell))
-	if ground == Space.Ground.ICE: _draw_edges(canvas, ICE_EDGES, ICE_CORNERS, place, light, _continues.bind(cell))
-	if level > 0: _draw_edges(canvas, LEDGE_EDGES, LEDGE_CORNERS, place, light, _is_level_or_stairs.bind(cell))
-	if _ground_beside(cell, Vector2i.UP) == Space.Ground.WALL or _level_beside(cell, Vector2i.UP) > level:
-		_draw_tile(canvas, SHADOW, place)
+	var light := _light(_space.level_at(cell))
+	match _space.ground_at(cell):
+		Space.Ground.WALL: _draw_wall(canvas, cell, place, light)
+		Space.Ground.WATER: _draw_shapes(canvas, WATER + Vector2i(0, _water_frame), place, light, _continues.bind(cell))
+		Space.Ground.PIT: _draw_shapes(canvas, PIT if _is_like(Vector2i.UP, cell) else PIT_TOP, place, light, _continues.bind(cell))
+		Space.Ground.ICE: _draw_ice(canvas, cell, place, light)
+		Space.Ground.WEAK: _draw_shapes(canvas, WEAK, place, light, _is_like.bind(cell))
+		Space.Ground.PUDDLE: _draw_tile(canvas, PUDDLE, place, light)
+		Space.Ground.FLOOR: _draw_decor(canvas, cell, place, light)
+	if _is_shaded(cell): _draw_halves(canvas, SHADOW, SHADOW_ENDS, place, Color.WHITE, func(side: Vector2i) -> bool: return _is_shaded(_inside(cell + side)))
 
 
-# The two southernmost cells of a wall show its front
 func _draw_wall(canvas: Node2D, cell: Vector2i, place: Vector2, light: Color):
-	var is_same := _continues.bind(cell)
-	if not is_same.call(Vector2i.DOWN):
-		_draw_tile(canvas, _pattern(WALL_LOWER, cell), place, light)
-		_draw_sides(canvas, WALL_LOWER_SIDES, place, is_same)
-	elif not is_same.call(Vector2i.DOWN * 2):
-		_draw_tile(canvas, _pattern(WALL_UPPER, cell), place, light)
-		_draw_sides(canvas, WALL_UPPER_SIDES, place, is_same)
-		if not is_same.call(Vector2i.UP): _draw_tile(canvas, WALL_EDGES, place, light)
-	else:
-		_draw_tile(canvas, _pattern(WALL_TOP, cell), place, light)
-		_draw_edges(canvas, WALL_EDGES, WALL_CORNERS, place, light, is_same)
-
-
-# `is_same` gets the way to a neighbor and returns whether the ground goes on there
-func _draw_edges(canvas: Node2D, edges: Vector2i, corners: Vector2i, place: Vector2, light: Color, is_same: Callable):
-	for i in SIDES.size():
-		if not is_same.call(SIDES[i]): _draw_tile(canvas, edges + Vector2i(i, 0), place, light)
+	var part := _wall_part(cell)
+	if part != WallPart.TOP:
+		_draw_wall_front(canvas, cell, part, place, light)
+		return
+	var shapes := _shapes(func(side: Vector2i) -> bool: return _wall_part_beside(cell, side) == WallPart.TOP)
+	if shapes.max() == Shape.FULL:
+		_draw_tile(canvas, _pattern(WALL_TOP[Shape.FULL], cell), place, light)
+		return
 	for i in CORNERS.size():
-		var is_beside_same: bool = is_same.call(Vector2i(CORNERS[i].x, 0))
-		if is_beside_same != is_same.call(Vector2i(0, CORNERS[i].y)): continue
-		if not is_beside_same: _draw_tile(canvas, corners + Vector2i(i, 0), place, light)
-		elif not is_same.call(CORNERS[i]): _draw_tile(canvas, corners + Vector2i(i + CORNERS.size(), 0), place, light)
+		if shapes[i] in [Shape.UPRIGHT, Shape.OUTER]: _draw_front_beside(canvas, cell, part, CORNERS[i], place, light)
+		_draw_quarter(canvas, _pattern(WALL_TOP[shapes[i]], cell), CORNERS[i], place, light)
 
 
-func _draw_sides(canvas: Node2D, tiles: Vector2i, place: Vector2, is_same: Callable):
-	if not is_same.call(Vector2i.LEFT): _draw_tile(canvas, tiles, place)
-	if not is_same.call(Vector2i.RIGHT): _draw_tile(canvas, tiles + Vector2i.RIGHT, place)
+# It ends where the wall beside it stops further north, and is shaded where that goes on
+func _draw_wall_front(canvas: Node2D, cell: Vector2i, part: WallPart, place: Vector2, light: Color):
+	for corner in CORNERS:
+		var beside := _wall_part_beside(cell, Vector2i(corner.x, 0))
+		_draw_front_beside(canvas, cell, part, corner, place, light)
+		_draw_front(canvas, cell, cell.x, beside < part, corner, place, light)
+		if beside > part and (corner.y > 0 or _is_like(Vector2i.UP, cell)): _draw_quarter(canvas, NOOK, corner, place)
 
 
-func _draw_decor(canvas: Node2D, cell: Vector2i, place: Vector2):
+# A front that stops further north goes on behind the wall at `cell`
+func _draw_front_beside(canvas: Node2D, cell: Vector2i, part: WallPart, corner: Vector2i, place: Vector2, light: Color):
+	var beside := _wall_part_beside(cell, Vector2i(corner.x, 0))
+	if beside < part and beside != WallPart.NONE: _draw_front(canvas, cell + Vector2i(corner.x, 0), cell.x, false, corner, place, light)
+
+
+# The front of the wall at `cell`, in another column if it goes on behind something there. The tops
+# of the trees or rocks behind it can show over the upper part
+func _draw_front(canvas: Node2D, cell: Vector2i, column: int, is_end: bool, corner: Vector2i, place: Vector2, light: Color):
+	var is_upper := _wall_part(cell) == WallPart.UPPER
+	var is_deep := _is_like(Vector2i.UP, cell)
+	if is_upper and is_deep and not is_end: _draw_quarter(canvas, _pattern(WALL_TOP[Shape.FULL], Vector2i(column, cell.y)), corner, place, light)
+	var tiles := FRONT_ENDS if is_end else FRONT
+	if not is_upper and not is_deep: tiles = LOW_FRONT_ENDS if is_end else LOW_FRONT
+	_draw_quarter(canvas, _pattern(tiles, Vector2i(column, 0 if is_upper else 1)), corner, place, light)
+
+
+# One level of it, below the ground it carries
+func _draw_cliff(canvas: Node2D, cell: Vector2i, place: Vector2, level: int):
+	var light := _light(level)
+	var is_same := func(side: Vector2i) -> bool: return _level_beside(cell, side) >= level
+	var south := _level_beside(cell, Vector2i.DOWN)
+	for corner in CORNERS:
+		var beside := _level_beside(cell, Vector2i(corner.x, 0))
+		var tiles := CLIFF
+		if beside < level:
+			tiles = CLIFF_FEET if south == level - 1 and corner.y > 0 else CLIFF_ENDS
+			var shape := Shape.UPRIGHT if beside < level - 1 else Shape.FULL
+			if level - 1 in [beside, south]: _draw_ledge_quarter(canvas, _pattern(FLOOR, cell), corner, place, _light(level - 1), shape)
+		_draw_quarter(canvas, _pattern(tiles, cell), corner, place, light)
+		if beside >= level and south < level and is_same.call(Vector2i(corner.x, 1)): _draw_quarter(canvas, NOOK, corner, place)
+	if _space.level_at(cell) == level: _draw_halves(canvas, _pattern(LIP, cell), _pattern(LIP_ENDS, cell), place, light, is_same)
+	if _space.can_climb(cell): _draw_tile(canvas, VINES, place, light)
+
+
+# Ice and water share their shore. Where they meet, the ice has an edge of its own, over the water
+func _draw_ice(canvas: Node2D, cell: Vector2i, place: Vector2, light: Color):
+	var shapes := _shapes(_continues.bind(cell))
+	var ice_shapes := _shapes(_is_like.bind(cell))
+	for i in CORNERS.size():
+		var shape := shapes[i]
+		var ice_shape := ice_shapes[i]
+		var tile := ICE + Vector2i(shape, 0)
+		if shape != ice_shape:
+			_draw_quarter(canvas, WATER + Vector2i(shape, _water_frame), CORNERS[i], place, light)
+			tile = FLOE + Vector2i(ice_shape, 0)
+			if shape == Shape.UPRIGHT: tile = FLOE_BESIDE_LAND
+			if shape == Shape.ACROSS: tile = FLOE_BESIDE_WATER
+		_draw_quarter(canvas, tile, CORNERS[i], place, light)
+
+
+# --- Things on the ground ---
+
+
+func _draw_stairs(canvas: Node2D, cell: Vector2i, place: Vector2):
+	var light := _light(_space.level_at(cell))
+	for half in 2:
+		var below := Vector2i(0, half)
+		_draw_halves(canvas, STAIRS_MIDDLE + below, STAIRS + below, place + Vector2(below * TILE), light, _is_like.bind(cell))
+	_draw_tile(canvas, LANDING, place, _light(_space.level_at(cell) + 1))
+
+
+func _draw_decor(canvas: Node2D, cell: Vector2i, place: Vector2, light: Color):
 	var number := absi(hash(cell))
-	if number % DECOR_CHANCE == 0: _draw_tile(canvas, DECOR[(number / DECOR_CHANCE) % DECOR.size()], place)
+	if number % DECOR_CHANCE == 0: _draw_tile(canvas, DECOR[(number / DECOR_CHANCE) % DECOR.size()], place, light)
+	elif number % DETAIL_CHANCE == 0: _draw_tile(canvas, DETAILS.position + Vector2i((number / DETAIL_CHANCE) % DETAILS.size.x, 0), place, light)
 
 
 func _draw_bridge(canvas: Node2D, cell: Vector2i, place: Vector2):
 	var is_along := _bridge_length(cell, Vector2i.DOWN) > _bridge_length(cell, Vector2i.RIGHT)
-	_draw_tile(canvas, BRIDGE_ALONG if is_along else BRIDGE_ACROSS, place)
+	var is_same := func(side: Vector2i) -> bool: return _space.bridge_height(cell + side) == _space.bridge_height(cell)
+	_draw_shapes(canvas, BRIDGE_ALONG if is_along else BRIDGE_ACROSS, place, Color.WHITE, is_same)
 
 
 func _bridge_length(cell: Vector2i, way: Vector2i) -> int:
@@ -234,35 +312,131 @@ func _bridge_length(cell: Vector2i, way: Vector2i) -> int:
 	return length
 
 
+# --- Tiles ---
+
+
+# The shapes of all quarters, in the order of CORNERS. `is_same` gets the way to a neighbor and
+# returns whether the ground goes on there
+func _shapes(is_same: Callable) -> Array[Shape]:
+	var north: bool = is_same.call(Vector2i.UP)
+	var east: bool = is_same.call(Vector2i.RIGHT)
+	var south: bool = is_same.call(Vector2i.DOWN)
+	var west: bool = is_same.call(Vector2i.LEFT)
+	var shapes: Array[Shape] = []
+	for corner in CORNERS:
+		var goes_on_beside := west if corner.x < 0 else east
+		if not (north if corner.y < 0 else south): shapes.append(Shape.ACROSS if goes_on_beside else Shape.OUTER)
+		elif not goes_on_beside: shapes.append(Shape.UPRIGHT)
+		else: shapes.append(Shape.FULL if is_same.call(corner) else Shape.INNER)
+	return shapes
+
+
+# `tiles` is the first one of a set
+func _draw_shapes(canvas: Node2D, tiles: Vector2i, place: Vector2, light: Color, is_same: Callable):
+	var shapes := _shapes(is_same)
+	if shapes.max() == Shape.FULL: _draw_tile(canvas, tiles, place, light)
+	else: for i in CORNERS.size(): _draw_quarter(canvas, tiles + Vector2i(shapes[i], 0), CORNERS[i], place, light)
+
+
+# The west and the east half of a tile, each from `ends` if nothing goes on there
+func _draw_halves(canvas: Node2D, tile: Vector2i, ends: Vector2i, place: Vector2, light: Color, is_same: Callable):
+	for x in 2:
+		var goes_on: bool = is_same.call(Vector2i(x * 2 - 1, 0))
+		_draw_part(canvas, tile if goes_on else ends, Rect2(x * HALF, 0, HALF, TILE), place, light)
+
+
+func _draw_ledge_quarter(canvas: Node2D, tile: Vector2i, corner: Vector2i, place: Vector2, light: Color, shape: Shape):
+	if shape not in [Shape.UPRIGHT, Shape.OUTER]:
+		_draw_quarter(canvas, tile, corner, place, light)
+		return
+	var rows := LEDGE_CUT.size() - 1 if shape == Shape.OUTER else 0
+	for i in rows: _draw_part(canvas, tile, _ledge_part(corner, LEDGE_CUT[i], i, 1), place, light)
+	_draw_part(canvas, tile, _ledge_part(corner, LEDGE_CUT[-1], rows, HALF - rows), place, light)
+
+
+# Rows of a quarter, counted from its corner
+func _ledge_part(corner: Vector2i, missing: int, first: int, height: int) -> Rect2:
+	return Rect2(missing if corner.x < 0 else HALF, first if corner.y < 0 else TILE - first - height, HALF - missing, height)
+
+
+func _draw_quarter(canvas: Node2D, tile: Vector2i, corner: Vector2i, place: Vector2, light := Color.WHITE):
+	_draw_part(canvas, tile, Rect2((corner + Vector2i.ONE) / 2 * HALF, Vector2(HALF, HALF)), place, light)
+
+
 func _draw_tile(canvas: Node2D, tile: Vector2i, place: Vector2, light := Color.WHITE):
-	canvas.draw_texture_rect_region(_art, Rect2(place, Vector2(TILE, TILE)), Rect2(tile * TILE, Vector2(TILE, TILE)), light)
+	_draw_part(canvas, tile, Rect2(0, 0, TILE, TILE), place, light)
+
+
+func _draw_part(canvas: Node2D, tile: Vector2i, part: Rect2, place: Vector2, light: Color):
+	canvas.draw_texture_rect_region(_art, Rect2(place + part.position, part.size), Rect2(Vector2(tile * TILE) + part.position, part.size), light)
 
 
 func _pattern(tiles: Rect2i, cell: Vector2i) -> Vector2i:
 	return tiles.position + Vector2i(posmod(cell.x, tiles.size.x), posmod(cell.y, tiles.size.y))
 
 
+func _light(level: int) -> Color:
+	var light := Color.WHITE * (1.0 + LEVEL_LIGHT * level)
+	light.a = 1.0
+	return light
+
+
 # --- Neighbors. Past the edge, everything goes on as it was ---
 
 
-func _is_like(cell: Vector2i, side: Vector2i) -> bool:
+func _is_like(side: Vector2i, cell: Vector2i) -> bool:
 	return _ground_beside(cell, side) == _space.ground_at(cell) and _level_beside(cell, side) == _space.level_at(cell)
 
 
 # Ice floats on water, so there is no shore between them
 func _continues(side: Vector2i, cell: Vector2i) -> bool:
-	if _is_like(cell, side): return true
+	if _is_like(side, cell): return true
 	var pair: Array[Space.Ground] = [_space.ground_at(cell), _ground_beside(cell, side)]
 	return Space.Ground.ICE in pair and Space.Ground.WATER in pair and _level_beside(cell, side) == _space.level_at(cell)
 
 
-func _is_level_or_stairs(side: Vector2i, cell: Vector2i) -> bool:
-	return _level_beside(cell, side) >= _space.level_at(cell) or _ground_beside(cell, side) == Space.Ground.STAIRS
+# Whether it is drawn with the moving water: water at level 0, and ice that touches it
+func _is_afloat(cell: Vector2i) -> bool:
+	if _space.level_at(cell) != 0: return false
+	if _space.ground_at(cell) != Space.Ground.ICE: return _space.ground_at(cell) == Space.Ground.WATER
+	for y in range(-1, 2):
+		for x in range(-1, 2):
+			if _ground_beside(cell, Vector2i(x, y)) == Space.Ground.WATER and _level_beside(cell, Vector2i(x, y)) == 0: return true
+	return false
+
+
+# Whether raised ground has no edge there
+func _is_level_or_leads_on(side: Vector2i, cell: Vector2i) -> bool:
+	if _level_beside(cell, side) >= _space.level_at(cell) or _space.bridge_height(cell + side) == _space.height_at(cell): return true
+	return side.y > 0 and _ground_beside(cell, side) == Space.Ground.STAIRS
+
+
+# Whether something higher stands to the north
+func _is_shaded(cell: Vector2i) -> bool:
+	if _space.ground_at(cell) == Space.Ground.WALL: return false
+	var difference := _level_beside(cell, Vector2i.UP) - _space.level_at(cell)
+	return difference > 0 or (difference == 0 and _ground_beside(cell, Vector2i.UP) == Space.Ground.WALL)
+
+
+func _wall_part(cell: Vector2i) -> WallPart:
+	if _space.ground_at(cell) != Space.Ground.WALL: return WallPart.NONE
+	if not _wall_parts.has(cell):
+		var part := WallPart.TOP if _is_like(Vector2i.DOWN * 2, cell) else WallPart.UPPER
+		_wall_parts[cell] = part if _is_like(Vector2i.DOWN, cell) else WallPart.LOWER
+	return _wall_parts[cell]
+
+
+func _wall_part_beside(cell: Vector2i, side: Vector2i) -> WallPart:
+	return _wall_part(_inside(cell + side)) if _is_like(side, cell) else WallPart.NONE
 
 
 func _ground_beside(cell: Vector2i, side: Vector2i) -> Space.Ground:
-	return _space.ground_at((cell + side).clamp(Vector2i.ZERO, _size - Vector2i.ONE))
+	return _space.ground_at(_inside(cell + side))
 
 
 func _level_beside(cell: Vector2i, side: Vector2i) -> int:
-	return _space.level_at((cell + side).clamp(Vector2i.ZERO, _size - Vector2i.ONE))
+	return _space.level_at(_inside(cell + side))
+
+
+func _inside(cell: Vector2i) -> Vector2i:
+	return cell.clamp(Vector2i.ZERO, _size - Vector2i.ONE)

@@ -16,7 +16,7 @@ Number every list of questions to the owner, so they can answer by number.
 Move: arrows, WASD. Sword: Space, Z. Roll: X, K. Pick up, throw, put down: F, J. Push: walk against it. Spells: C and V, or L and semicolon. Quick swap: Q, E. Menu: Tab, Enter. Controller: X sword, B roll, A pick up, Y and right trigger spells, bumpers quick swap, Start menu.
 
 ## Key types
-- `Space`: the ground (kind, level, bridge and vines per cell) and the bodies on it. Works without visuals. `Room` extends it: reads tile layers. `GroundVisual` draws it from the room's `art`; every tile sheet has the layout in its constants (copy `cave_tiles.png`).
+- `Space`: the ground (kind, level, bridge and vines per cell) and the bodies on it. Works without visuals. `Room` extends it: reads tile layers. `GroundVisual` draws it from the room's `art`; every tile sheet has the layout in its constants (copy `cave_tiles.png`). Edges are drawn per quarter of a tile, by `Shape`.
 - `Body`: anything with a place and an `elevation`. Moves by its own code, not Godot physics; `global_position` is where it touches the ground, never shifted by height. A space must `admit` it.
 - `StatusData`: a timed change to a body; most new effects only need new data. `Element`: what bodies and ground react to in `_on_touched` and `touch_ground`.
 - `BodyVisual`: draws a body at its height. Y-sorting uses position plus height, so every parent up to `World` needs `y_sort_enabled`.

@@ -147,13 +147,8 @@ Nothing here has been started. Items marked with a question need an answer from 
 
 ### Art
 
-- Redraw the rest in real 32 px detail: enemies, objects, the sword and spell icons. For now they are 16 px art shown at double size.
-- Give walls side pieces, rounded or edged. Their fronts now end in a straight cut at the left and right, and where a front meets a wall that reaches further south.
-- Replace the placeholder sprites of all objects: block, boulder, crate, iron crate, cracked rock, hook post and hidden block.
-- Replace the placeholder sprites of all creations that have no animation yet: stone and ice pillar.
+- Put in the new spell icons when the spells change; the old ones are 16 px art shown at double size.
 - Give spells their own effects; all of them share one flash and one bolt.
-- Give the darkness a round, soft edge instead of 16-pixel steps.
-- Let bridges and stairs have finished ends where they meet the ground.
 
 ### Game
 
