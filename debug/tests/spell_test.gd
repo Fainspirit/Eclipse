@@ -500,6 +500,24 @@ func test_bind():
 	_expect(block.global_position, before, "position after letting go")
 
 
+func test_walking_toward_what_is_bound():
+	await _open_space()
+	_fill(Space.Ground.WALL, 9, 0, 1, 10)
+	var block := _add(_object("block"), 108.0)
+	await _cast("bind")
+	var distance := block.global_position.x - player.global_position.x
+	await _hold([&"move_right"], 30)
+	_expect(player.global_position.x > 110.0, true, "she walks on")
+	_expect_near(block.global_position.x - player.global_position.x, distance, "distance while walking toward it", 3.0)
+	await _hold([&"move_right"], 120)
+	_expect(block.bounds().end.x <= 288.0 and not block.bounds().intersects(player.bounds()), true, "both stop at the wall")
+	await _hold([&"move_left"], 20)
+	await _cast("bind")
+	var before := block.global_position
+	await _wait(30)
+	_expect(block.global_position, before, "position after letting go")
+
+
 func test_bind_lets_go_far_away():
 	await _open_space()
 	_fill(Space.Ground.WALL, 7, 0, 1, 10)

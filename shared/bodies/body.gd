@@ -75,6 +75,7 @@ var _flight_goal := Vector3.INF
 var _is_climbing := false
 var _burn := 0.0
 var _bond_length := INF # Pixels it can be away from what it is bound to
+var _went_ahead := Vector2.ZERO # Of who it is bound to, this tick
 var _bond_height := 0.0 # Pixels above what it is bound to
 var _buried_left := INF # Seconds
 var _sink_left := 0.0 # Seconds
@@ -278,7 +279,7 @@ func nudge(motion: Vector2):
 
 
 func can_be_nudged() -> bool:
-	return not is_fixed and weight() != Weight.HEAVY and _nudge == Vector2.ZERO and not is_pushed() and not _has_status(&"stops_time")
+	return not is_fixed and not is_bound() and weight() != Weight.HEAVY and _nudge == Vector2.ZERO and not is_pushed() and not _has_status(&"stops_time")
 
 
 func teleport(point: Vector2, height: float):
@@ -345,6 +346,8 @@ func unearth():
 # further apart than `length`. Null ends that
 func bind_to(body: Body, length := INF):
 	bound_to = body
+	_went_ahead = Vector2.ZERO
+	_nudge = Vector2.ZERO
 	_bond_length = length
 	if body: _bond_height = maxf(elevation - body.elevation, 0.0)
 	is_grounded = false
@@ -463,12 +466,24 @@ func _slide(motion: Vector2) -> bool:
 	var steps := ceili(motion.length())
 	var step := motion / steps
 	for i in steps:
-		if _can_go(step):
+		if _can_go(step) or _leads(step):
 			global_position += step
 			continue
 		for part: float in [0.5, 0.25, 0.125]:
-			if _can_go(step * part): global_position += step * part
+			if _can_go(step * part) or _leads(step * part): global_position += step * part
 		return true
+	return false
+
+
+# Whether it can go once what is bound to it has gone ahead. That stays where it is otherwise
+func _leads(step: Vector2) -> bool:
+	for body in space.bodies:
+		if body.bound_to != self or not body._can_go(step): continue
+		body.global_position += step
+		if _can_go(step):
+			body._went_ahead += step
+			return true
+		body.global_position -= step
 	return false
 
 
@@ -605,8 +620,10 @@ func _tick_burial(delta: float):
 
 # Floats over water and pits, and up along with the other one, but never into the ground
 func _follow_bond(delta: float):
-	_slide(Vector2(bound_to.last_motion.x, 0))
-	_slide(Vector2(0, bound_to.last_motion.y))
+	var motion := bound_to.last_motion - _went_ahead
+	_went_ahead = Vector2.ZERO
+	_slide(Vector2(motion.x, 0))
+	_slide(Vector2(0, motion.y))
 	var surface := space.surface_under(self, bounds(), elevation)
 	_surface_height = surface.height
 	var goal := maxf(surface.height, bound_to.elevation + _bond_height)
