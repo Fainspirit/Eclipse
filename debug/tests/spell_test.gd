@@ -555,7 +555,15 @@ func test_blink():
 	await _open_space()
 	_fill(Space.Ground.WALL, 3, 0, 2, 10)
 	await _cast("blink", 1)
-	_expect_near(player.global_position.x, 176.0, "x position past the wall")
+	_expect_near(player.global_position.x, 208.0, "x position past the wall")
+	for ground: Space.Ground in [Space.Ground.WATER, Space.Ground.PIT]:
+		for start: float in [80.0, 66.0, 94.0]: # Anywhere on the last tile
+			await _open_space()
+			_fill(ground, 3, 0, 3, 10)
+			player.teleport(Vector2(start, 176), 0.0)
+			await _cast("blink", 60)
+			_expect_near(player.global_position.x, start + 128.0, "x position past three tiles from %d" % start)
+			_expect(player.health.current, 5, "health after crossing")
 
 
 func test_duplicate():

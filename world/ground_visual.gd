@@ -23,6 +23,7 @@ const FLOOR = Rect2i(0, 0, 8, 4)
 const CLIFF = Rect2i(4, 4, 4, 1)
 const CLIFF_ENDS = Rect2i(4, 5, 4, 1) # The left half ends in the west, the right half in the east
 const CLIFF_FEET = Rect2i(0, 13, 4, 1) # Ends at the bottom of a cliff
+const CLIFF_BOTTOM = Rect2i(0, 28, 4, 1) # Where a cliff stands on the ground below
 const LIP = Rect2i(0, 12, 4, 1) # What hangs over the top of a cliff
 const LIP_ENDS = Rect2i(4, 12, 4, 1)
 const FRONT = Rect2i(0, 10, 4, 2) # Of a wall: its upper and its lower part
@@ -252,7 +253,7 @@ func _draw_cliff(canvas: Node2D, cell: Vector2i, place: Vector2, level: int):
 	var south := _level_beside(cell, Vector2i.DOWN)
 	for corner in CORNERS:
 		var beside := _level_beside(cell, Vector2i(corner.x, 0))
-		var tiles := CLIFF
+		var tiles := CLIFF_BOTTOM if south == level - 1 and corner.y > 0 else CLIFF
 		if beside < level:
 			tiles = CLIFF_FEET if south == level - 1 and corner.y > 0 else CLIFF_ENDS
 			var shape := Shape.UPRIGHT if beside < level - 1 else Shape.FULL
