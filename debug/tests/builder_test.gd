@@ -43,7 +43,7 @@ func test_biomes_are_complete():
 		for key in ["tiles", "trees"]:
 			if not biome.has(key): continue
 			var texture: Texture2D = load("res://assets/art/%s.png" % biome[key])
-			_expect(texture.get_size(), Vector2(256, 928) if key == "tiles" else Vector2(384, 128), "size of the %s of %s" % [key, biome.name])
+			_expect(texture.get_size(), Vector2(256, 928) if key == "tiles" else Vector2(384, 136), "size of the %s of %s" % [key, biome.name])
 		for piece in biome.terrain: _expect(terrain.has(piece), true, "%s of %s" % [piece, biome.name])
 
 

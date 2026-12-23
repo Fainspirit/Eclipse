@@ -17,9 +17,10 @@ const WATER_FRAME_SECONDS = 0.3 # Placeholder
 const LEVEL_LIGHT = 0.07 # How much brighter each level is
 const DECOR_CHANCE = 14 # One in this many floor tiles has something on it, placeholder
 const TREES = 4 # Different ones, in the first row of their sheet
-const TREE_SIZE = Vector2(96, 96) # Pixels. The foot is at the bottom, in the middle
-const BUSHES = Vector2(0, 96) # Where they are in the sheet, one tile each
-const FOREST_FLOOR = Vector2(128, 96) # Between the trunks
+const TREE_SIZE = Vector2(96, 104) # Pixels. The foot is in the middle
+const TREE_FOOT = 100.0 # Pixels from the top. Below it is only shadow
+const BUSHES = Vector2(0, 104) # Where they are in the sheet, one tile each
+const FOREST_FLOOR = Vector2(128, 104) # Between the trunks
 const TREES_BEYOND = 1 # Rows of trees past the southern edge of a room that reach into it
 const DETAIL_CHANCE = 3 # And one in this many a detail that hides how the pattern repeats
 
@@ -243,7 +244,7 @@ func _draw_trees(canvas: Node2D, row: int, level: int):
 		var cell := Vector2i(column, row)
 		if _stands_tree(cell, level):
 			var tree := Rect2(Vector2(absi(hash(cell)) % TREES * TREE_SIZE.x, 0), TREE_SIZE)
-			canvas.draw_texture_rect_region(_trees, Rect2(Vector2((column + 1) * TILE - TREE_SIZE.x / 2, bottom - TREE_SIZE.y), TREE_SIZE), tree, light)
+			canvas.draw_texture_rect_region(_trees, Rect2(Vector2((column + 1) * TILE - TREE_SIZE.x / 2, bottom - TREE_FOOT), TREE_SIZE), tree, light)
 		elif _has_forest(cell, level) and not _is_under_tree(cell, level):
 			var bush := Rect2(BUSHES + Vector2(absi(hash(cell)) % TREES * TILE, 0), Vector2(TILE, TILE))
 			canvas.draw_texture_rect_region(_trees, Rect2(Vector2(column * TILE, bottom - TILE), bush.size), bush, light)

@@ -147,7 +147,7 @@ To consider: Burden, which makes something heavy for a while.
 - The player is a half-dragon girl: white hair, ivory horns, amber eyes, pointed ears, red wings and a red tail, in a teal tunic with a bell skirt, gold trim and a gold belt. She is small with a big head, never tall. Wings and tail reach past her body and are only looks. Spell icons that show a person show her.
 - Fields: soft green meadows, forests of round crowns in overlapping rows, and brown cliffs with grass hanging over them.
 - Caves: gray-brown floors, warm rock, near-black wall tops, and small accents such as crystals and mushrooms.
-- Volcano: ash-brown floor, black basalt columns with glowing veins. Pits hold lava; water is a teal hot spring, never lava.
+- Volcano: ash-brown floor, black basalt columns with glowing veins. Pits hold lava; water is a teal hot spring, never lava. Its trees are dead, bare and branchy.
 - Winter: pale blue snow, frosted stone with icicles, dark water, blue crevasses.
 - Desert: pale sand, layered red rock, turquoise oases.
 - Trees are sorted by where they stand: someone right north of one shows only above its crown, someone south of it stands in front.
