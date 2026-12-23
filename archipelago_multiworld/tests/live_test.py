@@ -12,12 +12,12 @@ from pathlib import Path
 ARCHIPELAGO = Path("C:/ProgramData/Archipelago")
 PROJECT = Path(__file__).resolve().parents[2]
 YAML = """name: Pre
-game: Darklight
-Darklight: {}
+game: Eclipse
+Eclipse: {}
 ---
 name: Gen
-game: Darklight
-Darklight:
+game: Eclipse
+Eclipse:
   world_type: generated
 """
 

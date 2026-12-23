@@ -48,7 +48,7 @@ def _make_range(option: dict, prefix="") -> type:
 Goal = _make("goal", Choice, "\n".join(f"{name}: {goal['description']}" for name, goal in plan.GOALS.items()),
              display_name="Goal", default=0, **{f"option_{name}": i for i, name in enumerate(plan.GOALS)})
 
-DarklightOptions = make_dataclass("DarklightOptions", [
+EclipseOptions = make_dataclass("EclipseOptions", [
     ("world_type", WorldType),
     ("premade_world", PremadeWorld),
     ("goal", Goal),

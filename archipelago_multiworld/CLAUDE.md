@@ -1,6 +1,6 @@
 # Archipelago multiworld
 
-Lets Archipelago (0.6.6) shuffle Darklight's items with other games, for private hosting. Everything about Archipelago is in this folder. The game's only call is `Multiworld.attach(...)` in `main/main.gd`. World plans, items and runs come from `world/generator/`; read its `CLAUDE.md` first.
+Lets Archipelago (0.6.6) shuffle Eclipse's items with other games, for private hosting. Everything about Archipelago is in this folder. The game's only call is `Multiworld.attach(...)` in `main/main.gd`. World plans, items and runs come from `world/generator/`; read its `CLAUDE.md` first.
 
 ## Files
 - `multiworld.gd`: connects runs to the server, and adds console commands. `archipelago_client.gd`: the network protocol.

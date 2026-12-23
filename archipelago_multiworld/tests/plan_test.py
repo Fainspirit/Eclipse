@@ -7,10 +7,10 @@ import unittest
 import zipfile
 from pathlib import Path
 
-PACKAGE = Path(__file__).resolve().parents[2] / "build" / "darklight.apworld"
+PACKAGE = Path(__file__).resolve().parents[2] / "build" / "eclipse.apworld"
 _folder = tempfile.TemporaryDirectory()
 zipfile.ZipFile(PACKAGE).extractall(_folder.name)
-_spec = importlib.util.spec_from_file_location("plan", Path(_folder.name) / "darklight/plan.py")
+_spec = importlib.util.spec_from_file_location("plan", Path(_folder.name) / "eclipse/plan.py")
 plans = importlib.util.module_from_spec(_spec)
 sys.modules["plan"] = plans
 _spec.loader.exec_module(plans)

@@ -1,4 +1,4 @@
-# Darklight
+# Eclipse
 
 Top-down zeldalike on reusable parts. **Godot 4.8, GDScript**, GL Compatibility renderer, 640x360 pixel art with integer scaling, 32 px tiles.
 

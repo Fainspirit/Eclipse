@@ -7,7 +7,7 @@ signal items_received(first_index: int, items: Array[int])
 signal locations_checked(locations: Array[int]) # By anyone playing this slot
 signal message_received(text: String)
 
-const GAME = "Darklight"
+const GAME = "Eclipse"
 const VERSION = {"major": 0, "minor": 6, "build": 6, "class": "Version"}
 const ALL_ITEMS = 7 # Also the ones from our own world and the starting ones
 const GOAL_REACHED = 30 # Client status

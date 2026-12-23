@@ -104,7 +104,7 @@ def saved_world_folders() -> list[Path]:
         base = Path.home() / "Library/Application Support/Godot"
     else:
         base = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / "godot"
-    return [base / "app_userdata/Darklight/worlds"]
+    return [base / "app_userdata/Eclipse/worlds"]
 
 
 def load_world(name: str, premade: dict[str, dict], folders: list[Path]) -> dict:

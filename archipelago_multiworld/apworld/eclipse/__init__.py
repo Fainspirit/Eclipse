@@ -1,28 +1,28 @@
-"""Archipelago world for Darklight. Built and installed by build_apworld.py, which adds the data files."""
+"""Archipelago world for Eclipse. Built and installed by build_apworld.py, which adds the data files."""
 from BaseClasses import Item, ItemClassification, Location, Region
 from Options import OptionError
 from worlds.AutoWorld import World
 
 from . import plan as plans
-from .options import DarklightOptions, WorldType
+from .options import EclipseOptions, WorldType
 
 PREMADE = {name: plans.read_data(f"worlds/{name}.json") for name in plans.read_data("worlds/index.json")}
 GOAL_ITEMS = {goal["item"] for goal in plans.GOALS.values()}
 
 
-class DarklightItem(Item):
-    game = "Darklight"
+class EclipseItem(Item):
+    game = "Eclipse"
 
 
-class DarklightLocation(Location):
-    game = "Darklight"
+class EclipseLocation(Location):
+    game = "Eclipse"
 
 
-class DarklightWorld(World):
+class EclipseWorld(World):
     """A half-dragon girl explores fields and caves with sword, roll and spells."""
-    game = "Darklight"
-    options_dataclass = DarklightOptions
-    options: DarklightOptions
+    game = "Eclipse"
+    options_dataclass = EclipseOptions
+    options: EclipseOptions
     item_name_to_id = {item["name"]: item["id"] for item in plans.ITEMS}
     location_name_to_id = plans.all_locations(PREMADE)
     item_name_groups = {"Spells": set(plans.SPELLS.values())}
@@ -65,7 +65,7 @@ class DarklightWorld(World):
             regions[data["name"]] = region
         for data in self.plan["locations"]:
             region = regions[data["region"]]
-            location = DarklightLocation(self.player, data["name"], data["id"], region)
+            location = EclipseLocation(self.player, data["name"], data["id"], region)
             location.access_rule = self._rule(data["obstacles"])
             region.locations.append(location)
             if data["id"] in self.contents["locked"]:
@@ -83,7 +83,7 @@ class DarklightWorld(World):
         goal = self.contents["goal"]
         self.multiworld.completion_condition[self.player] = lambda state: state.has(goal["item"], self.player, goal["count"])
 
-    def create_item(self, name: str) -> DarklightItem:
+    def create_item(self, name: str) -> EclipseItem:
         if name in GOAL_ITEMS:
             # They open nothing, so balancing would only move them around
             kind = ItemClassification.progression_skip_balancing
@@ -91,7 +91,7 @@ class DarklightWorld(World):
             kind = ItemClassification.progression
         else:
             kind = ItemClassification.filler if name == plans.filler_name() else ItemClassification.useful
-        return DarklightItem(name, kind, self.item_name_to_id[name], self.player)
+        return EclipseItem(name, kind, self.item_name_to_id[name], self.player)
 
     def get_filler_item_name(self) -> str:
         return plans.filler_name()
