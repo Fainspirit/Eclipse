@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b3x20cg4wrfud"
-path="res://.godot/imported/dragon.png-2c2bcdfde69903b53d467ba91f4e0cff.ctex"
+uid="uid://d11itkpm6v5dc"
+path="res://.godot/imported/carry_walk.png-ef3fad9e10007326f417d485d934c022.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/player/dragon.png"
-dest_files=["res://.godot/imported/dragon.png-2c2bcdfde69903b53d467ba91f4e0cff.ctex"]
+source_file="res://assets/art/player_sea/carry_walk.png"
+dest_files=["res://.godot/imported/carry_walk.png-ef3fad9e10007326f417d485d934c022.ctex"]
 
 [params]
 

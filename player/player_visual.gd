@@ -7,15 +7,26 @@ const BLINK_EVERY = 3.5 # Seconds, placeholder
 const BLINK_SECONDS = 0.12
 const DEATH_SPEED = 9.0 # Frames per second, placeholder
 const PANIC_SPEED = 14.0 # Frames per second, placeholder
-const DRAGON_SECONDS = 1.0 # Per round of its animations, placeholder
+const SWIM_SPEED = 8.0 # Frames per second, placeholder
 const CAST_SPEED = 20.0 # Frames per second, for all of it to fit in a cast
 
+@export_dir var sea_folder := "" # Her animations as a sea dragon
+
+var _usual_animations: Dictionary[String, Texture2D] = {}
+var _sea_animations: Dictionary[String, Texture2D] = {}
 var _walked := 0.0 # Pixels
 var _stood := 0.0 # Seconds
 
 
+func _ready() -> void:
+	super()
+	_usual_animations = _animations
+	_sea_animations = _load_animations(sea_folder)
+
+
 func _animate(body: Body):
 	var player := body as Player
+	_wear(_sea_animations if player.is_sea_dragon() else _usual_animations)
 	var is_walking := player.direction != Vector2.ZERO and player.last_motion != Vector2.ZERO
 	var is_moving := is_walking or player.is_leaning()
 	var seconds := get_physics_process_delta_time()
@@ -24,9 +35,7 @@ func _animate(body: Body):
 	var is_carrying := is_instance_valid(player.carrying)
 	var stride := fmod(_walked / STRIDE, 1.0)
 	if player.is_struggling(): play("drown", PANIC_SPEED)
-	elif player.is_dragon():
-		var beat := fmod(Engine.get_physics_frames() * seconds / DRAGON_SECONDS, 1.0)
-		play_at("dragon_swim" if player.is_swimming() else "dragon", stride if is_moving and not player.is_swimming() else beat)
+	elif player.is_swimming(): play("swim", SWIM_SPEED)
 	elif player.is_sinking(): play("fall")
 	elif player.is_dead(): play("die", DEATH_SPEED, false)
 	elif player.is_hurt(): play("hurt", 10.0, false)

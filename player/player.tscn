@@ -81,6 +81,7 @@ shape = SubResource("body")
 [node name="Visual" type="Node2D" parent="."]
 script = ExtResource("visual")
 animations_folder = "res://assets/art/player"
+sea_folder = "res://assets/art/player_sea"
 frame_size = Vector2i(56, 48)
 art_offset = Vector2(0, -9)
 

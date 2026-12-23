@@ -113,7 +113,7 @@ The spells:
   - Blink: skips the caster up to four tiles ahead, so past anything three tiles wide. Late in the game.
   - Duplicate: makes a second one of an object. Late in the game.
 - **Body**
-  - Sea Dragon: turns the caster into a sea dragon that swims, until the next cast on land. A dragon has no hands, so no sword, roll or carrying, but it can cast.
+  - Sea Dragon: turns the caster blue and gives her fins to swim with, until the next cast on land. While swimming she can cast, but not use the sword, roll or pick things up.
 - **Mind and senses**
   - Charm: makes an enemy follow peacefully.
   - Mind Read: hears thoughts, for hints and story.

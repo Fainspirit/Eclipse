@@ -1,7 +1,7 @@
 extends State
 
 # Walks where the buttons point, on the ground and in the air. With something in her hands
-# the player can only walk
+# the player can only walk, and while swimming only cast
 
 @export var attack_state: State
 @export var roll_state: State
@@ -11,7 +11,7 @@ extends State
 func tick(actor: Actor, _delta: float):
 	var player := actor as Player
 	player.direction = Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
-	if not player.is_dragon() and _use_body(player): return
+	if not player.is_swimming() and _use_body(player): return
 	for i in cast_states.size():
 		if Input.is_action_just_pressed(&"next_spell_%d" % (i + 1)): player.spellbook.equip_next(i)
 		if Input.is_action_just_pressed(&"spell_%d" % (i + 1)): finished.emit(cast_states[i])

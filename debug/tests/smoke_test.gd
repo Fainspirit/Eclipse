@@ -339,13 +339,18 @@ func test_animations_fit_their_frames():
 		var scene: Node = load(path).instantiate()
 		if scene is Body and scene.visual.animations_folder:
 			var visual: BodyVisual = scene.visual
-			visual._load_animations()
-			_expect(visual.has_animation(visual.first_animation), true, path + " has its first animation")
-			for animation in visual._animations:
-				var size: Vector2i = visual._animations[animation].get_size()
-				_expect(size % visual.frame_size, Vector2i.ZERO, "%s: leftover pixels in %s" % [path, animation])
-				_expect(size.y / visual.frame_size.y in [1, 3], true, "%s: %s has one or three rows" % [path, animation])
+			_check_animations(visual, visual.animations_folder)
+			if visual is PlayerVisual: _check_animations(visual, visual.sea_folder)
 		scene.free()
+
+
+func _check_animations(visual: BodyVisual, folder: String):
+	var animations := visual._load_animations(folder)
+	_expect(animations.has(visual.first_animation), true, folder + " has the first animation")
+	for animation in animations:
+		var size: Vector2i = animations[animation].get_size()
+		_expect(size % visual.frame_size, Vector2i.ZERO, "%s: leftover pixels in %s" % [folder, animation])
+		_expect(size.y / visual.frame_size.y in [1, 3], true, "%s: %s has one or three rows" % [folder, animation])
 
 
 # --- Fighting ---

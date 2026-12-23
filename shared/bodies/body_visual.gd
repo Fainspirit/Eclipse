@@ -52,7 +52,7 @@ func _ready() -> void:
 	for child in get_children():
 		if child != _shadow and child != _sorted: child.reparent(_picture, false)
 	_sprite.texture = texture
-	_load_animations()
+	_animations = _load_animations(animations_folder)
 	if _animations: play(first_animation)
 	_sprite.position = art_offset
 	_picture.add_child(_sprite)
@@ -198,10 +198,19 @@ func _go_on_once():
 	if _age * frames_per_second >= _sprite.hframes: _once = ""
 
 
-func _load_animations():
-	if not animations_folder: return
-	for file in ResourceLoader.list_directory(animations_folder):
-		if file.get_extension() == "png": _animations[file.get_basename()] = load(animations_folder.path_join(file))
+func _load_animations(folder: String) -> Dictionary[String, Texture2D]:
+	var animations: Dictionary[String, Texture2D] = {}
+	if not folder: return animations
+	for file in ResourceLoader.list_directory(folder):
+		if file.get_extension() == "png": animations[file.get_basename()] = load(folder.path_join(file))
+	return animations
+
+
+# Another look, with the same animations and maybe more
+func _wear(animations: Dictionary[String, Texture2D]):
+	if animations == _animations: return
+	_animations = animations
+	_animation = ""
 
 
 func _start(animation: String):

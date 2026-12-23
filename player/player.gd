@@ -1,6 +1,6 @@
 class_name Player extends Actor
 
-# The player: an actor with a sword, a roll, two hands and spells, or a sea dragon
+# The player: an actor with a sword, a roll, two hands and spells
 
 signal scales_changed(count: int)
 signal death_shown # Some time after she died
@@ -89,8 +89,8 @@ func can_act() -> bool:
 	return super() and _recovery_left <= 0.0 and not is_dead()
 
 
-# As a sea dragon she only moves and casts
-func is_dragon() -> bool:
+# Then she can swim
+func is_sea_dragon() -> bool:
 	return _has_status(&"can_swim")
 
 
@@ -150,7 +150,7 @@ func _is_held_up() -> bool:
 
 
 func _floats() -> bool:
-	return is_dragon()
+	return is_sea_dragon()
 
 
 func _on_sank(_cell: Vector2i):
