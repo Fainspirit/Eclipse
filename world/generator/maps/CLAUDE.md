@@ -31,7 +31,7 @@ A script with `tools/maps/draw.py` makes a new file quickly. After that, change 
 - Large flat pictures: `ground_picture.gd`, one for each row.
 
 ## Steps of a solution
-`# note`, `go x y [level]` (finds the way), `push [name] way [cells]`, `hit name`, `use name [answer]`, `take id`, `touch name`, `carry name`, `put way`, `throw way`, `cast spell [way] [ticks]`, `roll way`, `enter entrance`, `cross [x y] way` (over the edge), `drop [x y] way`, `hold way ticks`, `wait ticks`, `defeat name|all`, `wake name` (enemies stand still otherwise), `face way`, `expect name open|closed|on|off|gone|there|hidden`, `blocked x y` (there must be no way), `room name`, `shot name`, `back`. Ways: up, down, left, right.
+`# note`, `go x y [level]` (finds the way), `push [name] way [cells]`, `hit name`, `use name [answer]`, `take id`, `touch name`, `carry name`, `put way`, `throw way`, `cast spell [way] [ticks]`, `roll way`, `enter entrance`, `cross [x y] way` (over the edge), `drop [x y] way`, `hold way ticks`, `wait ticks`, `defeat name|all`, `wake name` (enemies stand still otherwise), `learn spell` (one that comes from elsewhere, for an optional chest), `face way`, `expect name open|closed|on|off|gone|there|hidden`, `blocked x y` (there must be no way), `room name`, `shot name`, `back`. Ways: up, down, left, right.
 
 ## Check
 - `"$G" --headless --fixed-fps 60 --path . -s debug/tests/dungeon_test.gd -- --dungeon=<part of the file name> --log`
