@@ -371,6 +371,13 @@ func unearth():
 	_on_statuses_changed()
 
 
+# Unearths it by force, such as by a spell, and not because its time was up
+func dig_up():
+	if not is_buried: return
+	unearth()
+	_on_dug_up()
+
+
 # Copies every movement of another body from now on, at the same distance, until they are
 # further apart than `length`, which only happens by magic: walking stops there. Null ends that
 func bind_to(body: Body, length := INF):
@@ -423,6 +430,11 @@ func is_usable() -> bool:
 
 
 func be_used(_player: Body, _dialog: Control):
+	pass
+
+
+# Something else threw it out of the ground
+func _on_dug_up():
 	pass
 
 

@@ -19,6 +19,7 @@ A script with `tools/maps/draw.py` makes a new file quickly. After that, change 
 - `below` and `below_offset`: falling into a pit (`o`) leads to that room, at the same cell plus the offset, for her and for things. What fell goes back up when she leaves the lower room. Without `below`, a pit hurts.
 - Walls north of a floor need 3 rows, or their front is cut. Raised ground hides one row per level north of it. Cut corners and vary shapes, so rooms are no boxes. The view is 15 x 11 cells.
 - Moved things return to where they started when she leaves the room, so gates that puzzles open should have `stays_open`. The pause menu can bring her back to the entrance, if she is stuck. Plan so that she never needs it, except after a mistake with a block.
+- A place may shut her in until she uses the item she finds there. In shuffled runs, where something else may lie there, she always has Retrace to get out, so access rules need nothing for it.
 - She rolls over 2 cells of pit or water, never 3. She pushes blocks by whole cells, can't pull, and can jump off ledges. Crates are light: she can carry and throw them, but they don't press plates.
 
 ## Bodies
@@ -35,7 +36,7 @@ A script with `tools/maps/draw.py` makes a new file quickly. After that, change 
 - Large flat pictures: `ground_picture.gd`, one for each row.
 
 ## Steps of a solution
-`# note`, `go x y [level]` (finds the way), `push [name] way [cells]`, `hit name`, `use name [answer]`, `take id`, `touch name`, `carry name`, `put way`, `throw way`, `cast spell [way] [ticks]`, `roll way`, `enter entrance`, `cross [x y] way` (over the edge), `drop [x y] way`, `hold way ticks`, `wait ticks`, `defeat name|all`, `wake name` (enemies stand still otherwise), `face way`, `expect name open|closed|on|off|gone|there|hidden`, `blocked x y` (there must be no way), `travel Room x y` (is brought there, for ways through the world), `knows fact` (in the journal; `!fact` for not), `at name x y` (something moved to within a cell of there), `room name`, `shot name`, `back`. Ways: up, down, left, right.
+`# note`, `go x y [level]` (finds the way), `push [name] way [cells]`, `hit name`, `use name [answer]`, `take id`, `touch name`, `carry name`, `put way`, `throw way`, `cast spell [way] [ticks]`, `roll way`, `enter entrance`, `cross [x y] way` (over the edge), `drop [x y] way`, `hold way ticks`, `wait ticks`, `defeat name|all`, `wake name` (enemies stand still otherwise), `face way`, `expect name open|closed|on|off|gone|there|hidden`, `blocked x y` (there must be no way), `travel Room x y` (is brought there, for ways through the world), `knows fact` (in the journal; `!fact` for not), `at name x y` (something moved to within a cell of there), `learn spell` (one that comes from elsewhere, for an optional chest), `room name`, `shot name`, `back`. Ways: up, down, left, right.
 
 ## Check
 - `"$G" --headless --fixed-fps 60 --path . -s debug/tests/dungeon_test.gd -- --dungeon=<part of the file name> --log`

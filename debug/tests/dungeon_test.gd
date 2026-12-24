@@ -190,7 +190,9 @@ func _solve(file: String):
 	if _has_failed:
 		if _shots_folder: await _save_shot("failed_" + file.get_file().get_basename())
 		return
-	for location: Dictionary in _dungeon.plan.locations: _expect(_thing(int(location.id)).is_taken, true, "%s was taken in the solution of %s" % [location.name, _dungeon.name])
+	for location: Dictionary in _dungeon.plan.locations:
+		var thing := _thing(int(location.id)) # A pickup is gone once it is taken
+		_expect(thing == null or thing.is_taken, true, "%s was taken in the solution of %s" % [location.name, _dungeon.name])
 
 
 func _take_pictures():
@@ -274,6 +276,7 @@ func _do(words: PackedStringArray):
 			var thing := _find(words[1])
 			var cell := world.current_room.cell_at(thing.global_position) if thing else Vector2i.ZERO
 			_check(thing != null and maxi(absi(cell.x - words[2].to_int()), absi(cell.y - words[3].to_int())) <= 1, "%s is at %s" % [words[1], cell])
+		"learn": player.spellbook.learn(load(SPELLS % words[1])) # One from elsewhere, for what needs it
 		"wake": _find(words[1]).process_mode = Node.PROCESS_MODE_INHERIT
 		"expect": _check(_state_of(words[1]) == words[2], "%s is %s" % [words[1], _state_of(words[1])])
 		"room": _check(world.current_room.name == words[1], "she is somewhere else")

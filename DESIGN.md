@@ -117,6 +117,7 @@ The spells:
   - Rewind: puts something back where it was five seconds ago.
   - Swap: trades places with something.
   - Recall: marks a place, then returns there.
+  - Retrace: goes back to where the caster came into the area, such as a dungeon's door. Free. Shuffled runs start with it, so a place may shut her in until she uses the item that lies there; in the story the item is always there, and Retrace is found.
   - Blink: skips the caster up to four tiles ahead, so past anything three tiles wide. Late in the game.
   - Duplicate: makes a second one of an object. Late in the game.
 - **Body**
