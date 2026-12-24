@@ -17,6 +17,8 @@ const SIGHT_STEP = 8.0 # Pixels between checks along a line of sight
 @export var kind := "" # What quests call it, such as slime
 @export var hurt_by: Array[Element.Kind] = [] # Each touch costs it health
 @export var has_shield := false # Stops hits from the front while it isn't attacking
+@export var shield_arc := SHIELD_ARC # How straight from the front such a hit comes. All round below -1
+@export var guards_attacking := false # The shield is up while it attacks too, so only a status gets past it
 @export var turn_seconds := 0.0 # It stands this long before it faces another way. Placeholder
 @export var route: PackedVector2Array # Cells from where it starts, walked in a loop by a PatrolState
 
@@ -153,7 +155,7 @@ func _on_hit(attack: AttackData, away: Vector2, element: Element.Kind):
 
 # Hook: whether a hit does nothing. With its shield up, only spells and hits from the side or behind get through
 func _blocks(_attack: AttackData, away: Vector2, element: Element.Kind) -> bool:
-	return has_shield and not pose and can_act() and element == Element.Kind.NONE and away.dot(facing) < -SHIELD_ARC
+	return has_shield and (guards_attacking or not pose) and can_act() and element == Element.Kind.NONE and away.dot(facing) < -shield_arc
 
 
 # Hook: what a blocked hit does instead
