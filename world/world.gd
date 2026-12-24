@@ -93,6 +93,7 @@ func to_data() -> Dictionary:
 func load_data(data: Dictionary):
 	var rooms: Dictionary = data.get("rooms", {})
 	for room_name in rooms: if has_node(NodePath(room_name)): (get_node(NodePath(room_name)) as Room).load_data(rooms[room_name])
+	for room in get_children(): if room is Room: for body: Body in room.bodies.duplicate(): body.settle()
 	var place := _from_list(data.get("place", []))
 	if not _put_player(place): return
 	var entry := _from_list(data.get("entry", []))

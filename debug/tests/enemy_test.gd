@@ -173,6 +173,21 @@ func test_the_sentry_walks_watches_and_is_stunned():
 	_expect(sentry.state_machine.current is PatrolState, true, "a wall hides her")
 
 
+func test_charging_into_iron_stuns():
+	for is_iron: bool in [true, false]:
+		await _open_space()
+		_player_lives()
+		player.teleport(Vector2(80, 176), 0.0)
+		player.hurtbox.process_mode = Node.PROCESS_MODE_DISABLED
+		_add(load("res://objects/placeholder_%s.tscn" % ("iron_pillar" if is_iron else "boulder")), 200.0)
+		var ram: Enemy = _add(load(FOLDER.path_join("placeholder_storm_ram.tscn")), 290.0)
+		var was_stunned := false
+		for i in 300:
+			await _wait(1)
+			was_stunned = was_stunned or not ram.can_act()
+		_expect(was_stunned, is_iron, "stunned by charging into %s" % ("an iron pillar" if is_iron else "a boulder"))
+
+
 func test_scarabs_burst_out_together():
 	await _open_space()
 	var scarab: Scarab = _add(load(FOLDER.path_join("placeholder_scarab.tscn")), 300.0)

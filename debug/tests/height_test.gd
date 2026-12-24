@@ -474,3 +474,37 @@ func test_standing_on_objects():
 	player.teleport(Vector2(208, 176), 60.0)
 	await _wait(30)
 	_expect(player.elevation, 32.0, "height on a block")
+
+
+func test_winches_share_one_weight():
+	await _open_space()
+	var low: Switch = _add(load("res://objects/placeholder_switch.tscn"), 208.0)
+	var high: Switch = _add(load("res://objects/placeholder_switch.tscn"), 272.0)
+	var bell: Switch = _add(load("res://objects/placeholder_switch.tscn"), 336.0)
+	for winch: Switch in [low, high]: winch.stays_on = true
+	low.turns_off.append(high)
+	high.turns_off.append(low)
+	bell.turns_on.append(low)
+	var picture: Body = _add(load("res://objects/placeholder_weight_top.tscn"), 400.0)
+	var deck: Shifter = load("res://objects/placeholder_shifter.tscn").instantiate()
+	deck.position = Vector2(496, 176)
+	deck.only = "PIT"
+	deck.ground = "FLOOR"
+	deck.triggers.append(low)
+	deck.shows.append(picture)
+	space.set_ground(Vector2i(15, 5), Space.Ground.PIT)
+	space.admit(deck)
+	high.hurt(1)
+	await _wait(3)
+	_expect([low.is_on, high.is_on], [false, true], "winches after hitting one")
+	_expect([space.ground_at(Vector2i(15, 5)), picture.visible], [Space.Ground.PIT, false], "shaft without the weight")
+	bell.hurt(1)
+	await _wait(3)
+	_expect([low.is_on, high.is_on], [true, false], "winches after the bell")
+	_expect([space.ground_at(Vector2i(15, 5)), picture.visible], [Space.Ground.FLOOR, true], "shaft with the weight")
+	_expect(low.to_data(), {"is_on": true}, "what a changed winch saves")
+	high.hurt(1)
+	_expect(low.to_data(), {}, "what a winch as at the start saves")
+	low.is_on = true
+	deck.settle()
+	_expect(space.ground_at(Vector2i(15, 5)), Space.Ground.FLOOR, "shaft right after settling")

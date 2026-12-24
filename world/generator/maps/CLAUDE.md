@@ -22,16 +22,17 @@ A script with `tools/maps/draw.py` makes a new file quickly. After that, change 
 ## Bodies
 `{"scene", "at", "name", "with": properties, "links": {property: names}}`. Links to another room are `"Room/Name"`, for lists only.
 - Gates: `gate` (`triggers`, `stays_open`, `opens_when_off`), `key_door`, `big_door` (both by keys of the area), `bramble` (burn it), `cracked_rock`, `boulder`.
+- Several switches for one thing, also across rooms: `turns_off` (rivals that go off once it goes on) and `turns_on` (switches it calls with each hit). Shifters `show` pictures while shifted, such as `weight_top`.
 - Triggers: `pressure_plate`, `torch` and `hearth` (`burn_seconds`, `is_on`; add `glow` 96 when lit), `machine` (runs 5 seconds), `switch` (each hit of the sword or Strike; `stays_on`), `stone_face` (`words`, `options`, `right`, `thought`). Not visible: `zone` (`cells`; she was there), `ambush` (`foes` by name, `cells`; `is_trap` for gates that shut behind her), `sequence` (`parts` in order), `people/fact_trigger` (`facts` of stories).
 - `shifter` changes ground while its `triggers` are on: `cells`, `only`, `ground`, `level`, `bridge`, `stays`. `revealer` hides what it `shows` until then.
 - Keys: `key_chest` (`reward`: `{"key": "big"}` for the big one), `small_key`. As many small keys as doors.
 - Words: `plaque`, `statue` (`words`, `thought` for Mind Read, `hint_for` a spell).
-- Moving things: `block`, `iron_crate`, `crate`, `boulder`. `hook_post`, `bridge_seed`, `vine_seed`, `hidden_block`.
+- Moving things: `block`, `iron_crate`, `crate`, `boulder`. `hook_post`, `iron_pillar` (fixed metal that Magnet pulls her to; charges into it stun), `bridge_seed`, `vine_seed`, `hidden_block`.
 - `stairwell` in the floor (comes out one cell south of it), `way_out` in a south wall, `cave_mouth`, `gateway` and `house_door` in a north wall.
 - Large flat pictures: `ground_picture.gd`, one for each row.
 
 ## Steps of a solution
-`# note`, `go x y [level]` (finds the way), `push [name] way [cells]`, `hit name`, `use name [answer]`, `take id`, `touch name`, `carry name`, `put way`, `throw way`, `cast spell [way] [ticks]`, `roll way`, `enter entrance`, `cross [x y] way` (over the edge), `drop [x y] way`, `hold way ticks`, `wait ticks`, `defeat name|all`, `wake name` (enemies stand still otherwise), `face way`, `expect name open|closed|on|off|gone|there|hidden`, `blocked x y` (there must be no way), `room name`, `shot name`, `back`. Ways: up, down, left, right.
+`# note`, `go x y [level]` (finds the way), `push [name] way [cells]`, `hit name`, `use name [answer]`, `take id`, `touch name`, `carry name`, `put way`, `throw way`, `cast spell [way] [ticks]`, `roll way`, `enter entrance`, `cross [x y] way` (over the edge), `drop [x y] way`, `hold way ticks`, `wait ticks`, `defeat name|all`, `learn spell` (a spell from elsewhere, for an optional place), `wake name` (enemies stand still otherwise), `face way`, `expect name open|closed|on|off|gone|there|hidden`, `blocked x y` (there must be no way), `room name`, `shot name`, `back`. Ways: up, down, left, right.
 
 ## Check
 - `"$G" --headless --fixed-fps 60 --path . -s debug/tests/dungeon_test.gd -- --dungeon=<part of the file name> --log`

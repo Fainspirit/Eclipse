@@ -259,6 +259,7 @@ func _do(words: PackedStringArray):
 			await _wait(4)
 		"hold": await _hold([_action(WAYS[words[1]])], words[2].to_int())
 		"wait": await _wait(words[1].to_int())
+		"learn": player.spellbook.learn(load(SPELLS % words[1])) # What she brings from elsewhere, for optional places
 		"defeat":
 			for body in world.current_room.get_children(): if body is Enemy and (words[1] == "all" or body.name == words[1]): body.health.damage(999)
 			await _wait(10)
@@ -512,7 +513,8 @@ func _next_to(here: Vector3i, way: Vector2i) -> Array[Vector3i]:
 	var found: Array[Vector3i] = []
 	if not room.has_cell(cell): return found
 	var is_on_stairs := room.ground_at(Vector2i(here.x, here.y)) == Space.Ground.STAIRS and room.level_at(Vector2i(here.x, here.y)) == here.z
-	var highest := here.z + (1 if is_on_stairs and way == Vector2i.UP or room.can_climb(Vector2i(here.x, here.y)) and way == Vector2i.UP else 0)
+	var is_at_vines := way == Vector2i.UP and room.can_climb(cell) # Up the cliff ahead
+	var highest := here.z + (1 if is_on_stairs and way == Vector2i.UP or is_at_vines else 0)
 	var bridge := room.bridge_height(cell)
 	if bridge != -INF and roundi(bridge / Space.TILE) <= highest: found.append(Vector3i(cell.x, cell.y, roundi(bridge / Space.TILE)))
 	var can_swim := player.is_sea_dragon() and room.ground_at(cell) == Space.Ground.WATER

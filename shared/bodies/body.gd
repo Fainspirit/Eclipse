@@ -120,6 +120,11 @@ func stays_gone() -> bool:
 	return is_fixed
 
 
+# Hook: after a whole save was loaded, before anyone moves
+func settle():
+	pass
+
+
 # Hook: plain data that load_data gets back. Empty when it is as it was at the start
 func to_data() -> Dictionary:
 	return {}

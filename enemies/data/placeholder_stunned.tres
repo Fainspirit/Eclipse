@@ -1,0 +1,10 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://shared/bodies/status_data.gd" id="status"]
+
+[resource]
+script = ExtResource("status")
+title = "Stunned"
+tint = Color(0.72, 0.72, 0.9, 1)
+seconds = 1.5
+stops_acting = true

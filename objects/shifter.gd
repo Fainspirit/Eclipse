@@ -1,7 +1,7 @@
 class_name Shifter extends Body
 
 # Changes a piece of ground while all its triggers are on, such as water that drains or a bridge that comes out.
-# Triggers may be in other rooms. Can't be seen itself
+# Triggers may be in other rooms. Can't be seen itself, but it can show pictures while the ground is changed
 
 const KEEP = Space.NO_BRIDGE
 
@@ -12,6 +12,7 @@ const KEEP = Space.NO_BRIDGE
 @export var level := KEEP
 @export var bridge := KEEP # Level of a bridge over it
 @export var stays := false # Once it changed
+@export var shows: Array[Body] = [] # Only seen while it is shifted, such as a picture of what came
 
 var is_shifted := false
 
@@ -27,6 +28,12 @@ func load_data(data: Dictionary):
 	if data.get("is_shifted", false): _shift()
 
 
+# Right after loading, so nobody who was saved on changed ground falls through it
+func settle():
+	_decide(0.0)
+	_is_new = true
+
+
 func _decide(_delta: float):
 	if not (is_shifted and stays):
 		var should_be := triggers.size() > 0 and triggers.all(func(trigger: Trigger) -> bool: return trigger.is_on)
@@ -35,6 +42,7 @@ func _decide(_delta: float):
 			else: _shift_back()
 			if not _is_new: Sound.play(&"quake")
 	_is_new = false
+	for body in shows: if is_instance_valid(body): body.visible = is_shifted
 
 
 func _shift():
