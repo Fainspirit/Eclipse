@@ -294,6 +294,15 @@ func _do(words: PackedStringArray):
 		"learn": player.spellbook.learn(load(SPELLS % words[1])) # One from elsewhere, for what needs it
 		"wake": _find(words[1]).process_mode = Node.PROCESS_MODE_INHERIT
 		"expect": _check(_state_of(words[1]) == words[2], "%s is %s" % [words[1], _state_of(words[1])])
+		"flows": # What runs through a channel piece: water, energy or none
+			var piece := _find(words[1]) as ChannelPiece
+			var flow := "not a channel" if not piece else piece.holds.name if piece.holds else "none"
+			_check(flow == words[2], "%s holds %s" % [words[1], flow])
+		"faces": # Which sides a channel piece joins now, in the order n e s w
+			var piece := _find(words[1]) as ChannelPiece
+			var joined := ""
+			for i in 4: if piece and piece.mask() & (1 << i): joined += ChannelPiece.SIDES[i]
+			_check(joined == words[2], "%s joins %s" % [words[1], joined])
 		"room": _check(world.current_room.name == words[1], "she is somewhere else")
 		"blocked": _check(_find_path(Vector2i(words[1].to_int(), words[2].to_int()), -1).is_empty(), "there is a way")
 		"barred": await _try_to_get_across(words[1], WAYS[words[2]])

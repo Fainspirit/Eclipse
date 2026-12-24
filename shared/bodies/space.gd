@@ -6,6 +6,7 @@ class_name Space extends Node2D
 
 signal ground_changed(cell: Vector2i)
 signal splashed(body: Body) # Falling into water, or struggling in it
+signal touched_ground(cell: Vector2i, element: Element.Kind) # For what lies in the floor
 
 enum Ground { FLOOR, WALL, WATER, PIT, WEAK, PUDDLE, ICE, STAIRS } # Stairs go up to the north
 
@@ -255,6 +256,7 @@ func after(seconds: float, action: Callable):
 
 
 func touch_ground(cell: Vector2i, element: Element.Kind):
+	touched_ground.emit(cell, element)
 	match element:
 		Element.Kind.FIRE:
 			if ground_at(cell) == Ground.ICE:

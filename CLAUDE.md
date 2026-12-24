@@ -10,7 +10,7 @@ Number every list of questions to the owner, so they can answer by number.
 `$G` = `C:/Program Files (x86)/Steam/steamapps/common/Godot Engine/godot.windows.opt.tools.64.exe` (not on PATH)
 - Always run Godot with `--headless` when possible, so no window interrupts the owner's other work. Only screenshots need a window.
 - Import after adding assets or `class_name`s: `"$G" --headless --path . --import`
-- Test (a few seconds each, can run in parallel): `"$G" --headless --fixed-fps 60 --path . -s debug/tests/<name>_test.gd`, with `smoke` (plays the game), `height`, `spell`, `enemy`, `people` (quests and shops), `menus`, `sound`, `generator`, `builder` (rooms of generated worlds), `bog_queen` (beats that boss by inputs alone), `dungeon` (plays the drawn dungeons from start to end and checks their keys; `--dungeon=<part of the file name>`) or `save`. Options after `--`: `--only=<text in the test name>`; `--shots=<existing folder>` for screenshots, without `--headless` (`smoke`, `builder`, `people`, `menus`).
+- Test (a few seconds each, can run in parallel): `"$G" --headless --fixed-fps 60 --path . -s debug/tests/<name>_test.gd`, with `smoke` (plays the game), `height`, `spell`, `enemy`, `people` (quests and shops), `menus`, `sound`, `generator`, `builder` (rooms of generated worlds), `channel` (channels in the floor), `bog_queen` (beats that boss by inputs alone), `dungeon` (plays the drawn dungeons from start to end and checks their keys; `--dungeon=<part of the file name>`) or `save`. Options after `--`: `--only=<text in the test name>`; `--shots=<existing folder>` for screenshots, without `--headless` (`smoke`, `builder`, `people`, `menus`).
 - Look at screenshots after changing visuals; the tests barely check them.
 
 ## Controls
@@ -31,6 +31,7 @@ Move: arrows, WASD. Sword: left mouse button, Z. Roll: Shift, X, K. Pick up, thr
 - `Trigger` (plates, torches, switches, `Zone`, `Ambush`, `Sequence`, `Riddle`, `FactTrigger`) is on or off; `Gate`, `Shifter` (changes ground) and `Revealer` follow triggers, also of other rooms. `KeyDoor` takes keys, which `Player` holds per area. `world/generator/maps/CLAUDE.md` lists what they can do.
 - `StoryTeller` (`people/`): someone in a quest of several steps, told by `people/data/stories/`. `Journal` (on the player) keeps the facts she learned and the last hint.
 - `Animal` (`objects/animal.gd`): flees swings and enemies, goes to a thrown `Treat`, stops at water and ledges.
+- `ChannelPiece` (`objects/`): water or energy in the floor; a `Trigger`, on while filled. `ChannelNet` (one per space) spreads each `Flow` (`objects/data/flow_*.tres`); `ChannelSlab` goes into holes. Spells reach them through `Space.touched_ground`.
 - `Room.below`: where pits lead. `World` puts moved things back when she leaves a room.
 - `Entrance` (doors, cave mouths, gateways, stairwells): leads to another one, in any room. It reports who walks in; `World` fades over to the other side.
 - `RewardHolder` (chests, pedestals) and `Pickup` give things. Both can be locations of a run: `collected`, `clear_reward`, `mark_collected`.
@@ -57,7 +58,7 @@ Move: arrows, WASD. Sword: left mouse button, Z. Roll: Shift, X, K. Pick up, thr
 - Generated worlds and runs: read `world/generator/CLAUDE.md` first. Scripts that make worlds say at their top whether they are for RANDOM or STATIC generation, or BOTH. Dungeons: `world/generator/maps/CLAUDE.md`. Access rules for the randomizer are part of every dungeon, quest and shop; change them along with it. Archipelago: `archipelago_multiworld/CLAUDE.md`.
 
 ## Not implemented
-- Saved are her place, health, mana, scales, quests, spells, what was taken or broken, what bosses left (`Room.keep`), and torches. Not enemies, moved objects or changed ground.
+- Saved are her place, health, mana, scales, quests, spells, what was taken or broken, what bosses left (`Room.keep`), and torches. Not enemies, moved objects (but channel pieces) or changed ground.
 - Learning spells, ladders.
 - Final rooms, and final numbers of objects and enemies: everything named `placeholder_*`. Their art is final and has no prefix.
 - The full list of pending work is in the TODO sections of `DESIGN.md`.

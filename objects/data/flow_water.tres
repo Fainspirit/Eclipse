@@ -1,0 +1,11 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://objects/flow.gd" id="flow"]
+
+[resource]
+script = ExtResource("flow")
+element = 2
+keeps_touching = true
+stopped_by = Dictionary[int, int]({5: 9, 6: 0})
+freed_by = Array[int]([1, 2])
+row = 1
