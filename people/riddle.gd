@@ -8,6 +8,7 @@ class_name Riddle extends Trigger
 @export var right := 0
 @export var wrong_words := "No."
 @export var right_words := "Yes."
+@export var forgets: Array[Trigger] = [] # Off again after a wrong word here, such as other faces of a row
 
 
 func to_data() -> Dictionary:
@@ -31,4 +32,6 @@ func be_used(_player: Body, box: Control):
 	if answer == Dialog.NO_ANSWER: return
 	await dialog.say(speaker, [right_words if answer == right else wrong_words])
 	is_on = answer == right
-	if not is_on: Sound.play(&"refuse")
+	if is_on: return
+	Sound.play(&"refuse")
+	for other in forgets: other.reset()

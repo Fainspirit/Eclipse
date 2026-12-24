@@ -1,0 +1,224 @@
+{
+	"tasks": [
+		{
+			"if": [
+				"grave_rested"
+			],
+			"text": ""
+		},
+		{
+			"if": [
+				"heard_elder"
+			],
+			"text": "Elder: the flood took Aldous, Corin, Wenna and Piet. Aldous has a stone.",
+			"more": true
+		},
+		{
+			"if": [
+				"heard_bram"
+			],
+			"text": "Bram: his gran cut it for a man who rowed people over.",
+			"more": true
+		},
+		{
+			"if": [
+				"read_letter"
+			],
+			"text": "Burnt letter: Corin lived. The man at the oars turned back.",
+			"more": true
+		},
+		{
+			"if": [
+				"grave_named",
+				"!grave_lamps"
+			],
+			"text": "The name is said. The two lamps are still cold."
+		},
+		{
+			"if": [
+				"grave_asked",
+				"!grave_named"
+			],
+			"text": "A wraith points at a nameless stone. Whose is it?"
+		}
+	],
+	"people": {
+		"wraith": {
+			"speaker": "Wraith",
+			"thought": "I never asked their names either.",
+			"lines": [
+				{
+					"if": [
+						"grave_rested"
+					],
+					"say": [
+						"(It waves, more light than shape, in no hurry at all.)"
+					]
+				},
+				{
+					"if": [
+						"grave_named",
+						"grave_lamps"
+					],
+					"say": [
+						"(It looks from the stone to the two lamps, and the lamps burn.)",
+						"(It puts its hand where a heart goes, then offers you the hand.)",
+						"(Where it touched you, something patient stays. Things end. You may tell them when.)"
+					],
+					"learn": [
+						"grave_rested"
+					],
+					"gives": true
+				},
+				{
+					"if": [
+						"grave_named"
+					],
+					"say": [
+						"(It looks from the stone to the two cold lamps, and back.)"
+					]
+				},
+				{
+					"if": [
+						"grave_asked"
+					],
+					"say": [
+						"(It points at the stone without a name. It has been doing that for years.)"
+					]
+				},
+				{
+					"say": [
+						"(The wraith does not attack. It points, very firmly, at a stone.)",
+						"(There is no name on the stone.)"
+					],
+					"learn": [
+						"grave_asked"
+					]
+				}
+			]
+		},
+		"stone": {
+			"speaker": "Headstone",
+			"thought": "Blank. I was promised lettering.",
+			"lines": [
+				{
+					"if": [
+						"grave_named"
+					],
+					"say": [
+						"PIET MARROW. You can almost see it, if you know."
+					]
+				},
+				{
+					"if": [
+						"grave_asked"
+					],
+					"say": [
+						"No name. A lamp stands cold on either side."
+					],
+					"ask": {
+						"words": "Whose name do you say?",
+						"options": [
+							{
+								"text": "Aldous Reed",
+								"say": [
+									"Nothing. The wraith shakes its head, very politely."
+								]
+							},
+							{
+								"text": "Corin Ashe",
+								"say": [
+									"Nothing. The wraith shakes its head, very politely."
+								]
+							},
+							{
+								"text": "Wenna Tull",
+								"say": [
+									"Nothing. The wraith shakes its head, very politely."
+								]
+							},
+							{
+								"text": "Piet Marrow",
+								"say": [
+									"The wraith goes quite still. Then it nods, and looks at the lamps."
+								],
+								"learn": [
+									"grave_named"
+								]
+							},
+							{
+								"text": "Not yet",
+								"say": []
+							}
+						]
+					}
+				},
+				{
+					"say": [
+						"A headstone nobody wrote on. A lamp stands cold on either side."
+					]
+				}
+			]
+		},
+		"letter": {
+			"speaker": "Burnt letter",
+			"thought": "Somebody meant to burn me and lost their nerve.",
+			"lines": [
+				{
+					"if": [
+						"grave_asked"
+					],
+					"say": [
+						"\"...Mother, I am alive. Tell the Elder not to cut a stone for me...\"",
+						"\"...the man at the oars would not take my coin. He turned back for more...\"",
+						"\"...I did not see him come in. Your Corin.\""
+					],
+					"learn": [
+						"read_letter"
+					]
+				},
+				{
+					"say": [
+						"Half a letter, brown at the edges. Someone is alive, it says. Someone rowed."
+					]
+				}
+			]
+		},
+		"elder": {
+			"lines": [
+				{
+					"if": [
+						"grave_asked",
+						"!heard_elder"
+					],
+					"say": [
+						"That blank stone? Flood winter. Four never came home.",
+						"Aldous Reed, Corin Ashe, Wenna Tull, Piet Marrow.",
+						"Aldous got a stone. I paid for it. I mention it when I can."
+					],
+					"learn": [
+						"heard_elder"
+					]
+				}
+			]
+		},
+		"bram": {
+			"lines": [
+				{
+					"if": [
+						"grave_asked",
+						"!heard_bram"
+					],
+					"say": [
+						"The stone with no name? My gran cut that. Charged nothing.",
+						"\"He rowed me over for nothing,\" she said. \"Then he did it for everyone.\"",
+						"She meant to carve the name. Said she had never asked it."
+					],
+					"learn": [
+						"heard_bram"
+					]
+				}
+			]
+		}
+	}
+}

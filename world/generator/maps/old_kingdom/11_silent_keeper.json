@@ -1,0 +1,511 @@
+{
+	"name": "Silent Keeper",
+	"at": [
+		300,
+		0
+	],
+	"biome": "castle",
+	"start_room": "SanctuaryHall",
+	"start": [
+		9,
+		11
+	],
+	"plan": {
+		"regions": [
+			{
+				"name": "Silent Keeper",
+				"from": "Overworld",
+				"kind": "overworld",
+				"biome": "castle",
+				"obstacles": []
+			}
+		],
+		"locations": [
+			{
+				"id": 1220,
+				"name": "Silent Keeper",
+				"region": "Silent Keeper",
+				"kind": "quest",
+				"obstacles": [],
+				"home": "Mind Read"
+			},
+			{
+				"id": 1221,
+				"name": "Hall of Quiet",
+				"region": "Silent Keeper",
+				"kind": "chest",
+				"obstacles": [
+					"with_mind_read"
+				]
+			}
+		]
+	},
+	"rooms": [
+		{
+			"name": "HallOfQuiet",
+			"at": [
+				0,
+				0
+			],
+			"rows": [
+				"###################",
+				"###################",
+				"###################",
+				"###################",
+				"##............#####",
+				"##............#####",
+				"##............#####",
+				"##............#####",
+				"##............#..##",
+				"##...............##",
+				"##............#..##",
+				"##............#####",
+				"##............#####",
+				"######...##########",
+				"###################"
+			],
+			"bodies": [
+				{
+					"scene": "placeholder_stone_face",
+					"at": [
+						4,
+						4
+					],
+					"name": "FaceLoaf",
+					"with": {
+						"speaker": "Stone face",
+						"words": "\"What do I hide behind my back?\"",
+						"options": [
+							"A key",
+							"A loaf",
+							"A bird",
+							"Nothing"
+						],
+						"right": 1,
+						"right_words": "Yes.",
+						"wrong_words": "No. And now the others have forgotten you too.",
+						"thought": "I know it. I am not saying. That is the job."
+					},
+					"links": {
+						"forgets": [
+							"FaceSnore",
+							"FaceSoup"
+						]
+					}
+				},
+				{
+					"scene": "placeholder_stone_face",
+					"at": [
+						7,
+						4
+					],
+					"name": "FaceSnore",
+					"with": {
+						"speaker": "Stone face",
+						"words": "\"Which of the three snores?\"",
+						"options": [
+							"The left one",
+							"The middle one",
+							"The right one",
+							"None"
+						],
+						"right": 2,
+						"right_words": "Yes.",
+						"wrong_words": "No. And now the others have forgotten you too.",
+						"thought": "I know it. I am not saying. That is the job."
+					},
+					"links": {
+						"forgets": [
+							"FaceLoaf",
+							"FaceSoup"
+						]
+					}
+				},
+				{
+					"scene": "placeholder_stone_face",
+					"at": [
+						10,
+						4
+					],
+					"name": "FaceSoup",
+					"with": {
+						"speaker": "Stone face",
+						"words": "\"What did the first pupil bring the keeper?\"",
+						"options": [
+							"A candle",
+							"An apple",
+							"A question",
+							"Soup"
+						],
+						"right": 3,
+						"right_words": "Yes.",
+						"wrong_words": "No. And now the others have forgotten you too.",
+						"thought": "I know it. I am not saying. That is the job."
+					},
+					"links": {
+						"forgets": [
+							"FaceLoaf",
+							"FaceSnore"
+						]
+					}
+				},
+				{
+					"scene": "placeholder_statue",
+					"at": [
+						3,
+						8
+					],
+					"name": "LeftStatue",
+					"with": {
+						"words": [
+							"\"The pupil brought a candle. Very holy.\""
+						],
+						"thought": "It was soup. He cried into it. We never mention that."
+					}
+				},
+				{
+					"scene": "placeholder_statue",
+					"at": [
+						8,
+						10
+					],
+					"name": "MiddleStatue",
+					"with": {
+						"words": [
+							"\"He hides a key behind his back. Obviously.\""
+						],
+						"thought": "It is a loaf. Since spring. I only say key to annoy him."
+					}
+				},
+				{
+					"scene": "placeholder_statue",
+					"at": [
+						11,
+						7
+					],
+					"name": "RightStatue",
+					"with": {
+						"words": [
+							"\"The middle one snores. Everyone knows.\""
+						],
+						"thought": "I snore. The right one. I blame him because he sleeps so deep."
+					}
+				},
+				{
+					"scene": "placeholder_gate",
+					"at": [
+						14,
+						9
+					],
+					"name": "QuietGate",
+					"with": {
+						"stays_open": true
+					},
+					"links": {
+						"triggers": [
+							"FaceLoaf",
+							"FaceSnore",
+							"FaceSoup"
+						]
+					}
+				},
+				{
+					"scene": "placeholder_plaque",
+					"at": [
+						12,
+						11
+					],
+					"name": "QuietPlaque",
+					"with": {
+						"words": [
+							"THE HALL OF QUIET. Three ask. Three answer.",
+							"Nobody here says what they mean."
+						],
+						"thought": "They let me say it once. Then, quiet."
+					}
+				},
+				{
+					"scene": "placeholder_torch",
+					"at": [
+						2,
+						4
+					],
+					"with": {
+						"is_on": true,
+						"glow": 96.0
+					}
+				},
+				{
+					"scene": "placeholder_torch",
+					"at": [
+						13,
+						4
+					],
+					"with": {
+						"is_on": true,
+						"glow": 96.0
+					}
+				},
+				{
+					"scene": "placeholder_torch",
+					"at": [
+						2,
+						12
+					],
+					"with": {
+						"is_on": true,
+						"glow": 96.0
+					}
+				},
+				{
+					"scene": "placeholder_torch",
+					"at": [
+						13,
+						12
+					],
+					"with": {
+						"is_on": true,
+						"glow": 96.0
+					}
+				}
+			],
+			"entrances": {
+				"WayOut": {
+					"scene": "placeholder_way_out",
+					"at": [
+						7,
+						13
+					],
+					"to": "SanctuaryHall/QuietDoor"
+				}
+			},
+			"locations": {
+				"1221": [
+					16,
+					9
+				]
+			}
+		}
+	],
+	"adds": {
+		"SanctuaryHall": {
+			"locations": {
+				"1220": [
+					6,
+					10
+				]
+			},
+			"location_details": {
+				"1220": {
+					"scene": "placeholder_story_teller",
+					"story": "keeper",
+					"part": "keeper",
+					"look": "villager_keeper_silent"
+				}
+			},
+			"bodies": [
+				{
+					"scene": "placeholder_story_thing",
+					"at": [
+						15,
+						9
+					],
+					"name": "HookRack",
+					"with": {
+						"story": "keeper",
+						"part": "rack",
+						"look": "keeper_rack"
+					}
+				},
+				{
+					"scene": "placeholder_story_thing",
+					"at": [
+						3,
+						11
+					],
+					"name": "Bench",
+					"with": {
+						"story": "keeper",
+						"part": "bench",
+						"look": "keeper_bench"
+					}
+				}
+			],
+			"patches": [
+				{
+					"at": [
+						3,
+						4
+					],
+					"rows": [
+						",",
+						","
+					]
+				}
+			],
+			"entrances": {
+				"QuietDoor": {
+					"scene": "placeholder_gateway",
+					"at": [
+						3,
+						4
+					],
+					"to": "HallOfQuiet/WayOut"
+				}
+			}
+		},
+		"Sanctuary": {
+			"bodies": [
+				{
+					"scene": "placeholder_story_thing",
+					"at": [
+						15,
+						7
+					],
+					"name": "Handbell",
+					"with": {
+						"story": "keeper",
+						"part": "bell",
+						"look": "keeper_bell"
+					}
+				},
+				{
+					"scene": "placeholder_story_thing",
+					"at": [
+						36,
+						13
+					],
+					"name": "SmallStone",
+					"with": {
+						"story": "keeper",
+						"part": "flute",
+						"look": "flute_stone"
+					}
+				}
+			]
+		},
+		"Village": {
+			"bodies": [
+				{
+					"scene": "placeholder_story_teller",
+					"at": [
+						17,
+						13
+					],
+					"name": "Nan",
+					"with": {
+						"story": "keeper",
+						"part": "nan",
+						"look": "villager_elder"
+					}
+				},
+				{
+					"scene": "placeholder_story_teller",
+					"at": [
+						9,
+						23
+					],
+					"name": "Hodge",
+					"with": {
+						"story": "keeper",
+						"part": "hodge",
+						"look": "villager"
+					}
+				},
+				{
+					"scene": "placeholder_story_teller",
+					"at": [
+						33,
+						22
+					],
+					"name": "Barnaby",
+					"with": {
+						"story": "keeper",
+						"part": "barnaby",
+						"look": "villager_hunter"
+					}
+				},
+				{
+					"scene": "placeholder_villager",
+					"at": [
+						30,
+						12
+					],
+					"name": "Gossip",
+					"with": {
+						"speaker": "Gossip",
+						"hint_for": "Mind Read",
+						"words": [
+							"Six winters the Sanctuary keeper has not said a word. He used to hum.",
+							"Everyone here knows what he loved best. No two of us agree."
+						],
+						"thought": "I have never once kept a secret. Ask the well."
+					}
+				}
+			]
+		}
+	},
+	"areas": {
+		"World": {
+			"holds": [
+				1220,
+				[
+					1221,
+					"mind_read"
+				]
+			]
+		}
+	},
+	"solution": [
+		"# The keeper with nothing, then what his hall shows",
+		"use Location1220",
+		"knows keeper_met",
+		"use HookRack",
+		"use Bench",
+		"knows saw_hook",
+		"knows saw_bench",
+		"# What three people remember",
+		"travel Village 17 15",
+		"use Nan",
+		"travel Village 9 24",
+		"use Hodge",
+		"travel Village 33 23",
+		"use Barnaby 0",
+		"knows has_pipe",
+		"# The wrong things: the only one held is picked first",
+		"travel SanctuaryHall 9 11",
+		"use Location1220 0",
+		"# he gives the pipe back",
+		"travel Sanctuary 15 9",
+		"use Handbell 0",
+		"knows has_bell",
+		"travel SanctuaryHall 9 11",
+		"use Location1220 0",
+		"knows !keeper_spoke",
+		"# the bell is the first now: back again",
+		"travel Sanctuary 36 15",
+		"use SmallStone 0",
+		"knows has_flute",
+		"travel SanctuaryHall 9 11",
+		"use Location1220 0",
+		"knows keeper_spoke",
+		"take 1220",
+		"# At once: the statues only think the answer",
+		"enter QuietDoor",
+		"go 8 12",
+		"face up",
+		"cast mind_read up",
+		"use FaceLoaf 0",
+		"expect FaceLoaf off",
+		"use FaceLoaf 1",
+		"expect FaceLoaf on",
+		"use FaceSnore 1",
+		"expect FaceLoaf off",
+		"expect QuietGate closed",
+		"use FaceLoaf 1",
+		"use FaceSnore 2",
+		"use FaceSoup 3",
+		"expect QuietGate open",
+		"take 1221"
+	]
+}

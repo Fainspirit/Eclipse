@@ -27,7 +27,16 @@ func build_dungeon(dungeon: Dictionary) -> bool:
 	var corner := _cell(dungeon.at)
 	for room: Dictionary in _map.rooms: if room.name == dungeon.get("start_room", ""): corner = _cell(room.at)
 	start = (Vector2(corner + _cell(dungeon.start)) + Vector2(0.5, 0.5)) * Space.TILE
-	return _read_rooms(dungeon.plan.locations)
+	return _read_rooms(dungeon.plan.locations + _other_locations(dungeon))
+
+
+# What already lies in the rooms of the world that it adds to, so the test has the people there as the game does
+func _other_locations(dungeon: Dictionary) -> Array:
+	var own: Array = dungeon.plan.locations.map(func(location: Dictionary) -> int: return int(location.id))
+	var there := []
+	for room: Dictionary in _map.rooms: if dungeon.get("adds", {}).has(room.name): there.append_array(room.get("locations", {}).keys())
+	var world := SaveFile.read(WorldRun.PREMADE_FOLDER.path_join(dungeon.map + ".json"))
+	return world.get("locations", []).filter(func(location: Dictionary) -> bool: return str(int(location.id)) in there and int(location.id) not in own)
 
 
 func _read_rooms(planned: Array) -> bool:

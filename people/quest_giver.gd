@@ -78,6 +78,7 @@ func note(kind: String, thing: String):
 func be_used(user: Body, box: Control):
 	var player := user as Player
 	var dialog := box as Dialog
+	if await _tell_aside(player, dialog): return
 	if is_taken:
 		await dialog.say(speaker, [_fill(_data.after)])
 		return
