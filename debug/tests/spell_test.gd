@@ -681,6 +681,14 @@ func test_recall():
 	_expect(player.global_position, Vector2(80, 176), "position after returning")
 
 
+func test_retrace():
+	await _open_space()
+	var asked: Array[Body] = []
+	space.way_back_wanted.connect(asked.append)
+	await _cast("retrace", 1)
+	_expect(asked, [player] as Array[Body], "who wants to go back")
+
+
 func test_effects_go_away():
 	await _open_space()
 	_add_calm_slime(200.0)
