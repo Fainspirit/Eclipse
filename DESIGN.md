@@ -250,6 +250,13 @@ Wanted by the owner: a fanfare and a sparkle animation when she gets a new item.
 - She holds the item up with sparkles around it, and the music makes way for the fanfare, then goes on.
 - The same wherever it comes from: chests, pedestals, quests, shops, bosses. Items that arrive from other players of a multiworld must not stop her in a fight, so they only get the sound and sparkles.
 
+### An inventory for things she carries
+
+Wanted by the owner: see what she has found for others, such as Perrin's savings and Bram's axe. Now they vanish when picked up, and only their quest knows about them (`QuestGiver.progress`).
+- A part of the menu (E) besides the spells, or a page of its own: each thing with its picture and name (`LostItem.title`), and who wants it. It leaves once it is given back.
+- Also what else she holds and can't see in one place: keys of the area, gemstones or trinkets of a run's goal, treats.
+- Kept in the save. A thing found before its quest was taken must show, too.
+
 ### Found while playing
 
 - What Stop holds keeps moving in its picture. Most enemies already hold still (`EnemyVisual._animate`), but not while hurt or helpless, and nothing holds other bodies still, such as animals, seeds and torches. Wanted by the owner: its animation pauses too, and goes on from the same frame. `BodyVisual` counts `_age` without looking at `StatusData.stops_time`, and may switch to another animation meanwhile; neither should happen. Only the effect of the spell itself goes on. Also for things that animate in their own code, such as wares, channels and water wheels. Test it in `spell_test.gd`.
