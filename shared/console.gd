@@ -7,7 +7,7 @@ signal toggled(is_open: bool)
 const KEY = KEY_QUOTELEFT
 const MOST_LINES = 200
 const BACKGROUND = Color(0.05, 0.04, 0.08, 0.92)
-const FONT_SIZE = 10
+const FONT_SIZE = 16
 
 var _commands: Dictionary[String, Command] = {}
 var _line := LineEdit.new()

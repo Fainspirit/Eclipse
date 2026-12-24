@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="FontFile" path="res://assets/fonts/title.fnt" id="font_title"]
 [ext_resource type="Script" path="res://spells/ui/spell_picker.gd" id="picker"]
 [ext_resource type="Script" path="res://shared/panel.gd" id="panel_script"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/box.png" id="box"]
@@ -66,6 +67,7 @@ texture = ExtResource("space")
 controller_texture = ExtResource("controller_right_trigger")
 
 [node name="Title" type="Label" parent="."]
+theme_override_fonts/font = ExtResource("font_title")
 offset_left = 116.0
 offset_top = 258.0
 offset_right = 414.0

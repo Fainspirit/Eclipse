@@ -6,7 +6,8 @@ class_name ShopWare extends RewardHolder
 const SCALE = preload("res://assets/art/golden_scale/idle.png") # A strip
 const SCALE_FRAME = Rect2(0, 0, 20, 20)
 const PRICES = Vector2i(4, 12) # Lowest and highest in generated worlds, placeholder
-const FONT_SIZE = 16
+const FONT = preload("res://assets/fonts/text.fnt")
+const FONT_OUTLINED = preload("res://assets/fonts/text_outlined.fnt")
 const FRAMES_PER_SECOND = 8.0
 const DIGITS_WIDTH = 24 # Of the runner that hangs from the counter
 const INK = Color(0.165, 0.102, 0.188)
@@ -77,10 +78,8 @@ func _show_ware():
 
 # On a counter it is alone and in the middle, else next to a golden scale
 func _draw_tag():
-	var font := ThemeDB.fallback_font
 	if is_on_white:
-		price_tag.draw_string(font, Vector2(-DIGITS_WIDTH / 2.0, 0), str(price), HORIZONTAL_ALIGNMENT_CENTER, DIGITS_WIDTH, FONT_SIZE, INK)
+		price_tag.draw_string(FONT, Vector2(-DIGITS_WIDTH / 2.0, 0), str(price), HORIZONTAL_ALIGNMENT_CENTER, DIGITS_WIDTH, MenuList.FONT_SIZE, INK)
 		return
 	price_tag.draw_texture_rect_region(SCALE, Rect2(Vector2.ZERO, SCALE_FRAME.size), SCALE_FRAME)
-	price_tag.draw_string_outline(font, Vector2(17, 16), str(price), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, 5, INK)
-	price_tag.draw_string(font, Vector2(17, 16), str(price), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, MenuList.PLAIN)
+	price_tag.draw_string(FONT_OUTLINED, Vector2(17, 15), str(price), HORIZONTAL_ALIGNMENT_LEFT, -1, MenuList.FONT_SIZE, MenuList.PLAIN)

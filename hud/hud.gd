@@ -5,6 +5,7 @@ class_name Hud extends Control
 
 const BAR_END = preload("res://assets/art/ui/health_bar_end.png") # The left one
 const BAR_MIDDLE = preload("res://assets/art/ui/health_bar_middle.png") # As wide as a health point
+const TITLE_FONT = preload("res://assets/fonts/title_outlined.fnt")
 const BAR_FILL = preload("res://assets/art/ui/health_bar_fill.png")
 const BAR_PLACE = Vector2(5, 3)
 const FILL_TOP = 14.0 # In the bar
@@ -86,10 +87,8 @@ func _draw_boss():
 	draw_rect(BOSS_BAR, BOSS_BACK)
 	draw_rect(fill, BOSS_COLOR)
 	draw_rect(Rect2(fill.position, Vector2(fill.size.x, 2)), BOSS_LIGHT)
-	var font := get_theme_default_font()
 	var place := Vector2(BOSS_BAR.position.x, BOSS_BAR.position.y - 8.0)
-	draw_string_outline(font, place, _boss_title, HORIZONTAL_ALIGNMENT_CENTER, BOSS_BAR.size.x, 16, 5, MARK_COLOR)
-	draw_string(font, place, _boss_title, HORIZONTAL_ALIGNMENT_CENTER, BOSS_BAR.size.x, 16, MenuList.PLAIN)
+	draw_string(TITLE_FONT, place, _boss_title, HORIZONTAL_ALIGNMENT_CENTER, BOSS_BAR.size.x, MenuList.FONT_SIZE, MenuList.PLAIN)
 
 
 func show_health(current: int, maximum: int):

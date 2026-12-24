@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://dmcxn4lasie"
+path="res://.godot/imported/text_outlined.fnt-0a5aab5d7c0b038c424f74f5a669a715.fontdata"
+
+[deps]
+
+source_file="res://assets/fonts/text_outlined.fnt"
+dest_files=["res://.godot/imported/text_outlined.fnt-0a5aab5d7c0b038c424f74f5a669a715.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2

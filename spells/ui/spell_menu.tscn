@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="FontFile" path="res://assets/fonts/title.fnt" id="font_title"]
 [ext_resource type="Script" path="res://spells/ui/spell_menu.gd" id="menu"]
 [ext_resource type="Script" path="res://shared/panel.gd" id="panel_script"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/panel.png" id="panel"]
@@ -46,6 +47,7 @@ texture = ExtResource("box")
 corner = 8
 
 [node name="Title" type="Label" parent="."]
+theme_override_fonts/font = ExtResource("font_title")
 offset_left = 48.0
 offset_top = 215.0
 offset_right = 432.0
@@ -68,7 +70,7 @@ offset_top = 296.0
 offset_right = 432.0
 offset_bottom = 342.0
 theme_override_colors/font_color = Color(0.58, 0.69, 0.76, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 text = "Press a spell's button to ready it there. Right click: first, left click or Space: second"
 autowrap_mode = 2
 theme_override_constants/line_spacing = 0

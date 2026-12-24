@@ -11,6 +11,7 @@
     - `assets/art/ui/`: Frames, slots, the health bar, signs over people and pictures of buttons.
     - `assets/art/effects/<spell>/`: What a spell looks like: `hit`, `bolt`, `ground`, `center` and `mark` once each, `status` while it lasts.
     - `assets/art/spells/`: One icon per spell, named after its file.
+  - `assets/fonts/`: Pixel fonts for text and titles, with and without an outline. Rules are in the Style Guide of `DESIGN.md`.
   - `assets/music/`: One looping piece per kind of place, and for bosses and the title.
   - `assets/sound/`: Short sounds, named after what makes them.
 - `debug/`: Tools and tests the finished game doesn't need.
@@ -40,7 +41,7 @@
   - `spells/types/`: What spells can do, one script each.
   - `spells/ui/`: The spell menu and icon.
 - `tools/`: What makes files for the game, hidden from Godot.
-  - `tools/assets/`: Python scripts (numpy, Pillow, ffmpeg) that draw and compose. Run from the repo root; each overwrites its files in `assets/`: `beasts.py [names]` the newer enemies and bosses, `shots.py` what they fire, `people.py` villagers, counters and goods, `title.py`, `sounds.py`, `music.py [names]`. `paint.py` is what they draw with.
+  - `tools/assets/`: Python scripts (numpy, Pillow, ffmpeg) that draw and compose. Run from the repo root; each overwrites its files in `assets/`: `beasts.py [names]` the newer enemies and bosses, `shots.py` what they fire, `people.py` villagers, counters and goods, `title.py`, `fonts.py`, `sounds.py`, `music.py [names]`. `paint.py` is what they draw with.
 - `world/`: The world view: rooms and scrolling between them.
   - `world/data/`: Tile sets.
   - `world/generator/`: Making worlds from a seed, and playing them alone or in a multiworld. Has its own `CLAUDE.md`.

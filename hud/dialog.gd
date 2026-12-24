@@ -3,6 +3,7 @@ class_name Dialog extends Control
 # A box with someone's words and maybe answers to pick from. The game stands still meanwhile. Whoever asks
 # waits for the answer: `var answer := await dialog.ask(...)`
 
+const TITLE_FONT = preload("res://assets/fonts/title.fnt")
 const BOX = preload("res://assets/art/ui/box.png")
 const CORNER = 8 # Pixels of the box that keep their size
 const PLACE = Rect2(24, 0, 432, 352) # Of the screen. The box grows up from its bottom
@@ -34,6 +35,7 @@ func _ready() -> void:
 		label.add_theme_font_size_override(&"font_size", FONT_SIZE)
 		label.add_theme_constant_override(&"line_spacing", 0)
 		add_child(label)
+	_speaker.add_theme_font_override(&"font", TITLE_FONT)
 	_speaker.add_theme_color_override(&"font_color", MenuList.GOLD)
 	_words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_words.size.x = PLACE.size.x - 2.0 * MARGIN

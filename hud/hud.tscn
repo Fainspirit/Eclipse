@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="FontFile" path="res://assets/fonts/text_outlined.fnt" id="font_text_outlined"]
 [ext_resource type="Script" path="res://hud/hud.gd" id="hud"]
 [ext_resource type="Script" path="res://shared/panel.gd" id="panel"]
 [ext_resource type="PackedScene" path="res://spells/ui/spell_icon.tscn" id="icon"]
@@ -73,12 +74,11 @@ mouse_filter = 2
 texture = ExtResource("golden_scale")
 
 [node name="ScalesCount" type="Label" parent="."]
+theme_override_fonts/font = ExtResource("font_text_outlined")
 offset_left = 30.0
 offset_top = 46.0
 offset_right = 88.0
 offset_bottom = 70.0
-theme_override_colors/font_outline_color = Color(0.105, 0.115, 0.2, 1)
-theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 16
 text = "0"
 vertical_alignment = 1

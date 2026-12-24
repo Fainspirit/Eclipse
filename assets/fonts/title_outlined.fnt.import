@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://cfrm7vhw48cxt"
+path="res://.godot/imported/title_outlined.fnt-5f2807af004ea17a702cddfb4ce303cf.fontdata"
+
+[deps]
+
+source_file="res://assets/fonts/title_outlined.fnt"
+dest_files=["res://.godot/imported/title_outlined.fnt-5f2807af004ea17a702cddfb4ce303cf.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2

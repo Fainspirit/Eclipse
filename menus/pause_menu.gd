@@ -5,6 +5,7 @@ class_name PauseMenu extends Control
 signal title_wanted
 signal quit_wanted
 
+const TITLE_FONT = preload("res://assets/fonts/title.fnt")
 const BOX = preload("res://assets/art/ui/box.png")
 const PLACE = Rect2(60, 60, 360, 240)
 const CORNER = 8
@@ -35,6 +36,7 @@ func _ready() -> void:
 		label.position = inside.position
 		label.size.x = inside.size.x
 		add_child(label)
+	_title.add_theme_font_override(&"font", TITLE_FONT)
 	_title.add_theme_color_override(&"font_color", MenuList.GOLD)
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

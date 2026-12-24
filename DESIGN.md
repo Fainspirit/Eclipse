@@ -174,6 +174,13 @@ To consider: Burden, which makes something heavy for a while.
 - Every land also has paths, paving, stone walls and houses in its own colors.
 - Trees are sorted by where they stand: someone right north of one shows only above its crown, someone south of it stands in front.
 - The view is 4:3, so what matters stays close to the player. Health, mana, scales and spells float in its upper corners, without panels.
+- Text uses the game's own pixel fonts, always at size 16 and never scaled, smoothed or turned, or it gets blurry.
+  - `text`: everything that is read, such as dialogs, menus, descriptions and numbers. Plain and bold, with pointed tips.
+  - `title`: names and headings of one line, such as a menu's title, who speaks, a spell's or boss's name. Brush strokes with claws and bars that curl up like a temple's roof; small letters are small capitals. Never for sentences.
+  - `text_outlined` and `title_outlined`: over the world, where no box is behind them.
+- Colors of text: pale blue-white (`MenuList.PLAIN`) for most, gold for headings and what the cursor is on, gray-blue (`MenuList.DIM`) for what can't be picked, dark purple on white cloth. Color never is the only sign for something.
+- Lines are 16 pixels apart in running text and 20 in lists. Text keeps 14 pixels from the edge of its box, and never lies on the world without a box or an outline.
+- Sentences are short and start with a capital; only names have capitals in the middle. Golden scales, not gold or coins. A dialog's page has at most four lines.
 - Spell icons are 32 x 32 pixels with a dark outline and show the effect, not a letter.
 
 ## Open Questions

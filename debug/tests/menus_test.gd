@@ -73,6 +73,17 @@ func test_older_runs_can_be_played():
 	DirAccess.remove_absolute(WorldRun.folder)
 
 
+func test_fonts_have_every_letter():
+	var used := {}
+	for folder in ["enemies", "hud", "main", "menus", "objects", "people", "shared", "spells", "world"]:
+		for file in _files_in("res://" + folder):
+			if file.get_extension() not in ["gd", "json", "tscn", "tres"]: continue
+			for letter in FileAccess.get_file_as_string(file): used[letter] = true
+	for font_name: String in ["text", "text_outlined", "title", "title_outlined"]:
+		var font: Font = load("res://assets/fonts/%s.fnt" % font_name)
+		for letter: String in used: if letter > " ": _expect(font.has_char(letter.unicode_at(0)), true, "%s in %s" % [letter, font_name])
+
+
 func test_pausing():
 	await _start()
 	var giver: QuestGiver = load("res://people/placeholder_quest_giver.tscn").instantiate()
