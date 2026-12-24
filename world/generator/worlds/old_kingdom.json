@@ -8,13 +8,13 @@
 		{"name": "Falls", "from": "Overworld", "kind": "overworld", "biome": "field", "obstacles": ["deep_water"]},
 		{"name": "Desert", "from": "Overworld", "kind": "overworld", "biome": "desert", "obstacles": ["wide_gap_with_post"]},
 		{"name": "Frozen Lake", "from": "Overworld", "kind": "overworld", "biome": "winter", "obstacles": ["wide_gap_with_seed"]},
-		{"name": "Ice Cavern", "from": "Frozen Lake", "kind": "overworld", "biome": "ice_cave", "obstacles": ["deep_water"]},
 		{"name": "Mountain Tower", "from": "Mountain", "kind": "overworld", "biome": "tower", "obstacles": ["wide_gap_with_post"]},
 		{"name": "Woods Hollow", "from": "Overworld", "kind": "overworld", "biome": "cave", "obstacles": [], "is_drawn": true},
 		{"name": "Eastern Palace", "from": "Overworld", "kind": "overworld", "biome": "palace", "obstacles": ["unlit_torch"], "is_drawn": true},
 		{"name": "Castle Keep", "from": "Overworld", "kind": "overworld", "biome": "castle", "obstacles": [], "is_drawn": true},
 		{"name": "Desert Temple", "from": "Desert", "kind": "overworld", "biome": "temple", "obstacles": [], "is_drawn": true},
-		{"name": "Swamp Ruins", "from": "Overworld", "kind": "overworld", "biome": "ruins", "obstacles": ["wide_gap_with_seed", "unlit_torch"], "is_drawn": true}
+		{"name": "Swamp Ruins", "from": "Overworld", "kind": "overworld", "biome": "ruins", "obstacles": ["wide_gap_with_seed", "unlit_torch"], "is_drawn": true},
+		{"name": "Ice Cavern", "from": "Frozen Lake", "kind": "overworld", "biome": "ice_cave", "obstacles": ["deep_water"], "is_drawn": true}
 	],
 	"locations": [
 		{"id": 102, "name": "Woods Clearing", "region": "Overworld", "kind": "chest", "obstacles": []},
@@ -81,11 +81,8 @@
 		{"id": 221, "name": "Lake West Shore", "region": "Overworld", "kind": "chest", "obstacles": []},
 		{"id": 222, "name": "Lake North Shore", "region": "Overworld", "kind": "chest", "obstacles": []},
 		{"id": 223, "name": "Lake South Shore", "region": "Overworld", "kind": "chest", "obstacles": []},
-		{"id": 230, "name": "Ice Altar", "region": "Ice Cavern", "kind": "reward", "obstacles": ["wide_gap_with_seed"]},
 		{"id": 231, "name": "Frozen Shore", "region": "Frozen Lake", "kind": "chest", "obstacles": []},
 		{"id": 232, "name": "Buried in the Snow", "region": "Frozen Lake", "kind": "chest", "obstacles": ["buried_treasure"]},
-		{"id": 233, "name": "Cavern West Wing", "region": "Ice Cavern", "kind": "chest", "obstacles": []},
-		{"id": 234, "name": "Cavern Ledge", "region": "Ice Cavern", "kind": "chest", "obstacles": []},
 		{"id": 101, "name": "Ember Hollow", "region": "Woods Hollow", "kind": "pedestal", "obstacles": [], "home": "Flame", "is_drawn": true},
 		{"id": 1020, "name": "Heart of the Hollow", "region": "Woods Hollow", "kind": "reward", "obstacles": ["with_flame"], "is_drawn": true},
 		{"id": 1021, "name": "Root Cellar", "region": "Woods Hollow", "kind": "chest", "obstacles": ["with_flame"], "is_drawn": true},
@@ -129,6 +126,18 @@
 		{"id": 1125, "name": "Deep Cistern", "region": "Swamp Ruins", "kind": "chest", "obstacles": ["with_grow", "with_flame", "with_freeze"], "is_drawn": true},
 		{"id": 1122, "name": "Toad Chapel", "region": "Swamp Ruins", "kind": "chest", "obstacles": ["with_grow", "with_flame", "with_freeze"], "is_drawn": true},
 		{"id": 1126, "name": "Lily Vault", "region": "Swamp Ruins", "kind": "chest", "obstacles": ["with_grow", "with_freeze"], "is_drawn": true},
-		{"id": 210, "name": "Ruins Altar", "region": "Swamp Ruins", "kind": "reward", "obstacles": ["with_grow", "with_flame", "with_freeze"], "is_drawn": true}
+		{"id": 210, "name": "Ruins Altar", "region": "Swamp Ruins", "kind": "reward", "obstacles": ["with_grow", "with_flame", "with_freeze"], "is_drawn": true},
+		{"id": 233, "name": "Cavern West Wing", "region": "Ice Cavern", "kind": "chest", "obstacles": ["with_flame"], "is_drawn": true},
+		{"id": 1144, "name": "Cavern Glass Pool", "region": "Ice Cavern", "kind": "chest", "obstacles": ["with_flame", "deep_water"], "is_drawn": true},
+		{"id": 1143, "name": "Cavern Still Water", "region": "Ice Cavern", "kind": "chest", "obstacles": ["with_flame", "with_freeze"], "is_drawn": true},
+		{"id": 1140, "name": "Cavern Lamp Vault", "region": "Ice Cavern", "kind": "pedestal", "obstacles": ["with_flame", "with_freeze"], "home": "Light", "is_drawn": true},
+		{"id": 234, "name": "Cavern Ledge", "region": "Ice Cavern", "kind": "chest", "obstacles": ["with_flame", "with_light"], "is_drawn": true},
+		{"id": 1142, "name": "Cavern Gallery Nook", "region": "Ice Cavern", "kind": "chest", "obstacles": ["with_flame", "with_light"], "is_drawn": true},
+		{"id": 1149, "name": "Cavern Lost Property", "region": "Ice Cavern", "kind": "chest", "obstacles": ["with_flame", "with_light"], "is_drawn": true},
+		{"id": 1145, "name": "Cavern Under the Span", "region": "Ice Cavern", "kind": "chest", "obstacles": ["with_flame", "with_freeze", "with_light"], "is_drawn": true},
+		{"id": 1146, "name": "Cavern Far Landing", "region": "Ice Cavern", "kind": "chest", "obstacles": ["with_flame", "with_freeze", "with_light"], "is_drawn": true},
+		{"id": 1147, "name": "Cavern Cold Hoard", "region": "Ice Cavern", "kind": "chest", "obstacles": ["with_flame", "with_freeze", "with_light"], "is_drawn": true},
+		{"id": 1148, "name": "Cavern Cracked Cell", "region": "Ice Cavern", "kind": "chest", "obstacles": ["with_flame", "with_freeze", "with_light", "cracked_wall"], "is_drawn": true},
+		{"id": 230, "name": "Ice Altar", "region": "Ice Cavern", "kind": "reward", "obstacles": ["with_flame", "with_freeze", "with_light"], "is_drawn": true}
 	]
 }

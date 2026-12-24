@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://shared/combat/hitbox.gd" id="hitbox"]
 [ext_resource type="Script" path="res://enemies/states/fade_state.gd" id="fade"]
 [ext_resource type="Script" path="res://enemies/states/shoot_state.gd" id="shoot"]
+[ext_resource type="Script" path="res://enemies/states/burst_state.gd" id="burst"]
 [ext_resource type="Resource" path="res://enemies/data/placeholder_boss_touch.tres" id="boss_touch"]
 [ext_resource type="Resource" path="res://enemies/data/placeholder_icicle.tres" id="icicle"]
 
@@ -35,6 +36,7 @@ speed = 50.0
 flight_height = 12.0
 glow = 96.0
 hurt_by = Array[int]([1])
+flare_reach = 480.0
 title = "The Frost Heart"
 tallness = 48.0
 
@@ -51,7 +53,7 @@ notice_distance = 230.0
 script = ExtResource("chase")
 wander_state = NodePath("../Wander")
 lose_distance = 900.0
-attack_states = [NodePath("../Attack1"), NodePath("../Attack2"), NodePath("../Attack3")]
+attack_states = [NodePath("../Attack1"), NodePath("../Attack2"), NodePath("../Attack3"), NodePath("../Attack4")]
 attack_distance = 700.0
 attack_pause = 1.1
 keep_distance = 80.0
@@ -83,6 +85,13 @@ next_state = NodePath("../Chase")
 windup_pose = &""
 strike_pose = &"cast"
 windup_seconds = 0.1
+
+[node name="Attack4" type="Node" parent="StateMachine" node_paths=PackedStringArray("next_state")]
+script = ExtResource("burst")
+next_state = NodePath("../Chase")
+windup_pose = &"cast"
+strike_pose = &"cast"
+windup_seconds = 0.9
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("health")
