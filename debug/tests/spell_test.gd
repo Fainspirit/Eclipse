@@ -236,6 +236,36 @@ func test_latching_machines_and_parity():
 	_expect(is_instance_valid(pillar), true, "the pillar is still there")
 
 
+# Two machines that only flicker need one spark along a row of iron, also over exactly three tiles
+func test_one_spark_for_two_flickering_machines():
+	for crates in [1, 2]:
+		await _open_space()
+		var first: Machine = _add(_object("machine"), 176.0)
+		var second: Machine = _add(_object("machine"), 400.0)
+		for machine: Machine in [first, second]: machine.seconds = 0.1
+		_add(_object("iron_crate"), 272.0)
+		if crates == 2: _add(_object("iron_crate"), 336.0)
+		player.spellbook.cast(_spell("bolt"), player)
+		var were_both_on := false
+		for i in 30:
+			await _wait(1)
+			were_both_on = were_both_on or first.is_on and second.is_on
+		_expect(were_both_on, crates == 2, "both on at once with %d crates" % crates)
+		_expect(first.is_on or second.is_on, false, "still on half a second later")
+
+
+func test_a_flickering_torch_stays_lit():
+	await _open_space()
+	var torch: Torch = _add(_object("torch"), 200.0)
+	torch.load_data({"is_on": true})
+	torch.flickers = true
+	var glows := {}
+	for i in 120:
+		await _wait(1)
+		glows[torch.glow] = true
+	_expect([glows.size(), torch.is_on], [2, true], "glows it had, and whether it counts as lit")
+
+
 func test_bolt_reaches_what_floats_high():
 	for spell: String in ["bolt", "flame"]:
 		await _open_space()

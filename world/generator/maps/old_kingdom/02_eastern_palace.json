@@ -9,6 +9,76 @@
 		37,
 		51
 	],
+	"adds": {
+		"EasternRuins": {
+			"locks": [
+				{"obstacle": "unlit_torch", "at": [16, 13], "look": "MASONRY", "floor": "PAVING"}
+			],
+			"patches": [
+				{
+					"at": [20, 17],
+					"rows": [",,"]
+				},
+				{
+					"at": [19, 19],
+					"rows": [
+						" ,,",
+						" ,,",
+						"  ,",
+						" ",
+						" ,",
+						" ,,",
+						" ,,",
+						" ,"
+					]
+				},
+				{
+					"at": [8, 20],
+					"rows": [",,,, ,,,", "       ,", "", "       ,,, ,,"]
+				},
+				{
+					"at": [24, 20],
+					"rows": [",, ,,,,", "", "", ",,, ,,"]
+				},
+				{
+					"at": [13, 24],
+					"rows": ["~~~", "~~~~", " ~~"]
+				},
+				{
+					"at": [24, 24],
+					"rows": [" ~~~", "~~~~", "~~"]
+				},
+				{
+					"at": [11, 15],
+					"rows": ["~~", "~~~"]
+				},
+				{
+					"at": [27, 15],
+					"rows": [" ~~", "~~~"]
+				},
+				{
+					"at": [9, 29],
+					"rows": ["~~~", " ~~~"]
+				}
+			],
+			"bodies": [
+				{"scene": "placeholder_iron_pillar", "at": [15, 17]},
+				{"scene": "placeholder_iron_pillar", "at": [26, 17]},
+				{"scene": "placeholder_iron_pillar", "at": [17, 20]},
+				{"scene": "placeholder_iron_pillar", "at": [24, 20]},
+				{"scene": "placeholder_iron_pillar", "at": [15, 29]},
+				{"scene": "placeholder_iron_pillar", "at": [26, 29]},
+				{"scene": "placeholder_torch", "at": [26, 21], "with": {"is_on": true, "glow": 96.0, "flickers": true}},
+				{"scene": "placeholder_plaque", "at": [17, 16], "with": {"words": ["Two lamps, both cold. The Palace does not receive guests who stand in the dark."]}},
+				{"scene": "placeholder_statue", "at": [25, 16], "with": {"speaker": "Fallen lamp-bearer", "hint_for": "flame", "words": ["A line is cut into the plinth:", "Our fire came from the warm thing that hums under a mound, northwest."], "thought": "It was never refilled."}}
+			]
+		},
+		"Castle": {
+			"bodies": [
+				{"scene": "placeholder_villager", "at": [19, 22], "with": {"speaker": "Keep guard", "hint_for": "bolt", "words": ["Dead, that machine. The last lights like it went out in the Eastern Ruins."]}}
+			]
+		}
+	},
 	"plan": {
 		"starts_with": [
 			"flame",
@@ -28,9 +98,6 @@
 		]
 	},
 	"areas": {
-		"Porch": {
-			"ways": {"Foyer": ["flame"]}
-		},
 		"Foyer": {
 			"ways": {"WestAnte": [], "EastAnte": [], "Hall": ["@westlamp", "@eastlamp"]}
 		},
@@ -81,13 +148,15 @@
 		}
 	},
 	"solution": [
-		"# Two lamps at the door",
-		"go 11 12",
-		"cast flame left",
-		"go 16 12",
-		"cast flame right",
-		"expect DoorWest on",
-		"expect DoorEast on",
+		"# Two lamps at the door, outside",
+		"travel EasternRuins 20 17",
+		"go 18 17",
+		"cast flame up",
+		"go 23 17",
+		"cast flame up",
+		"go 20 14",
+		"enter Entrance37",
+		"room PalaceFoyer",
 		"# West: the lamp that looks down",
 		"cross 1 7 left",
 		"room WestAnte",
@@ -204,19 +273,20 @@
 		"expect StairGate open",
 		"enter ConduitStairs",
 		"room Conduits",
-		"push IronCrate left 4",
-		"push IronCrate up 3",
-		"go 12 8",
-		"cast bolt left",
-		"expect KeyGate open",
+		"# One spark for two machines: two crates make the row",
+		"expect ConduitChest hidden",
+		"push CrateOne up 3",
+		"push CrateTwo left 4",
+		"go 5 8",
+		"cast bolt right 30",
+		"expect ConduitChest there",
 		"use ConduitChest",
-		"# One spark for two machines",
+		"# The far pair: whatever is struck first passes it on",
+		"push CrateThree down 4",
 		"carry WoodCrate",
-		"go 23 9",
-		"put up",
-		"go 18 8",
-		"cast bolt right",
-		"expect TwinGate open",
+		"go 22 13",
+		"put right",
+		"cast bolt right 30",
 		"take 1042",
 		"enter ConduitStairs",
 		"cross 23 10 right",
@@ -301,19 +371,16 @@
 				"############################"
 			],
 			"bodies": [
-				{"scene": "placeholder_torch", "at": [10, 12], "name": "DoorWest"},
-				{"scene": "placeholder_torch", "at": [17, 12], "name": "DoorEast"},
-				{"scene": "placeholder_gate", "at": [13, 11], "with": {"stays_open": true}, "links": {"triggers": ["DoorWest", "DoorEast"]}},
 				{"scene": "placeholder_gate", "at": [13, 3], "with": {"stays_open": true}, "links": {"triggers": ["WestAnte/Lamp", "EastAnte/Lamp"]}},
-				{"scene": "placeholder_gate", "at": [14, 11], "with": {"stays_open": true}, "links": {"triggers": ["DoorWest", "DoorEast"]}},
 				{"scene": "placeholder_gate", "at": [14, 3], "with": {"stays_open": true}, "links": {"triggers": ["WestAnte/Lamp", "EastAnte/Lamp"]}},
-				{"scene": "placeholder_plaque", "at": [12, 13], "with": {"words": ["Two lamps, both cold. The Palace does not receive guests who stand in the dark."]}},
 				{"scene": "placeholder_plaque", "at": [16, 5], "with": {"words": ["The hall opens once east and west have lit their lamps.", "They seldom agree on anything."]}},
 				{"scene": "placeholder_knight", "at": [13, 7]},
 				{"scene": "placeholder_bat", "at": [22, 9]},
 				{"scene": "placeholder_crate", "at": [5, 10]},
 				{"scene": "placeholder_torch", "at": [5, 4], "with": {"is_on": true, "glow": 64.0}},
 				{"scene": "placeholder_torch", "at": [22, 4], "with": {"is_on": true, "glow": 64.0}},
+				{"scene": "placeholder_torch", "at": [10, 12], "with": {"is_on": true, "glow": 64.0}},
+				{"scene": "placeholder_torch", "at": [17, 12], "with": {"is_on": true, "glow": 64.0}},
 				{"scene": "placeholder_iron_pillar", "at": [9, 4]},
 				{"scene": "placeholder_iron_pillar", "at": [18, 4]}
 			],
@@ -708,17 +775,17 @@
 				"######################",
 				"######################",
 				"######################",
-				"###...............####",
-				"###...............####",
-				"###...............####",
+				"###............#######",
+				"###............#######",
+				"###............#######",
 				"###..ooo.......#######",
-				"###..ooo.......#...###",
-				"###..ooo.......#...###",
-				"###..ooo,,,,,,,.,,.###",
-				"###..ooo.......#...###",
-				"###..ooo.......#...###",
 				"###..ooo.......#######",
-				"####...............###",
+				"###..ooo.......##.####",
+				"###..ooo,,,,,,,.,,####",
+				"###..ooo.......#######",
+				"###..ooo.......#######",
+				"###..ooo.......#######",
+				"####...........#######",
 				"######################",
 				"######################",
 				"######################"
@@ -809,43 +876,65 @@
 				"##############################",
 				"##############################",
 				"##############################",
-				"##############################",
-				"##############################",
-				"#######.#############.###.####",
-				"##############################",
-				"####...,...............,..####",
-				"###....,.........uuu...,...###",
-				"###....,.........uuu...,...###",
-				"#######,,,,,...........#######",
-				"###...#................#...###",
-				"###...#................#...###",
+				"#####....................#####",
+				"####......................####",
 				"###........................###",
-				"###...#...uuu..........#...###",
-				"####..#...uuu..........#..####",
+				"###........................###",
+				"###.....,,.,,..............###",
+				"###........................###",
+				"###...........,............###",
+				"###........................###",
+				"###........................###",
+				"###........................###",
+				"###...................S....###",
+				"###........................###",
+				"#####.....................####",
 				"##############################",
 				"##############################",
 				"##############################"
 			],
+			"heights": [
+				"",
+				"",
+				"",
+				"",
+				"",
+				"",
+				"",
+				"",
+				"",
+				"",
+				"",
+				"",
+				"                     111",
+				"                     111",
+				"                     101",
+				"",
+				"",
+				"",
+				"",
+				""
+			],
 			"bodies": [
-				{"scene": "placeholder_machine", "at": [7, 6], "name": "Sealed"},
-				{"scene": "placeholder_machine", "at": [21, 6], "name": "TwinWest"},
-				{"scene": "placeholder_machine", "at": [25, 6], "name": "TwinEast"},
-				{"scene": "placeholder_iron_crate", "at": [11, 11], "name": "IronCrate"},
-				{"scene": "placeholder_crate", "at": [18, 13], "name": "WoodCrate"},
-				{"scene": "placeholder_gate", "at": [6, 14], "name": "KeyGate", "with": {"stays_open": true}, "links": {"triggers": ["Sealed"]}},
-				{"scene": "placeholder_gate", "at": [23, 14], "name": "TwinGate", "with": {"stays_open": true}, "links": {"triggers": ["TwinWest", "TwinEast"]}},
-				{"scene": "placeholder_key_chest", "at": [4, 14], "name": "ConduitChest"},
-				{"scene": "placeholder_plaque", "at": [9, 12], "with": {"words": ["Iron hands the current on. Not far, but walls do not bother it."]}},
-				{"scene": "placeholder_plaque", "at": [20, 12], "with": {"words": ["Whatever is struck first passes it on. It need not be clever."]}},
-				{"scene": "placeholder_knight", "at": [20, 14]},
-				{"scene": "placeholder_bat", "at": [6, 9]},
-				{"scene": "placeholder_torch", "at": [3, 9], "with": {"is_on": true, "glow": 96.0}},
-				{"scene": "placeholder_torch", "at": [26, 9], "with": {"is_on": true, "glow": 64.0}},
-				{"scene": "placeholder_iron_pillar", "at": [12, 13]},
-				{"scene": "placeholder_iron_pillar", "at": [17, 13]}
+				{"scene": "placeholder_machine", "at": [8, 7], "name": "First", "with": {"seconds": 0.1}},
+				{"scene": "placeholder_machine", "at": [15, 10], "name": "Second", "with": {"seconds": 0.1}},
+				{"scene": "placeholder_machine", "at": [18, 14], "name": "Third", "with": {"seconds": 0.1}},
+				{"scene": "placeholder_machine", "at": [25, 11], "name": "Fourth", "with": {"seconds": 0.1}},
+				{"scene": "placeholder_iron_crate", "at": [10, 11], "name": "CrateOne"},
+				{"scene": "placeholder_iron_crate", "at": [17, 8], "name": "CrateTwo"},
+				{"scene": "placeholder_iron_crate", "at": [20, 9], "name": "CrateThree"},
+				{"scene": "placeholder_crate", "at": [24, 7], "name": "WoodCrate"},
+				{"scene": "placeholder_key_chest", "at": [5, 12], "name": "ConduitChest"},
+				{"scene": "placeholder_revealer", "at": [3, 8], "name": "PairGift", "links": {"triggers": ["First", "Second"], "shows": ["ConduitChest"]}},
+				{"scene": "placeholder_revealer", "at": [3, 9], "name": "FarGift", "links": {"triggers": ["Third", "Fourth"], "shows": ["Location1042"]}},
+				{"scene": "placeholder_plaque", "at": [5, 6], "with": {"words": ["These only count when they hum together. They do not hum for long."]}},
+				{"scene": "placeholder_plaque", "at": [23, 5], "with": {"words": ["Iron passes it on. So does whatever is struck first. It need not be clever."]}},
+				{"scene": "placeholder_bat", "at": [6, 10]},
+				{"scene": "placeholder_torch", "at": [13, 4], "with": {"is_on": true, "glow": 64.0}},
+				{"scene": "placeholder_torch", "at": [20, 4], "with": {"is_on": true, "glow": 64.0}}
 			],
 			"locations": {"1042": [25, 14]},
-			"entrances": {"ConduitStairs": {"scene": "placeholder_stairwell", "at": [15, 11], "to": "WestGallery/ConduitStairs"}}
+			"entrances": {"ConduitStairs": {"scene": "placeholder_stairwell", "at": [12, 12], "to": "WestGallery/ConduitStairs"}}
 		}
 	]
 }

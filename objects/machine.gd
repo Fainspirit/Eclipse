@@ -1,10 +1,11 @@
 class_name Machine extends Trigger
 
-# Runs for a while after a spark, or with `latches` turns on or off with every spark and stays so
+# Runs for `seconds` after a spark, or with `latches` turns on or off with every spark and stays so
 
 const SECONDS = 5.0 # Placeholder
 
 @export var latches := false
+@export var seconds := SECONDS # Short ones only overlap when one spark reaches them all
 
 var _power_left := 0.0
 
@@ -26,4 +27,4 @@ func _decide(delta: float):
 func _on_touched(element: Element.Kind):
 	if element != Element.Kind.SPARK: return
 	if latches: is_on = not is_on
-	else: _power_left = SECONDS
+	else: _power_left = seconds
