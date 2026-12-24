@@ -34,3 +34,7 @@ func cast(spell_cast: SpellCast):
 	var away := anchor.global_position.direction_to(caster.global_position)
 	if is_pull: caster.fly_to(anchor.global_position + away * GAP, caster.elevation)
 	else: caster.fly_to(caster.global_position + away * PUSH_DISTANCE, caster.elevation)
+
+
+func cost_now(book: Spellbook, _caster: Actor) -> int:
+	return 0 if book.mark_of(self) == true else cost

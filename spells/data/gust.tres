@@ -9,6 +9,7 @@
 script = ExtResource("spell")
 title = "Gust"
 description = "Blows light things away until something stops them"
+cost = 10
 icon = ExtResource("icon")
 tint = Color(0.847, 0.957, 0.941, 1)
 aim = 1

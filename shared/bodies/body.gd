@@ -407,6 +407,16 @@ func touch(element: Element.Kind):
 # --- Hooks ---
 
 
+# Whether the player can do something with it by the pick up button. It then gets the player and the dialog in
+# `be_used`, and may take as long as it wants
+func is_usable() -> bool:
+	return false
+
+
+func be_used(_player: Body, _dialog: Control):
+	pass
+
+
 # Every tick, before moving
 func _decide(_delta: float):
 	pass

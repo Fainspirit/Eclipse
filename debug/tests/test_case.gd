@@ -66,7 +66,8 @@ func _add_calm_slime(x: float, y := 176.0) -> Enemy:
 
 
 func _object(object_name: String) -> PackedScene:
-	return load("res://objects/placeholder_%s.tscn" % object_name)
+	var file := "res://%s/placeholder_" + object_name + ".tscn"
+	return load(file % ("objects" if ResourceLoader.exists(file % "objects") else "people"))
 
 
 func _fill(ground: Space.Ground, x: int, y: int, width: int, height: int):

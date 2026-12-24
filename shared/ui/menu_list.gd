@@ -60,6 +60,7 @@ func show_lines(lines: PackedStringArray, start := 0, disabled: Array[int] = [])
 	_lines = lines
 	_disabled = disabled
 	cursor = clampi(start, 0, maxi(0, lines.size() - 1))
+	while cursor in disabled and cursor < lines.size() - 1: cursor += 1
 	custom_minimum_size.y = ROW * lines.size()
 	size.y = custom_minimum_size.y
 	queue_redraw()

@@ -18,6 +18,7 @@ Agents may make decisions here when they are logical and make sense. The owner c
 - **Health**: how much damage an actor can take, shown as a bar with one part per point for the player. Dragon hearts add a point for good.
 - **Invulnerable**: can't be hit, for a short time after each hit. Shown by blinking.
 - **Knockback**: the slide away from whatever hit you. Overrides walking.
+- **Mana**: what casting spells uses up. Shown as a smaller bar below health.
 - **Level**: one step of ground height, as high as a tile is wide.
 - **Roll**: a quick tumble two tiles ahead, across gaps and past attacks.
 - **Room**: one screen or more of the world.
@@ -77,7 +78,7 @@ Agents may make decisions here when they are logical and make sense. The owner c
 ### 6. Spells
 
 1. Every spell has exactly one effect. The same spells affect both enemies and objects, except auxiliary spells, which may only help.
-2. Spells are free to cast.
+2. Every spell costs mana, stronger ones more. Mana comes back slowly by itself; blue drops give some at once, and orbs all of it. Going back is free: returning with Recall, the push after Magnet's pull, and leaving the Sea Dragon form. Without enough mana nothing happens, and the bar flashes.
 3. Spells are learned one by one, each from a key area. Until those exist, the player knows all of them.
 4. Two spells are ready at once, each on its own button, which never holds anything else. Quick swap and the spell menu change them. A tap on quick swap takes the next spell; holding it pauses the game and shows all spells, each always in the same place, and letting go picks the one under the cursor.
 5. The player stops for a moment to cast. Being hit before the spell comes out cancels it.
@@ -128,17 +129,25 @@ The spells:
 
 To consider: Burden, which makes something heavy for a while.
 
-### 7. Saving
+### 7. People, quests and shops
+
+1. The pick up button talks to people and buys things.
+2. Some people have a quest: defeat some enemies, find something lost, or give them golden scales. An exclamation mark shows who has a new one, a check mark who can be given what they asked for. Each gives one reward.
+3. Lost things can be found before anyone asks for them. Enemies only count once the quest was given.
+4. Golden scales buy everything that is for sale. Shops show their goods in the open on a counter, each with its price below, and the keeper stands behind it. Hearts and mana potions can be bought again and again.
+5. In some dungeons someone sits by a rug and sells hearts and mana potions.
+
+### 8. Saving
 
 1. The game saves by itself: every few seconds, when leaving a room and when closing. It goes on there the next time it is started.
 2. After dying she goes on where she entered the room, or at home where the game began, whichever the player picks. She has all her health and loses nothing.
-3. Kept are her health, scales, spells and place, what was taken, opened or broken for good, and lit torches. Enemies and moved objects are back where they started.
+3. Kept are her health, mana, scales, spells and place, quests, what was taken, bought, opened or broken for good, and lit torches. Enemies and moved objects are back where they started.
 
-### 8. Runs and multiworlds
+### 9. Runs and multiworlds
 
 1. A run shuffles spells and other items in a world. It is played alone, or as part of an Archipelago multiworld, which shuffles them between games.
 2. The world is either pre-made or generated from a seed and options, such as biomes, spells and the number of dungeons. A generated world can be saved and used again.
-3. Spells come from chests in caves and dungeons, quests and shops. Quests and shops don't exist yet: generated worlds have pedestals instead, and the placeholder world uses the golden scales and dragon hearts that lie around.
+3. Spells come from chests in caves and dungeons, quests and shops. A shop in a run shows what it sells; things from other games are wrapped. The placeholder world uses the golden scales and dragon hearts that lie around.
 4. The goal is either gemstones, one for clearing each dungeon, or enough trinkets hidden anywhere. Both names are placeholders.
 5. Spells that don't fit into a world's locations are known from the start.
 6. The rooms of a generated world are built from its plan, the same ones every time. What needs a spell lies behind a lock for it, such as a wide gap, a gate with an unlit torch or cracked rock. Every lock can be passed both ways with any of its spells, so nobody gets trapped. Blink may skip locks through thin walls; that is what it is for.
@@ -161,7 +170,7 @@ To consider: Burden, which makes something heavy for a while.
 - Inside: houses with boards and pictures, a blue-gray castle with red banners, a pale green palace with golden eyes, a sandstone temple with carvings, mossy ruins, a brick tower and an ice cave. The tops of their walls are nearly black, so the room stands out.
 - Every land also has paths, paving, stone walls and houses in its own colors.
 - Trees are sorted by where they stand: someone right north of one shows only above its crown, someone south of it stands in front.
-- The view is 4:3, so what matters stays close to the player. Health, scales and spells float in its upper corners, without panels.
+- The view is 4:3, so what matters stays close to the player. Health, mana, scales and spells float in its upper corners, without panels.
 - Spell icons are 32 x 32 pixels with a dark outline and show the effect, not a letter.
 
 ## Open Questions
@@ -184,13 +193,11 @@ Nothing here has been started. Items marked with a question need an answer from 
 - Ladders as part of rooms; only stairs and vines lead up now.
 - More plants for Grow. So far there is a seed that grows a vine up what is north of it, and one that grows a bridge over the narrowest gap beside it. Both only lie in the spell lab.
 - Where the Sea Dragon form is found. (Is it a spell to learn like the others?)
-- What golden scales buy, and where more come from. For now some lie in the rooms, or under loose earth for Erupt, enemies sometimes drop one, and they are only counted. (Prices and amounts.)
-- Final odds of hearts and golden scales from enemies.
-- Quests, shops and dungeons, each usable as a location of a run.
+- Final prices, costs of spells, and odds of what enemies leave behind.
+- Final texts of people and quests.
 - Lava that moves.
 - A title screen, a pause menu with settings.
 - Sounds and music; there are none.
-- Talking to people; only Mind Read shows any text.
 - Real areas with puzzles that need spells, replacing the `placeholder_*` rooms.
 - A secret area where the world is scrambled: every tile has a random kind of ground and height, as in the test map of all terrain corners. It must still be possible to cross and leave it. (Where is it hidden, and what is found there?)
 
@@ -201,7 +208,6 @@ The player types a wish in the game, and Claude or a smaller self-hosted model (
 - A data format for quests and dungeons that is short, easy for a small model to write correctly, and quick to generate. It should name things from fixed lists (rooms, enemies, objects, spells, triggers) instead of giving coordinates for everything.
 - A builder that turns such data into rooms. `RoomBlueprint` and the drawings in `world/generator/data/` can serve for it.
 - A checker that refuses or repairs bad data: unknown names, places nobody can reach, and puzzles that can't be solved with the spells the player knows.
-- Chests, items and quests themselves; none exist yet.
 - One way to ask any model, with Claude and Ollama behind it, a waiting screen, and a hand-made dungeon to fall back on when there is no answer. API keys belong in the player's settings, never in the project.
 
 ### Code

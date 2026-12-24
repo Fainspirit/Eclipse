@@ -9,6 +9,7 @@
 script = ExtResource("spell")
 title = "Grow"
 description = "Makes seeds ahead grow, each into its own thing"
+cost = 10
 icon = ExtResource("icon")
 tint = Color(0.494, 0.851, 0.341, 1)
 aim = 1

@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://people/shop_ware.gd" id="body"]
+[ext_resource type="Script" path="res://shared/bodies/body_visual.gd" id="visual"]
+[ext_resource type="Script" path="res://objects/reward.gd" id="reward"]
+[ext_resource type="Texture2D" path="res://assets/art/counter.png" id="texture"]
+[ext_resource type="Texture2D" path="res://assets/art/items/mana_potion.png" id="picture"]
+
+[sub_resource type="Resource" id="reward"]
+script = ExtResource("reward")
+mana = 100
+
+[node name="ManaWare" type="Node2D" node_paths=PackedStringArray("visual", "ware_sprite", "price_tag")]
+y_sort_enabled = true
+script = ExtResource("body")
+visual = NodePath("Visual")
+ware_sprite = NodePath("Visual/Ware")
+price_tag = NodePath("Visual/Price")
+price = 2
+restocks = true
+title = "A mana potion"
+picture = ExtResource("picture")
+reward = SubResource("reward")
+footprint = Vector2(32, 24)
+tallness = 24.0
+own_weight = 2
+is_fixed = true
+is_always_solid = true
+thought = "Buy me."
+
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("visual")
+texture = ExtResource("texture")
+art_offset = Vector2(0, -6)
+shadow_width = 0.0
+
+[node name="Ware" type="Sprite2D" parent="Visual"]
+position = Vector2(0, -28)
+
+[node name="Price" type="Node2D" parent="Visual"]
+position = Vector2(-15, -6)

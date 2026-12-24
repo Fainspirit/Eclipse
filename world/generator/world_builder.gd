@@ -5,27 +5,32 @@ class_name WorldBuilder extends RefCounted
 # per obstacle. The same plan always gives the same rooms. What there is to build with comes from
 # the files in data/
 
-const VERSION = 3 # Raise it when plans give other rooms than before. Saves then only keep the player
+const VERSION = 4 # Raise it when plans give other rooms than before. Saves then only keep the player
 const FOLDER = "res://world/generator/data"
 const ART = "res://assets/art"
 const BURIED = "buried_treasure" # Needs no lock: the location itself is under the ground
 const BURIED_SCENE = "placeholder_golden_scale"
 const DEFAULT_SCENE = "placeholder_pedestal"
-const PLOT = Vector2i(18, 26) # Cells
+const PLOT = Vector2i(18, 32) # Cells. Tall enough to fight a boss below any two locks
 const AREA_LEFT = 1 # Columns of the open area and the vault
 const AREA_WIDTH = 16
 const AREA_TOP = 2 # Rows from the top of the plot, without a vault
-const AREA_BOTTOM = 24 # The first row of the wall below
+const AREA_BOTTOM = 30 # The first row of the wall below
 const WAY_NORTH = Vector2i(13, 4) # First column and width of the way to the next plot
-const WAY_EAST = Vector2i(20, 3) # First row and width
+const WAY_EAST = Vector2i(26, 3) # First row and width
 const LOCK_EXIT = Vector2i(5, 2) # First column and width of the way on behind the lock of a region
 const CHAMBER = ["##......##", "##......##"] # Holds the location
 const CHAMBER_CELL = Vector2i(4, 1)
 const BETWEEN = ".........." # Below the chamber and every lock
 const NEXT_PER_ROOM = 2 # Locked regions that fit beside one room, on average
 const START_SPACE = Vector2i(3, 3)
+const PEDDLER_SPACE = Vector2i(3, 2)
 const BOSS_SPACE = Vector2i(3, 3)
 const DEFAULT_BOSS = "placeholder_slime_king"
+const DEFAULT_ENEMIES = ["placeholder_slime", "placeholder_bat"]
+const LOST_SCENE = "placeholder_keepsake" # What a quest asks to find
+const PAID_QUEST = "any_toll" # When there is no place for what others need
+const MOST_WARES = 4 # On one counter, besides hearts and mana
 const TRIES = 30 # To find a place for something
 const PIECES = 5 # Of terrain tried in each plot, placeholder
 const MOST_ENEMIES = 3 # In each plot, placeholder
@@ -121,6 +126,8 @@ func _build_region(region: Dictionary, layout: WorldLayout):
 	for plot in plots:
 		_draw_plot(plot, region.obstacles)
 	for plot in plots: _fill_plot(plot, region)
+	_add_peddler(region, plots)
+	for location in _locations_in(region): if location.kind == "quest" and BURIED not in location.obstacles: _add_details(location, region, plots)
 
 
 func _new_room(region: Dictionary, spot: WorldLayout.Spot) -> RoomBlueprint:
@@ -172,10 +179,16 @@ func _share_out(locations: Array, plots: Array[Plot]):
 	for location in locations: if _locks_of(location): free_plots.pop_back().vault = location
 	var hosts := plots.filter(func(plot: Plot) -> bool: return not plot.is_entry and (not plot.vault or _locks_of(plot.vault).size() < 2))
 	hosts = _random.sample(hosts, hosts.size())
+	var shop: Plot # Takes all that is sold here, as long as the counter has room
 	for location in locations:
 		if _locks_of(location): continue
 		var best: Plot = hosts[0]
 		for plot: Plot in hosts: if plot.crowd() < best.crowd(): best = plot
+		if _is_ware(location):
+			if shop and shop.wares().size() < MOST_WARES: best = shop
+			else:
+				for plot: Plot in hosts: if not plot.vault and not plot.is_start and (best.vault or best.is_start or plot.crowd() < best.crowd()): best = plot
+				shop = best
 		best.locations.append(location)
 
 
@@ -185,6 +198,48 @@ func _locations_in(region: Dictionary) -> Array:
 
 func _locks_of(location: Dictionary) -> Array:
 	return location.obstacles.filter(func(obstacle: String) -> bool: return obstacle != BURIED)
+
+
+# Someone with a rug, who sells hearts and mana. Only in some regions, and away from a boss
+func _add_peddler(region: Dictionary, plots: Array[Plot]):
+	if _random.below(100) >= int(_areas.get(region.kind, {}).get("peddler_percent", 0)): return
+	var quiet := plots.filter(func(plot: Plot) -> bool: return not plot.is_entry and not plot.guarded(_guarded_kinds))
+	for plot: Plot in _random.sample(quiet, quiet.size()):
+		var corner := _search_place(plot, PEDDLER_SPACE)
+		if corner == WorldLayout.NO_PLOT: continue
+		var middle := corner + Vector2i(1, 1)
+		plot.room.add_body("placeholder_peddler", middle + Vector2i.UP)
+		plot.room.add_body("placeholder_rug", middle)
+		plot.room.add_body("placeholder_rug_heart", middle + Vector2i.LEFT)
+		plot.room.add_body("placeholder_rug_mana", middle + Vector2i.RIGHT)
+		return
+
+
+# What someone's quest is about
+func _add_details(location: Dictionary, region: Dictionary, plots: Array[Plot]):
+	var body: RoomBlueprint.BodyPlan
+	for plot in plots: for other in plot.room.bodies: if other.name == "Location%d" % int(location.id): body = other
+	body.properties = _find_quest(int(location.id), region, plots)
+
+
+# With all it needs lying around in the region, since nothing else leads there for sure
+func _find_quest(id: int, region: Dictionary, plots: Array[Plot]) -> Dictionary:
+	var quest: Dictionary = _random.pick(QuestGiver.all().values().filter(func(other: Dictionary) -> bool: return other.get("is_generic", false)))
+	var details := {"quest": quest.name, "look": quest.look}
+	if quest.kind == "pay": return details
+	var scene: String = LOST_SCENE if quest.kind == "fetch" else _random.pick(_enemies_in(region))
+	var wanted := int(quest.get("count", 1))
+	var thing := "%s_%d" % [scene.trim_prefix("placeholder_"), id] if quest.kind == "fetch" else scene.trim_prefix("placeholder_")
+	var count := 0
+	var open := plots.filter(func(plot: Plot) -> bool: return not plot.is_entry and not plot.is_start and not plot.guarded(_guarded_kinds))
+	for i in wanted if open else 0: count += int(_scatter(_random.pick(open), scene, {"item": thing} if quest.kind == "fetch" else {}))
+	if count == 0: return {"quest": PAID_QUEST, "look": QuestGiver.all()[PAID_QUEST].look}
+	details.merge({"what": thing, "count": count})
+	return details
+
+
+func _enemies_in(region: Dictionary) -> Array:
+	return _biomes.get(region.biome, _biomes.values()[0]).get("enemies", DEFAULT_ENEMIES) + _areas.get(region.kind, {}).get("enemies", [])
 
 
 # --- Plots ---
@@ -202,7 +257,10 @@ func _draw_plot(plot: Plot, region_obstacles: Array):
 		for obstacle: String in locks:
 			plot.top = _draw_rows(plot, _locks[obstacle], obstacle)
 			plot.top = _draw_rows(plot, [BETWEEN], "")
-		if plot.vault: _add_location(plot.room, plot.vault, plot.origin() + Vector2i(AREA_LEFT, AREA_TOP) + CHAMBER_CELL)
+		if plot.vault:
+			var cell := plot.origin() + Vector2i(AREA_LEFT, AREA_TOP) + CHAMBER_CELL
+			if _is_ware(plot.vault): _add_shop(plot.room, [plot.vault], cell)
+			else: _add_location(plot.room, plot.vault, cell)
 	room.fill(plot.area(AREA_LEFT, plot.top, AREA_WIDTH, AREA_BOTTOM - plot.top), Space.Ground.FLOOR)
 	if Vector2i.UP in plot.ways: room.fill(plot.area(WAY_NORTH.x, 0, WAY_NORTH.y, plot.top), Space.Ground.FLOOR)
 	if Vector2i.DOWN in plot.ways: room.fill(plot.area(WAY_NORTH.x, AREA_BOTTOM, WAY_NORTH.y, PLOT.y - AREA_BOTTOM), Space.Ground.FLOOR)
@@ -234,7 +292,13 @@ func _fill_plot(plot: Plot, region: Dictionary):
 		var middle := _find_place(plot, START_SPACE) + START_SPACE / 2
 		plot.room.taken[middle] = true
 		start = plot.room.position + (Vector2(middle) + Vector2(0.5, 0.5)) * Space.TILE
-	for location in plot.locations: _add_location(plot.room, location, _find_place(plot, Vector2i.ONE))
+	var wares := plot.wares()
+	if wares:
+		var size := Vector2i(wares.size() + 3, 2)
+		var corner := _search_place(plot, size)
+		if corner != WorldLayout.NO_PLOT: _add_shop(plot.room, wares, corner + Vector2i(2, 1))
+		else: wares = [] # They lie around instead
+	for location in plot.locations: if location not in wares: _add_location(plot.room, location, _find_place(plot, Vector2i.ONE))
 	if plot.room.is_dark: for i in TORCHES: _scatter(plot, "placeholder_torch", LIT)
 	if plot.is_entry: return
 	var treasure := plot.guarded(_guarded_kinds)
@@ -248,20 +312,36 @@ func _fill_plot(plot: Plot, region: Dictionary):
 		if corner != WorldLayout.NO_PLOT: plot.room.draw(piece, corner)
 	if _random.below(100) < CRATE_PERCENT: _scatter(plot, "placeholder_crate")
 	if plot.is_start: return
-	var enemies: Array = biome.get("enemies", ["placeholder_slime", "placeholder_bat"]) + _areas.get(region.kind, {}).get("enemies", [])
-	for i in _random.below(MOST_ENEMIES + 1): _scatter(plot, _random.pick(enemies))
+	for i in _random.below(MOST_ENEMIES + 1): _scatter(plot, _random.pick(_enemies_in(region)))
 
 
-func _scatter(plot: Plot, scene: String, properties := {}):
+# Returns whether it found a place
+func _scatter(plot: Plot, scene: String, properties := {}) -> bool:
 	var cell := _try_place(plot, Vector2i.ONE)
 	if cell != WorldLayout.NO_PLOT: plot.room.add_body(scene, cell, properties)
+	return cell != WorldLayout.NO_PLOT
 
 
-func _add_location(room: RoomBlueprint, location: Dictionary, cell: Vector2i):
+# The properties are for the scene of its kind
+func _add_location(room: RoomBlueprint, location: Dictionary, cell: Vector2i, properties := {}):
 	var body_name := "Location%d" % int(location.id)
 	var is_buried: bool = BURIED in location.obstacles
-	room.add_body(BURIED_SCENE if is_buried else _scenes.get(location.kind, DEFAULT_SCENE), cell, {"is_buried": true} if is_buried else {}, body_name)
+	room.add_body(BURIED_SCENE if is_buried else _scenes.get(location.kind, DEFAULT_SCENE), cell, {"is_buried": true} if is_buried else properties, body_name)
 	places[int(location.id)] = NodePath(room.name + "/" + body_name)
+
+
+# A counter with the wares from this cell on, and hearts and mana. The keeper stands behind it, where nothing
+# lies
+func _add_shop(room: RoomBlueprint, wares: Array, first: Vector2i):
+	room.add_body("placeholder_shopkeeper", first + Vector2i(-1, -1))
+	room.add_body("placeholder_counter", first + Vector2i.LEFT)
+	room.add_body("placeholder_heart_ware", first + Vector2i.LEFT * 2)
+	for i in wares.size(): _add_location(room, wares[i], first + Vector2i(i, 0), {"price": _random.between(ShopWare.PRICES.x, ShopWare.PRICES.y)})
+	room.add_body("placeholder_mana_ware", first + Vector2i(wares.size(), 0))
+
+
+static func _is_ware(location: Dictionary) -> bool:
+	return location.kind == "shop" and BURIED not in location.obstacles
 
 
 # It has to be defeated to get what is at the location, and stays gone
@@ -281,15 +361,21 @@ func _try_place(plot: Plot, size: Vector2i) -> Vector2i:
 	return WorldLayout.NO_PLOT
 
 
-# Looks everywhere if it has to
+# For what has to be somewhere
 func _find_place(plot: Plot, size: Vector2i) -> Vector2i:
+	var found := _search_place(plot, size)
+	assert(found != WorldLayout.NO_PLOT, "no place in a plot")
+	return found if found != WorldLayout.NO_PLOT else plot.origin()
+
+
+# Looks everywhere if it has to
+func _search_place(plot: Plot, size: Vector2i) -> Vector2i:
 	var found := _try_place(plot, size)
 	if found != WorldLayout.NO_PLOT: return found
 	for y in range(plot.top, AREA_BOTTOM):
 		for x in range(AREA_LEFT, AREA_LEFT + AREA_WIDTH):
 			if plot.room.is_plain(Rect2i(plot.origin() + Vector2i(x, y), size).grow(1)): return plot.origin() + Vector2i(x, y)
-	assert(false, "no place in a plot")
-	return plot.origin()
+	return WorldLayout.NO_PLOT
 
 
 func _dress(room: RoomBlueprint, biome: Dictionary, has_trees: bool):
@@ -339,6 +425,11 @@ class Plot:
 	func guarded(kinds: Array[String]) -> Dictionary:
 		for location in locations + ([vault] if vault else []): if location.kind in kinds: return location
 		return {}
+
+
+	# What is sold in the open area
+	func wares() -> Array:
+		return locations.filter(WorldBuilder._is_ware)
 
 
 	func crowd() -> int:

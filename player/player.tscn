@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://player/states/player_cast.gd" id="cast"]
 [ext_resource type="Script" path="res://player/states/player_roll.gd" id="roll"]
 [ext_resource type="Script" path="res://spells/spellbook.gd" id="spellbook"]
+[ext_resource type="Script" path="res://spells/mana.gd" id="mana"]
 [ext_resource type="Script" path="res://player/player.gd" id="actor"]
 [ext_resource type="Script" path="res://player/player_visual.gd" id="visual"]
 [ext_resource type="Script" path="res://shared/combat/health.gd" id="health"]
@@ -21,7 +22,7 @@ size = Vector2(20, 20)
 [sub_resource type="RectangleShape2D" id="blade"]
 size = Vector2(32, 28)
 
-[node name="Player" type="Node2D" node_paths=PackedStringArray("health", "hurtbox", "state_machine", "visual", "weapon", "spellbook") groups=["player", "enemy_targets"]]
+[node name="Player" type="Node2D" node_paths=PackedStringArray("health", "hurtbox", "state_machine", "visual", "weapon", "spellbook", "mana") groups=["player", "enemy_targets"]]
 y_sort_enabled = true
 script = ExtResource("actor")
 health = NodePath("Health")
@@ -30,6 +31,7 @@ state_machine = NodePath("StateMachine")
 visual = NodePath("Visual")
 weapon = NodePath("Sword")
 spellbook = NodePath("Spellbook")
+mana = NodePath("Mana")
 can_leave_room = true
 carry_gap = 10.0
 
@@ -63,6 +65,9 @@ slot = 1
 
 [node name="Spellbook" type="Node" parent="."]
 script = ExtResource("spellbook")
+
+[node name="Mana" type="Node" parent="."]
+script = ExtResource("mana")
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("health")

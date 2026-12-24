@@ -10,11 +10,11 @@ Number every list of questions to the owner, so they can answer by number.
 `$G` = `C:/Program Files (x86)/Steam/steamapps/common/Godot Engine/godot.windows.opt.tools.64.exe` (not on PATH)
 - Always run Godot with `--headless` when possible, so no window interrupts the owner's other work. Only screenshots need a window.
 - Import after adding assets or `class_name`s: `"$G" --headless --path . --import`
-- Test (a few seconds each, can run in parallel): `"$G" --headless --fixed-fps 60 --path . -s debug/tests/<name>_test.gd`, with `smoke` (plays the game), `height`, `spell`, `enemy`, `generator`, `builder` (rooms of generated worlds) or `save`. Options after `--`: `--only=<text in the test name>`; `--shots=<existing folder>` for screenshots, without `--headless` (`smoke` and `builder`).
+- Test (a few seconds each, can run in parallel): `"$G" --headless --fixed-fps 60 --path . -s debug/tests/<name>_test.gd`, with `smoke` (plays the game), `height`, `spell`, `enemy`, `people` (quests and shops), `generator`, `builder` (rooms of generated worlds) or `save`. Options after `--`: `--only=<text in the test name>`; `--shots=<existing folder>` for screenshots, without `--headless` (`smoke`, `builder`, `people`).
 - Look at screenshots after changing visuals; the tests barely check them.
 
 ## Controls
-Move: arrows, WASD. Sword: left mouse button, Z. Roll: Shift, X, K. Pick up, throw, put down, open chests: F, J. Push: walk against it. Spells: right mouse button, C or L for the first, Space, V or semicolon for the second (the HUD shows pictures of right click and Space, or of Y and the trigger once a controller is used; change them along with the keys). Quick swap: Q, R; a tap takes the next spell, holding shows all to pick one (`SpellPicker`). Menu: E, Tab, Enter. Controller: X sword, B roll, A pick up, Y and right trigger spells, bumpers quick swap (tap or hold), Start menu. The key left of 1 opens a console (`shared/console.gd`); `help` lists its commands.
+Move: arrows, WASD. Sword: left mouse button, Z. Roll: Shift, X, K. Pick up, throw, put down, open chests, talk, buy: F, J. Push: walk against it. Spells: right mouse button, C or L for the first, Space, V or semicolon for the second (the HUD shows pictures of right click and Space, or of Y and the trigger once a controller is used; change them along with the keys). Quick swap: Q, R; a tap takes the next spell, holding shows all to pick one (`SpellPicker`). Menu: E, Tab, Enter. Controller: X sword, B roll, A pick up, Y and right trigger spells, bumpers quick swap (tap or hold), Start menu. The key left of 1 opens a console (`shared/console.gd`); `help` lists its commands.
 
 ## Key types
 - `Space`: the ground (kind, level, bridge and vines per cell) and the bodies on it. Works without visuals. `Room` extends it: reads tile layers. `GroundVisual` draws it from the room's `art`; every tile sheet (`<land>_tiles.png`: field, cave, volcano, winter, desert, swamp, mountain, and for inside house, castle, palace, temple, ruins, tower, ice_cave) has the layout in its constants, so changing a room's `art` changes the land. Edges are drawn per quarter of a tile, by `Shape`. `Look` says what people made of a cell: path, paving, masonry or house.
@@ -29,6 +29,8 @@ Move: arrows, WASD. Sword: left mouse button, Z. Roll: Shift, X, K. Pick up, thr
 - `Seed` (`objects/seed.gd`): subclasses say what it grows into. `Pillar`: what Raise makes; it is a body, not ground. `Body.bury` and `unearth` put things under the ground, `bind_to` makes one copy another's moves.
 - `Entrance` (doors, cave mouths, gateways, stairwells): leads to another one, in any room. It reports who walks in; `World` fades over to the other side.
 - `RewardHolder` (chests, pedestals) and `Pickup` give things. Both can be locations of a run: `collected`, `clear_reward`, `mark_collected`.
+- `Body.is_usable` and `be_used`: for what the pick up button does something with, such as `Talker`, `QuestGiver` (quests in `people/data/quests.json`) and `ShopWare`, all in `people/`. `LostItem` is what a quest looks for. `World` tells quest givers what fell or was found (`QuestGiver.note`).
+- `Mana` (`spells/`): spent by `Player.cast`; `Spell.cost`, and `cost_now` when a cast can be free. `Spellbook.cast` itself is free, for tests.
 - `Dialog` (`hud/`): `await dialog.ask(speaker, words, options)` pauses the game and returns the answer. `MenuList` (`shared/ui/`): the lines with a cursor in it, for any menu.
 - `GameSaver` (`main/`) saves by itself to `user://saves/game.json`, or into the run's file. What is worth keeping comes from `to_data` and `load_data` of `Player`, `World`, `Room` and `Body`; `Body.stays_gone` is for things that don't come back. New lasting state needs these hooks. Tests never use the player's save (`GameSaver.file`).
 - `Room.area`: enemies come back when she enters a room with another one (`World._change_area`).
@@ -40,14 +42,14 @@ Move: arrows, WASD. Sword: left mouse button, Z. Roll: Shift, X, K. Pick up, thr
 - A hurtbox's `invulnerable_time` must outlast a swing, or one swing hits twice.
 - In scene files, a node's `script` line goes before the properties that script defines, or they are silently lost.
 - Room edges next to each other must be at level 0 where the player crosses.
-- New spell: a file in `spells/data/` with an icon in `assets/art/spells/`, a line in `world/generator/data/items.json`, a `hit_effect` (and a `bolt_effect` when it aims at a target), plus a test `test_<file name>` (checked).
+- New spell: a file in `spells/data/` with a `cost`, an icon in `assets/art/spells/`, a line in `world/generator/data/items.json`, a `hit_effect` (and a `bolt_effect` when it aims at a target), plus a test `test_<file name>` (checked).
 - New enemy: a scene in `enemies/` with `enemy.gd` on its root (copy `placeholder_boar.tscn`), its attacks (`AttackData`, `ShotData`) and drops (`DropTable`) in `enemies/data/`, listed in `biomes.json` or placed in a room. Its attacks are states (`AttackState`: `ChargeState`, `ShootState`, `LeapState`, `BurrowState`, `FadeState`) that `ChaseState` picks from. A boss has `boss.gd` and is a biome's `boss`.
 - New room: copy one in `world/rooms/`. Make it several screens large. The Ground, Heights and Bridges layers use `placeholder_tiles.tres`, which is only for editing, and are hidden in the game. Rock walls are at least 3 cells tall, so their front fits. With `trees` set (`<land>_trees.png`, layout in `GroundVisual`), walls are big trees in overlapping rows, each over 2 x 2 cells; what no tree covers becomes bushes. Crowns reach one cell further north than the walls and hide what lies there, so leave that free of things to find.
 
 - Generated worlds and runs: read `world/generator/CLAUDE.md` first. Archipelago: `archipelago_multiworld/CLAUDE.md`.
 
 ## Not implemented
-- Saved are her place, health, scales, spells, what was taken or broken, and torches. Not enemies, moved objects or changed ground.
+- Saved are her place, health, mana, scales, quests, spells, what was taken or broken, and torches. Not enemies, moved objects or changed ground.
 - Learning spells, ladders.
 - Final rooms, and final numbers of objects and enemies: everything named `placeholder_*`. Their art is final and has no prefix.
 - The full list of pending work is in the TODO sections of `DESIGN.md`.

@@ -5,6 +5,7 @@ class_name World extends Node2D
 
 signal leaving_room
 signal boss_met(boss: Boss)
+signal found(words: String) # Something for a quest
 signal area_entered(room: Room) # Another area than the one she was in
 
 const FADE_SECONDS = 0.2 # Each way through an entrance, placeholder
@@ -177,10 +178,30 @@ func _let_bosses_sleep(room: Room):
 	for child in room.get_children(): if child is Boss: child.sleep()
 
 
+# Also what comes later, such as enemies that are back
 func _connect(room: Room):
-	for child in room.get_children():
-		if child is Entrance: child.entered.connect(_on_entered)
-		if child is Boss: child.woke.connect(boss_met.emit)
+	for child in room.get_children(): _connect_body(child)
+	room.child_entered_tree.connect(_connect_body)
+
+
+func _connect_body(body: Node):
+	if body is Entrance and not body.entered.is_connected(_on_entered): body.entered.connect(_on_entered)
+	if body is Enemy and not body.fell.is_connected(_on_enemy_fell): body.fell.connect(_on_enemy_fell)
+	if body is Boss and not body.woke.is_connected(_on_boss_woke): body.woke.connect(_on_boss_woke)
+	if body is LostItem and not body.collected.is_connected(_on_item_found): body.collected.connect(_on_item_found.bind(body), CONNECT_ONE_SHOT)
+
+
+func _on_enemy_fell(enemy: Enemy):
+	get_tree().call_group(QuestGiver.GROUP, &"note", "defeat", enemy.kind)
+
+
+func _on_item_found(item: LostItem):
+	found.emit("You found " + item.title)
+	get_tree().call_group(QuestGiver.GROUP, &"note", "fetch", item.item)
+
+
+func _on_boss_woke(boss: Boss):
+	boss_met.emit(boss)
 
 
 func _on_entered(entrance: Entrance):

@@ -9,6 +9,7 @@
 script = ExtResource("spell")
 title = "Parch"
 description = "Dries up water and wet things around you"
+cost = 15
 icon = ExtResource("icon")
 tint = Color(0.937, 0.490, 0.341, 1)
 aim = 2

@@ -1,7 +1,7 @@
 class_name Hud extends Control
 
-# Floats over the world. At the top left the health bar, longer the more health there can be, and the golden
-# scales below it. At the top right the ready spells with their buttons. Messages appear at the bottom
+# Floats over the world. At the top left the health bar, longer the more health there can be, with a smaller
+# mana bar and the golden scales below it. At the top right the ready spells with their buttons. Messages appear at the bottom
 
 const BAR_END = preload("res://assets/art/ui/health_bar_end.png") # The left one
 const BAR_MIDDLE = preload("res://assets/art/ui/health_bar_middle.png") # As wide as a health point
@@ -9,6 +9,11 @@ const BAR_FILL = preload("res://assets/art/ui/health_bar_fill.png")
 const BAR_PLACE = Vector2(5, 3)
 const FILL_TOP = 14.0 # In the bar
 const MARK_COLOR = Color(0.165, 0.102, 0.188) # Between health points
+const MANA_BAR = Rect2(28, 36, 96, 5) # Its fill
+const MANA_COLOR = Color(0.235, 0.361, 0.816)
+const MANA_LIGHT = Color(0.549, 0.863, 0.988)
+const MANA_LACKED_COLOR = Color(0.95, 0.5, 0.5)
+const LACKED_SECONDS = 0.4 # Placeholder
 const BOSS_BAR = Rect2(120, 336, 240, 8) # Its fill
 const BOSS_COLOR = Color(0.76, 0.22, 0.38)
 const BOSS_LIGHT = Color(0.95, 0.5, 0.5)
@@ -27,6 +32,8 @@ const MESSAGE_SECONDS = 4.0 # Placeholder
 var _boss_title := "" # Empty without a fight
 var _boss_part := 0.0 # Of its health
 var _message_left := 0.0
+var _mana_part := 1.0
+var _lacked_left := 0.0 # Seconds the mana bar still shows that it isn't enough
 var _shown_health := 0.0 # Follows the real health
 
 
@@ -38,6 +45,9 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_message_left -= delta
 	message_box.visible = _message_left > 0.0
+	if _lacked_left > 0.0:
+		_lacked_left -= delta
+		queue_redraw()
 	if _shown_health == health: return
 	_shown_health = move_toward(_shown_health, health, FILL_SPEED * delta)
 	queue_redraw()
@@ -45,6 +55,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	if _boss_title: _draw_boss()
+	_draw_mana()
 	# With a mark between every two health points
 	var part := float(BAR_MIDDLE.get_width())
 	var start := BAR_PLACE + Vector2(BAR_END.get_width(), 0)
@@ -57,6 +68,15 @@ func _draw() -> void:
 	start.y += FILL_TOP
 	draw_texture_rect(BAR_FILL, Rect2(start, Vector2(roundf(part * _shown_health), BAR_FILL.get_height())), true)
 	for i in range(1, maximum_health): draw_rect(Rect2(start + Vector2(part * i - 1.0, 0), Vector2(1, BAR_FILL.get_height())), MARK_COLOR)
+
+
+func _draw_mana():
+	var fill := Rect2(MANA_BAR.position, Vector2(roundf(MANA_BAR.size.x * _mana_part), MANA_BAR.size.y))
+	draw_rect(MANA_BAR.grow(2), MANA_LACKED_COLOR if _lacked_left > 0.0 else MARK_COLOR)
+	draw_rect(MANA_BAR.grow(1), MenuList.GOLD)
+	draw_rect(MANA_BAR, BOSS_BACK)
+	draw_rect(fill, MANA_COLOR)
+	draw_rect(Rect2(fill.position, Vector2(fill.size.x, 2)), MANA_LIGHT)
 
 
 func _draw_boss():
@@ -77,6 +97,16 @@ func show_health(current: int, maximum: int):
 	if maximum != maximum_health: _shown_health = current
 	maximum_health = maximum
 	queue_redraw()
+
+
+func show_mana(current: int, maximum: int):
+	_mana_part = float(current) / maximum
+	queue_redraw()
+
+
+# When a spell costs more than there is
+func show_lack_of_mana():
+	_lacked_left = LACKED_SECONDS
 
 
 # At the bottom, until its health is gone

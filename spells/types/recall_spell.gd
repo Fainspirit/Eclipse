@@ -16,3 +16,7 @@ func _affect_body(spell_cast: SpellCast, body: Body):
 	spell_cast.book.clear_creation(self)
 	show_hit(space, body.global_position, body.elevation)
 	body.teleport(Vector2(mark.x, mark.y), mark.z)
+
+
+func cost_now(book: Spellbook, _caster: Actor) -> int:
+	return 0 if book.mark_of(self) != null else cost

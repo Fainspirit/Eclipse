@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://people/talker.gd" id="body"]
+[ext_resource type="Script" path="res://shared/bodies/body_visual.gd" id="visual"]
+
+[node name="Villager" type="Node2D" node_paths=PackedStringArray("visual")]
+y_sort_enabled = true
+script = ExtResource("body")
+visual = NodePath("Visual")
+speaker = "Villager"
+footprint = Vector2(20, 20)
+tallness = 28.0
+own_weight = 1
+is_fixed = true
+thought = "I told them the gates are stuck. Really they need a weight, a flame and a spark."
+is_always_solid = true
+
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("visual")
+animations_folder = "res://assets/art/villager"
+frame_size = Vector2i(40, 48)
+frames_per_second = 5.0
+art_offset = Vector2(0, -9)
+shadow_width = 20.0

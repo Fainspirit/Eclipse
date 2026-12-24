@@ -20,6 +20,7 @@ effect = ExtResource("status_effect")
 script = ExtResource("spell")
 title = "Wet"
 description = "Soaks the tile in front of you and puts out fires"
+cost = 10
 icon = ExtResource("icon")
 tint = Color(0.478, 0.722, 1.000, 1)
 status = SubResource("status")

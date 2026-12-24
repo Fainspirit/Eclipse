@@ -339,7 +339,7 @@ func _save_shots(session: RunSession):
 	for room in world.get_children():
 		if room is not BuiltRoom: continue
 		for plot in 6:
-			var middle: Vector2 = room.position + Vector2((plot % 3) * 18 + 9, (plot / 3) * 26 + [8, 20][plot % 2]) * Space.TILE
+			var middle: Vector2 = room.position + Vector2((plot % 3) * 18 + 9, (plot / 3) * 32 + [8, 25][plot % 2]) * Space.TILE
 			world._put_player(Vector3(middle.x, middle.y, 0.0))
 			await _wait(2)
 			await _save_shot("%s_%d" % [room.name, plot])

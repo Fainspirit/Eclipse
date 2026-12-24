@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://people/shop_ware.gd" id="body"]
+[ext_resource type="Script" path="res://shared/bodies/body_visual.gd" id="visual"]
+[ext_resource type="Script" path="res://objects/reward.gd" id="reward"]
+[ext_resource type="Texture2D" path="res://assets/art/cushion.png" id="texture"]
+
+[sub_resource type="Resource" id="reward"]
+script = ExtResource("reward")
+healing = 1
+
+[node name="RugHeart" type="Node2D" node_paths=PackedStringArray("visual", "ware_sprite", "price_tag")]
+y_sort_enabled = true
+script = ExtResource("body")
+visual = NodePath("Visual")
+ware_sprite = NodePath("Visual/Ware")
+price_tag = NodePath("Visual/Price")
+price = 2
+restocks = true
+title = "A heart"
+reward = SubResource("reward")
+footprint = Vector2(24, 14)
+tallness = 14.0
+own_weight = 2
+is_fixed = true
+is_always_solid = true
+thought = "Buy me."
+
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("visual")
+texture = ExtResource("texture")
+art_offset = Vector2(0, -4)
+shadow_width = 0.0
+
+[node name="Ware" type="Sprite2D" parent="Visual"]
+position = Vector2(0, -12)
+
+[node name="Price" type="Node2D" parent="Visual"]
+position = Vector2(-14, 2)

@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://people/talker.gd" id="body"]
+[ext_resource type="Script" path="res://shared/bodies/body_visual.gd" id="visual"]
+
+[node name="Peddler" type="Node2D" node_paths=PackedStringArray("visual")]
+y_sort_enabled = true
+script = ExtResource("body")
+visual = NodePath("Visual")
+speaker = "Peddler"
+look = "villager_peddler"
+words = PackedStringArray("Psst. Heading deeper? You look like you could use something.", "How did I get in here? I sat down for a moment. The dungeon grew around me.")
+footprint = Vector2(20, 20)
+tallness = 28.0
+own_weight = 1
+glow = 96.0
+is_fixed = true
+thought = "This rug has seen more dungeons than most heroes."
+is_always_solid = true
+
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("visual")
+animations_folder = "res://assets/art/villager_peddler"
+frame_size = Vector2i(40, 48)
+frames_per_second = 5.0
+art_offset = Vector2(0, -9)
+shadow_width = 20.0

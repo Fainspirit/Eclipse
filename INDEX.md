@@ -6,8 +6,9 @@
 - `assets/`: Files made outside Godot, grouped by type.
   - `assets/art/`: Sprites and tile images.
     - `assets/art/<thing>/`: One file per animation of a character or object, such as `player/walk.png`.
+    - `assets/art/items/`: Things a shop shows that don't lie around in rooms.
     - `assets/art/shots/`: What enemies fire, and the seal of a guarded pedestal.
-    - `assets/art/ui/`: Frames, slots, the health bar and pictures of buttons.
+    - `assets/art/ui/`: Frames, slots, the health bar, signs over people and pictures of buttons.
     - `assets/art/effects/<spell>/`: What a spell looks like: `hit`, `bolt`, `ground`, `center` and `mark` once each, `status` while it lasts.
     - `assets/art/spells/`: One icon per spell, named after its file.
 - `debug/`: Tools and tests the finished game doesn't need.
@@ -15,10 +16,12 @@
 - `enemies/`: Everything only enemies use: their base type and one scene per enemy.
   - `enemies/data/`: Enemy attacks, shots and drops.
   - `enemies/states/`: Enemy behaviors, one script each.
-- `hud/`: What floats over the world: health, scales, spells, messages and dialogs.
+- `hud/`: What floats over the world: health, mana, scales, spells, messages and dialogs.
 - `main/`: The main scene, which connects the player, world and HUD, and saving the game.
-- `objects/`: Things in rooms that aren't actors: blocks, triggers, gates, chests, pedestals, and hearts, dragon hearts (more health) and golden scales to pick up.
+- `objects/`: Things in rooms that aren't actors: blocks, triggers, gates, chests, pedestals, and hearts, dragon hearts (more health), mana and golden scales to pick up.
   - `objects/data/`: What they do to themselves, such as being sealed.
+- `people/`: Who can be talked to, quests and what they ask for, shops.
+  - `people/data/`: The quests.
 - `player/`: The player's scene and weapon.
   - `player/data/`: The player's attacks.
   - `player/states/`: What the player can be doing, one script each.
@@ -28,7 +31,7 @@
   - `shared/combat/`: Health, giving and taking hits, attack data.
   - `shared/states/`: The state machine and its base state.
   - `shared/ui/`: Parts of menus.
-- `spells/`: Casting, and what the player knows and has ready.
+- `spells/`: Casting, mana, and what the player knows and has ready.
   - `spells/creations/`: Bodies that spells make.
   - `spells/data/`: One file per spell. Adding a file adds a spell.
   - `spells/types/`: What spells can do, one script each.

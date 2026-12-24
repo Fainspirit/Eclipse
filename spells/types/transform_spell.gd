@@ -9,3 +9,7 @@ class_name TransformSpell extends Spell
 func _affect_body(_spell_cast: SpellCast, body: Body):
 	if not body.has_status(status): body.add_status(status)
 	elif not body.is_swimming(): body.remove_status(status)
+
+
+func cost_now(_book: Spellbook, caster: Actor) -> int:
+	return 0 if caster.has_status(status) else cost

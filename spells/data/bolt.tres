@@ -19,6 +19,7 @@ effect = ExtResource("status_effect")
 script = ExtResource("spell")
 title = "Bolt"
 description = "Shocks something, and jumps on to metal and wet things"
+cost = 15
 icon = ExtResource("icon")
 tint = Color(1.000, 0.878, 0.400, 1)
 shock = SubResource("status")

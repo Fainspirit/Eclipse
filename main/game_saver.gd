@@ -49,6 +49,7 @@ func save():
 func save_after_death(goes_home := false):
 	var player_data := player.to_data()
 	player_data.health.current = player_data.health.maximum
+	player_data.erase("mana")
 	var world_data := world.to_data()
 	if goes_home: world_data.entry = [world.home.x, world.home.y, world.home.z]
 	world_data.place = world_data.entry

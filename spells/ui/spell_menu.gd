@@ -39,5 +39,5 @@ func _toggle():
 
 
 func _describe(spell: Spell):
-	title_label.text = spell.title
+	title_label.text = "%s (%d mana)" % [spell.title, spell.cost]
 	description_label.text = spell.description

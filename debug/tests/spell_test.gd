@@ -17,6 +17,40 @@ func test_every_spell_has_a_test():
 # --- Casting ---
 
 
+func test_spells_cost_mana():
+	await _open_space()
+	player.spellbook.equip(0, _spell("vanish"))
+	var cost := _spell("vanish").cost
+	await _hold([&"spell_1"], 20)
+	_expect_near(player.mana.current, player.mana.maximum - cost, "mana after a spell", 3.0)
+	await _wait(240)
+	_expect_near(player.mana.current, player.mana.maximum - cost + 4 * Mana.PER_SECOND, "mana 4 seconds later", 3.0)
+	player.mana.spend(player.mana.current)
+	player.remove_status(player.statuses()[0])
+	await _hold([&"spell_1"], 20)
+	_expect(_has(player, "vanish"), false, "casts without mana")
+	_add(_object("mana_drop"), player.position.x, player.position.y)
+	await _wait(3)
+	_expect_near(player.mana.current, 26.0, "mana after a drop", 3.0)
+	_add(_object("mana_orb"), player.position.x, player.position.y)
+	await _wait(3)
+	_expect(player.mana.is_full(), true, "full after an orb")
+	var orb := _add(_object("mana_orb"), player.position.x, player.position.y)
+	await _wait(3)
+	_expect(is_instance_valid(orb), true, "an orb stays while she has all her mana")
+
+
+func test_the_second_half_of_a_spell_is_free():
+	await _open_space()
+	var recall := _spell("recall")
+	player.cast(recall)
+	await _wait(5)
+	_expect(recall.cost_now(player.spellbook, player), 0, "cost to return")
+	player.cast(_spell("sea_dragon"))
+	await _wait(5)
+	_expect(_spell("sea_dragon").cost_now(player.spellbook, player), 0, "cost to change back")
+
+
 func test_buttons_cast_the_ready_spells():
 	await _open_space()
 	player.spellbook.equip(0, _spell("vanish"))

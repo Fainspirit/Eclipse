@@ -4,6 +4,7 @@ class_name Player extends Actor
 
 signal scales_changed(count: int)
 signal reward_taken(reward: Reward) # From a chest or a pedestal
+signal used(body: Body) # Something that talks, sells or the like
 signal noticed(words: String) # Something worth telling
 signal death_shown # Some time after she died
 const FALL_DAMAGE = 1 # From sinking in water or a pit
@@ -22,6 +23,7 @@ const SLIDE_PUSH_SPEED = 240.0 # Pixels per second, for things that slide. Place
 
 @export var weapon: MeleeWeapon
 @export var spellbook: Spellbook
+@export var mana: Mana
 
 var is_casting := false
 var scales := 0 # Golden ones she has collected
@@ -37,12 +39,13 @@ var _is_leaning := false
 
 
 func to_data() -> Dictionary:
-	return {"scales": scales, "health": health.to_data(), "spellbook": spellbook.to_data()}
+	return {"scales": scales, "health": health.to_data(), "mana": mana.to_data(), "spellbook": spellbook.to_data()}
 
 
 func load_data(data: Dictionary):
 	scales = data.get("scales", 0)
 	health.load_data(data.get("health", {}))
+	mana.load_data(data.get("mana", {}))
 	if data.has("spellbook"): spellbook.load_data(data.spellbook)
 
 
@@ -54,6 +57,17 @@ func safe_place() -> Vector3:
 func add_scales(count: int):
 	scales += count
 	scales_changed.emit(scales)
+
+
+# Shows that it isn't enough when it isn't
+func can_pay_for(spell: Spell) -> bool:
+	var is_enough := spell.cost_now(spellbook, self) <= mana.current
+	if not is_enough: mana.lacked.emit()
+	return is_enough
+
+
+func cast(spell: Spell):
+	if mana.spend(spell.cost_now(spellbook, self)): spellbook.cast(spell, self)
 
 
 func swing_sword():
@@ -93,6 +107,10 @@ func roll():
 # down when standing
 func use_hands():
 	if not is_instance_valid(carrying):
+		var usable := _find_usable()
+		if usable:
+			used.emit(usable)
+			return
 		var holder := _find_holder()
 		var body := _find_carriable()
 		if holder: _take_from(holder)
@@ -186,9 +204,10 @@ func _on_sank(_cell: Vector2i):
 func _collect():
 	for body in space.bodies_in(bounds(), elevation - Space.STEP, top(), self):
 		var pickup := body as Pickup
-		if not pickup or pickup.healing > 0 and health.current == health.maximum: continue
+		if not pickup or pickup.healing > 0 and health.current == health.maximum or pickup.mana > 0 and mana.is_full(): continue
 		pickup.queue_free()
 		health.heal(pickup.healing)
+		if pickup.mana > 0: mana.restore(pickup.mana)
 		if pickup.more_health > 0: health.raise_maximum(pickup.more_health)
 		if pickup.scales > 0: add_scales(pickup.scales)
 		pickup.collected.emit()
@@ -218,12 +237,28 @@ func _is_over_hole(point: Vector2) -> bool:
 func _take_from(holder: RewardHolder):
 	if holder.is_sealed(): noticed.emit("It won't open while its guardian stands")
 	var reward := holder.take()
-	if not reward: return
+	if reward: receive(reward)
+
+
+# Healing and mana are wasted on who has all of it
+func has_use_for(reward: Reward) -> bool:
+	if reward.spell or reward.scales > 0 or reward.more_health > 0: return true
+	return reward.healing > 0 and health.current < health.maximum or reward.mana > 0 and not mana.is_full()
+
+
+func receive(reward: Reward):
 	if reward.spell: spellbook.learn(reward.spell)
 	if reward.more_health > 0: health.raise_maximum(reward.more_health)
 	health.heal(reward.healing)
+	if reward.mana > 0: mana.restore(reward.mana)
 	if reward.scales > 0: add_scales(reward.scales)
 	reward_taken.emit(reward)
+
+
+# Null when there is nobody ahead
+func _find_usable() -> Body:
+	for body in _bodies_in_reach(): if body.is_usable(): return body
+	return null
 
 
 # Null when there is nothing left to take ahead

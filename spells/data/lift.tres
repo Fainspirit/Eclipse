@@ -21,6 +21,7 @@ effect = ExtResource("status_effect")
 script = ExtResource("spell")
 title = "Lift"
 description = "Floats something one level up"
+cost = 15
 icon = ExtResource("icon")
 tint = Color(0.722, 0.878, 1.000, 1)
 status = SubResource("status")

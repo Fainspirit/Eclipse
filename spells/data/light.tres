@@ -17,6 +17,7 @@ reveals = true
 script = ExtResource("spell")
 title = "Light"
 description = "Lights the dark and shows what is hidden"
+cost = 10
 icon = ExtResource("icon")
 tint = Color(1.000, 0.914, 0.627, 1)
 status = SubResource("status")

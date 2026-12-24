@@ -8,6 +8,7 @@
 script = ExtResource("spell")
 title = "Blink"
 description = "Skips you ahead, past anything between"
+cost = 20
 icon = ExtResource("icon")
 tint = Color(0.753, 0.627, 1.000, 1)
 aim = 3

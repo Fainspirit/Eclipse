@@ -12,6 +12,7 @@ const HIT_HEIGHT = 8.0 # Pixels above the feet
 
 @export var title := ""
 @export var description := ""
+@export var cost := 15 # Mana, placeholder
 @export var icon: Texture2D # 32 x 32 pixels
 @export var tint := Color.WHITE # Of its ring
 @export var aim := Aim.TARGET
@@ -59,6 +60,11 @@ func show_hit(space: Space, point: Vector2, elevation: float):
 # Undoes a creation, which may be gone already
 func _remove(node: Variant):
 	if is_instance_valid(node): node.queue_free()
+
+
+# Hook: for spells whose second half is free
+func cost_now(_book: Spellbook, _caster: Actor) -> int:
+	return cost
 
 
 # Hook

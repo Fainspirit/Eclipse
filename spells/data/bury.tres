@@ -9,6 +9,7 @@
 script = ExtResource("spell")
 title = "Bury"
 description = "Puts something under the ground"
+cost = 12
 icon = ExtResource("icon")
 tint = Color(0.690, 0.478, 0.290, 1)
 hit_effect = ExtResource("hit_effect")

@@ -1,0 +1,165 @@
+extends TestCase
+
+# Checks who and what is used with the pick up button: people, their quests and shops
+
+const MAIN = "res://main/main.tscn"
+const PEOPLE = "res://people/placeholder_%s.tscn"
+
+
+func test_quests_are_complete():
+	var quests := QuestGiver.all()
+	for quest in quests.values():
+		for key in ["speaker", "task", "ask", "wait", "done", "after"]: _expect(quest.has(key), true, "%s has %s" % [quest.name, key])
+		_expect(quest.kind in ["defeat", "fetch", "pay"], true, "kind of " + quest.name)
+		if quest.get("is_generic", false): _expect(quest.has("look"), true, quest.name + " has a look")
+		elif quest.kind == "defeat": _expect(ResourceLoader.exists("res://enemies/placeholder_%s.tscn" % quest.what), true, "the enemy of " + quest.name)
+		elif quest.kind == "fetch": _expect(ResourceLoader.exists(PEOPLE % quest.what), true, "the lost thing of " + quest.name)
+
+
+func test_a_hunt():
+	var giver: QuestGiver = await _meet("quest_giver", {"quest": "boars"})
+	await _talk()
+	_expect(giver.has_started, true, "the quest started")
+	var world: World = current_scene.world
+	for i in giver.count:
+		_expect(giver.is_complete(), false, "done after %d" % i)
+		var boar: Enemy = load("res://enemies/placeholder_boar.tscn").instantiate()
+		boar.position = Vector2(200, 200)
+		world.current_room.admit(boar)
+		await _wait(2)
+		boar.hurt(99)
+		await _wait(2)
+	_expect(giver.task(), "Defeat 4 boars for Elder Moss: 4 of 4", "what the list says")
+	var data := giver.to_data()
+	await _talk()
+	_expect(giver.is_taken, true, "rewarded")
+	giver.load_data(data)
+	_expect(giver.is_complete() and not giver.is_taken, true, "saved progress")
+
+
+func test_a_lost_thing():
+	var giver: QuestGiver = await _meet("quest_giver", {"quest": "axe"})
+	var axe: LostItem = load(PEOPLE % "axe").instantiate()
+	axe.position = player.position
+	(giver.get_parent() as Room).admit(axe)
+	await _wait(3)
+	_expect(is_instance_valid(axe), false, "the axe is taken")
+	await _talk() # Found it before being asked
+	_expect(giver.is_taken, true, "rewarded")
+
+
+func test_a_paid_quest():
+	var giver: QuestGiver = await _meet("quest_giver", {"quest": "bridge_fund"})
+	player.scales = 5
+	await _talk()
+	_expect(giver.is_taken, false, "rewarded without enough scales")
+	player.scales = 8
+	await _talk()
+	_expect(giver.is_taken, true, "rewarded")
+	_expect(player.scales, 2, "scales left")
+
+
+func test_buying():
+	var ware: ShopWare = await _meet("shop_ware", {"price": 7})
+	var health := player.health.maximum
+	player.scales = 6
+	await _talk()
+	_expect(ware.is_taken, false, "sold for too little")
+	player.scales = 9
+	await _talk()
+	_expect(ware.is_taken, true, "sold")
+	_expect(player.scales, 2, "scales left")
+	_expect(player.health.maximum, health + 1, "what she got")
+	await _talk()
+	_expect(player.scales, 2, "scales after trying again")
+
+
+func test_buying_hearts():
+	var ware: ShopWare = await _meet("heart_ware", {})
+	player.scales = 9
+	await _talk()
+	_expect(player.scales, 9, "scales with full health")
+	player.health.damage(2)
+	await _talk()
+	await _talk()
+	_expect(player.scales, 9 - 2 * ware.price, "scales after two hearts")
+	_expect(player.health.current, player.health.maximum, "health after two hearts")
+	_expect(ware.is_taken, false, "sold out")
+
+
+func test_peddlers_in_dungeons():
+	var generator := WorldGenerator.new()
+	var found := 0
+	for seed_number in 10:
+		var plan := generator.generate(seed_number, {"dungeon_count": 4})
+		var builder := WorldBuilder.for_plan(plan)
+		if not builder.build(plan): continue
+		for room in builder.rooms:
+			var peddlers := room.bodies.filter(func(body: RoomBlueprint.BodyPlan) -> bool: return body.scene == "placeholder_peddler").size()
+			found += peddlers
+			if peddlers: _expect(room.area.begins_with("Dungeon"), true, "a peddler in " + room.area)
+	_expect(found > 5 and found < 30, true, "%d peddlers in 40 dungeons" % found)
+
+
+# Looks at every place where people are, once in a run
+func test_pictures():
+	if not _shots_folder: return
+	change_scene_to_file(MAIN)
+	await _wait(5)
+	var session: RunSession = root.get_node("RunSession")
+	session.console.execute("play_world old_kingdom 3")
+	await _wait(5)
+	player = current_scene.player
+	for place in ["Smithy", "WitchHut", "VillageHouse", "ElderHouse", "Lumberjack"]:
+		var room: Room = current_scene.world.get_node(place)
+		current_scene.world._put_player(Vector3(room.position.x + 6.5 * 32, room.position.y + 8.5 * 32, 0))
+		await _wait(20)
+		await _save_shot("people_" + place)
+	current_scene.world._put_player(Vector3(10.5 * 32, 87 * 32, 0))
+	await _wait(20)
+	await _save_shot("people_village")
+	session.console.execute("new_world 5 shop_items=8 quests=8")
+	await _wait(5)
+	player = current_scene.player
+	for room in current_scene.world.get_children():
+		if not room.has_node(^"Peddler1"): continue
+		var peddler: Node2D = room.get_node(^"Peddler1")
+		current_scene.world._put_player(Vector3(peddler.global_position.x, peddler.global_position.y + 80, 0))
+		await _wait(5)
+		await _save_shot("peddler")
+	for location in session.run.plan.locations.filter(func(location: Dictionary) -> bool: return location.kind in ["shop", "quest"]):
+		var thing: Node2D = session._thing_at(location)
+		current_scene.world._put_player(Vector3(thing.global_position.x, thing.global_position.y + 40, 0))
+		await _wait(5)
+		await _save_shot("run_%s_%d" % [location.kind, location.id])
+
+
+# --- Helpers ---
+
+
+# The game, with someone or something right ahead of the player
+func _meet(scene: String, properties: Dictionary) -> Body:
+	paused = false
+	change_scene_to_file(MAIN)
+	await _wait(5)
+	player = current_scene.player
+	player.health.raise_maximum(20)
+	var room: Room = current_scene.world.current_room
+	var body: Body = load(PEOPLE % scene).instantiate()
+	for property in properties: body.set(property, properties[property])
+	body.position = player.position - room.position + Vector2(0, -34)
+	room.admit(body)
+	player.facing = Vector2.UP
+	await _wait(3)
+	return body
+
+
+# Uses what is ahead, and agrees to everything
+func _talk():
+	await _hold([&"grab"], 2)
+	for i in 12:
+		if not paused: break
+		await _press_in_menu(&"grab")
+	_expect(paused, false, "the dialog is over")
+	paused = false
+	await _wait(2)

@@ -9,6 +9,7 @@
 script = ExtResource("spell")
 title = "Duplicate"
 description = "Makes a second one of an object"
+cost = 20
 icon = ExtResource("icon")
 tint = Color(0.839, 0.561, 0.839, 1)
 aim = 0

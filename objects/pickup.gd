@@ -7,6 +7,7 @@ signal collected
 @export var scales := 0 # Golden scales it is worth
 @export var more_health := 0 # Added to the most she can have
 @export var healing := 0 # Hearts. Stays where it is while she has all of hers
+@export var mana := 0 # The same goes for this
 
 
 func can_crush() -> bool:
@@ -22,6 +23,7 @@ func clear_reward():
 	scales = 0
 	more_health = 0
 	healing = 0
+	mana = 0
 
 
 # Gone without anyone taking it now

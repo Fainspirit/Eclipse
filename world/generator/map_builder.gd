@@ -19,7 +19,7 @@ func build(plan: Dictionary) -> bool:
 	for location: Dictionary in plan.locations: locations[str(int(location.id))] = location
 	for drawn: Dictionary in _map.rooms:
 		var room := _read_room(drawn)
-		for id: String in drawn.get("locations", {}): if locations.has(id): _add_location(room, locations[id], _cell(drawn.locations[id]))
+		for id: String in drawn.get("locations", {}): if locations.has(id): _add_location(room, locations[id], _cell(drawn.locations[id]), drawn.get("location_details", {}).get(id, {}))
 		for id: String in drawn.get("guardians", {}): _add_guardian(room, int(id), drawn.guardians[id].scene, _cell(drawn.guardians[id].at))
 		rooms.append(room)
 	start = (Vector2(_cell(_map.start)) + Vector2(0.5, 0.5)) * Space.TILE

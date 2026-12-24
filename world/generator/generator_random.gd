@@ -16,6 +16,11 @@ func below(limit: int) -> int:
 	return _state % limit
 
 
+# Both ends included
+func between(lowest: int, highest: int) -> int:
+	return lowest + below(highest - lowest + 1)
+
+
 func pick(values: Array) -> Variant:
 	return values[below(values.size())]
 

@@ -5,7 +5,7 @@ class_name RoomBlueprint extends RefCounted
 # needed
 
 const SYMBOLS = "res://world/generator/data/symbols.json"
-const SCENE_FOLDERS = ["res://objects", "res://enemies"]
+const SCENE_FOLDERS = ["res://objects", "res://enemies", "res://people"]
 const NOTHING = " " # Leaves the cell as it is
 
 static var _symbols: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SYMBOLS))

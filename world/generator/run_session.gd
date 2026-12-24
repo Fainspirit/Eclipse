@@ -165,9 +165,15 @@ func _set_up_game():
 		elif location.id in run.checked: thing.mark_collected()
 		else:
 			thing.clear_reward()
+			if thing is ShopWare: _show_ware(thing, run.item_at(location.id))
 			thing.collected.connect(check.bind(location.id))
 	_give_missing()
 	if missing > 0: console.write("%d locations are not in the game yet. Test builds can use check <location>" % missing)
+
+
+# Without an item it belongs to another game
+func _show_ware(ware: ShopWare, item: int):
+	ware.show_as(items.name_of(item) if item else "", items.picture_of(item))
 
 
 # Whatever arrived since the game was saved, or while she was dead
