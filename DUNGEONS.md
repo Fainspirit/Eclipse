@@ -81,7 +81,7 @@ There are usually two or more needed places open at once. Whoever takes Mind Rea
 | Woods, Village, Farm, Hills, River, Castle, Eastern Ruins, Swamp, Lake | - | open |
 | Desert | Hook | a wide gap with a post, stays |
 | Mountain | Blast | a cracked wall, stays. Quake opens it too |
-| Frozen Lake | Grow | a wide gap with seeds, stays |
+| Frozen Lake | Grow | a wide gap with the start of a bridge in its first cell |
 | Falls | Freeze | deep water, stays |
 | Volcano | Light | new: hidden blocks over a chasm behind the Mountain |
 
@@ -121,7 +121,7 @@ There are usually two or more needed places open at once. Whoever takes Mind Rea
 - Together: move iron crates into a row over the gaps, then send a bolt along them.
 - End: The Storm Ram, between iron pillars. Magnet pulls her out of its way, and it is stunned when it hits one.
 
-**6. Swamp Ruins: Freeze.** Needs Flame and Grow: a gate with torches behind a gap with seeds.
+**6. Swamp Ruins: Freeze.** Needs Flame and Grow: a gate with torches behind a gap with the start of a bridge.
 - Before: bridges and vines to grow, and vines to burn again to get the seed back. Water everywhere, with things on the other side.
 - Item room: an island. Freeze the way back.
 - With it: paths over water. Blocks slide on ice until something stops them. A frozen frog is a weight that can be pushed onto a plate.
@@ -175,7 +175,7 @@ Nobody should have to search the whole world for something needed. For each need
 | Bolt | the Castle's dead machine, with a spark carved on its plaque | the guard before it: the last lights like that went out in the Eastern Ruins |
 | Mind Read | the stone face in the Castle Keep: "I have said it already" | a plaque under the face: "The Sanctuary's keeper always understood me". The Village talks about his silence |
 | Blast | cracked rock on the Mountain road, with black burns around an open crack beside it | the lumberjack: somebody in the Village keeps blowing up their own shed. A sign at the shop shows the same burns |
-| Grow | seeds in the gap before the Frozen Lake, and one grown bridge further along | a ruin in the Hills with a vine carved from its foot up to a cave. The herbalist says nothing grows like it does by the Cliff Cave |
+| Grow | the start of a bridge in the gap before the Frozen Lake, and one grown bridge further along | a ruin in the Hills with a vine carved from its foot up to a cave. The herbalist says nothing grows like it does by the Cliff Cave |
 | Hook | posts on both sides of the gap to the Desert, one with a torn chain | a painting in the Sanctuary: a king pulls himself over a pit in his Keep |
 | Erupt | mounds all over the land, one with a chest's corner sticking out | a half-buried pillar in the Desert, with a picture of a temple whose floor throws blocks up |
 | Freeze | deep water before the Falls, and a frozen footprint path that ends in it | Swamp plaque: "Here the Queen's pools once stood still" |

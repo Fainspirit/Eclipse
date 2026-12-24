@@ -15,7 +15,7 @@ Each entry shows up in the game's options, the yaml, the ids and the logic by it
 - `features.json`: what holds items, such as chests, quests or shops. `has_no_filler`: never holds golden scales of the own world. `has_guardian`: the biome's `boss` seals it. `in_each`: in every region of its area, else spread over them. `free_percent` never have obstacles, `obstacle_percent` of the others do, up to `obstacles` at once.
 - `obstacles.json`: the spells that get past each: any one of the lists, all spells in it.
 - `goals.json`: `locked_at` puts the item at every location of that kind, else `available` many are shuffled.
-- `items.json`: `is_filler`: fills what is left, by `share`. `in_pool`: how many there are besides spells. `picture` (in `assets/art/items/`): for what gives nothing a shop could show. A new kind of `gives` needs a line in `run_items.gd`.
+- `items.json`: `is_filler`: fills what is left, by `share`. `starts_shuffled`: known from the start unless items lie at home. `in_pool`: how many there are besides spells. `picture` (in `assets/art/items/`): for what gives nothing a shop could show. A new kind of `gives` needs a line in `run_items.gd`.
 - `options.json`: numbers that belong to no entry. These need code that uses them.
 
 ## Rules

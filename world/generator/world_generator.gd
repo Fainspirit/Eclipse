@@ -84,6 +84,9 @@ func make_pool(plan: Dictionary, seed_number: int, options := {}) -> Dictionary:
 	var room: int = plan.locations.size() - locked.size() - homes.size()
 	if pool.size() > room: return {"problem": "%d needed items don't fit in %d locations" % [pool.size(), room]}
 	var others: Array = plan.spells.map(func(spell: String) -> String: return spell_names[spell]).filter(func(spell: String) -> bool: return spell not in needed and spell not in at_home)
+	var known := [] # From the start, so whatever a run puts into a place that can only be left with its item, she gets out
+	if options.get("items", "") != "home": known = items.filter(func(item: Dictionary) -> bool: return item.get("starts_shuffled", false)).map(func(item: Dictionary) -> String: return item.name)
+	others = others.filter(func(item: String) -> bool: return item not in known)
 	others.sort()
 	others = random.sample(others, others.size())
 	var fitting := room - pool.size()
@@ -95,7 +98,7 @@ func make_pool(plan: Dictionary, seed_number: int, options := {}) -> Dictionary:
 	var useful := pool.filter(func(item: String) -> bool: return item not in needed and item != goal.item).size()
 	for i in mini(plan.locations.filter(func(location: Dictionary) -> bool: return is_without_filler(location) and not homes.any(func(home: Dictionary) -> bool: return home.id == location.id)).size() - useful, room - pool.size()): pool.append(treat)
 	while pool.size() < room: pool.append(_pick_filler(random))
-	return {"goal": {"item": goal.item, "count": count}, "pool": pool, "locked": locked, "homes": homes, "start": others.slice(fitting)}
+	return {"goal": {"item": goal.item, "count": count}, "pool": pool, "locked": locked, "homes": homes, "start": known + others.slice(fitting)}
 
 
 # Whether golden scales make no sense there, such as in a shop

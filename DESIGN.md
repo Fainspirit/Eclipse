@@ -117,6 +117,7 @@ The spells:
   - Rewind: puts something back where it was five seconds ago.
   - Swap: trades places with something.
   - Recall: marks a place, then returns there.
+  - Retrace: goes back to where the caster came into the area, such as a dungeon's door. Free. Shuffled runs start with it, so a place may shut her in until she uses the item that lies there; in the story the item is always there, and Retrace is found.
   - Blink: skips the caster up to four tiles ahead, so past anything three tiles wide. Late in the game.
   - Duplicate: makes a second one of an object. Late in the game.
 - **Body**
@@ -209,6 +210,18 @@ Nothing here has been started. Items marked with a question need an answer from 
 - Final sounds and music. The ones so far were calculated by a script and never heard by its maker.
 - Real areas with puzzles that need spells, replacing the `placeholder_*` rooms.
 - A secret area where the world is scrambled: every tile has a random kind of ground and height, as in the test map of all terrain corners. It must still be possible to cross and leave it. (Where is it hidden, and what is found there?)
+
+### Still to build of `DUNGEONS.md`
+
+How to make one: `world/generator/maps/CLAUDE.md`. Numbers are those of `DUNGEONS.md`.
+
+- The last main dungeon: Ember Forge (8), with a volcano land behind the Mountain. Then the Eclipse Stair.
+- Small dungeons: Gust (9), Block (10), Grow (14), Lift (18), Raise (19), Swap (20), Bury (21), Parch (22), Sea Dragon (26), Vanish (27), Blink (30). Trials: Strike (13), Quake (24).
+- Quests: The Two Lamps (23), The Road Home (25), The Clock on the Isle (28). Shops: Wet (12), Blast (15), Duplicate (29) with the peddler.
+- A place in the story to find Retrace. The idea: someone at the mouth of Woods Hollow waits for a friend who always came back the way he went in, and teaches the trick once she has been to its heart.
+- Make the outside of Woods Hollow match it: a giant dead stump.
+- Put the newer enemies into the biomes, so generated worlds have them too.
+- Bridges that Grow makes: instead of an acorn lying beside the gap (`placeholder_bridge_seed`), the first cell of the gap holds the start of a bridge, and Grow is cast on that. The reason is that it fits in better: it should look like it belongs to the place, as a broken or half-grown bridge, not like something dropped there. It also shows which way the bridge goes. It stays put, so puzzles can't rest on carrying it, burying it or moving it. Swap it in wherever the acorn is used, the Swamp Ruins and the spell lab included.
 
 ### Long-term goal: quests and dungeons made by a language model
 

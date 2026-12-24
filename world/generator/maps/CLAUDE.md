@@ -19,6 +19,7 @@ A script with `tools/maps/draw.py` makes a new file quickly. After that, change 
 - `below` and `below_offset`: falling into a pit (`o`) leads to that room, at the same cell plus the offset, for her and for things. What fell goes back up when she leaves the lower room. Without `below`, a pit hurts.
 - Walls north of a floor need 3 rows, or their front is cut. Raised ground hides one row per level north of it. Cut corners and vary shapes, so rooms are no boxes. The view is 15 x 11 cells.
 - Moved things return to where they started when she leaves the room, so gates that puzzles open should have `stays_open`. The pause menu can bring her back to the entrance, if she is stuck. Plan so that she never needs it, except after a mistake with a block.
+- A place may shut her in until she uses the item she finds there. In shuffled runs, where something else may lie there, she always has Retrace to get out, so access rules need nothing for it.
 - She rolls over 2 cells of pit or water, never 3. She pushes blocks by whole cells, can't pull, and can jump off ledges. Crates are light: she can carry and throw them, but they don't press plates.
 
 ## Bodies
@@ -28,7 +29,7 @@ A script with `tools/maps/draw.py` makes a new file quickly. After that, change 
 - `shifter` changes ground while its `triggers` are on: `cells`, `only`, `ground`, `level`, `bridge`, `stays`. `revealer` hides what it `shows` until then.
 - Keys: `key_chest` (`reward`: `{"key": "big"}` for the big one), `small_key`. As many small keys as doors.
 - Words: `plaque`, `statue` (`words`, `thought` for Mind Read, `hint_for` a spell).
-- Moving things: `block`, `iron_crate`, `crate`, `boulder`. `hook_post`, `bridge_seed`, `vine_seed`, `hidden_block`.
+- Moving things: `block`, `iron_crate`, `crate`, `boulder`. `hook_post`, `bridge_seed`, `vine_seed`, `hidden_block`. `bridge_seed` will be replaced by the start of a bridge in the first cell of the gap (TODO in `DESIGN.md`), so don't build puzzles on moving it.
 - `stairwell` in the floor (comes out one cell south of it), `way_out` in a south wall, `cave_mouth`, `gateway` and `house_door` in a north wall.
 - Large flat pictures: `ground_picture.gd`, one for each row.
 
