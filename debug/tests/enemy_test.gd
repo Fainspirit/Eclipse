@@ -104,6 +104,23 @@ func test_bosses_stand_firm_and_get_faster():
 	_expect(boss.has_status(stop), false, "still stopped after 1.7 seconds")
 
 
+func test_the_great_eye_floats_out_of_reach_between_attacks():
+	await _open_space()
+	var eye := _add_still("great_eye", 300.0)
+	await _wait(60)
+	var high := eye.elevation
+	_expect(high >= Hurtbox.TALLNESS, true, "higher than the sword, at %s" % high)
+	_expect(eye.hurtbox.elevation, high, "where it can be hit")
+	eye.pose = &"cast"
+	await _wait(60)
+	_expect(eye.elevation < Hurtbox.TALLNESS and eye.hurtbox.elevation < Hurtbox.TALLNESS, true, "down to attack")
+	eye.pose = &""
+	await _wait(60)
+	eye.add_status(load("res://spells/data/bolt.tres").shock)
+	await _wait(45)
+	_expect(eye.elevation < Hurtbox.TALLNESS, true, "down when shocked, at %s" % eye.elevation)
+
+
 func test_erupt_stuns_the_armored_wyrm():
 	await _open_space()
 	var wyrm := _add_still("armored_wyrm", 250.0)
