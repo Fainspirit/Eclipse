@@ -31,6 +31,8 @@ const UNEARTH_SPEED = 300.0 # Pixels per second, placeholder
 @export var footprint := Vector2(20, 20) # Pixels of ground it covers
 @export var tallness := 28.0 # Pixels
 @export var own_weight := Weight.NORMAL
+@export var is_dense := false # No status makes it lighter, so it still holds a plate down when frozen
+@export var swims := false # Water carries it
 @export var carry_gap := 0.0 # Pixels between its top and what it carries
 @export var push_friction := 1600.0 # Pixels per second lost each second, placeholder
 @export var flight_height := 0.0 # Pixels above the ground, for things that fly
@@ -164,6 +166,7 @@ func weight() -> Weight:
 	var result := own_weight
 	for status in _statuses:
 		if status.weight != StatusData.WeightChange.KEEP: result = (status.weight - 1) as Weight
+	if is_dense: result = maxi(result, own_weight) as Weight
 	return result
 
 
@@ -475,7 +478,7 @@ func _is_held_up() -> bool:
 
 
 func _floats() -> bool:
-	return weight() == Weight.LIGHT or _has_status(&"can_swim")
+	return swims or weight() == Weight.LIGHT or _has_status(&"can_swim")
 
 
 # At the end of sinking in water or a pit. Heavy things fill it, others come back

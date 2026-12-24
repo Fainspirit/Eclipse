@@ -13,6 +13,8 @@
 [ext_resource type="Script" path="res://enemies/states/leap_state.gd" id="leap"]
 [ext_resource type="Resource" path="res://enemies/data/placeholder_boss_touch.tres" id="boss_touch"]
 [ext_resource type="Resource" path="res://enemies/data/placeholder_spore.tres" id="spore"]
+[ext_resource type="Script" path="res://enemies/states/pool_leap_state.gd" id="pool_leap"]
+[ext_resource type="Resource" path="res://enemies/data/placeholder_slipped.tres" id="slipped"]
 
 [sub_resource type="RectangleShape2D" id="body"]
 size = Vector2(44, 30)
@@ -34,6 +36,8 @@ speed = 85.0
 hurt_by = Array[int]([6, 1])
 title = "The Bog Queen"
 tallness = 48.0
+swims = true
+slip_status = ExtResource("slipped")
 
 [node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial")]
 script = ExtResource("machine")
@@ -54,20 +58,20 @@ attack_distance = 700.0
 attack_pause = 0.8
 
 [node name="Attack1" type="Node" parent="StateMachine" node_paths=PackedStringArray("next_state")]
-script = ExtResource("leap")
+script = ExtResource("pool_leap")
 next_state = NodePath("../Chase")
 strike_pose = &"leap"
+rise = 420.0
 shot = ExtResource("spore")
-count = 8
-speed_factor = 1.0
-windup_seconds = 0.7
+count = 6
+windup_seconds = 0.8
 
 [node name="Attack2" type="Node" parent="StateMachine" node_paths=PackedStringArray("next_state")]
 script = ExtResource("leap")
 next_state = NodePath("../Chase")
 strike_pose = &"leap"
 shot = ExtResource("spore")
-count = 12
+count = 8
 windup_seconds = 0.9
 
 [node name="Health" type="Node" parent="."]
