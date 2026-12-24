@@ -548,7 +548,7 @@ func _find_gate() -> Gate:
 # Which cells of a whole world lead to which, and through what
 class WorldMap:
 	const CLOSED = ["placeholder_cracked_rock", "placeholder_boulder", "placeholder_gate"]
-	const OPEN = ["placeholder_cave_mouth", "placeholder_house_door", "placeholder_gateway", "placeholder_way_out", "placeholder_stairwell", "placeholder_vine_seed", "placeholder_bridge_seed", "placeholder_golden_scale", "placeholder_dead_roots", "placeholder_herd_boar", "placeholder_slime", "placeholder_horned_slime", "placeholder_bat"]
+	const OPEN = ["placeholder_cave_mouth", "placeholder_house_door", "placeholder_gateway", "placeholder_way_out", "placeholder_stairwell", "placeholder_vine_seed", "placeholder_bridge_start", "placeholder_golden_scale", "placeholder_dead_roots", "placeholder_herd_boar", "placeholder_slime", "placeholder_horned_slime", "placeholder_bat"]
 
 	var doors: Dictionary[Vector2i, String] = {} # To the regions of dungeons
 

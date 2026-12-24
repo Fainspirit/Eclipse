@@ -281,6 +281,9 @@
 		"enter HeartStairs",
 		"room HollowMouth"
 	],
+	"adds": {
+		"NorthwestWoods": {"bodies": [{"scene": "placeholder_stump_outside", "at": [23, 3], "with": {"row": 0}}, {"scene": "placeholder_stump_outside", "at": [23, 4], "with": {"row": 1}}, {"scene": "placeholder_stump_outside", "at": [23, 5], "with": {"row": 2}}, {"scene": "placeholder_stump_outside", "at": [23, 6], "with": {"row": 3, "tall": 3}}]}
+	},
 	"rooms": [
 		{
 			"name": "HollowMouth",

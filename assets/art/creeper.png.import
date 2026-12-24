@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ndfefdl7mboq"
-path="res://.godot/imported/idle.png-dcd13252aee416926054c9d72760799b.ctex"
+uid="uid://dpauf24mky1ab"
+path="res://.godot/imported/creeper.png-74d8d6be447c93a8acfa91902c01e800.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/bridge_seed/idle.png"
-dest_files=["res://.godot/imported/idle.png-dcd13252aee416926054c9d72760799b.ctex"]
+source_file="res://assets/art/creeper.png"
+dest_files=["res://.godot/imported/creeper.png-74d8d6be447c93a8acfa91902c01e800.ctex"]
 
 [params]
 

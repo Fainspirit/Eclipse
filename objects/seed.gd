@@ -6,6 +6,7 @@
 var is_grown := false
 
 var _was_buried := false
+var _was_fixed := false
 
 
 # Hook: returns whether there was a place to grow
@@ -35,6 +36,7 @@ func _on_touched(element: Element.Kind):
 
 func _become_plant():
 	is_grown = true
+	_was_fixed = is_fixed
 	is_fixed = true
 	_was_buried = is_buried
 	is_buried = false
@@ -44,6 +46,6 @@ func _become_plant():
 func _become_seed():
 	_wither()
 	is_grown = false
-	is_fixed = false
+	is_fixed = _was_fixed
 	is_buried = _was_buried
 	visual.first_animation = "idle"
