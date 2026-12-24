@@ -21,6 +21,7 @@ A script with `tools/maps/draw.py` makes a new file quickly. After that, change 
 - Moved things return to where they started when she leaves the room, so gates that puzzles open should have `stays_open`. The pause menu can bring her back to the entrance, if she is stuck. Plan so that she never needs it, except after a mistake with a block.
 - A place may shut her in until she uses the item she finds there. In shuffled runs, where something else may lie there, she always has Retrace to get out, so access rules need nothing for it.
 - She rolls over 2 cells of pit or water, never 3. She pushes blocks by whole cells, can't pull, and can jump off ledges. Crates are light: she can carry and throw them, but they don't press plates.
+- A lock in `locks` may bring its own `rows` (a gap that runs another way) and `heights`.
 
 ## Bodies
 `{"scene", "at", "name", "with": properties, "links": {property: names}}`. Links to another room are `"Room/Name"`, for lists only.

@@ -54,6 +54,32 @@
 				{"scene": "placeholder_scorch", "at": [54, 14]},
 				{"scene": "placeholder_scorch", "at": [50, 16]}
 			],
+			"locks": [
+				{
+					"obstacle": "wide_gap_with_post",
+					"at": [64, 11],
+					"rows": [
+						"ooo",
+						"ooo",
+						"ooo",
+						"ooo",
+						"ooo",
+						"ooo",
+						"ooo",
+						"ooo"
+					],
+					"heights": [
+						"333",
+						"333",
+						"333",
+						"333",
+						"333",
+						"333",
+						"333",
+						"333"
+					]
+				}
+			],
 			"patches": [
 				{
 					"at": [44, 11],
@@ -979,7 +1005,7 @@
 			],
 			"locations": {"110": [13, 5]},
 			"guardians": {"110": {"scene": "placeholder_storm_ram", "at": [13, 8]}},
-			"entrances": {"TopStairs": {"scene": "placeholder_stairwell", "at": [13, 13], "to": "Crown5/TopStairs"}, "Descent": {"scene": "placeholder_stairwell", "at": [16, 5], "to": "TowerFoot/Ascent"}}
+			"entrances": {"TopStairs": {"scene": "placeholder_stairwell", "at": [3, 8], "to": "Crown5/TopStairs"}, "Descent": {"scene": "placeholder_stairwell", "at": [16, 5], "to": "TowerFoot/Ascent"}}
 		}
 	]
 }
