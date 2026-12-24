@@ -211,6 +211,17 @@ Nothing here has been started. Items marked with a question need an answer from 
 - Real areas with puzzles that need spells, replacing the `placeholder_*` rooms.
 - A secret area where the world is scrambled: every tile has a random kind of ground and height, as in the test map of all terrain corners. It must still be possible to cross and leave it. (Where is it hidden, and what is found there?)
 
+### Still to build of `DUNGEONS.md`
+
+How to make one: `world/generator/maps/CLAUDE.md`. Numbers are those of `DUNGEONS.md`.
+
+- The last main dungeon: Ember Forge (8), with a volcano land behind the Mountain. Then the Eclipse Stair.
+- Small dungeons: Gust (9), Block (10), Grow (14), Lift (18), Raise (19), Swap (20), Bury (21), Parch (22), Sea Dragon (26), Vanish (27), Blink (30). Trials: Strike (13), Quake (24).
+- Quests: The Two Lamps (23), The Road Home (25), The Clock on the Isle (28). Shops: Wet (12), Blast (15), Duplicate (29) with the peddler.
+- A place in the story to find Retrace. The idea: someone at the mouth of Woods Hollow waits for a friend who always came back the way he went in, and teaches the trick once she has been to its heart.
+- Make the outside of Woods Hollow match it: a giant dead stump.
+- Put the newer enemies into the biomes, so generated worlds have them too.
+
 ### Long-term goal: quests and dungeons made by a language model
 
 The player types a wish in the game, and Claude or a smaller self-hosted model (such as Qwen on Ollama) answers with a random quest or dungeon, including its items, chests, enemies and puzzles. Needed for it, in this order:
