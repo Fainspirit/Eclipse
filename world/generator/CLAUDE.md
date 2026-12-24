@@ -10,25 +10,31 @@ Makes worlds from a seed and options, and plays them alone or in a multiworld. D
 
 ## Random or static
 Every script here, in `archipelago_multiworld/` and in `tools/maps/` says at its top which it is for. New ones must, too.
-- **RANDOM** (randomizer, multiworlds, generated worlds): `world_generator.gd`, `world_layout.gd`, `world_builder.gd`, `item_placer.gd`, `run_hints.gd`, `generator_random.gd`, all of `archipelago_multiworld/`. Data: `areas`, `features`, `terrain`, `locks`, `goals`, `options`.
+- **RANDOM** (randomizer, multiworlds, generated worlds): `world_generator.gd`, `world_layout.gd`, `world_builder.gd`, `item_placer.gd`, `run_hints.gd`, `generator_random.gd`, all of `archipelago_multiworld/`, `debug/try_worlds.gd`, `debug/tests/generator_test.gd`. Data: `areas`, `features`, `terrain`, `locks`, `goals`, `options`.
 - **STATIC** (the drawn dungeons, nothing left to chance): `maps/`, `map_builder.gd`, `tools/maps/`, `debug/tests/dungeon_test.gd`. `tools/maps/` only helps to make them and never runs in the game.
-- **BOTH**: `room_blueprint.gd`, `built_room.gd`, and what plays any run: `run_session.gd`, `world_run.gd`, `run_items.gd`. Data: `biomes`, `items`, `obstacles`, `symbols`; `worlds/` holds the drawn worlds' plans, which the randomizer shuffles.
+- **BOTH**: `room_blueprint.gd`, `built_room.gd`, `debug/tests/builder_test.gd`, and what plays any run: `run_session.gd`, `world_run.gd`, `run_items.gd`. Data: `biomes`, `items`, `obstacles`, `symbols`; `worlds/` holds the drawn worlds' plans, which the randomizer shuffles.
 
 ## Adding content: only edit `data/`
 Each entry shows up in the game's options, the yaml, the ids and the logic by itself.
-- `biomes.json`: which areas can look like it, and what its rooms are made of.
-- `areas.json`: kinds of regions, such as dungeons. `enemies`: ones it has besides the biome's. `peddler_percent`: how often one has someone selling hearts and mana. `has_trees`: walls are trees where the biome has them. `is_inside`: its rooms lie apart, and a gateway in a room of the region before leads to its entry. `from`: the kind it is entered from, listed before it. `obstacles`: how many block the entrance. Without an `option`, there is one for each biome.
-- `features.json`: what holds items, such as chests, quests or shops. `has_no_filler`: never holds golden scales of the own world. `has_guardian`: the biome's `boss` seals it. `in_each`: in every region of its area, else spread over them. `free_percent` never have obstacles, `obstacle_percent` of the others do, up to `obstacles` at once.
+- `biomes.json`: `areas` it can be (none: only for drawn maps), and what its rooms are made of (see below).
+- `areas.json`: kinds of regions, such as dungeons. `region`: their name, `{area}` is the number. `enemies`: ones it has besides the biome's. `peddler_percent`: how often one has someone selling hearts and mana. `has_trees`: walls are trees where the biome has them. `is_inside`: its rooms lie apart, and a gateway in a room of the region before leads to its entry. `from`: the kind it is entered from, listed before it. `obstacles`: how many block the entrance. Without an `option`, there is one for each biome.
+- `features.json`: what holds items, such as chests, quests or shops. `kind`, the `area` it is in, `location` (its name; `{area}` and `{n}` are numbers), `first_id`. `has_no_filler`: never holds golden scales of the own world. `has_guardian`: the biome's `boss` seals it. `in_each`: in every region of its area, else spread over them. `free_percent` never have obstacles, `obstacle_percent` of the others do, up to `obstacles` at once.
 - `obstacles.json`: the spells that get past each: any one of the lists, all spells in it.
-- `goals.json`: `locked_at` puts the item at every location of that kind, else `available` many are shuffled.
+- `goals.json`: `item`, and `required`, how many win. `locked_at` puts the item at every location of that kind, else `available` many are shuffled.
 - `items.json`: `is_filler`: fills what is left, by `share`. `starts_shuffled`: known from the start unless items lie at home. `in_pool`: how many there are besides spells. `picture` (in `assets/art/items/`): for what gives nothing a shop could show. A new kind of `gives` needs a line in `run_items.gd`.
 - `options.json`: numbers that belong to no entry. These need code that uses them.
+- `option`, `required` and `available` all look the same: `name`, `title`, `description`, `range`, `default`. They appear in the console, the yaml and `archipelago_multiworld/README.md` (this one by hand).
+- `locks.json`, `terrain.json`, `symbols.json`: see "Rooms of generated worlds".
 
 ## Rules
 - Never change or reuse an id. Pre-made worlds' locations stay below 10000; each feature gets its own range (a region's locations are 100 apart).
 - `plan.py` in the apworld does the same as `world_generator.gd`. Change both together and run `parity_test.py`.
 - Any change to the data or the generator changes what a seed gives. Saved worlds and runs keep their plan.
-- Test: `debug/tests/generator_test.gd`. After changing data, also rebuild the apworld.
+- Test: `debug/tests/generator_test.gd`. After changing data or worlds, run `python debug/run_tests.py generator builder archipelago`, which also rebuilds the apworld.
+- Try hundreds of worlds with random options: `"$G" --headless --path . -s debug/try_worlds.gd -- --count=250 [--first=0] [--world=old_kingdom]` (20 seconds). Only "needed items don't fit" may be refused, when a world is too small for its options.
+
+## In the console
+`new_world [seed] [option=value ...]`, `play_world <name> [seed] [option=value ...]` (also in the title screen), `options` lists what both take, `status`, `resume`, `leave_run`, `save_world <name>`, and in test builds `check <location>`. A list takes commas: `biomes=field,cave`. After `--`, `--command="new_world 42"` runs one at the start.
 
 ## Drawn maps of pre-made worlds
 A plan with `map` gets its rooms from `maps/<name>.json`, made by `map_builder.gd` (`WorldBuilder.for_plan` picks the builder). `worlds/old_kingdom.json` is one. Without `map`, its locations need a `node` in the rooms of `main/main.tscn`, as in `placeholder`. All numbers are cells.
@@ -43,5 +49,5 @@ A plan with `map` gets its rooms from `maps/<name>.json`, made by `map_builder.g
 - A room is 3 x 2 plots of 18 x 32 cells: an open area in the south, and north of it maybe a vault with a location behind one lock per obstacle. A region with obstacles is entered through a plot that only leads on north, through its lock.
 - `locks.json`: a drawing 10 cells wide for each obstacle, passed from south to north. It must be passable both ways with each of its spells, so nobody gets trapped. `terrain.json`: pieces scattered in open areas; a space leaves the ground alone. `symbols.json`: what each symbol in them means.
 - `biomes.json`: `tiles` and `trees` (sheets in `assets/art/`), `terrain`, `is_dark`, `enemies`, `boss`, `music`. `scene` in `features.json`: what stands at a location. What someone sells or asks for is picked by `WorldBuilder`: `_add_shop`, `_find_quest` (from the `is_generic` ones in `people/data/quests.json`).
-- Raise `WorldBuilder.VERSION` when plans give other rooms than before; saved runs then keep the player but start in the first room.
+- Raise `WorldBuilder.VERSION` when plans give other rooms than before, also after changing `locks`, `terrain`, `symbols` or `biomes`; saved runs then keep the player but start in the first room.
 - Test: `debug/tests/builder_test.gd` passes every lock with real spells, and walks through whole worlds. A new obstacle needs a way to pass it in its `_pass`.

@@ -1,7 +1,7 @@
 # Index
 
 - `DUNGEONS.md`: Which dungeon, quest or shop holds which spell, in what order, and with what puzzles. Being built.
-- `archipelago_multiworld/`: Playing with the Archipelago multiworld. Has its own `CLAUDE.md`.
+- `archipelago_multiworld/`: Playing with the Archipelago multiworld. Has its own `CLAUDE.md`, and a `README.md` on hosting and playing.
   - `archipelago_multiworld/apworld/`: The Python package that generates seeds.
   - `archipelago_multiworld/tests/`: Its tests.
 - `assets/`: Files made outside Godot, grouped by type.
@@ -17,6 +17,7 @@
   - `assets/sound/`: Short sounds, named after what makes them.
 - `debug/`: Tools and tests the finished game doesn't need.
   - `debug/run_tests.py`: Runs suites and dungeons at the same time and prints what failed.
+  - `debug/try_worlds.gd`: Makes hundreds of random worlds with random options and prints which fail.
   - `debug/tests/`: Headless test scripts, one suite each. `test_case.gd` is their base.
 - `enemies/`: Everything only enemies use: their base type and one scene per enemy.
   - `enemies/data/`: Enemy attacks, shots and drops.

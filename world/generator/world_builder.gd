@@ -7,7 +7,7 @@ class_name WorldBuilder extends RefCounted
 # per obstacle. The same plan always gives the same rooms. What there is to build with comes from
 # the files in data/
 
-const VERSION = 5 # Raise it when plans give other rooms than before. Saves then only keep the player
+const VERSION = 6 # Raise it when plans give other rooms than before. Saves then only keep the player
 const FOLDER = "res://world/generator/data"
 const ART = "res://assets/art"
 const BURIED = "buried_treasure" # Needs no lock: the location itself is under the ground

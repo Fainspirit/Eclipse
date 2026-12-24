@@ -226,7 +226,6 @@ How to make one: `world/generator/maps/CLAUDE.md`. Numbers are those of `DUNGEON
 - Quests: The Two Lamps (23), The Road Home (25), The Clock on the Isle (28). Shops: Wet (12), Blast (15), Duplicate (29) with the peddler.
 - A place in the story to find Retrace. The idea: someone at the mouth of Woods Hollow waits for a friend who always came back the way he went in, and teaches the trick once she has been to its heart and can tell what sits there. Would be `31_way_back.json`, ids 1360 to 1379.
 - Clean up blocky terrain and area designs, for later: rooms that are close to boxes, straight cliffs and square terraces, ponds and pits, inside and outside. The Hills, Cliff Cave, Swamp Ruins and Ice Cavern show it most. `tools/maps/world_pictures.py` shows many rooms side by side.
-- Put the newer enemies into the biomes, so generated worlds have them too.
 - Eastern Palace: play its rooms with live enemies. Write down here how the switched current works, and that Bolt reaches floating things. The Elder has no hint for Flame yet.
 - Castle Keep has 10 rooms, which is one fewer than planned; add one if it plays short.
 - King Squish falls to Flame within 3 to 9 seconds. Make him last longer without making the first dungeon hard.
@@ -235,6 +234,12 @@ How to make one: `world/generator/maps/CLAUDE.md`. Numbers are those of `DUNGEON
 - Mountain Tower: the Storm Ram can be beaten without Magnet and the pillars. Its floors could use more decoration.
 - The Hollow King (4 seconds), the Bog Queen and the Frost Heart fall too quickly to the spell of their dungeon. Tune them together with King Squish.
 - Starting a run of the Old Kingdom takes about 4 seconds, as all 122 rooms are made at once. Make them when she comes near.
+
+### Random worlds
+
+- Generated worlds don't use the newer parts yet: nine of the enemies (scarab, sentry, warden, gargoyle, magma crab, mire hand, frost shell, thorn beetle, armored wyrm), keys, channels and boxes to carry. The enemies only need lines in `biomes.json`.
+- 19 of the 31 spells open nothing in them, as `obstacles.json` and `locks.json` have no lock for them, such as Magnet, Raise, Lift, Swap, Gust and Stop.
+- DeathLink for multiworlds.
 
 ### Channels in the floor, for water and energy
 

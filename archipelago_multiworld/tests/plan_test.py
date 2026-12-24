@@ -30,6 +30,11 @@ class PlanTest(unittest.TestCase):
         for name in PREMADE:
             plans.check(plans.complete(plans.load_world(name, PREMADE, [])), plans.all_locations(PREMADE))
 
+    def test_the_readme_names_every_option(self):
+        text = (Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8")
+        for option in plans.number_options() + plans.goal_options():
+            self.assertIn(f"`{option['name']}`", text)
+
     def test_plans_have_the_rules_of_the_drawn_dungeons(self):
         script = Path(__file__).resolve().parents[2] / "tools/maps/join_plans.py"
         checked = subprocess.run([sys.executable, script, "--check"], capture_output=True, text=True)

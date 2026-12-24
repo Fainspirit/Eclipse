@@ -1,4 +1,4 @@
-"""Plays both kinds of world against a real local server: generates, hosts, and runs multiworld_test.gd.
+"""Plays every kind of world against a real local server: generates, hosts, and runs multiworld_test.gd.
 
 Usage: python live_test.py <Godot executable> [screenshot folder]. Needs the apworld installed (build_apworld.py --install).
 
@@ -18,6 +18,11 @@ game: Eclipse
 Eclipse:
   premade_world: placeholder
 ---
+name: Old
+game: Eclipse
+Eclipse:
+  premade_world: old_kingdom
+---
 name: Gen
 game: Eclipse
 Eclipse:
@@ -28,7 +33,7 @@ Eclipse:
 def main():
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
         (Path(folder) / "players").mkdir()
-        (Path(folder) / "players/both.yaml").write_text(YAML, encoding="utf-8")
+        (Path(folder) / "players/all.yaml").write_text(YAML, encoding="utf-8")
         made = subprocess.run([ARCHIPELAGO / "ArchipelagoGenerate.exe", "--player_files_path", Path(folder) / "players",
                                "--outputpath", folder], stdin=subprocess.DEVNULL, capture_output=True, text=True)
         seeds = list(Path(folder).glob("AP_*.zip"))

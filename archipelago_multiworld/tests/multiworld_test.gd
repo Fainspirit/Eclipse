@@ -35,12 +35,12 @@ func test_items_arrive_once():
 # --- With a server ---
 
 
-# Checks every location over two connections, and reaches the goal
+# Checks every location of each world over two connections, and reaches the goal
 func test_live():
 	var address := ""
 	for argument in OS.get_cmdline_user_args(): if argument.begins_with("--server="): address = argument.trim_prefix("--server=")
 	if not address: return
-	for slot in ["Pre", "Gen"]:
+	for slot in ["Pre", "Old", "Gen"]:
 		await _restart()
 		_session().console.execute("connect %s %s" % [address, slot])
 		await _until(func() -> bool: return _session().run != null and _multiworld().client.is_joined(), slot + " joins")
@@ -49,6 +49,7 @@ func test_live():
 		if slot == "Pre":
 			_expect(_player().spellbook.known.size() > 0, true, "spells known from the start")
 			await _take("Field/GoldenScale1")
+		elif slot == "Old": _expect(_session().run.plan.locations.all(func(location: Dictionary) -> bool: return _session()._thing_at(location) != null), true, "every location is in the game")
 		var ids: Array = _session().run.plan.locations.map(func(location: Dictionary) -> int: return location.id)
 		_multiworld().client.close()
 		for id in ids.slice(0, 5): _session().check(id) # While away
@@ -58,7 +59,7 @@ func test_live():
 		for id in ids: _session().check(id)
 		await _until(func() -> bool: return _multiworld()._is_goal_told, slot + " reaches the goal")
 		var known := _session().run.received.filter(func(id: int) -> bool: return id < 1000) # Spells
-		if slot == "Gen": _expect(known.size(), Spellbook.load_all().size(), "Gen's spells once both worlds are empty")
+		if slot == "Gen": _expect(known.size(), Spellbook.load_all().size(), "Gen's spells once all worlds are empty")
 		_expect(_player().spellbook.known.size(), known.size(), slot + " knows them")
 		await _save_shot("multiworld_" + slot)
 		_session().console.toggle()
