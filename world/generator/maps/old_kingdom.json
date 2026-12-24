@@ -1,11 +1,11 @@
 {
-	"version": 1,
+	"version": 2,
 	"start": [57, 230],
 	"rooms": [
 		{"name": "NorthwestWoods", "at": [0, 0], "biome": "field",
 		"locations": {"102": [38, 6], "103": [7, 18], "104": [41, 24], "106": [28, 34]},
 		"locks": [],
-		"bodies": [{"scene": "placeholder_slime", "at": [10, 22]}, {"scene": "placeholder_slime", "at": [36, 33]}, {"scene": "placeholder_bat", "at": [27, 8]}, {"scene": "placeholder_slime", "at": [52, 20]}],
+		"bodies": [{"scene": "placeholder_boar", "at": [10, 22]}, {"scene": "placeholder_slime", "at": [36, 33]}, {"scene": "placeholder_bat", "at": [27, 8]}, {"scene": "placeholder_boar", "at": [52, 20]}],
 		"entrances": {"Entrance13": {"scene": "placeholder_cave_mouth", "at": [23, 7], "to": "WoodsHollow/Entrance14"}, "Entrance27": {"scene": "placeholder_house_door", "at": [53, 8], "to": "Lumberjack/Entrance28"}},
 		"heights": [
 			"",
@@ -93,7 +93,7 @@
 		{"name": "Mountain", "at": [60, 0], "biome": "mountain",
 		"locations": {"111": [13, 11], "112": [35, 13], "113": [72, 13]},
 		"locks": [],
-		"bodies": [{"scene": "placeholder_bat", "at": [24, 31]}, {"scene": "placeholder_bat", "at": [32, 26]}, {"scene": "placeholder_bat", "at": [58, 32]}, {"scene": "placeholder_bat", "at": [60, 23]}, {"scene": "placeholder_horned_slime", "at": [52, 31]}, {"scene": "placeholder_horned_slime", "at": [20, 19]}, {"scene": "placeholder_horned_slime", "at": [20, 31]}],
+		"bodies": [{"scene": "placeholder_bat", "at": [24, 31]}, {"scene": "placeholder_bat", "at": [32, 26]}, {"scene": "placeholder_bat", "at": [58, 32]}, {"scene": "placeholder_bat", "at": [60, 23]}, {"scene": "placeholder_ram", "at": [52, 31]}, {"scene": "placeholder_ram", "at": [20, 19]}, {"scene": "placeholder_ram", "at": [20, 31]}],
 		"entrances": {"Entrance1": {"scene": "placeholder_cave_mouth", "at": [18, 14], "to": "WestMountainCave/Entrance2"}, "Entrance3": {"scene": "placeholder_stairwell", "at": [26, 12], "to": "WestMountainCave/Entrance4"}, "Entrance5": {"scene": "placeholder_cave_mouth", "at": [54, 19], "to": "EastMountainCave/Entrance6"}, "Entrance7": {"scene": "placeholder_stairwell", "at": [67, 15], "to": "EastMountainCave/Entrance8"}, "Entrance9": {"scene": "placeholder_cave_mouth", "at": [22, 27], "to": "MinersCave/Entrance10"}, "Entrance11": {"scene": "placeholder_cave_mouth", "at": [54, 27], "to": "CornerCave/Entrance12"}, "Entrance45": {"scene": "placeholder_gateway", "at": [60, 14], "to": "MountainTower/Entrance46"}},
 		"heights": [
 			"",
@@ -377,7 +377,7 @@
 		{"name": "Castle", "at": [58, 60], "biome": "field",
 		"locations": {"153": [15, 20], "154": [9, 20], "155": [36, 8]},
 		"locks": [],
-		"bodies": [{"scene": "placeholder_torch", "at": [16, 26], "with": {"is_on": true, "glow": 96.0}}, {"scene": "placeholder_torch", "at": [28, 26], "with": {"is_on": true, "glow": 96.0}}, {"scene": "placeholder_horned_slime", "at": [18, 27]}, {"scene": "placeholder_bat", "at": [3, 15]}, {"scene": "placeholder_bat", "at": [40, 30]}],
+		"bodies": [{"scene": "placeholder_torch", "at": [16, 26], "with": {"is_on": true, "glow": 96.0}}, {"scene": "placeholder_torch", "at": [28, 26], "with": {"is_on": true, "glow": 96.0}}, {"scene": "placeholder_knight", "at": [18, 27]}, {"scene": "placeholder_bat", "at": [3, 15]}, {"scene": "placeholder_bat", "at": [40, 30]}],
 		"entrances": {"Entrance35": {"scene": "placeholder_gateway", "at": [22, 19], "to": "CastleKeep/Entrance36"}},
 		"heights": [
 			"",
@@ -465,7 +465,7 @@
 		{"name": "RiverRoad", "at": [102, 60], "biome": "field",
 		"locations": {"165": [13, 6], "166": [12, 32]},
 		"locks": [],
-		"bodies": [{"scene": "placeholder_slime", "at": [16, 22]}, {"scene": "placeholder_slime", "at": [11, 22]}],
+		"bodies": [{"scene": "placeholder_boar", "at": [16, 22]}, {"scene": "placeholder_slime", "at": [11, 22]}],
 		"entrances": {},
 		"heights": [
 			"",
@@ -553,7 +553,7 @@
 		{"name": "EasternRuins", "at": [122, 60], "biome": "desert",
 		"locations": {"161": [5, 23]},
 		"locks": [],
-		"bodies": [{"scene": "placeholder_horned_slime", "at": [14, 23]}, {"scene": "placeholder_horned_slime", "at": [27, 15]}, {"scene": "placeholder_horned_slime", "at": [30, 31]}, {"scene": "placeholder_bat", "at": [24, 23]}],
+		"bodies": [{"scene": "placeholder_sand_worm", "at": [14, 23]}, {"scene": "placeholder_wraith", "at": [27, 15]}, {"scene": "placeholder_sand_worm", "at": [30, 31]}, {"scene": "placeholder_bat", "at": [24, 23]}],
 		"entrances": {"Entrance37": {"scene": "placeholder_gateway", "at": [20, 13], "to": "EasternPalace/Entrance38"}},
 		"heights": [
 			"",
@@ -641,7 +641,7 @@
 		{"name": "Farm", "at": [0, 100], "biome": "field",
 		"locations": {"170": [20, 12], "171": [4, 3]},
 		"locks": [{"obstacle": "wide_gap_with_post", "at": [2, 8]}],
-		"bodies": [{"scene": "placeholder_slime", "at": [28, 16]}, {"scene": "placeholder_crate", "at": [25, 4]}, {"scene": "placeholder_slime", "at": [20, 17]}],
+		"bodies": [{"scene": "placeholder_slime", "at": [28, 16]}, {"scene": "placeholder_crate", "at": [25, 4]}, {"scene": "placeholder_boar", "at": [20, 17]}],
 		"entrances": {"Entrance29": {"scene": "placeholder_house_door", "at": [23, 8], "to": "Smithy/Entrance30"}},
 		"heights": [
 			"",
@@ -791,7 +791,7 @@
 		{"name": "Desert", "at": [0, 120], "biome": "desert",
 		"locations": {"191": [38, 7], "192": [34, 28], "194": [5, 34], "195": [11, 26]},
 		"locks": [],
-		"bodies": [{"scene": "placeholder_horned_slime", "at": [10, 30]}, {"scene": "placeholder_horned_slime", "at": [25, 26]}, {"scene": "placeholder_horned_slime", "at": [36, 19]}, {"scene": "placeholder_bat", "at": [30, 23]}, {"scene": "placeholder_horned_slime", "at": [18, 23]}],
+		"bodies": [{"scene": "placeholder_sand_worm", "at": [10, 30]}, {"scene": "placeholder_horned_slime", "at": [25, 26]}, {"scene": "placeholder_sand_worm", "at": [36, 19]}, {"scene": "placeholder_bat", "at": [30, 23]}, {"scene": "placeholder_sand_worm", "at": [18, 23]}],
 		"entrances": {"Entrance19": {"scene": "placeholder_cave_mouth", "at": [36, 11], "to": "DesertCave/Entrance20"}, "Entrance39": {"scene": "placeholder_gateway", "at": [19, 9], "to": "DesertTemple/Entrance40"}},
 		"heights": [
 			"",
@@ -879,7 +879,7 @@
 		{"name": "Hills", "at": [44, 120], "biome": "field",
 		"locations": {"201": [17, 6], "202": [5, 7], "203": [19, 32]},
 		"locks": [],
-		"bodies": [{"scene": "placeholder_slime", "at": [8, 20]}, {"scene": "placeholder_slime", "at": [18, 26]}, {"scene": "placeholder_bat", "at": [16, 10]}],
+		"bodies": [{"scene": "placeholder_ram", "at": [8, 20]}, {"scene": "placeholder_boar", "at": [18, 26]}, {"scene": "placeholder_bat", "at": [16, 10]}],
 		"entrances": {"Entrance15": {"scene": "placeholder_cave_mouth", "at": [6, 31], "to": "CliffCave/Entrance16"}, "Entrance17": {"scene": "placeholder_cave_mouth", "at": [7, 11], "to": "HillCave/Entrance18"}},
 		"heights": [
 			"",
@@ -967,7 +967,7 @@
 		{"name": "Swamp", "at": [68, 120], "biome": "swamp",
 		"locations": {"211": [4, 11], "212": [28, 19], "213": [4, 36], "214": [28, 3]},
 		"locks": [],
-		"bodies": [{"scene": "placeholder_bat", "at": [20, 30]}, {"scene": "placeholder_slime", "at": [6, 26]}, {"scene": "placeholder_slime", "at": [26, 14]}, {"scene": "placeholder_bat", "at": [12, 6]}],
+		"bodies": [{"scene": "placeholder_bog_frog", "at": [20, 30]}, {"scene": "placeholder_bog_frog", "at": [6, 26]}, {"scene": "placeholder_bog_frog", "at": [26, 14]}, {"scene": "placeholder_bat", "at": [12, 6]}],
 		"entrances": {"Entrance41": {"scene": "placeholder_gateway", "at": [16, 18], "to": "SwampRuins/Entrance42"}},
 		"heights": [
 			"",
@@ -1055,7 +1055,7 @@
 		{"name": "Lake", "at": [102, 120], "biome": "field",
 		"locations": {"220": [11, 11], "221": [2, 37], "222": [34, 4], "223": [35, 36]},
 		"locks": [{"obstacle": "deep_water", "at": [7, 5]}],
-		"bodies": [{"scene": "placeholder_bat", "at": [2, 26]}, {"scene": "placeholder_slime", "at": [33, 31]}, {"scene": "placeholder_slime", "at": [6, 30]}],
+		"bodies": [{"scene": "placeholder_bat", "at": [2, 26]}, {"scene": "placeholder_bog_frog", "at": [33, 31]}, {"scene": "placeholder_slime", "at": [6, 30]}],
 		"entrances": {},
 		"rows": [
 			"##.....############~~~~~~#############",
@@ -1102,7 +1102,7 @@
 		{"name": "FrozenLake", "at": [140, 120], "biome": "winter",
 		"locations": {"231": [2, 34], "232": [16, 10]},
 		"locks": [],
-		"bodies": [{"scene": "placeholder_horned_slime", "at": [13, 16]}, {"scene": "placeholder_bat", "at": [6, 22]}],
+		"bodies": [{"scene": "placeholder_ice_wisp", "at": [13, 16]}, {"scene": "placeholder_ice_wisp", "at": [6, 22]}],
 		"entrances": {"Entrance43": {"scene": "placeholder_cave_mouth", "at": [9, 31], "to": "IceCavern/Entrance44"}},
 		"heights": [
 			"",
@@ -1190,7 +1190,7 @@
 		{"name": "WestMountainCave", "at": [0, 200], "biome": "cave", "has_trees": false,
 		"locations": {"116": [24, 6]},
 		"locks": [],
-		"bodies": [{"scene": "placeholder_bat", "at": [9, 10]}, {"scene": "placeholder_horned_slime", "at": [19, 14]}],
+		"bodies": [{"scene": "placeholder_bat", "at": [9, 10]}, {"scene": "placeholder_ram", "at": [19, 14]}],
 		"entrances": {"Entrance2": {"scene": "placeholder_way_out", "at": [7, 16], "to": "Mountain/Entrance1"}, "Entrance4": {"scene": "placeholder_way_out", "at": [22, 16], "to": "Mountain/Entrance3"}},
 		"heights": [
 			"",
@@ -1355,11 +1355,12 @@
 			"##################",
 			"##################"
 		]},
-		{"name": "CliffCave", "at": [142, 200], "biome": "cave", "has_trees": false,
+		{"name": "CliffCave", "at": [162, 200], "biome": "cave", "has_trees": false,
 		"locations": {"200": [7, 3]},
+		"guardians": {"200": {"scene": "placeholder_slime_king", "at": [8, 16]}},
 		"locks": [{"obstacle": "cliff_with_seed", "at": [3, 6]}],
 		"bodies": [],
-		"entrances": {"Entrance16": {"scene": "placeholder_way_out", "at": [8, 15], "to": "Hills/Entrance15"}},
+		"entrances": {"Entrance16": {"scene": "placeholder_way_out", "at": [8, 21], "to": "Hills/Entrance15"}},
 		"rows": [
 			"##################",
 			"##################",
@@ -1374,6 +1375,12 @@
 			"###          #####",
 			"###          #####",
 			"###..........#####",
+			"###...........####",
+			"###...........####",
+			"###...........####",
+			"###...........####",
+			"###...........####",
+			"###...........####",
 			"###...........####",
 			"###...........####",
 			"#######...########",
@@ -1591,8 +1598,9 @@
 		]},
 		{"name": "CastleKeep", "at": [44, 245], "biome": "castle", "has_trees": false,
 		"locations": {"150": [20, 5], "151": [5, 21], "152": [36, 21], "156": [34, 37]},
+		"guardians": {"150": {"scene": "placeholder_hollow_king", "at": [21, 10]}},
 		"locks": [{"obstacle": "hidden_block", "at": [16, 13]}, {"obstacle": "machine", "at": [16, 30]}],
-		"bodies": [{"scene": "placeholder_horned_slime", "at": [14, 23]}, {"scene": "placeholder_horned_slime", "at": [27, 25]}, {"scene": "placeholder_horned_slime", "at": [34, 32]}, {"scene": "placeholder_horned_slime", "at": [7, 31]}, {"scene": "placeholder_torch", "at": [13, 36], "with": {"is_on": true, "glow": 96.0}}, {"scene": "placeholder_torch", "at": [28, 36], "with": {"is_on": true, "glow": 96.0}}],
+		"bodies": [{"scene": "placeholder_knight", "at": [14, 23]}, {"scene": "placeholder_knight", "at": [27, 25]}, {"scene": "placeholder_wraith", "at": [34, 32]}, {"scene": "placeholder_knight", "at": [7, 31]}, {"scene": "placeholder_torch", "at": [13, 36], "with": {"is_on": true, "glow": 96.0}}, {"scene": "placeholder_torch", "at": [28, 36], "with": {"is_on": true, "glow": 96.0}}],
 		"entrances": {"Entrance36": {"scene": "placeholder_way_out", "at": [21, 41], "to": "Castle/Entrance35"}},
 		"heights": [
 			"",
@@ -1697,8 +1705,9 @@
 		]},
 		{"name": "EasternPalace", "at": [90, 245], "biome": "palace", "has_trees": false,
 		"locations": {"160": [20, 5], "162": [33, 17], "163": [5, 33], "164": [34, 34]},
+		"guardians": {"160": {"scene": "placeholder_great_eye", "at": [21, 10]}},
 		"locks": [{"obstacle": "cracked_wall", "at": [16, 13]}, {"obstacle": "unlit_torch", "at": [16, 27]}],
-		"bodies": [{"scene": "placeholder_horned_slime", "at": [20, 21]}, {"scene": "placeholder_horned_slime", "at": [8, 21]}, {"scene": "placeholder_horned_slime", "at": [34, 28]}, {"scene": "placeholder_bat", "at": [7, 29]}],
+		"bodies": [{"scene": "placeholder_knight", "at": [20, 21]}, {"scene": "placeholder_wraith", "at": [8, 21]}, {"scene": "placeholder_knight", "at": [34, 28]}, {"scene": "placeholder_bat", "at": [7, 29]}],
 		"entrances": {"Entrance38": {"scene": "placeholder_way_out", "at": [21, 38], "to": "EasternRuins/Entrance37"}},
 		"heights": [
 			"",
@@ -1797,8 +1806,9 @@
 		]},
 		{"name": "DesertTemple", "at": [0, 298], "biome": "temple", "has_trees": false,
 		"locations": {"190": [20, 5], "193": [4, 17], "197": [36, 35]},
+		"guardians": {"190": {"scene": "placeholder_sand_wyrm", "at": [21, 10]}},
 		"locks": [{"obstacle": "boulder", "at": [16, 13]}, {"obstacle": "hidden_block", "at": [16, 27]}],
-		"bodies": [{"scene": "placeholder_horned_slime", "at": [18, 21]}, {"scene": "placeholder_horned_slime", "at": [34, 21]}, {"scene": "placeholder_horned_slime", "at": [7, 30]}],
+		"bodies": [{"scene": "placeholder_sand_worm", "at": [18, 21]}, {"scene": "placeholder_wraith", "at": [34, 21]}, {"scene": "placeholder_sand_worm", "at": [7, 30]}],
 		"entrances": {"Entrance40": {"scene": "placeholder_way_out", "at": [21, 40], "to": "Desert/Entrance39"}},
 		"heights": [
 			"",
@@ -1901,8 +1911,9 @@
 		]},
 		{"name": "SwampRuins", "at": [46, 298], "biome": "ruins", "has_trees": false,
 		"locations": {"210": [20, 5], "215": [4, 35], "216": [37, 35]},
+		"guardians": {"210": {"scene": "placeholder_bog_queen", "at": [21, 10]}},
 		"locks": [{"obstacle": "unlit_torch", "at": [16, 13]}, {"obstacle": "deep_water", "at": [16, 28]}],
-		"bodies": [{"scene": "placeholder_slime", "at": [14, 23]}, {"scene": "placeholder_slime", "at": [8, 23]}, {"scene": "placeholder_slime", "at": [33, 30]}, {"scene": "placeholder_bat", "at": [25, 21]}],
+		"bodies": [{"scene": "placeholder_bog_frog", "at": [14, 23]}, {"scene": "placeholder_wraith", "at": [8, 23]}, {"scene": "placeholder_bog_frog", "at": [33, 30]}, {"scene": "placeholder_bat", "at": [25, 21]}],
 		"entrances": {"Entrance42": {"scene": "placeholder_way_out", "at": [21, 39], "to": "Swamp/Entrance41"}},
 		"heights": [
 			"",
@@ -2003,8 +2014,9 @@
 		]},
 		{"name": "IceCavern", "at": [92, 298], "biome": "ice_cave", "has_trees": false,
 		"locations": {"230": [20, 5], "233": [4, 36], "234": [36, 20]},
+		"guardians": {"230": {"scene": "placeholder_frost_heart", "at": [21, 10]}},
 		"locks": [{"obstacle": "wide_gap_with_seed", "at": [16, 13]}, {"obstacle": "deep_water", "at": [16, 29]}],
-		"bodies": [{"scene": "placeholder_horned_slime", "at": [20, 26]}, {"scene": "placeholder_horned_slime", "at": [34, 30]}],
+		"bodies": [{"scene": "placeholder_ice_wisp", "at": [20, 26]}, {"scene": "placeholder_ice_wisp", "at": [34, 30]}],
 		"entrances": {"Entrance44": {"scene": "placeholder_way_out", "at": [21, 40], "to": "FrozenLake/Entrance43"}},
 		"heights": [
 			"",
@@ -2142,8 +2154,9 @@
 		]},
 		{"name": "MountainTowerTop", "at": [0, 350], "biome": "tower", "has_trees": false,
 		"locations": {"110": [9, 5], "118": [4, 18]},
+		"guardians": {"110": {"scene": "placeholder_storm_ram", "at": [7, 16]}},
 		"locks": [{"obstacle": "machine", "at": [4, 9]}],
-		"bodies": [{"scene": "placeholder_horned_slime", "at": [8, 17]}],
+		"bodies": [],
 		"entrances": {"Entrance48": {"scene": "placeholder_stairwell", "at": [14, 16], "to": "MountainTower/Entrance47"}},
 		"heights": [
 			"",

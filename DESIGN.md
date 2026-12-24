@@ -50,6 +50,9 @@ Agents may make decisions here when they are logical and make sense. The owner c
 3. A hit takes health, knocks back, and makes the target invulnerable for a moment.
 4. Touching an enemy hits the player.
 5. An enemy without health disappears.
+6. Every land has enemies of its own. They warn before they attack, and rest after it. Boars and rams charge, imps and wisps shoot from afar, worms spit and burrow, frogs leap, wraiths fade away and come back elsewhere. A knight's shield stops the sword from the front unless it is attacking.
+7. Some elements hurt some enemies, such as water an imp or fire a wisp.
+8. A boss guards every gemstone, and its pedestal stays sealed until the boss is defeated. A boss gets faster as it loses health, can't be pushed or charmed, shakes off other spells quickly, and never comes back. If she leaves the room, the fight starts over.
 
 ### 4. Height
 
@@ -165,7 +168,7 @@ To consider: Burden, which makes something heavy for a while.
 
 - **What is the player's name, and what is her story?** So far she is a half-dragon girl without either.
 - **Do her wings and tail do anything?** For now they are only looks.
-- **What are the first enemies?** For now there are a placeholder slime and a flying placeholder bat, which wander and chase the player when close. A horned slime is the tougher kind for dungeons and the deep cave: twice the health and damage, faster, and it drops more.
+- **Which enemies and bosses stay?** For now there are eleven enemies and eight bosses, all with names and numbers made up by the agent.
 - **What are the first rooms?** For now there are placeholder rooms: a field with hills and a river, a cave, a dark deep cave behind it, and a spell lab for testing.
 - **Which area teaches which spell, and in what order?** No areas exist yet.
 - **How does the player become able to swim?** They can't yet.
@@ -184,7 +187,7 @@ Nothing here has been started. Items marked with a question need an answer from 
 - What golden scales buy, and where more come from. For now some lie in the rooms, or under loose earth for Erupt, enemies sometimes drop one, and they are only counted. (Prices and amounts.)
 - Final odds of hearts and golden scales from enemies.
 - Quests, shops and dungeons, each usable as a location of a run.
-- Lava that moves, enemies of their own for each land.
+- Lava that moves.
 - A title screen, a pause menu with settings.
 - Sounds and music; there are none.
 - Talking to people; only Mind Read shows any text.

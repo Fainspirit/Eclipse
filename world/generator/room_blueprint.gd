@@ -74,7 +74,7 @@ func lift(rows: Array, corner: Vector2i):
 
 
 # Gives it a name of its own unless it has one
-func add_body(scene: String, cell: Vector2i, properties := {}, body_name := ""):
+func add_body(scene: String, cell: Vector2i, properties := {}, body_name := "") -> BodyPlan:
 	_counts[scene] = _counts.get(scene, 0) + 1
 	var body := BodyPlan.new()
 	body.scene = scene
@@ -83,6 +83,7 @@ func add_body(scene: String, cell: Vector2i, properties := {}, body_name := ""):
 	body.name = body_name if body_name else "%s%d" % [scene.trim_prefix("placeholder_").to_pascal_case(), _counts[scene]]
 	bodies.append(body)
 	taken[cell] = true
+	return body
 
 
 # Whether nothing but flat floor is there
@@ -111,6 +112,7 @@ func to_room() -> BuiltRoom:
 		body.position = (Vector2(plan.cell) + Vector2(0.5, 0.5)) * Space.TILE
 		for property: String in plan.properties: body.set(property, plan.properties[property])
 		room.add_child(body)
+	for plan in bodies: if plan.guarded_by: (room.get_node(NodePath(plan.name)) as RewardHolder).guard = room.get_node(NodePath(plan.guarded_by.name))
 	for plan in bodies:
 		if not plan.opened_by: continue
 		var triggers: Array[Trigger] = []
@@ -132,4 +134,5 @@ class BodyPlan:
 	var scene: String
 	var cell: Vector2i
 	var properties: Dictionary
+	var guarded_by: BodyPlan # An enemy, for something that holds a reward
 	var opened_by: Array[BodyPlan] = [] # Triggers, for a gate

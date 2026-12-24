@@ -21,6 +21,10 @@ func tick(actor: Actor, delta: float):
 	_switch(actor)
 
 
+func start_over():
+	_next = initial
+
+
 func _switch(actor: Actor):
 	if not _next: return
 	if current: current.exit(actor)

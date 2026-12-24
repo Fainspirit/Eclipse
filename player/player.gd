@@ -4,6 +4,7 @@ class_name Player extends Actor
 
 signal scales_changed(count: int)
 signal reward_taken(reward: Reward) # From a chest or a pedestal
+signal noticed(words: String) # Something worth telling
 signal death_shown # Some time after she died
 const FALL_DAMAGE = 1 # From sinking in water or a pit
 const RECOVERY_SECONDS = 0.5 # Standing still after sinking. Placeholder
@@ -215,6 +216,7 @@ func _is_over_hole(point: Vector2) -> bool:
 
 
 func _take_from(holder: RewardHolder):
+	if holder.is_sealed(): noticed.emit("It won't open while its guardian stands")
 	var reward := holder.take()
 	if not reward: return
 	if reward.spell: spellbook.learn(reward.spell)

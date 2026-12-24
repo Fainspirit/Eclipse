@@ -4,6 +4,7 @@ class_name World extends Node2D
 # lead to rooms anywhere. Only the current room runs
 
 signal leaving_room
+signal boss_met(boss: Boss)
 signal area_entered(room: Room) # Another area than the one she was in
 
 const FADE_SECONDS = 0.2 # Each way through an entrance, placeholder
@@ -31,7 +32,7 @@ func _ready() -> void:
 		if child is not Room: continue
 		child.set_running(false)
 		child.hide()
-		_connect_entrances(child)
+		_connect(child)
 	current_room = room_at(player.global_position)
 	assert(current_room != null, "the player starts outside every room")
 	current_room.show()
@@ -67,7 +68,7 @@ func use_rooms(rooms: Array[Room], start: Vector2):
 		add_child(room)
 		room.set_running(false)
 		room.hide()
-		_connect_entrances(room)
+		_connect(room)
 	current_room = room_at(start)
 	assert(current_room != null, "the player starts outside every room")
 	_put_player(Vector3(start.x, start.y, 0.0))
@@ -157,6 +158,7 @@ func _scroll_to(room: Room):
 	room.set_running(true)
 	room.admit(player)
 	_change_area(before)
+	_let_bosses_sleep(before)
 	_entry = _place_of_player()
 	player.forget_past()
 	player.process_mode = PROCESS_MODE_INHERIT
@@ -170,8 +172,15 @@ func _change_area(before: Room):
 	area_entered.emit(current_room)
 
 
-func _connect_entrances(room: Room):
-	for child in room.get_children(): if child is Entrance: child.entered.connect(_on_entered)
+# They start the fight anew when she comes back
+func _let_bosses_sleep(room: Room):
+	for child in room.get_children(): if child is Boss: child.sleep()
+
+
+func _connect(room: Room):
+	for child in room.get_children():
+		if child is Entrance: child.entered.connect(_on_entered)
+		if child is Boss: child.woke.connect(boss_met.emit)
 
 
 func _on_entered(entrance: Entrance):
@@ -193,6 +202,7 @@ func _go_through(other: Entrance):
 	var place := other.way_out_place()
 	_put_player(Vector3(place.x, place.y, other.elevation))
 	_change_area(before)
+	_let_bosses_sleep(before)
 	player.facing = -other.way_in if other.way_in else Vector2.DOWN
 	_entry = _place_of_player()
 	player.process_mode = PROCESS_MODE_INHERIT

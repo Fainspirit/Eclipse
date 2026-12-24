@@ -231,6 +231,40 @@ func test_playing_a_drawn_map():
 		await _settle()
 
 
+func test_guardians_keep_rewards_shut():
+	change_scene_to_file(MAIN)
+	await _settle()
+	var session: RunSession = root.get_node("RunSession")
+	session.console.execute("play_world old_kingdom 3")
+	await _settle()
+	var world: World = current_scene.world
+	player = current_scene.player
+	player.health.raise_maximum(30)
+	for location in session.run.plan.locations:
+		if location.kind != "reward": continue
+		var holder: RewardHolder = session._thing_at(location)
+		var boss := holder.guard as Boss
+		_expect(boss != null and boss.title != "", true, location.name + " has a guardian")
+		if not boss: continue
+		var before := boss.global_position + Vector2(0, 100)
+		world._put_player(Vector3(before.x, before.y, 0.0))
+		await _wait(100)
+		await _save_shot("boss_" + boss.kind)
+		_expect(boss.is_awake, true, boss.title + " notices her")
+		_expect(current_scene.hud._boss_title, boss.title, "title above the health bar")
+		_expect(holder.take(), null, "what she can take from " + location.name)
+		_expect(holder.is_taken, false, location.name + " is still full")
+		boss.hurt(99)
+		await _wait(5)
+		_expect(holder.is_sealed(), false, location.name + " is sealed after the fight")
+		holder.take()
+		_expect(location.id in session.run.checked, true, location.name + " can be taken then")
+		player.health.heal(99)
+	session.run = null
+	session.restart()
+	await _settle()
+
+
 # --- Helpers ---
 
 
@@ -250,6 +284,9 @@ func _area_of(room: RoomBlueprint) -> Rect2i:
 # That exactly what the plan says is out of reach without an obstacle's spells
 func _check_rooms(plan: Dictionary, builder: WorldBuilder, what: String):
 	_expect(builder.places.size(), plan.locations.size(), "locations in the rooms of " + what)
+	for location in plan.locations:
+		if location.kind != "reward": continue
+		for room in builder.rooms: for body in room.bodies: if body.name == "Location%d" % int(location.id): _expect(body.guarded_by != null, true, "%s has a guardian, %s" % [location.name, what])
 	var map := WorldMap.new(builder)
 	var everywhere := map.reach([], false)
 	_expect(map.found_in(everywhere).size(), plan.locations.size(), "reachable locations, " + what)

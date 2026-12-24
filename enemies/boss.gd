@@ -25,6 +25,14 @@ func wake():
 	woke.emit(self)
 
 
+# Back home, with all its health
+func sleep():
+	if not is_awake or health.is_empty(): return
+	is_awake = false
+	start_over()
+	state_machine.start_over()
+
+
 func haste() -> float:
 	return lerpf(FASTEST, 1.0, float(health.current) / health.maximum)
 

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://shared/bodies/status_data.gd" id="status"]
+[ext_resource type="Texture2D" path="res://assets/art/shots/seal.png" id="effect"]
+
+[resource]
+script = ExtResource("status")
+title = "Sealed"
+seconds = 0.0
+tint = Color(0.55, 0.52, 0.72, 1)
+effect = ExtResource("effect")

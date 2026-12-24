@@ -9,6 +9,10 @@ const BAR_FILL = preload("res://assets/art/ui/health_bar_fill.png")
 const BAR_PLACE = Vector2(5, 3)
 const FILL_TOP = 14.0 # In the bar
 const MARK_COLOR = Color(0.165, 0.102, 0.188) # Between health points
+const BOSS_BAR = Rect2(120, 336, 240, 8) # Its fill
+const BOSS_COLOR = Color(0.76, 0.22, 0.38)
+const BOSS_LIGHT = Color(0.95, 0.5, 0.5)
+const BOSS_BACK = Color(0.1, 0.07, 0.17, 0.85)
 const FILL_SPEED = 3.0 # Health points per second, placeholder
 const MESSAGE_SECONDS = 4.0 # Placeholder
 
@@ -20,6 +24,8 @@ const MESSAGE_SECONDS = 4.0 # Placeholder
 @export var message_box: Control
 @export var message_label: Label
 
+var _boss_title := "" # Empty without a fight
+var _boss_part := 0.0 # Of its health
 var _message_left := 0.0
 var _shown_health := 0.0 # Follows the real health
 
@@ -38,6 +44,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if _boss_title: _draw_boss()
 	# With a mark between every two health points
 	var part := float(BAR_MIDDLE.get_width())
 	var start := BAR_PLACE + Vector2(BAR_END.get_width(), 0)
@@ -52,10 +59,35 @@ func _draw() -> void:
 	for i in range(1, maximum_health): draw_rect(Rect2(start + Vector2(part * i - 1.0, 0), Vector2(1, BAR_FILL.get_height())), MARK_COLOR)
 
 
+func _draw_boss():
+	var fill := Rect2(BOSS_BAR.position, Vector2(roundf(BOSS_BAR.size.x * _boss_part), BOSS_BAR.size.y))
+	draw_rect(BOSS_BAR.grow(3), MenuList.GOLD)
+	draw_rect(BOSS_BAR.grow(2), MARK_COLOR)
+	draw_rect(BOSS_BAR, BOSS_BACK)
+	draw_rect(fill, BOSS_COLOR)
+	draw_rect(Rect2(fill.position, Vector2(fill.size.x, 2)), BOSS_LIGHT)
+	var font := get_theme_default_font()
+	var place := Vector2(BOSS_BAR.position.x, BOSS_BAR.position.y - 8.0)
+	draw_string_outline(font, place, _boss_title, HORIZONTAL_ALIGNMENT_CENTER, BOSS_BAR.size.x, 16, 5, MARK_COLOR)
+	draw_string(font, place, _boss_title, HORIZONTAL_ALIGNMENT_CENTER, BOSS_BAR.size.x, 16, MenuList.PLAIN)
+
+
 func show_health(current: int, maximum: int):
 	health = current
 	if maximum != maximum_health: _shown_health = current
 	maximum_health = maximum
+	queue_redraw()
+
+
+# At the bottom, until its health is gone
+func show_boss(title: String, current: int, maximum: int):
+	_boss_title = title if current > 0 else ""
+	_boss_part = float(current) / maximum
+	queue_redraw()
+
+
+func hide_boss():
+	_boss_title = ""
 	queue_redraw()
 
 

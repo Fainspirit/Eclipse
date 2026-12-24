@@ -2,13 +2,26 @@ class_name RewardHolder extends Body
 
 # Something the player takes a reward from once, with the pick up button, such as a chest or a
 # pedestal. It stays, empty. Has the animations `full`,
-# `take` and `taken`
+# `take` and `taken`. A guardian keeps it shut while it stands
 
 signal collected
 
+const SEALED = preload("res://objects/data/sealed.tres")
+
 @export var reward: Reward # Null when someone else decides what taking it gives, such as a run
 
+var guard: Body # Nobody guards it without one
 var is_taken := false
+
+
+func _decide(_delta: float):
+	if is_sealed() != has_status(SEALED):
+		if is_sealed(): add_status(SEALED)
+		else: remove_status(SEALED)
+
+
+func is_sealed() -> bool:
+	return is_instance_valid(guard) and not guard.is_queued_for_deletion() and not is_taken
 
 
 func to_data() -> Dictionary:
@@ -21,7 +34,7 @@ func load_data(data: Dictionary):
 
 # May return null, also the first time
 func take() -> Reward:
-	if is_taken: return null
+	if is_taken or is_sealed(): return null
 	mark_collected()
 	visual.play_once("take")
 	collected.emit()

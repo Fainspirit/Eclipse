@@ -7,5 +7,5 @@
 		"option": {"name": "shop_items", "title": "Shop Items", "description": "Items sold in shops.", "range": [0, 20], "default": 6}},
 	{"kind": "chest", "scene": "placeholder_chest", "area": "dungeon", "in_each": true, "location": "Dungeon {area} Chest {n}", "first_id": 20000, "free_percent": 0, "obstacle_percent": 50, "obstacles": 1,
 		"option": {"name": "dungeon_chests", "title": "Chests per Dungeon", "description": "Chests in each dungeon, besides its reward.", "range": [1, 12], "default": 5}},
-	{"kind": "reward", "scene": "placeholder_pedestal", "area": "dungeon", "in_each": true, "location": "Dungeon {area} Reward", "first_id": 20000, "free_percent": 0, "obstacle_percent": 100, "obstacles": 2}
+	{"kind": "reward", "has_guardian": true, "scene": "placeholder_pedestal", "area": "dungeon", "in_each": true, "location": "Dungeon {area} Reward", "first_id": 20000, "free_percent": 0, "obstacle_percent": 100, "obstacles": 2}
 ]

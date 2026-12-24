@@ -5,7 +5,7 @@ class_name WorldBuilder extends RefCounted
 # per obstacle. The same plan always gives the same rooms. What there is to build with comes from
 # the files in data/
 
-const VERSION = 2 # Raise it when plans give other rooms than before. Saves then only keep the player
+const VERSION = 3 # Raise it when plans give other rooms than before. Saves then only keep the player
 const FOLDER = "res://world/generator/data"
 const ART = "res://assets/art"
 const BURIED = "buried_treasure" # Needs no lock: the location itself is under the ground
@@ -24,6 +24,8 @@ const CHAMBER_CELL = Vector2i(4, 1)
 const BETWEEN = ".........." # Below the chamber and every lock
 const NEXT_PER_ROOM = 2 # Locked regions that fit beside one room, on average
 const START_SPACE = Vector2i(3, 3)
+const BOSS_SPACE = Vector2i(3, 3)
+const DEFAULT_BOSS = "placeholder_slime_king"
 const TRIES = 30 # To find a place for something
 const PIECES = 5 # Of terrain tried in each plot, placeholder
 const MOST_ENEMIES = 3 # In each plot, placeholder
@@ -41,6 +43,7 @@ var _terrain: Dictionary = _read("terrain")
 var _biomes := _by_name(_read("biomes"))
 var _areas := _by_name(_read("areas"))
 var _scenes: Dictionary[String, String] = {} # Of each kind of location
+var _guarded_kinds: Array[String] = [] # Kinds of locations that a boss guards
 var _random: GeneratorRandom
 var _plan: Dictionary
 var _start_plot: Vector2i
@@ -234,6 +237,10 @@ func _fill_plot(plot: Plot, region: Dictionary):
 	for location in plot.locations: _add_location(plot.room, location, _find_place(plot, Vector2i.ONE))
 	if plot.room.is_dark: for i in TORCHES: _scatter(plot, "placeholder_torch", LIT)
 	if plot.is_entry: return
+	var treasure := plot.guarded(_guarded_kinds)
+	if treasure: # Nothing else, so there is room to fight
+		_add_guardian(plot.room, int(treasure.id), biome.get("boss", DEFAULT_BOSS), _find_place(plot, BOSS_SPACE) + BOSS_SPACE / 2)
+		return
 	for i in PIECES:
 		var piece: Array = _random.pick(_terrain[_random.pick(biome.terrain)])
 		var size := Vector2i(piece[0].length(), piece.size())
@@ -255,6 +262,12 @@ func _add_location(room: RoomBlueprint, location: Dictionary, cell: Vector2i):
 	var is_buried: bool = BURIED in location.obstacles
 	room.add_body(BURIED_SCENE if is_buried else _scenes.get(location.kind, DEFAULT_SCENE), cell, {"is_buried": true} if is_buried else {}, body_name)
 	places[int(location.id)] = NodePath(room.name + "/" + body_name)
+
+
+# It has to be defeated to get what is at the location, and stays gone
+func _add_guardian(room: RoomBlueprint, location: int, scene: String, cell: Vector2i):
+	var guardian := room.add_body(scene, cell, {}, "Guardian%d" % location)
+	for body in room.bodies: if body.name == "Location%d" % location: body.guarded_by = guardian
 
 
 # Somewhere with plain floor around it. NO_PLOT when it found nothing
@@ -286,7 +299,9 @@ func _dress(room: RoomBlueprint, biome: Dictionary, has_trees: bool):
 
 
 func _read_scenes():
-	for feature in _read("features"): _scenes[feature.kind] = feature.get("scene", DEFAULT_SCENE)
+	for feature in _read("features"):
+		_scenes[feature.kind] = feature.get("scene", DEFAULT_SCENE)
+		if feature.get("has_guardian", false): _guarded_kinds.append(feature.kind)
 
 
 func _by_name(parts: Array) -> Dictionary:
@@ -318,6 +333,12 @@ class Plot:
 	# In cells of the room, from ones of the plot
 	func area(x: int, y: int, width: int, height: int) -> Rect2i:
 		return Rect2i(origin() + Vector2i(x, y), Vector2i(width, height))
+
+
+	# A location in it that a boss should guard, or nothing
+	func guarded(kinds: Array[String]) -> Dictionary:
+		for location in locations + ([vault] if vault else []): if location.kind in kinds: return location
+		return {}
 
 
 	func crowd() -> int:
