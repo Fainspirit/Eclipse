@@ -110,6 +110,10 @@ func is_drop(cell: Vector2i) -> bool:
 # For something from another room, which stays until it is taken back
 func take_in(body: Body, cell: Vector2i):
 	var from := body.space as Room
+	if from._visitors.has(body): # It fell through more than one floor, and goes back to where it started
+		var first := from._visitors[body]
+		from._visitors.erase(body)
+		from = first
 	body.space.bodies.erase(body)
 	body.space = null
 	body.reparent(self, false)

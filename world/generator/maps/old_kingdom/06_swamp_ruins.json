@@ -363,7 +363,7 @@
 		"wait 30",
 		"cross 12 1 up",
 		"room QueenPools",
-		"defeat all",
+		"fight Guardian210 flame",
 		"wait 60",
 		"take 210",
 		"enter HeartStairs",
