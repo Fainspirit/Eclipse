@@ -19,10 +19,11 @@ const FADE_SECONDS = 0.2 # Each way through an entrance, placeholder
 @export var exit_margin := 16.0 # Pixels from the edge where scrolling starts, so the player never leaves the view
 @export var entry_margin := 32.0 # How many pixels inside the new room the player ends up, more than exit_margin
 
-var current_room: Room
+var current_room: Room: set = _set_current_room
 var is_scrolling := false
 var home := Vector3.ZERO # Where the player started, for going back there: x, y, height
 
+var _seen: Dictionary[StringName, bool] = {} # Rooms she has been to
 var _area_entry := Vector3.INF # Where she came into the area
 var _entry := Vector3.INF # Where the player came into the room: x, y, height
 
@@ -73,6 +74,7 @@ func use_rooms(rooms: Array[Room], start: Vector2):
 		room.set_running(false)
 		room.hide()
 		_connect(room)
+	_seen.clear()
 	current_room = room_at(start)
 	assert(current_room != null, "the player starts outside every room")
 	_put_player(Vector3(start.x, start.y, 0.0))
@@ -87,19 +89,29 @@ func to_data() -> Dictionary:
 	var rooms := {}
 	for child in get_children(): if child is Room: rooms[child.name] = child.to_data()
 	var safe := player.safe_place()
-	return {"rooms": rooms, "place": _to_list(safe if safe != Vector3.INF else _entry), "entry": _to_list(_entry), "area_entry": _to_list(_area_entry)}
+	return {"rooms": rooms, "place": _to_list(safe if safe != Vector3.INF else _entry), "entry": _to_list(_entry), "area_entry": _to_list(_area_entry), "seen": _seen.keys()}
 
 
 func load_data(data: Dictionary):
 	var rooms: Dictionary = data.get("rooms", {})
 	for room_name in rooms: if has_node(NodePath(room_name)): (get_node(NodePath(room_name)) as Room).load_data(rooms[room_name])
 	for room in get_children(): if room is Room: for body: Body in room.bodies.duplicate(): body.settle()
+	for room_name: String in data.get("seen", []): _seen[StringName(room_name)] = true
 	var place := _from_list(data.get("place", []))
 	if not _put_player(place): return
 	var entry := _from_list(data.get("entry", []))
 	_entry = entry if entry != Vector3.INF and room_at(Vector2(entry.x, entry.y)) == current_room else place
 	var area_entry := _from_list(data.get("area_entry", []))
 	_area_entry = area_entry if area_entry != Vector3.INF and room_at(Vector2(area_entry.x, area_entry.y)) else _entry
+
+
+func has_seen(room: Room) -> bool:
+	return _seen.has(room.name)
+
+
+func _set_current_room(room: Room):
+	current_room = room
+	if room: _seen[room.name] = true
 
 
 # To where she came into the area, for when she is stuck

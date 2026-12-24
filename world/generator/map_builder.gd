@@ -118,6 +118,7 @@ func _read_room(drawn: Dictionary) -> RoomBlueprint:
 	room.position = Vector2(_cell(drawn.at) * Space.TILE)
 	_dress(room, _biomes[drawn.biome], drawn.get("has_trees", true))
 	room.area = drawn.get("area", drawn.biome)
+	room.map_name = drawn.get("dungeon", "")
 	room.is_dark = drawn.get("is_dark", room.is_dark)
 	room.is_cold = drawn.get("is_cold", false)
 	room.draw(rows, Vector2i.ZERO)

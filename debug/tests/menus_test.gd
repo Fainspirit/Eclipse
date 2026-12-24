@@ -104,6 +104,52 @@ func test_pausing():
 	_expect(_pause().visible or paused, false, "still paused")
 
 
+func test_map():
+	await _start()
+	var map: MapScreen = current_scene.map_screen
+	var world: World = current_scene.world
+	await _press_in_menu(&"map")
+	_expect(map.visible and paused, true, "the map, which stops the game")
+	_expect(map.shown_rooms(), [world.get_node(^"Field")], "only the room she has seen")
+	await _press_in_menu(&"map")
+	await _wait(4)
+	_expect(map.visible or paused, false, "still open")
+	world._put_player(Vector3(-900, 600, 0))
+	_expect(map.shown_rooms().size(), 2, "rooms after going to the next one")
+	var kept := world.to_data()
+	await _start()
+	current_scene.world.load_data(kept)
+	_expect(current_scene.map_screen.shown_rooms().size(), 2, "rooms after loading")
+
+
+func test_map_of_a_world():
+	WorldRun.folder = "user://test_menus_%d" % OS.get_process_id()
+	await _start()
+	var session: RunSession = root.get_node("RunSession")
+	session.console.execute("play_world old_kingdom 3")
+	await _settle()
+	var world: World = current_scene.world
+	var map: MapScreen = current_scene.map_screen
+	for room_name in ["Village", "Castle", "Farm", "Desert", "Mountain", "River", "HollowMouth", "GreatStump", "RootCellar"]: world._seen[StringName(room_name)] = true
+	world.current_room = world.get_node(^"Home")
+	await _press_in_menu(&"map")
+	_expect(map.shown_rooms().size(), 7, "seen rooms outside, with home")
+	await _save_shot("map_outside")
+	await _press_in_menu(&"map")
+	await _wait(4)
+	world.current_room = world.get_node(^"HollowMouth")
+	await _press_in_menu(&"map")
+	_expect(map.title(), "Woods Hollow", "the title in a dungeon")
+	_expect(map.shown_rooms().size(), 3, "seen rooms of the dungeon")
+	await _save_shot("map_dungeon")
+	await _press_in_menu(&"pause")
+	await _wait(4)
+	_expect(map.visible or paused, false, "still open")
+	session.run = null
+	for file in DirAccess.get_files_at(WorldRun.folder.path_join("runs")): DirAccess.remove_absolute(WorldRun.folder.path_join("runs").path_join(file))
+	for folder in ["runs", ""]: DirAccess.remove_absolute(WorldRun.folder.path_join(folder))
+
+
 func test_settings():
 	await _start()
 	var before := Settings.music

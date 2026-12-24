@@ -21,6 +21,7 @@ const LEVEL_DATA = "level" # TileSet custom data, for the height and bridge laye
 @export var music := "field" # File in assets/music
 @export var below := "" # Name of the room that lies under its pits. They are deadly without one
 @export var below_offset := Vector2i.ZERO # What to add to a cell to get the one below it
+@export var map_name := "" # Rooms with the same one are on one map, also where they lie apart. Shown as its title
 @export var area := "" # Rooms with the same one belong together. Without one, the room is an area of its own
 
 var _looks: Dictionary[Vector2i, GroundVisual.Look] = {}
@@ -135,6 +136,10 @@ func send_back_visitors():
 
 func _has_moved(body: Body) -> bool:
 	return body.home().distance_to(Vector3(body.global_position.x, body.global_position.y, body.elevation)) > 1.0
+
+
+func look_of(cell: Vector2i) -> GroundVisual.Look:
+	return _looks.get(cell, GroundVisual.Look.NATURAL)
 
 
 func area_name() -> String:

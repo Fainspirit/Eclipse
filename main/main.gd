@@ -11,6 +11,7 @@ extends Node2D
 @export var saver: GameSaver
 @export var title_screen: TitleScreen
 @export var pause_menu: PauseMenu
+@export var map_screen: MapScreen
 
 var _session: RunSession
 
@@ -60,6 +61,7 @@ func _ready() -> void:
 	hud.show_scales(player.scales)
 	_show_keys()
 	pause_menu.journal = player.journal
+	map_screen.world = world
 	pause_menu.entrance_wanted.connect(world.return_to_entrance)
 	hud.show_spells(player.spellbook.slots)
 	spell_menu.show_spells(player.spellbook.known)

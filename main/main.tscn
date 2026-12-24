@@ -14,8 +14,9 @@
 [ext_resource type="Script" path="res://hud/dialog.gd" id="dialog"]
 [ext_resource type="Script" path="res://menus/pause_menu.gd" id="pause"]
 [ext_resource type="Script" path="res://menus/title_screen.gd" id="title"]
+[ext_resource type="Script" path="res://menus/map_screen.gd" id="map"]
 
-[node name="Main" type="Node2D" node_paths=PackedStringArray("player", "world", "hud", "spell_menu", "spell_picker", "dialog", "saver", "title_screen", "pause_menu")]
+[node name="Main" type="Node2D" node_paths=PackedStringArray("player", "world", "hud", "spell_menu", "spell_picker", "dialog", "saver", "title_screen", "pause_menu", "map_screen")]
 script = ExtResource("main")
 player = NodePath("World/Player")
 world = NodePath("World")
@@ -26,6 +27,7 @@ dialog = NodePath("HudLayer/Dialog")
 saver = NodePath("Saver")
 title_screen = NodePath("HudLayer/TitleScreen")
 pause_menu = NodePath("HudLayer/PauseMenu")
+map_screen = NodePath("HudLayer/MapScreen")
 
 [node name="World" type="Node2D" parent="." node_paths=PackedStringArray("player", "camera")]
 script = ExtResource("world")
@@ -60,6 +62,13 @@ process_callback = 0
 
 [node name="Dialog" type="Control" parent="HudLayer"]
 script = ExtResource("dialog")
+
+[node name="MapScreen" type="Control" parent="HudLayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("map")
 
 [node name="PauseMenu" type="Control" parent="HudLayer"]
 layout_mode = 3

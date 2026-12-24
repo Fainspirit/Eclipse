@@ -24,7 +24,7 @@
   - `enemies/states/`: Enemy behaviors, one script each.
 - `hud/`: What floats over the world: health, mana, scales, spells, messages and dialogs.
 - `main/`: The main scene, which connects the player, world and HUD, and saving the game.
-- `menus/`: The title screen with its list of runs, the pause menu and the settings.
+- `menus/`: The title screen with its list of runs, the pause menu, the map and the settings.
 - `objects/`: Things in rooms that aren't actors: blocks, triggers, gates, chests, pedestals, and hearts, dragon hearts (more health), mana and golden scales to pick up.
   - `objects/data/`: What they do to themselves, such as being sealed, and the flows of channels (`flow_*.tres`).
 - `people/`: Who can be talked to, quests and what they ask for, shops.

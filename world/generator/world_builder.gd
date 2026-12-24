@@ -182,6 +182,7 @@ func _new_room(region: Dictionary, spot: WorldLayout.Spot) -> RoomBlueprint:
 	var room := RoomBlueprint.new(PLOT * WorldLayout.PLOTS)
 	room.name = "Room%d" % (rooms.size() + 1)
 	room.area = region.name
+	room.map_name = region.name
 	room.position = Vector2(spot.cell * room.size * Space.TILE)
 	_dress(room, biome, _areas.get(region.kind, {}).get("has_trees", false))
 	room.fill(Rect2i(Vector2i.ZERO, room.size), Space.Ground.WALL)

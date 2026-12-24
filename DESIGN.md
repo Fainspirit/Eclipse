@@ -150,10 +150,11 @@ To consider: Burden, which makes something heavy for a while.
 
 1. The game saves by itself: every few seconds, when leaving a room and when closing. It goes on there the next time it is started.
 2. After dying she goes on where she entered the room, or at home where the game began, whichever the player picks. She has all her health and loses nothing.
-3. Kept are her health, mana, scales, spells and place, quests, what was taken, bought, opened or broken for good, and lit torches. Enemies and moved objects are back where they started.
+3. Kept are her health, mana, scales, spells and place, quests, what was taken, bought, opened or broken for good, rooms seen on the map, and lit torches. Enemies and moved objects are back where they started.
 
 4. The game starts with a title screen: go on with what was played last, pick one of the older runs, or start in the Old Kingdom or a random world.
 5. The pause menu shows the quests and how far a run's goal is, and has the settings.
+6. The map stops the game and shows every room she has been to, as it is now: all the land around when outside, else the building or dungeon. It marks her and the doors, and never shows rooms she hasn't seen.
 
 ### 9. Runs and multiworlds
 
@@ -218,8 +219,18 @@ Items marked with a question need an answer from Open Questions first.
 - Real areas with puzzles that need spells, replacing the `placeholder_*` rooms.
 - A secret area where the world is scrambled: every tile has a random kind of ground and height, as in the test map of all terrain corners. It must still be possible to cross and leave it. (Where is it hidden, and what is found there?)
 
+### Golden scales, chests and bushes
+
+Wanted by the owner:
+- Far fewer chests that hold a single golden scale; they stand everywhere now. Take out chests that lead nowhere special instead of only filling them better. Their locations also leave the plans, so rebuild the apworld.
+- Chests hold 10, 20, 50, 100 or 200 golden scales. Enemies drop 1, 5 or 10.
+- Prices in shops, and what quests ask for, grow to match. What is needed still costs at most half of what lies in chests within reach before it (`DUNGEONS.md`).
+- The filler of runs and multiworlds follows (`items.json`, now 1, 5 and 10): new amounts get new ids, old ids are never reused.
+- Lush bushes as decoration that can also block the way, as things of their own that the sword cuts, not the bushes drawn at the edge of forests. They can drop health and golden scales.
+
 ### Found while playing
 
+- The map has no button on the controller yet, and no names of places on it.
 - A thrown box flies much too far.
 - After boxes crushed her, picking the room's entrance in the question after dying hung. The game only went on once she respawned from the pause menu. Seen in a multiworld run of the Old Kingdom. The cause isn't known; make a test that dies this way first.
 

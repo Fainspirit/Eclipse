@@ -23,7 +23,7 @@ Large work, especially with subagents, always has this cleanup as the last steps
 5. Remove merged worktrees and branches; ask before deleting anything unmerged. Commit.
 
 ## Controls
-Move: arrows, WASD. Sword: left mouse button, Z. Roll: Shift, X, K. Pick up, throw, put down, open chests, talk, buy: F, J. Push: walk against it. Spells: right mouse button, C or L for the first, Space, V or semicolon for the second (the HUD shows pictures of right click and Space, or of Y and the trigger once a controller is used; change them along with the keys). Quick swap: Q, R; a tap takes the next spell, holding shows all to pick one (`SpellPicker`). Menu: E, Tab, Enter. Pause: Escape. Controller: X sword, B roll, A pick up, Y and right trigger spells, bumpers quick swap (tap or hold), Start menu, Back pause. The key left of 1 opens a console (`shared/console.gd`); `help` lists its commands.
+Move: arrows, WASD. Sword: left mouse button, Z. Roll: Shift, X, K. Pick up, throw, put down, open chests, talk, buy: F, J. Push: walk against it. Spells: right mouse button, C or L for the first, Space, V or semicolon for the second (the HUD shows pictures of right click and Space, or of Y and the trigger once a controller is used; change them along with the keys). Quick swap: Q, R; a tap takes the next spell, holding shows all to pick one (`SpellPicker`). Menu: E, Tab, Enter. Map: M (no controller button yet). Pause: Escape. Controller: X sword, B roll, A pick up, Y and right trigger spells, bumpers quick swap (tap or hold), Start menu, Back pause. The key left of 1 opens a console (`shared/console.gd`); `help` lists its commands.
 
 ## Key types
 - `Space`: the ground (kind, level, bridge and vines per cell) and the bodies on it. Works without visuals. `Room` extends it: reads tile layers. `GroundVisual` draws it from the room's `art`; every tile sheet (`<land>_tiles.png`: field, cave, volcano, winter, desert, swamp, mountain, and for inside house, castle, palace, temple, ruins, tower, ice_cave) has the layout in its constants, so changing a room's `art` changes the land. Edges are drawn per quarter of a tile, by `Shape`. `Look` says what people made of a cell: path, paving, masonry or house.
@@ -48,7 +48,7 @@ Move: arrows, WASD. Sword: left mouse button, Z. Roll: Shift, X, K. Pick up, thr
 - `Mana` (`spells/`): spent by `Player.cast`; `Spell.cost`, and `cost_now` when a cast can be free. `Spellbook.cast` itself is free, for tests.
 - `Dialog` (`hud/`): `await dialog.ask(speaker, words, options)` pauses the game and returns the answer. `MenuList` (`shared/ui/`): the lines with a cursor in it, for any menu.
 - Text: `assets/fonts/text.fnt` is the default everywhere, `title.fnt` for names and headings, the `_outlined` ones over the world; always size 16. Drawn by `tools/assets/fonts.py`.
-- `TitleScreen` (`menus/`) lies over a main scene that neither loads nor saves; whatever is picked restarts the scene with `TitleScreen.is_wanted` off. `PauseMenu` lists the quests. `Settings`: volumes of the `Music` and `Sound` buses, full screen.
+- `TitleScreen` (`menus/`) lies over a main scene that neither loads nor saves; whatever is picked restarts the scene with `TitleScreen.is_wanted` off. `PauseMenu` lists the quests. `MapScreen` shows rooms she has been to (`World.has_seen`), drawn by `RoomSketch`; `Room.map_name` puts rooms on one map that don't lie side by side. `Settings`: volumes of the `Music` and `Sound` buses, full screen.
 - `Sound.play(&"name")` and `Music.play_piece("name")` (`shared/`) play files of `assets/sound/` and `assets/music/` from anywhere. `Room.music` and `music` in `biomes.json` name a room's piece; spells and pickups have a `sound`. Tests are muted; never run the game with sound.
 - `GameSaver` (`main/`) saves by itself to `user://saves/game.json`, or into the run's file. What is worth keeping comes from `to_data` and `load_data` of `Player`, `World`, `Room` and `Body`; `Body.stays_gone` is for things that don't come back. New lasting state needs these hooks. Tests never use the player's save (`GameSaver.file`).
 - `Room.area`: enemies come back when she enters a room with another one (`World._change_area`).
@@ -67,7 +67,7 @@ Move: arrows, WASD. Sword: left mouse button, Z. Roll: Shift, X, K. Pick up, thr
 - Generated worlds and runs: read `world/generator/CLAUDE.md` first. Scripts that make worlds say at their top whether they are for RANDOM or STATIC generation, or BOTH. Dungeons: `world/generator/maps/CLAUDE.md`. Access rules for the randomizer are part of every dungeon, quest and shop; change them along with it. Archipelago: `archipelago_multiworld/CLAUDE.md`.
 
 ## Not implemented
-- Saved are her place, health, mana, scales, quests, spells, what was taken or broken, what bosses left (`Room.keep`), and torches. Not enemies, moved objects (but channel pieces) or changed ground.
+- Saved are her place, health, mana, scales, quests, spells, what was taken or broken, what bosses left (`Room.keep`), rooms seen, and torches. Not enemies, moved objects (but channel pieces) or changed ground.
 - Learning spells, ladders.
 - Final rooms, and final numbers of objects and enemies: everything named `placeholder_*`. Their art is final and has no prefix.
 - The full list of pending work is in the TODO sections of `DESIGN.md`.
