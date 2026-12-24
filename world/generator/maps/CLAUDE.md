@@ -30,7 +30,7 @@ A script with `tools/maps/draw.py` makes a new file quickly. After that, change 
 - `shifter` changes ground while its `triggers` are on: `cells`, `only`, `ground`, `level`, `bridge`, `stays`. `revealer` hides what it `shows` until then.
 - Keys: `key_chest` (`reward`: `{"key": "big"}` for the big one), `small_key`. As many small keys as doors.
 - Words: `plaque`, `statue` (`words`, `thought` for Mind Read, `hint_for` a spell).
-- Moving things: `block`, `iron_crate`, `crate`, `boulder`. `hook_post`, `bridge_seed`, `vine_seed`, `hidden_block`.
+- Moving things: `block`, `iron_crate`, `crate`, `boulder`. `hook_post`, `bridge_seed`, `vine_seed`, `hidden_block`. `bridge_seed` will be replaced by the start of a bridge in the first cell of the gap (TODO in `DESIGN.md`), so don't build puzzles on moving it.
 - `stairwell` in the floor (comes out one cell south of it), `way_out` in a south wall, `cave_mouth`, `gateway` and `house_door` in a north wall.
 - Large flat pictures: `ground_picture.gd`, one for each row.
 
