@@ -7,14 +7,15 @@ Please do not take the usage of AI for design and asset creation in this project
 ## Who made what
 
 **Me:**
+- The introduction above.
 - The concept, the premise and the core set of skills.
 - Direction: which features exist and how they should feel, the rules the code has to follow, and the choice between options the AI proposed.
 - Reviewing and playtesting: finding what is wrong, and deciding what gets fixed, changed or thrown out.
-- The introduction above.
+
 
 **AI (Anthropic Claude), under my direction:**
 - The code, including the tools, the world generator, the multiworld support and the tests.
-- The art, animations, fonts, sounds and music, which are drawn and composed by scripts the AI wrote.
+- The graphics, animations, fonts, sounds and music, which are drawn and composed by scripts the AI wrote.
 - The dungeons, puzzles, quests and most of the dialogue.
 - The project's documentation, and this section.
 
