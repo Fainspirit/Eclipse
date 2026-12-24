@@ -29,6 +29,7 @@
 	{"id": 28, "name": "Swap", "gives": {"spell": "swap"}},
 	{"id": 29, "name": "Vanish", "gives": {"spell": "vanish"}},
 	{"id": 30, "name": "Wet", "gives": {"spell": "wet"}},
+	{"id": 31, "name": "Retrace", "gives": {"spell": "retrace"}, "starts_shuffled": true},
 	{"id": 1001, "name": "Gemstone", "picture": "gemstone", "gives": {}},
 	{"id": 1002, "name": "Trinket", "picture": "trinket", "gives": {}},
 	{"id": 2001, "name": "Dragon Heart", "gives": {"more_health": 1}, "in_pool": 2},

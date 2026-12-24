@@ -9,6 +9,8 @@ signal splashed(body: Body) # Falling into water, or struggling in it
 
 enum Ground { FLOOR, WALL, WATER, PIT, WEAK, PUDDLE, ICE, STAIRS } # Stairs go up to the north
 
+signal way_back_wanted(body: Body) # To where it came into the area. Whoever knows the way there listens
+
 const TILE = 32 # Pixels, also the height of one level
 const HIGHEST_LEVEL = 4
 const STEP = 8.0 # Height differences up to this many pixels don't block or drop anyone
