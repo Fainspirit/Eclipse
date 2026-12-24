@@ -43,7 +43,7 @@
   - `spells/types/`: What spells can do, one script each.
   - `spells/ui/`: The spell menu and icon.
 - `tools/`: What makes files for the game, hidden from Godot.
-  - `tools/assets/`: Python scripts (numpy, Pillow, ffmpeg) that draw and compose. Run from the repo root; each overwrites its files in `assets/`: `beasts.py [names]` the newer enemies and bosses, `shots.py` what they fire, `people.py` villagers, counters and goods, `title.py`, `fonts.py`, `sounds.py`, `music.py [names]`. `paint.py` is what they draw with.
+  - `tools/assets/`: Python scripts (numpy, Pillow, ffmpeg) that draw and compose. Run from the repo root; each overwrites its files in `assets/`: `beasts.py [names]` the newer enemies and bosses, `puddles.py` the puddles in every tile sheet (run it after adding a sheet), `retrace.py` that spell's pictures, `shots.py` what they fire, `people.py` villagers, counters and goods, `title.py`, `fonts.py`, `sounds.py`, `music.py [names]`. `paint.py` is what they draw with.
   - `tools/maps/`: Python scripts for drawn dungeons: `draw.py` helps to make one, `room_pictures.py` shows its rooms, `join_plans.py` puts their access rules into the plans of worlds.
 - `world/`: The world view: rooms and scrolling between them.
   - `world/data/`: Tile sets.

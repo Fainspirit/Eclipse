@@ -200,6 +200,7 @@ func _let_bosses_sleep(room: Room):
 # Also what comes later, such as enemies that are back
 func _connect(room: Room):
 	room.dropped.connect(_on_dropped.bind(room))
+	room.way_back_wanted.connect(func(body: Body): if body == player: return_to_entrance.call_deferred())
 	for child in room.get_children(): _connect_body(child)
 	room.child_entered_tree.connect(_connect_body)
 
