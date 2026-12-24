@@ -239,6 +239,10 @@ Wanted by the owner:
 - The filler of runs and multiworlds follows (`items.json`, now 1, 5 and 10): new amounts get new ids, old ids are never reused.
 - Lush bushes as decoration that can also block the way, as things of their own that the sword cuts, not the bushes drawn at the edge of forests. They can drop health and golden scales.
 
+### Upgrades for the most mana
+
+Wanted by the owner: things to find that raise her most mana (100 now, `Mana.maximum`), as dragon hearts do for health. To decide: how many there are, how much each gives, and where they lie (side dungeons, quests, shops). They need a picture, a new kind of `gives` in `items.json` with a new id, saving, a mana bar that can grow, and a rebuilt apworld. No access rule may count on them.
+
 ### Fanfare for new items
 
 Wanted by the owner: a fanfare and a sparkle animation when she gets a new item. Now a chest only opens with the short sound `reward.wav`.
