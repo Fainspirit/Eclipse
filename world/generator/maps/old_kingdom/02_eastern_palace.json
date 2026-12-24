@@ -72,11 +72,6 @@
 				{"scene": "placeholder_plaque", "at": [17, 16], "with": {"words": ["Two lamps, both cold. The Palace does not receive guests who stand in the dark."]}},
 				{"scene": "placeholder_statue", "at": [25, 16], "with": {"speaker": "Fallen lamp-bearer", "hint_for": "flame", "words": ["A line is cut into the plinth:", "Our fire came from the warm thing that hums under a mound, northwest."], "thought": "It was never refilled."}}
 			]
-		},
-		"Castle": {
-			"bodies": [
-				{"scene": "placeholder_villager", "at": [19, 22], "with": {"speaker": "Keep guard", "hint_for": "bolt", "words": ["Dead, that machine. The last lights like it went out in the Eastern Ruins."]}}
-			]
 		}
 	},
 	"plan": {
