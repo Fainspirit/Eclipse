@@ -286,6 +286,7 @@ Nobody should have to search the whole world for something needed. For each need
 1. The first thing that needs it shows what it wants: a picture on a plaque, or something broken the same way beside it.
 2. At least one hint says where to look. It names a place or a person, not the item's name.
 3. People stop hinting once she has it. The last hint heard stays in the pause menu.
+4. Not every puzzle gets a plaque. What she can work out from what she has already learned stays without one: two torches may puzzle her at first, but once she has fire and has seen it light a torch, they explain themselves. Keep plaques for a new rule, a riddle, or what nothing in sight tells.
 
 | Item | What shows that it is needed | Where the hint is, and what it says |
 |---|---|---|

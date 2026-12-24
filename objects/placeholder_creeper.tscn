@@ -16,6 +16,7 @@ can_be_targeted = false
 
 [node name="Visual" type="Node2D" parent="."]
 script = ExtResource("visual")
+is_flat = true
 texture = ExtResource("art")
 art_offset = Vector2(0, -32)
 shadow_width = 0.0

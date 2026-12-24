@@ -13,19 +13,20 @@ WOOD=[c(h) for h in ('5a3830','7c5038','a07048','bc8c5c','d4ac78')]
 def leaf(d,x,y,way,tone=3):
     d.polygon([(x,y),(x+3*way,y-2),(x+6*way,y),(x+3*way,y+2)],fill=LEAF[tone],outline=LEAF[1])
 
-# A slab with a vine carved from its foot to its top, and someone small climbing it
-def relief():
-    im=Image.new('RGBA',(32,64)); d=ImageDraw.Draw(im)
-    d.rectangle([3,6,28,61],fill=STONE[2],outline=LINE)
-    d.rectangle([4,7,27,8],fill=STONE[4]); d.rectangle([4,59,27,60],fill=STONE[1])
+# A slab with a vine carved from its foot to its top, and someone small climbing it. 64 high for walls, 40 for a cliff of one level
+def relief(h=64):
+    im=Image.new('RGBA',(32,h)); d=ImageDraw.Draw(im)
+    d.rectangle([3,6,28,h-3],fill=STONE[2],outline=LINE)
+    d.rectangle([4,7,27,8],fill=STONE[4]); d.rectangle([4,h-5,27,h-4],fill=STONE[1])
     d.line([(4,13),(27,13)],fill=STONE[1]); d.line([(4,14),(27,14)],fill=STONE[3]) # the ledge it reaches
-    path=[(16+round(5*math.sin(y/7.0)),y) for y in range(58,10,-2)]
+    path=[(16+round(5*math.sin(y/7.0)),y) for y in range(h-6,10,-2)]
     d.line(path,fill=STONE[0],width=3); d.line(path,fill=STONE[4],width=1)
     for i,(x,y) in enumerate(path[2::5]):
         way=1 if i%2 else -1
         d.polygon([(x,y),(x+4*way,y-3),(x+7*way,y-1),(x+3*way,y+2)],fill=STONE[3],outline=STONE[0])
-    d.ellipse([19,27,23,31],fill=STONE[4],outline=STONE[0]) # the climber
-    d.line([(21,31),(21,37)],fill=STONE[0],width=2); d.line([(21,33),(16,30)],fill=STONE[0]); d.line([(21,37),(18,41)],fill=STONE[0]); d.line([(21,37),(23,42)],fill=STONE[0])
+    y=(h-64)//3 # The climber is in the middle
+    d.ellipse([19,27+y,23,31+y],fill=STONE[4],outline=STONE[0]) # the climber
+    d.line([(21,31+y),(21,37+y)],fill=STONE[0],width=2); d.line([(21,33+y),(16,30+y)],fill=STONE[0]); d.line([(21,37+y),(18,41+y)],fill=STONE[0]); d.line([(21,37+y),(23,42+y)],fill=STONE[0])
     return im
 
 # Hanging green over a cliff face
@@ -75,4 +76,4 @@ def stump():
         d.polygon([(x-7,22),(x-2,22-tall),(x+1,16),(x+4,22-tall//2),(x+9,24)],fill=BARK[3],outline=LINE)
     return im
 
-relief().save(ART+'vine_relief.png'); creeper().save(ART+'creeper.png'); stump().save(ART+'stump_outside.png')
+relief().save(ART+'vine_relief.png'); relief(40).save(ART+'vine_relief_low.png'); creeper().save(ART+'creeper.png'); stump().save(ART+'stump_outside.png')

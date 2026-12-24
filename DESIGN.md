@@ -221,7 +221,8 @@ Items marked with a question need an answer from Open Questions first.
 
 ### A bigger overworld
 
-Wanted by the owner: the 19 rooms outside twice as wide and high, for more space, with edges that are less straight and square. Belongs together with the blocky terrain above. To consider:
+Wanted by the owner: the 19 rooms outside twice as wide and high, for more space, with edges that are less straight and square. Belongs together with the blocky terrain above. The owner agreed to these steps:
+- The goal: areas that feel labyrinthine and organic, not like a few boxes stacked around. Paths that wind, fork, loop back and cross over and under each other; ledges seen before the way up is found; hidden clearings; no terrace or pond that is a plain rectangle.
 - First make rooms load only when needed (see below): this has four times the cells outside, and more than twice in all.
 - Don't just stretch each cell to 2 x 2; that makes longer walks through emptier, equally square land. Stretch by script as a start, then redraw land by land: winding forest edges, coves, clearings, cliffs in steps, side paths, bushes. Try one land first, such as Home, and walk through it.
 - Locks, stairs, bridges, doors and houses keep their size; gaps must stay 3 cells or more, but not wider than spells reach.
@@ -240,6 +241,7 @@ Wanted by the owner:
 
 ### Found while playing
 
+- Too many plaques: the big dungeons have about one per room (12 to 16 each, Woods Hollow 6). Take out those that explain what she already knows by then, by the rule in `DUNGEONS.md` under Hints. Keep riddles, and those that hint where an item is (`hint_for`).
 - The map has no button on the controller yet, and no names of places on it.
 - A thrown box flies much too far.
 - Respawning after dying takes about 3 seconds in the Old Kingdom, in which the game seems to hang, whatever killed her (seen with boxes and drowning). `main.gd` reloads the whole scene, which makes all 122 rooms again: about 2 s to make them, 1.4 s to put them into the tree, 0.4 s to free the old ones. Making rooms only when she comes near (or needs them, such as for triggers of other rooms) fixes this and the start of a run together.
