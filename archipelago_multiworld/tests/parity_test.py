@@ -31,7 +31,9 @@ def make(plan: dict, seed: int, options: dict) -> dict:
 def main():
     cases = [make_case(seed) for seed in range(CASES)]
     expected = [make(plans.generate(case["seed"], case["options"]), case["seed"], case["options"]) for case in cases]
-    expected.append(make(plans.complete(plans.load_world("placeholder", PREMADE, [])), 1, {}))
+    for name in ("placeholder", "old_kingdom"):
+        for items in ("shuffled", "home"):
+            expected.append(make(plans.complete(plans.load_world(name, PREMADE, [])), 1, {"items": items}))
     with tempfile.TemporaryDirectory() as folder:
         (Path(folder) / "cases.json").write_text(json.dumps(cases), encoding="utf-8")
         subprocess.run([sys.argv[1], "--headless", "--path", PROJECT, "-s", "archipelago_multiworld/tests/print_plans.gd", "--",

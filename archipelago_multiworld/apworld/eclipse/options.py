@@ -21,6 +21,15 @@ class PremadeWorld(FreeText):
     default = "placeholder"
 
 
+class Items(Choice):
+    """For premade: home leaves every spell in the dungeon, quest or shop made for it, where the world has one.
+    shuffled: they can be anywhere, also in other games."""
+    display_name = "Items"
+    option_shuffled = 0
+    option_home = 1
+    default = 0
+
+
 class Biomes(OptionSet):
     """For generated: what the areas and dungeons look like."""
     display_name = "Biomes"
@@ -51,6 +60,7 @@ Goal = _make("goal", Choice, "\n".join(f"{name}: {goal['description']}" for name
 EclipseOptions = make_dataclass("EclipseOptions", [
     ("world_type", WorldType),
     ("premade_world", PremadeWorld),
+    ("items", Items),
     ("goal", Goal),
     *((option["name"], _make_range(option)) for option in plan.goal_options()),
     ("biomes", Biomes),

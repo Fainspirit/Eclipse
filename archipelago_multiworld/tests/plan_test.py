@@ -1,6 +1,7 @@
 """Checks world plans without Archipelago. Run build_apworld.py first; this reads the package it wrote."""
 import importlib.util
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -25,6 +26,19 @@ class PlanTest(unittest.TestCase):
     def test_premade_worlds_are_valid(self):
         for name in PREMADE:
             plans.check(plans.complete(plans.load_world(name, PREMADE, [])), plans.all_locations(PREMADE))
+
+    def test_plans_have_the_rules_of_the_drawn_dungeons(self):
+        script = Path(__file__).resolve().parents[2] / "tools/maps/join_plans.py"
+        checked = subprocess.run([sys.executable, script, "--check"], capture_output=True, text=True)
+        self.assertEqual(checked.returncode, 0, checked.stderr)
+
+    def test_items_at_home_lie_there(self):
+        plan = plans.complete(plans.load_world("old_kingdom", PREMADE, []))
+        contents = plans.make_pool(plan, 1, {"items": "home"})
+        homes = {home["item"] for home in contents["homes"]}
+        self.assertIn("Flame", homes)
+        self.assertFalse(homes & set(contents["pool"] + contents["start"]))
+        self.assertEqual(len(contents["pool"] + contents["homes"] + contents["locked"]), len(plan["locations"]))
 
     def test_generated_worlds_are_valid_and_can_be_finished(self):
         for seed in range(200):

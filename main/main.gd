@@ -89,10 +89,11 @@ func _on_title_picked(choice: TitleScreen.Choice):
 	TitleScreen.is_wanted = false
 	match choice:
 		TitleScreen.Choice.CONTINUE: _continue()
-		TitleScreen.Choice.OLD_KINGDOM: _session.console.execute("play_world old_kingdom")
+		TitleScreen.Choice.OLD_KINGDOM: _session.console.execute("play_world old_kingdom items=home")
+		TitleScreen.Choice.SHUFFLED_KINGDOM: _session.console.execute("play_world old_kingdom")
 		TitleScreen.Choice.RANDOM_WORLD: _session.console.execute("new_world")
 		TitleScreen.Choice.TEST_ROOMS: _session.restart()
-	TitleScreen.is_wanted = _session.run == null and choice in [TitleScreen.Choice.OLD_KINGDOM, TitleScreen.Choice.RANDOM_WORLD]
+	TitleScreen.is_wanted = _session.run == null and choice in [TitleScreen.Choice.OLD_KINGDOM, TitleScreen.Choice.SHUFFLED_KINGDOM, TitleScreen.Choice.RANDOM_WORLD]
 
 
 func _on_run_picked(run: WorldRun):
