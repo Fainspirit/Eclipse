@@ -21,6 +21,7 @@ const BRIDGE_SORTING = 15.0 # Pixels further north than its height says, where y
 const ICE_SECONDS = 8.0 # Until frozen water melts, placeholder
 
 @export var size := Vector2(640, 320) # Pixels
+@export var is_cold := false # Its ice freezes again a while after fire melted it
 
 var bodies: Array[Body] = []
 
@@ -199,7 +200,7 @@ func cells_with(ground: Ground) -> Array[Vector2i]:
 # only a spell made
 func is_safe(cell: Vector2i, height: float) -> bool:
 	if bridge_height(cell) == height: return not _vine_bridges.has(cell)
-	return _lasting_ground(cell) == Ground.FLOOR and height_at(cell) == height
+	return lasting_ground(cell) == Ground.FLOOR and height_at(cell) == height
 
 
 func can_climb(cell: Vector2i) -> bool:
@@ -240,7 +241,7 @@ func set_vine(cell: Vector2i, is_there: bool):
 # Changes the ground until the returned function is called or the time is up (0: never).
 # Changing it again before that makes only the last change count
 func change_ground(cell: Vector2i, ground: Ground, seconds := 0.0) -> Callable:
-	var lasting := _lasting_ground(cell)
+	var lasting := lasting_ground(cell)
 	set_ground(cell, ground)
 	var change := GroundChange.new(lasting)
 	_changes[cell] = change
@@ -256,7 +257,10 @@ func after(seconds: float, action: Callable):
 func touch_ground(cell: Vector2i, element: Element.Kind):
 	match element:
 		Element.Kind.FIRE:
-			if ground_at(cell) == Ground.ICE: set_ground(cell, _lasting_ground(cell) if _changes.has(cell) else Ground.WATER)
+			if ground_at(cell) == Ground.ICE:
+				if _changes.has(cell): set_ground(cell, lasting_ground(cell))
+				elif is_cold: change_ground(cell, Ground.WATER, ICE_SECONDS)
+				else: set_ground(cell, Ground.WATER)
 			_wither(cell)
 		Element.Kind.DECAY: _wither(cell)
 		Element.Kind.COLD:
@@ -268,7 +272,7 @@ func touch_ground(cell: Vector2i, element: Element.Kind):
 
 
 # Without temporary changes
-func _lasting_ground(cell: Vector2i) -> Ground:
+func lasting_ground(cell: Vector2i) -> Ground:
 	return _changes[cell].before if _changes.has(cell) else ground_at(cell)
 
 

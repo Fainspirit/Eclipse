@@ -16,6 +16,7 @@ var size: Vector2i # Cells
 var art: Texture2D
 var trees: Texture2D # Null for walls of rock
 var is_dark := false
+var is_cold := false
 var below := "" # As in Room
 var below_offset := Vector2i.ZERO
 var area := "" # As in Room
@@ -108,6 +109,7 @@ func to_room() -> BuiltRoom:
 	room.art = art
 	room.trees = trees
 	room.is_dark = is_dark
+	room.is_cold = is_cold
 	room.area = area
 	room.music = music
 	room.below = below

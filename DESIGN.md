@@ -224,6 +224,7 @@ How to make one: `world/generator/maps/CLAUDE.md`. Numbers are those of `DUNGEON
 - Eastern Palace: fight the Great Eye for real in its test, and play its rooms with live enemies. Write down here how the switched current works, and that Bolt reaches floating things. The Elder has no hint for Flame yet.
 - Castle Keep: fight the Hollow King for real in its test. It has 10 rooms, which is one fewer than planned; add one if it plays short.
 - King Squish falls to Flame within 3 to 9 seconds. Make him last longer without making the first dungeon hard.
+- Ice Cavern: vary the outlines of its rooms and dress the bare ones, make the Frost Heart last longer (its test beats it in 4 seconds), look at its dark arena, and play the hall where she slides beside water.
 - Bridges that Grow makes: instead of an acorn lying beside the gap (`placeholder_bridge_seed`), the first cell of the gap holds the start of a bridge, and Grow is cast on that. The reason is that it fits in better: it should look like it belongs to the place, as a broken or half-grown bridge, not like something dropped there. It also shows which way the bridge goes. It stays put, so puzzles can't rest on carrying it, burying it or moving it. Swap it in wherever the acorn is used, the Swamp Ruins and the spell lab included.
 
 ### Channels in the floor, for water and energy

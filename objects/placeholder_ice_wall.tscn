@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://objects/gate.gd" id="body"]
+[ext_resource type="Script" path="res://objects/gate_visual.gd" id="visual"]
+
+[node name="IceWall" type="Node2D" node_paths=PackedStringArray("visual")]
+y_sort_enabled = true
+script = ExtResource("body")
+visual = NodePath("Visual")
+footprint = Vector2(32, 32)
+tallness = 48.0
+own_weight = 1
+is_fixed = true
+is_always_solid = true
+
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("visual")
+animations_folder = "res://assets/art/ice_wall"
+frame_size = Vector2i(32, 80)
+first_animation = "closed"
+art_offset = Vector2(0, -24.0)
+shadow_width = 0.0

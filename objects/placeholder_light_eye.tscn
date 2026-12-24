@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://objects/light_eye.gd" id="body"]
+[ext_resource type="Script" path="res://shared/bodies/body_visual.gd" id="visual"]
+
+[node name="LightEye" type="Node2D" node_paths=PackedStringArray("visual")]
+y_sort_enabled = true
+script = ExtResource("body")
+visual = NodePath("Visual")
+footprint = Vector2(20, 20)
+tallness = 28.0
+glow = 8.0
+is_fixed = true
+is_always_solid = true
+can_be_targeted = false
+
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("visual")
+animations_folder = "res://assets/art/light_eye"
+frame_size = Vector2i(32, 48)
+first_animation = "off"
+art_offset = Vector2(0, -16.0)
+shadow_width = 0.0
