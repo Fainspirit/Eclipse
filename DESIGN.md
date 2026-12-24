@@ -260,7 +260,7 @@ Wanted by the owner: see what she has found for others, such as Perrin's savings
 ### Found while playing
 
 - Raise puts its pillar right through things that are fixed, such as hook posts. Rule of the owner: it lifts what stands there, or can't be cast there; a pillar never goes through anything. `RaiseSpell.cast` only looks at the ground and at other pillars, and bodies with `is_fixed` stay down. To do:
-	- What stands by itself goes up with it: hook posts, torches, plaques, also when it is otherwise fixed. It comes down again with the pillar.
+	- What stands by itself goes up with it: hook posts, switches, torches, plaques, also when it is otherwise fixed. It comes down again with the pillar. The owner wants this for puzzles, such as a switch that is lifted to where a shot from a ledge hits it, or out of reach of what would hit it below. A lifted switch keeps its state and what it works.
 	- What is part of the ground or a wall refuses it: doors, gates, entrances, counters, channels. So does what only partly stands on the cell and can't move aside. Seeds may stay under it, as now.
 	- Refused, it sounds like `refuse` and costs no mana. Its effect may not hide why.
 	- Hooking to a raised post may reach places the plans don't know: play the dungeons that have posts, and correct their rules. Test each kind of thing in `spell_test.gd`, and look at Block, Grow and Duplicate for the same mistake.
