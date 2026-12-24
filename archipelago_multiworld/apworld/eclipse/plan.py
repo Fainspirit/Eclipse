@@ -252,7 +252,9 @@ def make_pool(plan: dict, seed: int, options: dict) -> dict:
     room = len(plan["locations"]) - len(locked) - len(homes)
     if len(pool) > room:
         raise ValueError(f"{len(pool)} needed items don't fit in {room} locations")
-    others = sorted(SPELLS[spell] for spell in plan["spells"] if SPELLS[spell] not in needed and SPELLS[spell] not in at_home)
+    # From the start, so whatever a run puts into a place that can only be left with its item, she gets out
+    known = [item["name"] for item in ITEMS if item.get("starts_shuffled")] if options.get("items") != "home" else []
+    others = sorted(SPELLS[spell] for spell in plan["spells"] if SPELLS[spell] not in needed + at_home + known)
     others = random.sample(others, len(others))
     fitting = room - len(pool)
     pool += others[:fitting]
@@ -265,7 +267,7 @@ def make_pool(plan: dict, seed: int, options: dict) -> dict:
     while len(pool) < room:
         pool.append(_pick_filler(random))
     return {"goal": {"item": goal["item"], "count": count}, "pool": pool, "locked": locked, "homes": homes,
-            "start": others[fitting:]}
+            "start": known + others[fitting:]}
 
 
 def is_without_filler(location: dict) -> bool:
