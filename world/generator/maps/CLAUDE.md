@@ -31,10 +31,10 @@ A script with `tools/maps/draw.py` makes a new file quickly. After that, change 
 - Words: `plaque`, `statue` (`words`, `thought` for Mind Read, `hint_for` a spell).
 - Moving things: `block`, `iron_crate`, `crate`, `boulder`. `hook_post`, `iron_pillar` (fixed metal that Magnet pulls her to; charges into it stun), `bridge_seed`, `vine_seed`, `hidden_block`.
 - `stairwell` in the floor (comes out one cell south of it), `way_out` in a south wall, `cave_mouth`, `gateway` and `house_door` in a north wall.
-- Large flat pictures: `ground_picture.gd`, one for each row.
+- Large flat pictures: `ground_picture.gd`, one for each row. Small ones that only show: `shaft_rail`, `shaft_chain`, `floor_cog`, `scorch`. For stormy land: `lightning_rod` (metal), `nail_rock`.
 
 ## Steps of a solution
-`# note`, `go x y [level]` (finds the way), `push [name] way [cells]`, `hit name`, `use name [answer]`, `take id`, `touch name`, `carry name`, `put way`, `throw way`, `cast spell [way] [ticks]`, `roll way`, `enter entrance`, `cross [x y] way` (over the edge), `drop [x y] way`, `hold way ticks`, `wait ticks`, `defeat name|all`, `wake name` (enemies stand still otherwise), `face way`, `expect name open|closed|on|off|gone|there|hidden`, `blocked x y` (there must be no way), `travel Room x y` (is brought there, for ways through the world), `knows fact` (in the journal), `learn spell` (one that comes from elsewhere, for an optional chest), `room name`, `shot name`, `back`. Ways: up, down, left, right.
+`# note`, `go x y [level]` (finds the way), `push [name] way [cells]`, `hit name`, `use name [answer]`, `take id`, `touch name`, `carry name`, `put way`, `throw way`, `cast spell [way] [ticks]`, `roll way`, `enter entrance`, `cross [x y] way` (over the edge), `drop [x y] way`, `hold way ticks`, `wait ticks`, `defeat name|all`, `wake name` (enemies stand still otherwise), `face way`, `expect name open|closed|on|off|gone|there|hidden`, `blocked x y` (there must be no way), `barred spell way` (casts it and checks she can't get across with it), `travel Room x y` (is brought there, for ways through the world), `knows fact` (in the journal), `learn spell` (one that comes from elsewhere, for an optional chest), `room name`, `shot name`, `back`. Ways: up, down, left, right.
 
 ## Check
 - `"$G" --headless --fixed-fps 60 --path . -s debug/tests/dungeon_test.gd -- --dungeon=<part of the file name> --log`

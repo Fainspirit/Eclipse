@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://shared/bodies/body.gd" id="body"]
+[ext_resource type="Script" path="res://shared/bodies/body_visual.gd" id="visual"]
+[ext_resource type="Texture2D" path="res://assets/art/lightning_rod.png" id="art"]
+
+[node name="LightningRod" type="Node2D" node_paths=PackedStringArray("visual")]
+y_sort_enabled = true
+script = ExtResource("body")
+visual = NodePath("Visual")
+footprint = Vector2(16, 16)
+tallness = 56.0
+own_weight = 2
+thought = "Struck again. It is what I am for."
+is_fixed = true
+is_metal = true
+is_always_solid = true
+
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("visual")
+texture = ExtResource("art")
+art_offset = Vector2(0, -24.0)
+shadow_width = 12.0

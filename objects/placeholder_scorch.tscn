@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://shared/bodies/body.gd" id="body"]
+[ext_resource type="Script" path="res://shared/bodies/body_visual.gd" id="visual"]
+[ext_resource type="Texture2D" path="res://assets/art/scorch.png" id="art"]
+
+[node name="Scorch" type="Node2D" node_paths=PackedStringArray("visual")]
+y_sort_enabled = true
+script = ExtResource("body")
+visual = NodePath("Visual")
+footprint = Vector2(4, 4)
+tallness = 1.0
+own_weight = 0
+is_fixed = true
+can_be_targeted = false
+
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("visual")
+is_flat = true
+texture = ExtResource("art")
+art_offset = Vector2(16, 16)
+shadow_width = 0.0

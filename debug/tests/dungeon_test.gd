@@ -277,6 +277,7 @@ func _do(words: PackedStringArray):
 		"expect": _check(_state_of(words[1]) == words[2], "%s is %s" % [words[1], _state_of(words[1])])
 		"room": _check(world.current_room.name == words[1], "she is somewhere else")
 		"blocked": _check(_find_path(Vector2i(words[1].to_int(), words[2].to_int()), -1).is_empty(), "there is a way")
+		"barred": await _try_to_get_across(words[1], WAYS[words[2]])
 		"shot": await _save_shot(words[1])
 		"back": # The way out for who is stuck
 			world.return_to_entrance()
@@ -422,6 +423,18 @@ func _leave_room(way: Vector2i):
 		if not world.is_scrolling and world.current_room != before: break
 	_check(world.current_room != before, "she is still in the room")
 	await _wait(25)
+	_calm()
+
+
+# A spell that must not get her anywhere she couldn't walk back from. A fall is fine. Afterwards she is where she was
+func _try_to_get_across(spell: String, way: Vector2i):
+	var room := world.current_room
+	var place := Vector3(player.global_position.x, player.global_position.y, player.elevation)
+	var start := _cell()
+	await _cast(spell, way, 120)
+	if world.current_room == room: _check(_cell() == start or not _find_path(start, -1).is_empty(), "%s gets her across" % spell)
+	world._put_player(place)
+	await _wait(5)
 	_calm()
 
 
