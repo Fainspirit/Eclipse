@@ -10,7 +10,7 @@ Number every list of questions to the owner, so they can answer by number.
 `$G` = `C:/Program Files (x86)/Steam/steamapps/common/Godot Engine/godot.windows.opt.tools.64.exe` (not on PATH)
 - Always run Godot with `--headless` when possible, so no window interrupts the owner's other work. Only screenshots need a window.
 - Import after adding assets or `class_name`s: `"$G" --headless --path . --import`
-- Test (a few seconds each, can run in parallel): `"$G" --headless --fixed-fps 60 --path . -s debug/tests/<name>_test.gd`, with `smoke` (plays the game), `height`, `spell`, `enemy`, `people` (quests and shops), `menus`, `sound`, `generator`, `builder` (rooms of generated worlds), `dungeon` (plays the drawn dungeons from start to end and checks their keys; `--dungeon=<part of the file name>`) or `save`. Options after `--`: `--only=<text in the test name>`; `--shots=<existing folder>` for screenshots, without `--headless` (`smoke`, `builder`, `people`, `menus`).
+- Test (a few seconds each, can run in parallel): `"$G" --headless --fixed-fps 60 --path . -s debug/tests/<name>_test.gd`, with `smoke` (plays the game), `height`, `spell`, `enemy`, `people` (quests and shops), `menus`, `sound`, `generator`, `builder` (rooms of generated worlds), `bog_queen` (beats that boss by inputs alone), `dungeon` (plays the drawn dungeons from start to end and checks their keys; `--dungeon=<part of the file name>`) or `save`. Options after `--`: `--only=<text in the test name>`; `--shots=<existing folder>` for screenshots, without `--headless` (`smoke`, `builder`, `people`, `menus`).
 - Look at screenshots after changing visuals; the tests barely check them.
 
 ## Controls

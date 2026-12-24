@@ -10,11 +10,11 @@
 		{"name": "Frozen Lake", "from": "Overworld", "kind": "overworld", "biome": "winter", "obstacles": ["wide_gap_with_seed"]},
 		{"name": "Castle Keep", "from": "Overworld", "kind": "overworld", "biome": "castle", "obstacles": ["machine"]},
 		{"name": "Eastern Palace", "from": "Overworld", "kind": "overworld", "biome": "palace", "obstacles": ["unlit_torch"]},
-		{"name": "Swamp Ruins", "from": "Overworld", "kind": "overworld", "biome": "ruins", "obstacles": ["deep_water"]},
 		{"name": "Ice Cavern", "from": "Frozen Lake", "kind": "overworld", "biome": "ice_cave", "obstacles": ["deep_water"]},
 		{"name": "Mountain Tower", "from": "Mountain", "kind": "overworld", "biome": "tower", "obstacles": ["wide_gap_with_post"]},
 		{"name": "Woods Hollow", "from": "Overworld", "kind": "overworld", "biome": "cave", "obstacles": [], "is_drawn": true},
-		{"name": "Desert Temple", "from": "Desert", "kind": "overworld", "biome": "temple", "obstacles": [], "is_drawn": true}
+		{"name": "Desert Temple", "from": "Desert", "kind": "overworld", "biome": "temple", "obstacles": [], "is_drawn": true},
+		{"name": "Swamp Ruins", "from": "Overworld", "kind": "overworld", "biome": "ruins", "obstacles": ["wide_gap_with_seed", "unlit_torch"], "is_drawn": true}
 	],
 	"locations": [
 		{"id": 102, "name": "Woods Clearing", "region": "Overworld", "kind": "chest", "obstacles": []},
@@ -81,13 +81,10 @@
 		{"id": 202, "name": "West Hill", "region": "Overworld", "kind": "chest", "obstacles": []},
 		{"id": 203, "name": "Buried in the Hills", "region": "Overworld", "kind": "chest", "obstacles": ["buried_treasure"]},
 		{"id": 204, "name": "Hill Cave", "region": "Overworld", "kind": "chest", "obstacles": []},
-		{"id": 210, "name": "Ruins Altar", "region": "Swamp Ruins", "kind": "reward", "obstacles": ["unlit_torch"]},
 		{"id": 211, "name": "Swamp West", "region": "Overworld", "kind": "chest", "obstacles": []},
 		{"id": 212, "name": "Swamp East", "region": "Overworld", "kind": "chest", "obstacles": []},
 		{"id": 213, "name": "Swamp Corner", "region": "Overworld", "kind": "chest", "obstacles": []},
 		{"id": 214, "name": "Buried in the Swamp", "region": "Overworld", "kind": "chest", "obstacles": ["buried_treasure"]},
-		{"id": 215, "name": "Ruins West Wing", "region": "Swamp Ruins", "kind": "chest", "obstacles": []},
-		{"id": 216, "name": "Ruins East Wing", "region": "Swamp Ruins", "kind": "chest", "obstacles": []},
 		{"id": 220, "name": "Lake Island", "region": "Overworld", "kind": "pedestal", "obstacles": ["deep_water"]},
 		{"id": 221, "name": "Lake West Shore", "region": "Overworld", "kind": "chest", "obstacles": []},
 		{"id": 222, "name": "Lake North Shore", "region": "Overworld", "kind": "chest", "obstacles": []},
@@ -114,6 +111,16 @@
 		{"id": 1086, "name": "Under the Thin Floor", "region": "Desert Temple", "kind": "chest", "obstacles": ["with_hook", "with_erupt"], "is_drawn": true},
 		{"id": 197, "name": "Temple Hall of Ledges", "region": "Desert Temple", "kind": "chest", "obstacles": ["with_hook", "with_erupt"], "is_drawn": true},
 		{"id": 1087, "name": "Cracked Vault Niche", "region": "Desert Temple", "kind": "chest", "obstacles": ["with_hook", "with_erupt", "cracked_wall"], "is_drawn": true},
-		{"id": 190, "name": "Temple Altar", "region": "Desert Temple", "kind": "reward", "obstacles": ["with_hook", "with_erupt"], "is_drawn": true}
+		{"id": 190, "name": "Temple Altar", "region": "Desert Temple", "kind": "reward", "obstacles": ["with_hook", "with_erupt"], "is_drawn": true},
+		{"id": 1120, "name": "Still Pool", "region": "Swamp Ruins", "kind": "pedestal", "obstacles": ["with_grow", "with_flame"], "home": "Freeze", "is_drawn": true},
+		{"id": 1121, "name": "Lotus Walk Ledge", "region": "Swamp Ruins", "kind": "chest", "obstacles": ["with_grow", "with_flame"], "is_drawn": true},
+		{"id": 216, "name": "Ruins East Wing", "region": "Swamp Ruins", "kind": "chest", "obstacles": ["with_grow", "with_flame"], "is_drawn": true},
+		{"id": 215, "name": "Ruins West Wing", "region": "Swamp Ruins", "kind": "chest", "obstacles": ["with_grow", "with_freeze"], "is_drawn": true},
+		{"id": 1123, "name": "Ruins Lost Property", "region": "Swamp Ruins", "kind": "chest", "obstacles": ["with_grow"], "is_drawn": true},
+		{"id": 1124, "name": "Mill Race Alcove", "region": "Swamp Ruins", "kind": "chest", "obstacles": ["with_grow", "with_flame", "with_freeze"], "is_drawn": true},
+		{"id": 1125, "name": "Deep Cistern", "region": "Swamp Ruins", "kind": "chest", "obstacles": ["with_grow", "with_flame", "with_freeze"], "is_drawn": true},
+		{"id": 1122, "name": "Toad Chapel", "region": "Swamp Ruins", "kind": "chest", "obstacles": ["with_grow", "with_flame", "with_freeze"], "is_drawn": true},
+		{"id": 1126, "name": "Lily Vault", "region": "Swamp Ruins", "kind": "chest", "obstacles": ["with_grow", "with_freeze"], "is_drawn": true},
+		{"id": 210, "name": "Ruins Altar", "region": "Swamp Ruins", "kind": "reward", "obstacles": ["with_grow", "with_flame", "with_freeze"], "is_drawn": true}
 	]
 }
