@@ -189,8 +189,7 @@ To consider: Burden, which makes something heavy for a while.
 - **Do her wings and tail do anything?** For now they are only looks.
 - **Which enemies and bosses stay?** For now there are eleven enemies and eight bosses, all with names and numbers made up by the agent.
 - **What are the first rooms?** For now there are placeholder rooms: a field with hills and a river, a cave, a dark deep cave behind it, and a spell lab for testing.
-- **Which area teaches which spell, and in what order?** No areas exist yet.
-- **How does the player become able to swim?** They can't yet.
+- **Is the order of dungeons and spells in `DUNGEONS.md` right?** It is a design; its own questions are at its end.
 - **Do auxiliary spells use the two spell buttons?** For now they do.
 
 ## TODO (Agentic)
@@ -199,10 +198,10 @@ Nothing here has been started. Items marked with a question need an answer from 
 
 ### Game
 
-- Learn spells one by one from key areas; until then `Spellbook.knows_everything` is on. (Which area teaches which?)
+- Learn spells one by one from key areas; until then `Spellbook.knows_everything` is on. `DUNGEONS.md` says where each one is.
+- Build the dungeons of `DUNGEONS.md`, once the owner agrees with it.
 - Ladders as part of rooms; only stairs and vines lead up now.
 - More plants for Grow. So far there is a seed that grows a vine up what is north of it, and one that grows a bridge over the narrowest gap beside it. Both only lie in the spell lab.
-- Where the Sea Dragon form is found. (Is it a spell to learn like the others?)
 - Final prices, costs of spells, and odds of what enemies leave behind.
 - Final texts of people and quests.
 - Lava that moves.
