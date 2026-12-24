@@ -57,9 +57,9 @@ func generate(seed_number: int, options := {}) -> Dictionary:
 	return {"format": FORMAT, "name": "generated", "seed": seed_number, "spells": spells, "obstacles": used, "regions": regions, "locations": locations}
 
 
-# What goes into a world's locations. Options are the goal and the goals' numbers. Returns
-# goal: item, count. pool: item names, one for each location that isn't locked. locked: location
-# ids that hold the goal's item. start: items known from the start, as they didn't fit.
+# What goes into a world's locations. Options are the goal, the goals' numbers, and `items`: at `home` they lie where
+# the plan says, else shuffled. Returns goal: item, count. pool: item names, one for each location that isn't locked or a
+# home. locked: location ids that hold the goal's item. homes: ids and their items. start: items known from the start, as they didn't fit.
 # Or only a problem
 func make_pool(plan: Dictionary, seed_number: int, options := {}) -> Dictionary:
 	var random := GeneratorRandom.new(seed_number)
@@ -70,15 +70,20 @@ func make_pool(plan: Dictionary, seed_number: int, options := {}) -> Dictionary:
 	needed.sort()
 	var pool := needed.duplicate()
 	var locked := []
+	var homes := []
 	if goal.has("locked_at"):
 		for location in plan.locations: if location.kind == goal.locked_at: locked.append(location.id)
 		if not locked: return {"problem": "This world has no %s, so its goal can't be %s" % [goal.locked_at, goal.name]}
 		count = mini(count, locked.size())
 	else:
 		for i in maxi(count, options.get(goal.available.name, goal.available.default)): pool.append(goal.item)
-	var room: int = plan.locations.size() - locked.size()
+	if options.get("items", "") == "home":
+		for location in plan.locations: if location.has("home") and location.id not in locked: homes.append({"id": location.id, "item": location.home})
+	var at_home := homes.map(func(home: Dictionary) -> String: return home.item)
+	pool = pool.filter(func(item: String) -> bool: return item not in at_home)
+	var room: int = plan.locations.size() - locked.size() - homes.size()
 	if pool.size() > room: return {"problem": "%d needed items don't fit in %d locations" % [pool.size(), room]}
-	var others: Array = plan.spells.map(func(spell: String) -> String: return spell_names[spell]).filter(func(spell: String) -> bool: return spell not in needed)
+	var others: Array = plan.spells.map(func(spell: String) -> String: return spell_names[spell]).filter(func(spell: String) -> bool: return spell not in needed and spell not in at_home)
 	others.sort()
 	others = random.sample(others, others.size())
 	var fitting := room - pool.size()
@@ -88,9 +93,9 @@ func make_pool(plan: Dictionary, seed_number: int, options := {}) -> Dictionary:
 		if item.has("in_pool") and not treat: treat = item.name
 		for i in mini(item.get("in_pool", 0), room - pool.size()): pool.append(item.name)
 	var useful := pool.filter(func(item: String) -> bool: return item not in needed and item != goal.item).size()
-	for i in mini(plan.locations.filter(is_without_filler).size() - useful, room - pool.size()): pool.append(treat)
+	for i in mini(plan.locations.filter(func(location: Dictionary) -> bool: return is_without_filler(location) and not homes.any(func(home: Dictionary) -> bool: return home.id == location.id)).size() - useful, room - pool.size()): pool.append(treat)
 	while pool.size() < room: pool.append(_pick_filler(random))
-	return {"goal": {"item": goal.item, "count": count}, "pool": pool, "locked": locked, "start": others.slice(fitting)}
+	return {"goal": {"item": goal.item, "count": count}, "pool": pool, "locked": locked, "homes": homes, "start": others.slice(fitting)}
 
 
 # Whether golden scales make no sense there, such as in a shop

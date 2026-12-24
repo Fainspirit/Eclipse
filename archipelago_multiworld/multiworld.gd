@@ -64,6 +64,7 @@ func _on_joined(seed_name: String, slot_data: Dictionary, checked: Array[int]):
 	run.server = client.address()
 	run.plan = slot_data.plan
 	run.goal = slot_data.goal
+	run.hints = slot_data.get("hints", {})
 	if is_new: _session.start(run)
 	client.check(run.checked.filter(func(id: int) -> bool: return id not in checked))
 	_session.mark_checked(checked)

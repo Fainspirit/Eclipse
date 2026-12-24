@@ -11,7 +11,9 @@ func _initialize() -> void:
 	for case in SaveFile.whole_numbers(JSON.parse_string(FileAccess.get_file_as_string(files["--cases"]))):
 		var plan := generator.generate(case.seed, case.options)
 		made.append({"plan": plan, "pool": generator.make_pool(plan, case.seed, case.options)})
-	var placeholder := generator.complete(WorldRun.read_world("placeholder"))
-	made.append({"plan": placeholder, "pool": generator.make_pool(placeholder, 1)})
+	for world: String in ["placeholder", "old_kingdom"]:
+		for items: String in ["shuffled", "home"]:
+			var plan := generator.complete(WorldRun.read_world(world))
+			made.append({"plan": plan, "pool": generator.make_pool(plan, 1, {"items": items})})
 	FileAccess.open(files["--out"], FileAccess.WRITE).store_string(JSON.stringify(made))
 	quit()

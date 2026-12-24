@@ -316,21 +316,34 @@ func _area_of(room: RoomBlueprint) -> Rect2i:
 	return Rect2i(Vector2i(room.position / Space.TILE), room.size)
 
 
-# That exactly what the plan says is out of reach without an obstacle's spells
+# Regions by the names of their rooms, for dungeons with files of their own
+func _dungeon_rooms(plan: Dictionary) -> Dictionary:
+	var regions := {}
+	for file in MapBuilder.dungeon_files(plan.map) if plan.has("map") else PackedStringArray():
+		var dungeon := MapBuilder.read_dungeon(file)
+		for room in dungeon.rooms: regions[room.name] = dungeon.plan.regions[0].name
+	return regions
+
+
+# That exactly what the plan says is out of reach without an obstacle's spells. Drawn dungeons are left to dungeon_test.gd,
+# which plays them; here only their doors count
 func _check_rooms(plan: Dictionary, builder: WorldBuilder, what: String):
 	_expect(builder.places.size(), plan.locations.size(), "locations in the rooms of " + what)
 	for location in plan.locations:
 		if location.kind != "reward": continue
 		for room in builder.rooms: for body in room.bodies: if body.name == "Location%d" % int(location.id): _expect(body.guarded_by != null, true, "%s has a guardian, %s" % [location.name, what])
-	var map := WorldMap.new(builder)
+	var map := WorldMap.new(builder, _dungeon_rooms(plan))
+	var others: Array = plan.locations.filter(func(location: Dictionary) -> bool: return not location.get("is_drawn", false))
 	var everywhere := map.reach([], false)
-	_expect(map.found_in(everywhere).size(), plan.locations.size(), "reachable locations, " + what)
+	_expect(map.found_in(everywhere).size(), others.size(), "reachable locations, " + what)
 	var ways_back := map.reach([], true)
 	_expect(everywhere.keys().filter(func(cell: Vector2i) -> bool: return not ways_back.has(cell)).size(), 0, "cells without a way back, " + what)
 	for obstacle in plan.obstacles:
-		var expected: Array = plan.locations.filter(func(location: Dictionary) -> bool: return obstacle not in _obstacles_before(plan, location)).map(func(location: Dictionary) -> int: return int(location.id))
+		var expected: Array = others.filter(func(location: Dictionary) -> bool: return obstacle not in _obstacles_before(plan, location)).map(func(location: Dictionary) -> int: return int(location.id))
 		expected.sort()
-		_expect(map.found_in(map.reach([obstacle], false)), expected, "locations without %s, %s" % [obstacle, what])
+		var reached := map.reach([obstacle], false)
+		_expect(map.found_in(reached), expected, "locations without %s, %s" % [obstacle, what])
+		for door in map.doors: _expect(reached.has(door), obstacle not in _obstacles_before(plan, {"obstacles": [], "region": map.doors[door]}), "the way to %s without %s" % [map.doors[door], obstacle])
 
 
 # Walks into every one, which has to end at the other side, on the ground there
@@ -511,6 +524,8 @@ class WorldMap:
 	const CLOSED = ["placeholder_cracked_rock", "placeholder_boulder", "placeholder_gate"]
 	const OPEN = ["placeholder_cave_mouth", "placeholder_house_door", "placeholder_gateway", "placeholder_way_out", "placeholder_stairwell", "placeholder_vine_seed", "placeholder_bridge_seed", "placeholder_golden_scale", "placeholder_slime", "placeholder_horned_slime", "placeholder_bat"]
 
+	var doors: Dictionary[Vector2i, String] = {} # To the regions of dungeons
+
 	var _start: Vector2i
 	var _places: Dictionary[Vector2i, int] = {} # Locations
 	var _buried: Dictionary[Vector2i, bool] = {}
@@ -521,9 +536,10 @@ class WorldMap:
 	var _seeds: Dictionary[Vector2i, bool] = {}
 
 
-	func _init(builder: WorldBuilder) -> void:
+	func _init(builder: WorldBuilder, dungeon_rooms := {}) -> void:
 		_start = Vector2i((builder.start / Space.TILE).floor())
-		for room in builder.rooms:
+		var rooms := builder.rooms.filter(func(room: RoomBlueprint) -> bool: return not dungeon_rooms.has(room.name))
+		for room: RoomBlueprint in rooms:
 			var corner := Vector2i(room.position / Space.TILE)
 			for cell in room.ground:
 				var here := corner + cell
@@ -543,8 +559,13 @@ class WorldMap:
 				elif body.scene not in OPEN: _needs[here] = NEVER
 		for cell in _ground:
 			for step in STEPS: _connect(cell, cell + step, step)
-		for room in builder.rooms:
-			for body in room.bodies: if body.properties.has("leads_to"): _lead(Vector2i(room.position / Space.TILE) + body.cell, _way_out_of(builder, body.properties.leads_to))
+		for room: RoomBlueprint in rooms:
+			for body in room.bodies:
+				if not body.properties.has("leads_to"): continue
+				var door := Vector2i(room.position / Space.TILE) + body.cell
+				var region: String = dungeon_rooms.get(body.properties.leads_to.get_slice("/", 0), "")
+				if region: doors[door] = region
+				else: _lead(door, _way_out_of(builder, body.properties.leads_to))
 
 
 	# Where someone comes out of an entrance

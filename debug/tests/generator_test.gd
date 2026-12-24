@@ -147,6 +147,29 @@ func test_shops_never_sell_golden_scales():
 		for location in plan.locations: if location.kind == "shop": _expect(placed.get(location.id) in generator.filler_names(), false, "scales for sale, seed %d" % seed_number)
 
 
+func test_items_can_lie_at_home_and_hints_follow_them():
+	var generator := WorldGenerator.new()
+	var items := RunItems.new()
+	for way: String in ["home", "shuffled"]:
+		var plan := generator.complete(WorldRun.read_world("old_kingdom"))
+		var contents := generator.make_pool(plan, 3, {"items": way})
+		var run := WorldRun.new()
+		run.plan = plan
+		var placed := ItemPlacer.new(generator).place(plan, contents, 3)
+		for location in plan.locations: run.placed.append(items.id_of(placed[location.id]))
+		var rumors := RunHints.new(run, items).rumors()
+		for location in plan.locations:
+			if way == "home" and location.has("home"):
+				_expect(placed[location.id], location.home, "what lies at " + location.name)
+				_expect(rumors.has(str(int(location.id))), false, "another hint for " + location.name)
+			elif placed[location.id] == "Flame": _expect(rumors.flame[-1].contains(location.name), true, "the hint names " + location.name)
+	var journal := Journal.new()
+	journal.rumors = {"flame": PackedStringArray(["It is gone."])}
+	_expect(" ".join(journal.hear("flame", ["Under the stump."])), "It is gone.", "what is said instead")
+	_expect(journal.hint, "It is gone.", "what is kept")
+	_expect(" ".join(journal.hear("hook", ["In the keep."])), "In the keep.", "what is said as usual")
+
+
 func test_unfinishable_worlds_are_noticed():
 	var generator := WorldGenerator.new()
 	var plan := generator.complete(WorldRun.read_world("placeholder"))

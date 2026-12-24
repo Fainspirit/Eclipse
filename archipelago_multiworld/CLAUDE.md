@@ -8,6 +8,10 @@ Lets Archipelago (0.6.6) shuffle Eclipse's items with other games, for private h
 
 The yaml's `world_type` is `premade` (`premade_world` names a file in `world/generator/worlds/` or one from the game's `save_world`) or `generated`. The server sends the plan to the game.
 
+`items`: `home` leaves the spells where the plan's `home` says. The server also sends `hints`: where needed spells are, and what is at each location. `RunHints` turns them into what people and plaques say.
+
+**Access rules** come from the plans. Drawn dungeons have theirs in their own files; `plan_test.py` fails when `tools/maps/join_plans.py` wasn't run after a change, and `dungeon_test.gd` plays them to check them.
+
 After changing `apworld/` or the generator's `data/` or `worlds/`: rebuild, reinstall and generate again. New seeds and saved worlds need no new apworld.
 
 ## Commands (repo root)

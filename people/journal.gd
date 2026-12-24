@@ -5,6 +5,7 @@ class_name Journal extends RefCounted
 signal changed
 
 var facts: Dictionary[String, bool] = {}
+var rumors: Dictionary[String, PackedStringArray] = {} # What hints say in this run instead of their own words, by what they are for
 var hint := "" # The last one she got, for the pause menu
 
 
@@ -17,6 +18,13 @@ func load_data(data: Dictionary):
 	for fact: String in data.get("facts", []): facts[fact] = true
 	hint = data.get("hint", "")
 	changed.emit()
+
+
+# Someone gives a hint for a spell or a location. Returns what they say, as things may not be where they usually are
+func hear(topic: String, words: PackedStringArray) -> PackedStringArray:
+	var said: PackedStringArray = rumors.get(topic, words)
+	hint = " ".join(said)
+	return said
 
 
 func knows(fact: String) -> bool:
