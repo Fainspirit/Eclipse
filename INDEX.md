@@ -11,6 +11,8 @@
     - `assets/art/ui/`: Frames, slots, the health bar, signs over people and pictures of buttons.
     - `assets/art/effects/<spell>/`: What a spell looks like: `hit`, `bolt`, `ground`, `center` and `mark` once each, `status` while it lasts.
     - `assets/art/spells/`: One icon per spell, named after its file.
+  - `assets/music/`: One looping piece per kind of place, and for bosses and the title.
+  - `assets/sound/`: Short sounds, named after what makes them.
 - `debug/`: Tools and tests the finished game doesn't need.
   - `debug/tests/`: Headless test scripts.
 - `enemies/`: Everything only enemies use: their base type and one scene per enemy.
@@ -26,7 +28,7 @@
 - `player/`: The player's scene and weapon.
   - `player/data/`: The player's attacks.
   - `player/states/`: What the player can be doing, one script each.
-- `shared/`: What several features need. Never refers to a feature.
+- `shared/`: What several features need. Never refers to a feature, only to `assets/`.
   - `shared/actor/`: The base for anything that walks and gets hit.
   - `shared/bodies/`: Ground with heights, and the bodies on it: moving, falling, statuses, elements, drawing.
   - `shared/combat/`: Health, giving and taking hits, attack data.

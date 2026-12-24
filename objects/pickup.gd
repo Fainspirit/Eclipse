@@ -4,6 +4,7 @@ class_name Pickup extends Body
 
 signal collected
 
+@export var sound := &"scale" # File in assets/sound
 @export var scales := 0 # Golden scales it is worth
 @export var more_health := 0 # Added to the most she can have
 @export var healing := 0 # Hearts. Stays where it is while she has all of hers

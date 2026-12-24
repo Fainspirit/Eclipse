@@ -10,7 +10,7 @@ Number every list of questions to the owner, so they can answer by number.
 `$G` = `C:/Program Files (x86)/Steam/steamapps/common/Godot Engine/godot.windows.opt.tools.64.exe` (not on PATH)
 - Always run Godot with `--headless` when possible, so no window interrupts the owner's other work. Only screenshots need a window.
 - Import after adding assets or `class_name`s: `"$G" --headless --path . --import`
-- Test (a few seconds each, can run in parallel): `"$G" --headless --fixed-fps 60 --path . -s debug/tests/<name>_test.gd`, with `smoke` (plays the game), `height`, `spell`, `enemy`, `people` (quests and shops), `menus`, `generator`, `builder` (rooms of generated worlds) or `save`. Options after `--`: `--only=<text in the test name>`; `--shots=<existing folder>` for screenshots, without `--headless` (`smoke`, `builder`, `people`, `menus`).
+- Test (a few seconds each, can run in parallel): `"$G" --headless --fixed-fps 60 --path . -s debug/tests/<name>_test.gd`, with `smoke` (plays the game), `height`, `spell`, `enemy`, `people` (quests and shops), `menus`, `sound`, `generator`, `builder` (rooms of generated worlds) or `save`. Options after `--`: `--only=<text in the test name>`; `--shots=<existing folder>` for screenshots, without `--headless` (`smoke`, `builder`, `people`, `menus`).
 - Look at screenshots after changing visuals; the tests barely check them.
 
 ## Controls
@@ -33,6 +33,7 @@ Move: arrows, WASD. Sword: left mouse button, Z. Roll: Shift, X, K. Pick up, thr
 - `Mana` (`spells/`): spent by `Player.cast`; `Spell.cost`, and `cost_now` when a cast can be free. `Spellbook.cast` itself is free, for tests.
 - `Dialog` (`hud/`): `await dialog.ask(speaker, words, options)` pauses the game and returns the answer. `MenuList` (`shared/ui/`): the lines with a cursor in it, for any menu.
 - `TitleScreen` (`menus/`) lies over a main scene that neither loads nor saves; whatever is picked restarts the scene with `TitleScreen.is_wanted` off. `PauseMenu` lists the quests. `Settings`: volumes of the `Music` and `Sound` buses, full screen.
+- `Sound.play(&"name")` and `Music.play_piece("name")` (`shared/`) play files of `assets/sound/` and `assets/music/` from anywhere. `Room.music` and `music` in `biomes.json` name a room's piece; spells and pickups have a `sound`. Tests are muted; never run the game with sound.
 - `GameSaver` (`main/`) saves by itself to `user://saves/game.json`, or into the run's file. What is worth keeping comes from `to_data` and `load_data` of `Player`, `World`, `Room` and `Body`; `Body.stays_gone` is for things that don't come back. New lasting state needs these hooks. Tests never use the player's save (`GameSaver.file`).
 - `Room.area`: enemies come back when she enters a room with another one (`World._change_area`).
 - `World` fills the screen, 480x360 pixels (4:3), with the HUD floating over it, and scrolls between its `Room` children, placed side by side in `main/main.tscn`. `main/main.gd` connects player, world, HUD and menu.
@@ -43,7 +44,7 @@ Move: arrows, WASD. Sword: left mouse button, Z. Roll: Shift, X, K. Pick up, thr
 - A hurtbox's `invulnerable_time` must outlast a swing, or one swing hits twice.
 - In scene files, a node's `script` line goes before the properties that script defines, or they are silently lost.
 - Room edges next to each other must be at level 0 where the player crosses.
-- New spell: a file in `spells/data/` with a `cost`, an icon in `assets/art/spells/`, a line in `world/generator/data/items.json`, a `hit_effect` (and a `bolt_effect` when it aims at a target), plus a test `test_<file name>` (checked).
+- New spell: a file in `spells/data/` with a `cost` and a `sound`, an icon in `assets/art/spells/`, a line in `world/generator/data/items.json`, a `hit_effect` (and a `bolt_effect` when it aims at a target), plus a test `test_<file name>` (checked).
 - New enemy: a scene in `enemies/` with `enemy.gd` on its root (copy `placeholder_boar.tscn`), its attacks (`AttackData`, `ShotData`) and drops (`DropTable`) in `enemies/data/`, listed in `biomes.json` or placed in a room. Its attacks are states (`AttackState`: `ChargeState`, `ShootState`, `LeapState`, `BurrowState`, `FadeState`) that `ChaseState` picks from. A boss has `boss.gd` and is a biome's `boss`.
 - New room: copy one in `world/rooms/`. Make it several screens large. The Ground, Heights and Bridges layers use `placeholder_tiles.tres`, which is only for editing, and are hidden in the game. Rock walls are at least 3 cells tall, so their front fits. With `trees` set (`<land>_trees.png`, layout in `GroundVisual`), walls are big trees in overlapping rows, each over 2 x 2 cells; what no tree covers becomes bushes. Crowns reach one cell further north than the walls and hide what lies there, so leave that free of things to find.
 

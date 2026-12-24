@@ -199,7 +199,7 @@ Nothing here has been started. Items marked with a question need an answer from 
 - Final prices, costs of spells, and odds of what enemies leave behind.
 - Final texts of people and quests.
 - Lava that moves.
-- Sounds and music; there are none.
+- Final sounds and music. The ones so far were calculated by a script and never heard by its maker.
 - Real areas with puzzles that need spells, replacing the `placeholder_*` rooms.
 - A secret area where the world is scrambled: every tile has a random kind of ground and height, as in the test map of all terrain corners. It must still be possible to cross and leave it. (Where is it hidden, and what is found there?)
 
@@ -223,6 +223,7 @@ The player types a wish in the game, and Claude or a smaller self-hosted model (
 - Play the field, cave, deep cave and spell lab. Nobody has played any of this by hand; only tests and screenshots were checked.
 - Judge the feel: walking, rolling, pushing, throwing, sword reach, casting pause, scrolling and how the camera follows heights. All numbers are guesses.
 - Try a controller; it was never tested with a real one.
+- Listen to the music and sounds. Only their loudness and looping were checked.
 - Look at the shops, talk to everyone in the Old Kingdom, and judge prices and mana costs.
 - Say what to change about the player's looks, the terrain and the spell icons.
 - Answer the Open Questions.

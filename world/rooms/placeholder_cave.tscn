@@ -22,6 +22,7 @@ ground_layer = NodePath("Ground")
 height_layer = NodePath("Heights")
 bridge_layer = NodePath("Bridges")
 art = ExtResource("art")
+music = "cave"
 size = Vector2(1920, 1408)
 
 [node name="Ground" type="TileMapLayer" parent="."]

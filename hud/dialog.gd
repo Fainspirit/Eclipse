@@ -9,6 +9,7 @@ const PLACE = Rect2(24, 0, 432, 352) # Of the screen. The box grows up from its 
 const MARGIN = 14.0
 const FONT_SIZE = 16
 const LETTERS_PER_SECOND = 70.0 # Placeholder
+const LETTERS_PER_SOUND = 6.0 # Placeholder
 const NO_ANSWER = -1
 
 var is_open := false
@@ -73,7 +74,9 @@ func say(speaker: String, pages: PackedStringArray):
 
 func _process(delta: float) -> void:
 	if not visible or _is_said(): return
+	var before := int(_letters / LETTERS_PER_SOUND)
 	_letters += LETTERS_PER_SECOND * delta
+	if _speaker.text and int(_letters / LETTERS_PER_SOUND) > before: Sound.play(&"talk")
 	_words.visible_characters = int(_letters)
 	if _is_said(): _on_said()
 

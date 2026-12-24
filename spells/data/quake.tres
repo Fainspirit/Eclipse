@@ -19,6 +19,7 @@ effect = ExtResource("status_effect")
 script = ExtResource("spell")
 title = "Quake"
 description = "Shakes the ground: enemies topple and weak things break"
+sound = &"quake"
 cost = 35
 icon = ExtResource("icon")
 tint = Color(0.761, 0.659, 0.471, 1)

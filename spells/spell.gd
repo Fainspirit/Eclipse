@@ -12,6 +12,7 @@ const HIT_HEIGHT = 8.0 # Pixels above the feet
 
 @export var title := ""
 @export var description := ""
+@export var sound := &"magic" # File in assets/sound
 @export var cost := 15 # Mana, placeholder
 @export var icon: Texture2D # 32 x 32 pixels
 @export var tint := Color.WHITE # Of its ring

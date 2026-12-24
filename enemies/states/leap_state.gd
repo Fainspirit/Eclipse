@@ -14,6 +14,7 @@ func exit(actor: Actor):
 
 
 func _strike(enemy: Enemy) -> bool:
+	Sound.play(&"jump")
 	var target := enemy.find_target()
 	enemy.pace = speed_factor
 	enemy.is_grounded = false

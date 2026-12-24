@@ -8,6 +8,7 @@ const SCALE_FRAME = Rect2(0, 0, 20, 20)
 const PRICES = Vector2i(4, 12) # Lowest and highest in generated worlds, placeholder
 const FONT_SIZE = 16
 const FRAMES_PER_SECOND = 8.0
+const DIGITS_WIDTH = 24 # Of the runner that hangs from the counter
 const INK = Color(0.165, 0.102, 0.188)
 
 @export var price := 5 # Golden scales, placeholder
@@ -43,6 +44,7 @@ func be_used(user: Body, box: Control):
 	if no: words += " You only have %d." % player.scales
 	if await dialog.ask("", words, ["Buy it", "Leave it"], no) != 0: return
 	player.add_scales(-price)
+	Sound.play(&"buy")
 	if reward: player.receive(reward)
 	if restocks: return
 	mark_collected()
@@ -73,8 +75,12 @@ func _show_ware():
 	if ware_sprite.texture: ware_sprite.hframes = maxi(1, ware_sprite.texture.get_width() / ware_sprite.texture.get_height())
 
 
+# On a counter it is alone and in the middle, else next to a golden scale
 func _draw_tag():
 	var font := ThemeDB.fallback_font
+	if is_on_white:
+		price_tag.draw_string(font, Vector2(-DIGITS_WIDTH / 2.0, 0), str(price), HORIZONTAL_ALIGNMENT_CENTER, DIGITS_WIDTH, FONT_SIZE, INK)
+		return
 	price_tag.draw_texture_rect_region(SCALE, Rect2(Vector2.ZERO, SCALE_FRAME.size), SCALE_FRAME)
-	if not is_on_white: price_tag.draw_string_outline(font, Vector2(17, 16), str(price), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, 5, INK)
-	price_tag.draw_string(font, Vector2(17, 16), str(price), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, INK if is_on_white else MenuList.PLAIN)
+	price_tag.draw_string_outline(font, Vector2(17, 16), str(price), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, 5, INK)
+	price_tag.draw_string(font, Vector2(17, 16), str(price), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, MenuList.PLAIN)

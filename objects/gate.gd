@@ -30,4 +30,5 @@ func _decide(delta: float):
 func _on_trigger_changed(_is_on: bool):
 	if stays_open and not is_always_solid: return
 	var is_open := triggers.all(func(trigger: Trigger) -> bool: return trigger.is_on)
+	if is_open == is_always_solid: Sound.play(&"gate")
 	is_always_solid = not is_open

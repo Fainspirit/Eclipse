@@ -62,12 +62,16 @@ func add_scales(count: int):
 # Shows that it isn't enough when it isn't
 func can_pay_for(spell: Spell) -> bool:
 	var is_enough := spell.cost_now(spellbook, self) <= mana.current
-	if not is_enough: mana.lacked.emit()
+	if not is_enough:
+		mana.lacked.emit()
+		Sound.play(&"refuse")
 	return is_enough
 
 
 func cast(spell: Spell):
-	if mana.spend(spell.cost_now(spellbook, self)): spellbook.cast(spell, self)
+	if not mana.spend(spell.cost_now(spellbook, self)): return
+	Sound.play(spell.sound)
+	spellbook.cast(spell, self)
 
 
 func swing_sword():
@@ -101,6 +105,7 @@ func can_roll() -> bool:
 func roll():
 	_roll_direction = direction.normalized() if direction != Vector2.ZERO else facing
 	_roll_left = ROLL_SECONDS
+	Sound.play(&"roll")
 
 
 # Opens or picks up what is ahead. With something in her hands, throws it when walking and puts it
@@ -114,9 +119,16 @@ func use_hands():
 		var holder := _find_holder()
 		var body := _find_carriable()
 		if holder: _take_from(holder)
-		elif body: pick_up(body)
-	elif direction != Vector2.ZERO: throw(facing * THROW_SPEED, THROW_RISE)
+		elif body:
+			pick_up(body)
+			Sound.play(&"pick_up")
+	elif direction != Vector2.ZERO: _throw_ahead()
 	else: _put_down()
+
+
+func _throw_ahead():
+	throw(facing * THROW_SPEED, THROW_RISE)
+	Sound.play(&"throw")
 
 
 # What she carries can't leave its room, so it goes back to where it started
@@ -146,6 +158,7 @@ func is_unseen() -> bool:
 
 
 func _on_died():
+	Sound.play(&"death")
 	if is_instance_valid(carrying): throw(Vector2.ZERO, 0.0)
 	for status in statuses():
 		if status.can_swim: remove_status(status)
@@ -210,6 +223,7 @@ func _collect():
 		if pickup.mana > 0: mana.restore(pickup.mana)
 		if pickup.more_health > 0: health.raise_maximum(pickup.more_health)
 		if pickup.scales > 0: add_scales(pickup.scales)
+		Sound.play(pickup.sound)
 		pickup.collected.emit()
 
 
@@ -235,7 +249,9 @@ func _is_over_hole(point: Vector2) -> bool:
 
 
 func _take_from(holder: RewardHolder):
-	if holder.is_sealed(): noticed.emit("It won't open while its guardian stands")
+	if holder.is_sealed():
+		noticed.emit("It won't open while its guardian stands")
+		Sound.play(&"refuse")
 	var reward := holder.take()
 	if reward: receive(reward)
 
@@ -247,6 +263,7 @@ func has_use_for(reward: Reward) -> bool:
 
 
 func receive(reward: Reward):
+	Sound.play(&"reward")
 	if reward.spell: spellbook.learn(reward.spell)
 	if reward.more_health > 0: health.raise_maximum(reward.more_health)
 	health.heal(reward.healing)
@@ -304,6 +321,7 @@ func _lean(delta: float):
 		_leaned += delta
 		if _leaned < LEAN_SECONDS: return
 		_leaned = 0.0
+		Sound.play(&"push")
 		if body.is_sliding(): body.push(facing * SLIDE_PUSH_SPEED)
 		else: body.nudge(facing * Space.TILE)
 		return

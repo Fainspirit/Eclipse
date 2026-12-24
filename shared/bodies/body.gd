@@ -661,6 +661,7 @@ func _start_sinking(cell: Vector2i):
 	_nudge = Vector2.ZERO
 	_on_statuses_changed()
 	if is_sinking_in_water(): space.splashed.emit(self)
+	Sound.play(&"splash" if is_sinking_in_water() else &"fall")
 
 
 func _tick_sinking(delta: float):
@@ -700,6 +701,7 @@ func _follow_bond(delta: float):
 func _break():
 	if is_queued_for_deletion(): return
 	broken.emit()
+	Sound.play(&"break")
 	queue_free()
 
 

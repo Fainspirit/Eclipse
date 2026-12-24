@@ -33,6 +33,7 @@ weapon = NodePath("Sword")
 spellbook = NodePath("Spellbook")
 mana = NodePath("Mana")
 can_leave_room = true
+hurt_sound = &"hurt"
 carry_gap = 10.0
 
 [node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial")]

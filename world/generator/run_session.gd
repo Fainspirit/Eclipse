@@ -124,6 +124,7 @@ func receive(new_items: Array[int]):
 	if not new_items: return
 	var had_reached_goal := run.is_goal_reached(items)
 	run.received.append_array(new_items)
+	Sound.play(&"reward")
 	save()
 	_give_missing()
 	_show("Received " + (items.name_of(new_items[0]) if new_items.size() == 1 else "%d items" % new_items.size()))

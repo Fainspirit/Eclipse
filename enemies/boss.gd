@@ -23,6 +23,7 @@ func wake():
 	if is_awake: return
 	is_awake = true
 	woke.emit(self)
+	Sound.play(&"roar")
 
 
 # Back home, with all its health
@@ -45,6 +46,10 @@ func add_status(status: StatusData):
 	if status.mood != StatusData.Mood.NONE: return
 	super(status)
 	if has_status(status): _statuses[status] = minf(_statuses[status], STATUS_SECONDS)
+
+
+func _death_sound() -> StringName:
+	return &"boss_defeat"
 
 
 func _on_died():

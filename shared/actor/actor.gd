@@ -10,6 +10,7 @@ const CORNER_REACH = 12 # Pixels of a corner it slides around
 @export var health: Health
 @export var hurtbox: Hurtbox
 @export var state_machine: StateMachine
+@export var hurt_sound := &"hit" # File in assets/sound
 @export var speed := 160.0 # Pixels per second, placeholder
 
 var direction := Vector2.ZERO: set = _set_direction # Where it wants to walk
@@ -24,6 +25,7 @@ func _ready() -> void:
 
 
 func hurt(amount: int):
+	if amount > 0: Sound.play(hurt_sound)
 	health.damage(amount)
 
 

@@ -24,6 +24,7 @@ effect = ExtResource("status_effect")
 script = ExtResource("spell")
 title = "Freeze"
 description = "Turns things and water to ice"
+sound = &"ice"
 cost = 18
 icon = ExtResource("icon")
 tint = Color(0.451, 0.937, 0.969, 1)

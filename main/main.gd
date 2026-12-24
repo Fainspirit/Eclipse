@@ -17,6 +17,7 @@ var _session: RunSession
 
 func _ready() -> void:
 	Settings.load_and_apply()
+	Sound.hush()
 	player.health.changed.connect(hud.show_health)
 	player.mana.changed.connect(hud.show_mana)
 	player.mana.lacked.connect(hud.show_lack_of_mana)
@@ -46,7 +47,11 @@ func _ready() -> void:
 	pause_menu.quit_wanted.connect(_quit)
 	_session.items_changed.connect(_show_goal)
 	_show_goal.call_deferred()
+	world.area_entered.connect(func(_room: Room): _play_music())
+	world.leaving_room.connect(_play_music)
+	world.boss_fell.connect(_play_music)
 	saver.begin(_session)
+	_play_music()
 	hud.show_health(player.health.current, player.health.maximum)
 	hud.show_mana(player.mana.current, player.mana.maximum)
 	hud.show_scales(player.scales)
@@ -64,6 +69,7 @@ func _show_title():
 	get_tree().paused = true
 	pause_menu.process_mode = PROCESS_MODE_DISABLED
 	title_screen.picked.connect(_on_title_picked)
+	Music.play_piece("title")
 	title_screen.open(WorldRun.latest() != null or FileAccess.file_exists(GameSaver.file))
 
 
@@ -100,11 +106,17 @@ func _quit():
 	get_tree().quit()
 
 
+# Of the room she is in
+func _play_music():
+	Music.play_piece(world.current_room.music)
+
+
 func _show_goal():
 	pause_menu.goal = _session.goal_text()
 
 
 func _on_boss_met(boss: Boss):
+	Music.play_piece("boss")
 	hud.show_boss(boss.title, boss.health.current, boss.health.maximum)
 	boss.health.changed.connect(func(current: int, maximum: int): hud.show_boss(boss.title, current, maximum))
 

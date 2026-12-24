@@ -17,6 +17,7 @@ var art: Texture2D
 var trees: Texture2D # Null for walls of rock
 var is_dark := false
 var area := "" # As in Room
+var music := "field" # As in Room
 var ground: Dictionary[Vector2i, Space.Ground] = {}
 var levels: Dictionary[Vector2i, int] = {}
 var bridges: Dictionary[Vector2i, int] = {} # Their levels
@@ -106,6 +107,7 @@ func to_room() -> BuiltRoom:
 	room.trees = trees
 	room.is_dark = is_dark
 	room.area = area
+	room.music = music
 	for plan in bodies:
 		var body: Body = _scene_of(plan.scene).instantiate()
 		body.name = plan.name

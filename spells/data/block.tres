@@ -9,6 +9,7 @@
 script = ExtResource("spell")
 title = "Block"
 description = "Makes a cube ahead of you, to push around"
+sound = &"stone"
 cost = 15
 icon = ExtResource("icon")
 tint = Color(0.769, 0.745, 0.847, 1)

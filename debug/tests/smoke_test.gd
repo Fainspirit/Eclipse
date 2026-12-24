@@ -24,7 +24,7 @@ func test_data_files_are_valid():
 func test_shared_does_not_refer_to_features():
 	for path in _files_in("res://shared"):
 		if path.get_extension() == "uid": continue
-		_expect(FileAccess.get_file_as_string(path).contains("res://"), false, path + " refers to a feature")
+		_expect(FileAccess.get_file_as_string(path).replace("res://assets/", "").contains("res://"), false, path + " refers to a feature")
 
 
 # --- Walking ---

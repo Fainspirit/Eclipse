@@ -90,6 +90,7 @@ func be_used(user: Body, box: Control):
 	if _data.kind == "pay" and not is_complete() and not await _get_paid(player, dialog) or not is_complete(): return
 	await dialog.say(speaker, [_fill(_data.done)])
 	is_taken = true
+	Sound.play(&"quest")
 	if reward: player.receive(reward)
 	collected.emit()
 

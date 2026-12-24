@@ -42,7 +42,9 @@ func _input(event: InputEvent) -> void:
 	if not is_accepted and not CANCEL.any(event.is_action): return
 	get_viewport().set_input_as_handled() # First, since the choice may end the whole scene
 	if is_accepted: _choose()
-	else: cancelled.emit()
+	else:
+		Sound.play(&"back")
+		cancelled.emit()
 
 
 func _draw() -> void:
@@ -75,7 +77,9 @@ func _go(way: Vector2i):
 
 
 func _choose():
-	if _lines and cursor not in _disabled: chosen.emit(cursor)
+	if not _lines: return
+	Sound.play(&"refuse" if cursor in _disabled else &"choose")
+	if cursor not in _disabled: chosen.emit(cursor)
 
 
 func _on_mouse(event: InputEventMouse):
@@ -92,6 +96,7 @@ func _on_mouse(event: InputEventMouse):
 func _point_at(row: int):
 	if row == cursor: return
 	cursor = row
+	Sound.play(&"cursor")
 	queue_redraw()
 
 

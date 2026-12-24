@@ -15,6 +15,7 @@ const LEVEL_DATA = "level" # TileSet custom data, for the height and bridge laye
 @export var art: Texture2D # Tiles to draw it with, arranged as GroundVisual says
 @export var trees: Texture2D # Walls are trees with it, else rock
 @export var is_dark := false # Only what glows can be seen
+@export var music := "field" # File in assets/music
 @export var area := "" # Rooms with the same one belong together. Without one, the room is an area of its own
 
 var _looks: Dictionary[Vector2i, GroundVisual.Look] = {}

@@ -37,6 +37,7 @@ func take() -> Reward:
 	if is_taken or is_sealed(): return null
 	mark_collected()
 	visual.play_once("take")
+	Sound.play(&"open")
 	collected.emit()
 	return reward
 

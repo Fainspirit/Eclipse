@@ -382,6 +382,7 @@ func _dress(room: RoomBlueprint, biome: Dictionary, has_trees: bool):
 	room.art = load(ART.path_join(biome.tiles + ".png"))
 	if biome.has("trees") and has_trees: room.trees = load(ART.path_join(biome.trees + ".png"))
 	room.is_dark = biome.get("is_dark", false)
+	room.music = biome.get("music", "field")
 
 
 func _read_scenes():

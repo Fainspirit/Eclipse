@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://people/shop_ware.gd" id="body"]
 [ext_resource type="Script" path="res://shared/bodies/body_visual.gd" id="visual"]
 [ext_resource type="Script" path="res://objects/reward.gd" id="reward"]
-[ext_resource type="Texture2D" path="res://assets/art/counter.png" id="texture"]
+[ext_resource type="Texture2D" path="res://assets/art/counter_runner.png" id="texture"]
 
 [sub_resource type="Resource" id="reward"]
 script = ExtResource("reward")
@@ -36,4 +36,4 @@ shadow_width = 0.0
 position = Vector2(0, -28)
 
 [node name="Price" type="Node2D" parent="Visual"]
-position = Vector2(-15, -6)
+position = Vector2(0, 7)

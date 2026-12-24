@@ -20,6 +20,7 @@ effect = ExtResource("status_effect")
 script = ExtResource("spell")
 title = "Rot"
 description = "Withers living things and wood"
+sound = &"dark"
 cost = 20
 icon = ExtResource("icon")
 tint = Color(0.627, 0.424, 0.753, 1)

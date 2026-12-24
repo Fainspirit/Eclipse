@@ -6,6 +6,7 @@ class_name World extends Node2D
 signal leaving_room
 signal boss_met(boss: Boss)
 signal found(words: String) # Something for a quest
+signal boss_fell
 signal area_entered(room: Room) # Another area than the one she was in
 
 const FADE_SECONDS = 0.2 # Each way through an entrance, placeholder
@@ -193,6 +194,7 @@ func _connect_body(body: Node):
 
 func _on_enemy_fell(enemy: Enemy):
 	get_tree().call_group(QuestGiver.GROUP, &"note", "defeat", enemy.kind)
+	if enemy is Boss: boss_fell.emit()
 
 
 func _on_item_found(item: LostItem):
@@ -207,7 +209,9 @@ func _on_boss_woke(boss: Boss):
 func _on_entered(entrance: Entrance):
 	if is_scrolling: return
 	var other := get_node_or_null(NodePath(entrance.leads_to)) as Entrance
-	if other: _go_through.call_deferred(other)
+	if other:
+		Sound.play(&"door")
+		_go_through.call_deferred(other)
 	else: push_error("%s leads nowhere: %s" % [entrance.name, entrance.leads_to])
 
 

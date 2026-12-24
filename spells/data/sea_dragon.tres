@@ -15,6 +15,7 @@ can_swim = true
 script = ExtResource("spell")
 title = "Sea Dragon"
 description = "Grow fins to swim with. Cast it on land to change back"
+sound = &"water"
 cost = 20
 icon = ExtResource("icon")
 tint = Color(0.4, 0.784, 0.769, 1)

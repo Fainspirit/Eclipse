@@ -9,6 +9,7 @@
 script = ExtResource("spell")
 title = "Rewind"
 description = "Puts it back where it was five seconds ago"
+sound = &"warp"
 cost = 15
 icon = ExtResource("icon")
 tint = Color(0.561, 0.659, 1.000, 1)

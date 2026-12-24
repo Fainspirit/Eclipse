@@ -48,6 +48,7 @@ func face(point: Vector2):
 
 # Shots at the target, evenly spread. A shifted volley fills the gaps of the one before
 func fire(shot: ShotData, count: int, spread: float, is_shifted := false):
+	Sound.play(&"shot")
 	var target := find_target()
 	var middle := global_position.direction_to(target.global_position).angle() if target else facing.angle()
 	var step := spread / count if spread >= TAU else spread / maxi(1, count - 1)
@@ -86,7 +87,9 @@ func _walk_velocity(delta: float) -> Vector2:
 
 # With its shield up, only spells and hits from the side or behind get through
 func _on_hit(attack: AttackData, away: Vector2, element: Element.Kind):
-	if has_shield and not pose and can_act() and element == Element.Kind.NONE and away.dot(facing) < -SHIELD_ARC: push(away * attack.knockback / 2.0)
+	if has_shield and not pose and can_act() and element == Element.Kind.NONE and away.dot(facing) < -SHIELD_ARC:
+		push(away * attack.knockback / 2.0)
+		Sound.play(&"clang")
 	else: super(attack, away, element)
 
 
@@ -136,9 +139,14 @@ func _on_sank(cell: Vector2i):
 
 func _on_died():
 	fell.emit(self)
+	Sound.play(_death_sound())
 	visual.leave_behind("die")
 	if drops: _leave(drops.pick(randf()))
 	queue_free()
+
+
+func _death_sound() -> StringName:
+	return &"defeat"
 
 
 # Null without a scene
