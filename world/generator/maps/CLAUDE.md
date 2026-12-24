@@ -24,7 +24,7 @@ A script with `tools/maps/draw.py` makes a new file quickly. After that, change 
 ## Bodies
 `{"scene", "at", "name", "with": properties, "links": {property: names}}`. Links to another room are `"Room/Name"`, for lists only.
 - Gates: `gate` (`triggers`, `stays_open`, `opens_when_off`), `key_door`, `big_door` (both by keys of the area), `bramble` (burn it), `cracked_rock`, `boulder`.
-- Triggers: `pressure_plate`, `torch` and `hearth` (`burn_seconds`, `is_on`; add `glow` 96 when lit), `machine` (runs 5 seconds), `switch` (each hit of the sword or Strike; `stays_on`), `stone_face` (`words`, `options`, `right`, `thought`). Not visible: `zone` (`cells`; she was there), `ambush` (`foes` by name, `cells`; `is_trap` for gates that shut behind her), `sequence` (`parts` in order), `people/fact_trigger` (`facts` of stories).
+- Triggers: `pressure_plate`, `torch` and `hearth` (`burn_seconds`, `is_on`; add `glow` 96 when lit), `machine` (runs 5 seconds), `switch` (each hit of the sword or Strike; `stays_on`), `stone_face` (`words`, `options`, `right`, `thought`; after a wrong word `other_rights` with `other_thoughts` change what it wants, and `sends_back`). Not visible: `zone` (`cells`; she was there), `ambush` (`foes` by name, `cells`; `is_trap` for gates that shut behind her), `sequence` (`parts` in order), `people/fact_trigger` (`facts` of stories).
 - `shifter` changes ground while its `triggers` are on: `cells`, `only`, `ground`, `level`, `bridge`, `stays`. `revealer` hides what it `shows` until then.
 - Keys: `key_chest` (`reward`: `{"key": "big"}` for the big one), `small_key`. As many small keys as doors.
 - Words: `plaque`, `statue` (`words`, `thought` for Mind Read, `hint_for` a spell).
