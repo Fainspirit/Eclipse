@@ -15,10 +15,22 @@ func test_data_files_are_valid():
 		_expect(resource != null, true, path + " loads")
 		if resource is AttackData: _expect(resource.damage >= 0, true, path + " has valid damage")
 		if resource is PackedScene:
-			var scene: Node = resource.instantiate()
-			_expect(scene != null, true, path + " can be created")
-			if scene is Body: _expect(scene.visual.texture != null or scene.visual.animations_folder != "", true, path + " has a picture")
-			if scene: scene.free()
+			_expect(resource.can_instantiate(), true, path + " can be created")
+			var scene := _body_in(resource)
+			if not scene: continue
+			_expect(scene.visual.texture != null or scene.visual.animations_folder != "", true, path + " has a picture")
+			scene.free()
+
+
+# Null when it is something else, such as a menu, which would leave its parts behind outside the tree
+func _body_in(scene: PackedScene) -> Body:
+	var state := scene.get_state()
+	for i in state.get_node_property_count(0):
+		var script := state.get_node_property_value(0, i) as Script if state.get_node_property_name(0, i) == &"script" else null
+		while script:
+			if script.get_global_name() == &"Body": return scene.instantiate()
+			script = script.get_base_script()
+	return null
 
 
 func test_shared_does_not_refer_to_features():
@@ -415,8 +427,9 @@ func test_player_animations():
 func test_animations_fit_their_frames():
 	for path in _files_in("res://"):
 		if path.get_extension() != "tscn": continue
-		var scene: Node = load(path).instantiate()
-		if scene is Body and scene.visual.animations_folder:
+		var scene := _body_in(load(path))
+		if not scene: continue
+		if scene.visual.animations_folder:
 			var visual: BodyVisual = scene.visual
 			_check_animations(visual, visual.animations_folder)
 			if visual is PlayerVisual: _check_animations(visual, visual.sea_folder)

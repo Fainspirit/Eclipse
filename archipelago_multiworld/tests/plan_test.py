@@ -70,6 +70,8 @@ class PlanTest(unittest.TestCase):
                 self.assertEqual(len(contents["pool"]) + len(contents["locked"]), len(plan["locations"]))
                 spells = [name for name in contents["pool"] + contents["start"] if name in plans.SPELLS.values()]
                 self.assertEqual(sorted(spells), sorted(plans.SPELLS.values()))
+                useful = sum(name not in plans.filler_names() for name in contents["pool"])
+                self.assertGreaterEqual(useful, sum(location["kind"] == "shop" for location in plan["locations"]))
 
     def test_saved_worlds_are_found(self):
         with tempfile.TemporaryDirectory() as folder:

@@ -38,6 +38,41 @@ func test_title_to_a_run_and_back():
 	DirAccess.remove_absolute(WorldRun.folder)
 
 
+func test_older_runs_can_be_played():
+	WorldRun.folder = "user://test_runs_%d" % OS.get_process_id()
+	for i in 6:
+		var run := WorldRun.open("run_%d" % i, "alone")
+		run.plan = WorldGenerator.new().complete(WorldRun.read_world("old_kingdom"))
+		run.goal = {"item": "Gemstone", "count": 7}
+		for j in i: run.received.append(1001)
+		run.save()
+	TitleScreen.is_wanted = true
+	await _start()
+	_expect(_title()._choices.has(TitleScreen.Choice.OLDER_RUNS), true, "older runs to pick from")
+	await _save_shot("title_older")
+	await _press_in_menu(&"move_down")
+	await _press_in_menu(&"ui_accept")
+	var list := _title()._runs
+	_expect(list.visible and list._shown.size() == RunList.PER_PAGE, true, "a page of runs")
+	await _save_shot("title_runs")
+	await _press_in_menu(&"ui_cancel")
+	_expect(_title()._list.is_listening, true, "back at the first list")
+	await _press_in_menu(&"ui_accept") # Still at the older runs
+	for i in RunList.PER_PAGE: await _press_in_menu(&"move_down")
+	await _press_in_menu(&"ui_accept")
+	_expect(list._shown.size(), 2, "runs on the second page")
+	var wanted := list._shown[0].seed_name
+	await _press_in_menu(&"ui_accept")
+	await _settle()
+	var session: RunSession = root.get_node("RunSession")
+	_expect(session.run.seed_name if session.run else "", wanted, "run being played")
+	_expect(WorldRun.latest().seed_name if WorldRun.latest() else "", wanted, "the last one played")
+	session.run = null
+	for file in WorldRun.files(): DirAccess.remove_absolute(file)
+	DirAccess.remove_absolute(WorldRun.folder.path_join("runs"))
+	DirAccess.remove_absolute(WorldRun.folder)
+
+
 func test_pausing():
 	await _start()
 	var giver: QuestGiver = load("res://people/placeholder_quest_giver.tscn").instantiate()

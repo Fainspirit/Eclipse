@@ -134,6 +134,17 @@ func test_generated_worlds_can_be_finished():
 		_expect(placed.size(), plan.locations.size(), "locations with an item, seed %d" % seed_number)
 		_expect(placed.values().count(contents.goal.item) >= contents.goal.count, true, "enough goal items, seed %d" % seed_number)
 		if placed: _expect(placer.can_finish(plan, contents, placed), true, "can be finished, seed %d" % seed_number)
+		for location in plan.locations: if location.kind == "shop": _expect(placed.get(location.id) in generator.filler_names(), false, "scales for sale, seed %d" % seed_number)
+
+
+func test_shops_never_sell_golden_scales():
+	var generator := WorldGenerator.new()
+	for seed_number in 20:
+		var options := {"shop_items": 20, "spells": ["flame", "hook"], "goal": "gemstones"}
+		var plan := generator.generate(seed_number, options)
+		var placed := ItemPlacer.new(generator).place(plan, generator.make_pool(plan, seed_number, options), seed_number)
+		_expect(placed.size(), plan.locations.size(), "locations with an item, seed %d" % seed_number)
+		for location in plan.locations: if location.kind == "shop": _expect(placed.get(location.id) in generator.filler_names(), false, "scales for sale, seed %d" % seed_number)
 
 
 func test_unfinishable_worlds_are_noticed():

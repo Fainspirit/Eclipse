@@ -71,7 +71,10 @@ func _show_title():
 	pause_menu.process_mode = PROCESS_MODE_DISABLED
 	title_screen.picked.connect(_on_title_picked)
 	Music.play_piece("title")
-	title_screen.open(WorldRun.latest() != null or FileAccess.file_exists(GameSaver.file))
+	title_screen.run_picked.connect(_on_run_picked)
+	var runs := WorldRun.files().size()
+	var has_normal_game := FileAccess.file_exists(GameSaver.file)
+	title_screen.open(runs > 0 or has_normal_game, runs + int(has_normal_game) > 1 and runs > 0)
 
 
 func _on_title_picked(choice: TitleScreen.Choice):
@@ -85,6 +88,11 @@ func _on_title_picked(choice: TitleScreen.Choice):
 		TitleScreen.Choice.RANDOM_WORLD: _session.console.execute("new_world")
 		TitleScreen.Choice.TEST_ROOMS: _session.restart()
 	TitleScreen.is_wanted = _session.run == null and choice in [TitleScreen.Choice.OLD_KINGDOM, TitleScreen.Choice.RANDOM_WORLD]
+
+
+func _on_run_picked(run: WorldRun):
+	TitleScreen.is_wanted = false
+	_session.start(run)
 
 
 # Whatever was played last

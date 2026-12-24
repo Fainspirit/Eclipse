@@ -250,9 +250,29 @@ def make_pool(plan: dict, seed: int, options: dict) -> dict:
     pool += others[:fitting]
     for item in ITEMS:
         pool += [item["name"]] * min(item.get("in_pool", 0), room - len(pool))
-    pool += [filler_name()] * (room - len(pool))
+    treat = next(item["name"] for item in ITEMS if "in_pool" in item)  # More of it where nothing else is left for shops
+    useful = sum(name not in needed and name != goal["item"] for name in pool)
+    shops = sum(is_without_filler(location) for location in plan["locations"])
+    pool += [treat] * min(shops - useful, room - len(pool))
+    while len(pool) < room:
+        pool.append(_pick_filler(random))
     return {"goal": {"item": goal["item"], "count": count}, "pool": pool, "locked": locked, "start": others[fitting:]}
 
 
-def filler_name() -> str:
-    return next(item["name"] for item in ITEMS if item.get("is_filler"))
+def is_without_filler(location: dict) -> bool:
+    """Whether golden scales make no sense there, such as in a shop"""
+    return any(feature["kind"] == location["kind"] and feature.get("has_no_filler") for feature in FEATURES)
+
+
+def filler_names() -> list[str]:
+    return [item["name"] for item in ITEMS if item.get("is_filler")]
+
+
+def _pick_filler(random: "Random") -> str:
+    fillers = [item for item in ITEMS if item.get("is_filler")]
+    left = random.below(sum(item["share"] for item in fillers))
+    for item in fillers:
+        left -= item["share"]
+        if left < 0:
+            return item["name"]
+    return ""

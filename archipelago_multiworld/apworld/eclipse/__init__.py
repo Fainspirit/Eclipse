@@ -67,6 +67,8 @@ class EclipseWorld(World):
             region = regions[data["region"]]
             location = EclipseLocation(self.player, data["name"], data["id"], region)
             location.access_rule = self._rule(data["obstacles"])
+            if plans.is_without_filler(data):  # Another game's filler is fine
+                location.item_rule = lambda item: item.player != self.player or item.name not in plans.filler_names()
             region.locations.append(location)
             if data["id"] in self.contents["locked"]:
                 location.place_locked_item(self.create_item(self.contents["goal"]["item"]))
@@ -90,11 +92,11 @@ class EclipseWorld(World):
         elif name in getattr(self, "needed", plans.SPELLS.values()):
             kind = ItemClassification.progression
         else:
-            kind = ItemClassification.filler if name == plans.filler_name() else ItemClassification.useful
+            kind = ItemClassification.filler if name in plans.filler_names() else ItemClassification.useful
         return EclipseItem(name, kind, self.item_name_to_id[name], self.player)
 
     def get_filler_item_name(self) -> str:
-        return plans.filler_name()
+        return self.random.choice(plans.filler_names())
 
     def fill_slot_data(self) -> dict:
         return {"plan": self.plan, "goal": self.contents["goal"]}

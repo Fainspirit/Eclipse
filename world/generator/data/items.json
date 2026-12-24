@@ -32,5 +32,7 @@
 	{"id": 1001, "name": "Gemstone", "picture": "gemstone", "gives": {}},
 	{"id": 1002, "name": "Trinket", "picture": "trinket", "gives": {}},
 	{"id": 2001, "name": "Dragon Heart", "gives": {"more_health": 1}, "in_pool": 2},
-	{"id": 3001, "name": "Golden Scale", "gives": {"scales": 1}, "is_filler": true}
+	{"id": 3001, "name": "Golden Scale", "gives": {"scales": 1}, "is_filler": true, "share": 50},
+	{"id": 3002, "name": "5 Golden Scales", "gives": {"scales": 5}, "is_filler": true, "share": 35},
+	{"id": 3003, "name": "10 Golden Scales", "gives": {"scales": 10}, "is_filler": true, "share": 15}
 ]

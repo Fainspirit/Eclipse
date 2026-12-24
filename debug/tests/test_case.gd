@@ -37,7 +37,16 @@ func _run():
 		await call(method.name)
 		if _failures > failures_before: print("  in ", method.name)
 	print("%d tests, %d failures" % [count, _failures])
+	await _stop_sounds()
 	quit(1 if _failures or count == 0 else 0)
+
+
+# What still plays when the game quits counts as leaked
+func _stop_sounds():
+	for child in root.get_children(): if child is AudioStreamPlayer: child.free()
+	for i in 10: await process_frame
+	OS.delay_msec(100) # The sound thread lets go of them a little later
+	await process_frame
 
 
 func _open_space():

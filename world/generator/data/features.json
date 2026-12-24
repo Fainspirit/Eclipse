@@ -3,7 +3,7 @@
 		"option": {"name": "overworld_chests", "title": "Overworld Chests", "description": "Chests outside dungeons, such as in caves.", "range": [10, 50], "default": 20}},
 	{"kind": "quest", "scene": "placeholder_quest_giver", "area": "overworld", "location": "Quest {n}", "first_id": 11000, "free_percent": 40, "obstacle_percent": 50, "obstacles": 1,
 		"option": {"name": "quests", "title": "Quests", "description": "Quests that give an item.", "range": [0, 20], "default": 6}},
-	{"kind": "shop", "scene": "placeholder_shop_ware", "area": "overworld", "location": "Shop Item {n}", "first_id": 12000, "free_percent": 40, "obstacle_percent": 50, "obstacles": 1,
+	{"kind": "shop", "has_no_filler": true, "scene": "placeholder_shop_ware", "area": "overworld", "location": "Shop Item {n}", "first_id": 12000, "free_percent": 40, "obstacle_percent": 50, "obstacles": 1,
 		"option": {"name": "shop_items", "title": "Shop Items", "description": "Items sold in shops.", "range": [0, 20], "default": 6}},
 	{"kind": "chest", "scene": "placeholder_chest", "area": "dungeon", "in_each": true, "location": "Dungeon {area} Chest {n}", "first_id": 20000, "free_percent": 0, "obstacle_percent": 50, "obstacles": 1,
 		"option": {"name": "dungeon_chests", "title": "Chests per Dungeon", "description": "Chests in each dungeon, besides its reward.", "range": [1, 12], "default": 5}},

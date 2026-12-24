@@ -33,18 +33,23 @@ static func open(seed_of_run: String, slot_name: String) -> WorldRun:
 
 # The one saved last, or null
 static func latest() -> WorldRun:
-	var newest := ""
-	var newest_time := -1
+	var saved := files()
+	return read_file(saved[0]) if saved else null
+
+
+# Of all saved runs, the latest first
+static func files() -> PackedStringArray:
 	var runs := folder.path_join(RUNS)
-	if not DirAccess.dir_exists_absolute(runs): return null
-	for file in DirAccess.get_files_at(runs):
-		var time := FileAccess.get_modified_time(runs.path_join(file))
-		if file.get_extension() != "json" or time <= newest_time: continue
-		newest = runs.path_join(file)
-		newest_time = time
-	if not newest: return null
+	if not DirAccess.dir_exists_absolute(runs): return []
+	var found := Array(DirAccess.get_files_at(runs)).filter(func(file: String) -> bool: return file.get_extension() == "json").map(runs.path_join)
+	found.sort_custom(func(a: String, b: String) -> bool: return FileAccess.get_modified_time(a) > FileAccess.get_modified_time(b))
+	return PackedStringArray(found)
+
+
+# Null when it can't be read
+static func read_file(file: String) -> WorldRun:
 	var run := WorldRun.new()
-	return run if run._read(newest) else null
+	return run if run._read(file) else null
 
 
 func path() -> String:
@@ -86,10 +91,12 @@ func save_world(world_name: String) -> String:
 
 
 func is_goal_reached(items: RunItems) -> bool:
-	var count := 0
-	for id in received:
-		if items.name_of(id) == goal.get("item", ""): count += 1
-	return goal.has("count") and count >= goal.count
+	return goal.has("count") and goal_items(items) >= goal.count
+
+
+# How many of what the goal asks for she has
+func goal_items(items: RunItems) -> int:
+	return received.filter(func(id: int) -> bool: return items.name_of(id) == goal.get("item", "")).size()
 
 
 func _read(file: String) -> bool:

@@ -143,14 +143,14 @@ To consider: Burden, which makes something heavy for a while.
 2. After dying she goes on where she entered the room, or at home where the game began, whichever the player picks. She has all her health and loses nothing.
 3. Kept are her health, mana, scales, spells and place, quests, what was taken, bought, opened or broken for good, and lit torches. Enemies and moved objects are back where they started.
 
-4. The game starts with a title screen: go on with what was played last, or start in the Old Kingdom or a random world. Starting anew keeps older runs' files, but only the last one can be continued from there.
+4. The game starts with a title screen: go on with what was played last, pick one of the older runs, or start in the Old Kingdom or a random world.
 5. The pause menu shows the quests and how far a run's goal is, and has the settings.
 
 ### 9. Runs and multiworlds
 
 1. A run shuffles spells and other items in a world. It is played alone, or as part of an Archipelago multiworld, which shuffles them between games.
 2. The world is either pre-made or generated from a seed and options, such as biomes, spells and the number of dungeons. A generated world can be saved and used again.
-3. Spells come from chests in caves and dungeons, quests and shops. A shop in a run shows what it sells; things from other games are wrapped. The placeholder world uses the golden scales and dragon hearts that lie around.
+3. Spells come from chests in caves and dungeons, quests and shops. A shop in a run shows what it sells; things from other games are wrapped. It never sells her own golden scales, which come one, five or ten at a time from everywhere else. The placeholder world uses the golden scales and dragon hearts that lie around.
 4. The goal is either gemstones, one for clearing each dungeon, or enough trinkets hidden anywhere. Both names are placeholders.
 5. Spells that don't fit into a world's locations are known from the start.
 6. The rooms of a generated world are built from its plan, the same ones every time. What needs a spell lies behind a lock for it, such as a wide gap, a gate with an unlit torch or cracked rock. Every lock can be passed both ways with any of its spells, so nobody gets trapped. Blink may skip locks through thin walls; that is what it is for.

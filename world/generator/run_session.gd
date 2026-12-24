@@ -83,7 +83,7 @@ func leave():
 # How far it is. Empty in a normal game
 func goal_text() -> String:
 	if not run: return ""
-	return "%s: %d of %d" % [run.goal.item, run.received.filter(func(id: int) -> bool: return items.name_of(id) == run.goal.item).size(), run.goal.count]
+	return "%s: %d of %d" % [run.goal.item, run.goal_items(items), run.goal.count]
 
 
 func restart():

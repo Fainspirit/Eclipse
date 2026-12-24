@@ -82,12 +82,32 @@ func make_pool(plan: Dictionary, seed_number: int, options := {}) -> Dictionary:
 	others = random.sample(others, others.size())
 	var fitting := room - pool.size()
 	pool.append_array(others.slice(0, fitting))
-	var filler := ""
+	var treat := "" # More of it where nothing else is left for shops
 	for item in items:
-		if item.get("is_filler", false) and not filler: filler = item.name
+		if item.has("in_pool") and not treat: treat = item.name
 		for i in mini(item.get("in_pool", 0), room - pool.size()): pool.append(item.name)
-	while pool.size() < room: pool.append(filler)
+	var useful := pool.filter(func(item: String) -> bool: return item not in needed and item != goal.item).size()
+	for i in mini(plan.locations.filter(is_without_filler).size() - useful, room - pool.size()): pool.append(treat)
+	while pool.size() < room: pool.append(_pick_filler(random))
 	return {"goal": {"item": goal.item, "count": count}, "pool": pool, "locked": locked, "start": others.slice(fitting)}
+
+
+# Whether golden scales make no sense there, such as in a shop
+func is_without_filler(location: Dictionary) -> bool:
+	return features.any(func(feature: Dictionary) -> bool: return feature.kind == location.kind and feature.get("has_no_filler", false))
+
+
+func filler_names() -> Array:
+	return items.filter(func(item: Dictionary) -> bool: return item.get("is_filler", false)).map(func(item: Dictionary) -> String: return item.name)
+
+
+func _pick_filler(random: GeneratorRandom) -> String:
+	var fillers := items.filter(func(item: Dictionary) -> bool: return item.get("is_filler", false))
+	var left := random.below(fillers.reduce(func(sum: int, item: Dictionary) -> int: return sum + int(item.share), 0))
+	for item in fillers:
+		left -= int(item.share)
+		if left < 0: return item.name
+	return ""
 
 
 # Pre-made worlds may leave out the spells and obstacles, for all of them

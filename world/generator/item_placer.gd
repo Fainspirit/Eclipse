@@ -42,6 +42,12 @@ func _try(plan: Dictionary, contents: Dictionary, random: GeneratorRandom) -> Di
 		if not free: return {}
 		placed[random.pick(free)] = item
 	var rest := pool.filter(func(item: String) -> bool: return not is_needed.call(item))
+	var filler := _generator.filler_names()
+	for location in plan.locations.filter(_generator.is_without_filler):
+		if placed.has(location.id): continue
+		var at := rest.rfind_custom(func(item: String) -> bool: return item not in filler)
+		if at == -1: return {}
+		placed[location.id] = rest.pop_at(at)
 	for location in plan.locations: if not placed.has(location.id): placed[location.id] = rest.pop_back()
 	return placed
 
