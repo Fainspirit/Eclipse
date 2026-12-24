@@ -14,7 +14,7 @@ process_mode = 3
 visible = false
 layout_mode = 3
 anchors_preset = 0
-offset_right = 640.0
+offset_right = 480.0
 offset_bottom = 360.0
 mouse_filter = 2
 script = ExtResource("picker")
@@ -24,9 +24,9 @@ button_pictures = [NodePath("Button1"), NodePath("Button2")]
 
 [node name="Box" type="Control" parent="."]
 anchors_preset = 0
-offset_left = 132.0
+offset_left = 52.0
 offset_top = 64.0
-offset_right = 508.0
+offset_right = 428.0
 offset_bottom = 296.0
 mouse_filter = 2
 script = ExtResource("panel_script")
@@ -34,9 +34,9 @@ texture = ExtResource("box")
 corner = 8
 
 [node name="Grid" type="GridContainer" parent="."]
-offset_left = 146.0
+offset_left = 66.0
 offset_top = 76.0
-offset_right = 494.0
+offset_right = 414.0
 offset_bottom = 248.0
 mouse_filter = 2
 theme_override_constants/h_separation = 4
@@ -44,9 +44,9 @@ theme_override_constants/v_separation = 4
 columns = 8
 
 [node name="Button1" type="TextureRect" parent="."]
-offset_left = 146.0
+offset_left = 66.0
 offset_top = 258.0
-offset_right = 186.0
+offset_right = 106.0
 offset_bottom = 282.0
 mouse_filter = 2
 stretch_mode = 3
@@ -55,9 +55,9 @@ texture = ExtResource("right_click")
 controller_texture = ExtResource("controller_y")
 
 [node name="Button2" type="TextureRect" parent="."]
-offset_left = 146.0
+offset_left = 66.0
 offset_top = 258.0
-offset_right = 186.0
+offset_right = 106.0
 offset_bottom = 282.0
 mouse_filter = 2
 stretch_mode = 3
@@ -66,9 +66,9 @@ texture = ExtResource("space")
 controller_texture = ExtResource("controller_right_trigger")
 
 [node name="Title" type="Label" parent="."]
-offset_left = 196.0
+offset_left = 116.0
 offset_top = 258.0
-offset_right = 494.0
+offset_right = 414.0
 offset_bottom = 282.0
 theme_override_colors/font_color = Color(0.957, 0.769, 0.298, 1)
 theme_override_font_sizes/font_size = 16

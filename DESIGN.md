@@ -158,6 +158,7 @@ To consider: Burden, which makes something heavy for a while.
 - Inside: houses with boards and pictures, a blue-gray castle with red banners, a pale green palace with golden eyes, a sandstone temple with carvings, mossy ruins, a brick tower and an ice cave. The tops of their walls are nearly black, so the room stands out.
 - Every land also has paths, paving, stone walls and houses in its own colors.
 - Trees are sorted by where they stand: someone right north of one shows only above its crown, someone south of it stands in front.
+- The view is 4:3, so what matters stays close to the player. Health, scales and spells float in its upper corners, without panels.
 - Spell icons are 32 x 32 pixels with a dark outline and show the effect, not a letter.
 
 ## Open Questions

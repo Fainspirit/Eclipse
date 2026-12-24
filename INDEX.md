@@ -14,7 +14,7 @@
 - `enemies/`: Everything only enemies use: their base type and one scene per enemy.
   - `enemies/data/`: Enemy attacks.
   - `enemies/states/`: Enemy behaviors, one script each.
-- `hud/`: The panels beside the world view, and dialogs.
+- `hud/`: What floats over the world: health, scales, spells, messages and dialogs.
 - `main/`: The main scene, which connects the player, world and HUD, and saving the game.
 - `objects/`: Things in rooms that aren't actors: blocks, triggers, gates, chests, pedestals, and hearts, dragon hearts (more health) and golden scales to pick up.
 - `player/`: The player's scene and weapon.

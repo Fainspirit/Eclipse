@@ -10,8 +10,7 @@ const FADE_SECONDS = 0.2 # Each way through an entrance, placeholder
 
 @export var player: Player
 @export var camera: Camera2D # Anchored at the top left
-@export var view_size := Vector2(448, 360) # Pixels of the screen that show the world
-@export var view_offset := Vector2(96, 0) # Where that part starts, beside the HUD
+@export var view_size := Vector2(480, 360) # Pixels
 @export var scroll_time := 0.5 # Seconds, placeholder
 @export var climb_speed := 180.0 # Pixels per second the camera follows heights at, placeholder
 @export var exit_margin := 16.0 # Pixels from the edge where scrolling starts, so the player never leaves the view
@@ -207,8 +206,12 @@ func _fade(color: Color):
 	await tween.finished
 
 
-# Centered on `focus`, as high up as the player is, where the room is larger than the view. Not in whole
+# Centered on `focus`, as high up as the player is, where the room is larger than the view, else on the room. Not in whole
 # pixels, or it would move unevenly
 func _camera_position(room: Room, focus: Vector2) -> Vector2:
 	var area := room.bounds()
-	return (focus - Vector2(0, _seen_elevation) - view_size / 2).clamp(area.position, area.end - view_size) - view_offset
+	var most := area.end - view_size
+	var place := (focus - Vector2(0, _seen_elevation) - view_size / 2).clamp(area.position, most.max(area.position))
+	if most.x < area.position.x: place.x = (area.position.x + most.x) / 2.0
+	if most.y < area.position.y: place.y = (area.position.y + most.y) / 2.0
+	return place

@@ -1,6 +1,6 @@
 # Eclipse
 
-Top-down zeldalike on reusable parts. **Godot 4.8, GDScript**, GL Compatibility renderer, 640x360 pixel art with integer scaling, 32 px tiles.
+Top-down zeldalike on reusable parts. **Godot 4.8, GDScript**, GL Compatibility renderer, 480x360 pixel art with integer scaling, 32 px tiles.
 
 Read `CONVENTIONS.md` before changing anything, `INDEX.md` to find or place files, and `DESIGN.md` for rules, terms and open questions.
 
@@ -32,7 +32,7 @@ Move: arrows, WASD. Sword: left mouse button, Z. Roll: Shift, X, K. Pick up, thr
 - `Dialog` (`hud/`): `await dialog.ask(speaker, words, options)` pauses the game and returns the answer. `MenuList` (`shared/ui/`): the lines with a cursor in it, for any menu.
 - `GameSaver` (`main/`) saves by itself to `user://saves/game.json`, or into the run's file. What is worth keeping comes from `to_data` and `load_data` of `Player`, `World`, `Room` and `Body`; `Body.stays_gone` is for things that don't come back. New lasting state needs these hooks. Tests never use the player's save (`GameSaver.file`).
 - `Room.area`: enemies come back when she enters a room with another one (`World._change_area`).
-- `World` shows 448x360 pixels, between the HUD's two panels (`view_size`, `view_offset`), and scrolls between its `Room` children, placed side by side in `main/main.tscn`. `main/main.gd` connects player, world, HUD and menu.
+- `World` fills the screen, 480x360 pixels (4:3), with the HUD floating over it, and scrolls between its `Room` children, placed side by side in `main/main.tscn`. `main/main.gd` connects player, world, HUD and menu.
 
 ## Rules that shape code
 - The game draws in screen pixels, not art pixels, and movement is interpolated between physics ticks, so scrolling is smooth. Whatever jumps somewhere needs `reset_physics_interpolation()` (`Body.teleport` does it). Don't round the camera.

@@ -5,7 +5,7 @@ class_name Dialog extends Control
 
 const BOX = preload("res://assets/art/ui/box.png")
 const CORNER = 8 # Pixels of the box that keep their size
-const PLACE = Rect2(104, 0, 432, 352) # Of the screen. The box grows up from its bottom
+const PLACE = Rect2(24, 0, 432, 352) # Of the screen. The box grows up from its bottom
 const MARGIN = 14.0
 const FONT_SIZE = 16
 const LETTERS_PER_SECOND = 70.0 # Placeholder

@@ -1,13 +1,12 @@
 class_name Hud extends Control
 
-# The health bar is at the top left of the world, longer the more health there can be. On both sides of it: the golden scales on the left,
-# the ready spells with their buttons on the right. Messages appear at the bottom of the world
+# Floats over the world. At the top left the health bar, longer the more health there can be, and the golden
+# scales below it. At the top right the ready spells with their buttons. Messages appear at the bottom
 
-const SIDE = preload("res://assets/art/ui/side.png") # The left one. Repeats downwards
 const BAR_END = preload("res://assets/art/ui/health_bar_end.png") # The left one
 const BAR_MIDDLE = preload("res://assets/art/ui/health_bar_middle.png") # As wide as a health point
 const BAR_FILL = preload("res://assets/art/ui/health_bar_fill.png")
-const BAR_PLACE = Vector2(99, 3)
+const BAR_PLACE = Vector2(5, 3)
 const FILL_TOP = 14.0 # In the bar
 const MARK_COLOR = Color(0.165, 0.102, 0.188) # Between health points
 const FILL_SPEED = 3.0 # Health points per second, placeholder
@@ -39,16 +38,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var side := Rect2(0, 0, SIDE.get_width(), size.y)
-	draw_texture_rect(SIDE, side, true)
-	draw_set_transform(Vector2(size.x, 0), 0.0, Vector2(-1, 1))
-	draw_texture_rect(SIDE, side, true)
-	draw_set_transform(Vector2.ZERO)
-	_draw_health()
-
-
-# With a mark between every two health points
-func _draw_health():
+	# With a mark between every two health points
 	var part := float(BAR_MIDDLE.get_width())
 	var start := BAR_PLACE + Vector2(BAR_END.get_width(), 0)
 	var length := part * maximum_health
