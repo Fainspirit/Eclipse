@@ -351,7 +351,7 @@ func _use_entrances(world: World):
 	for room in world.get_children():
 		if room is not BuiltRoom: continue
 		for entrance in room.get_children():
-			if entrance is not Entrance: continue
+			if not is_instance_valid(entrance) or entrance is not Entrance: continue
 			var other: Entrance = world.get_node(NodePath(entrance.leads_to))
 			var before: Vector2 = entrance.global_position - entrance.way_in * 4.0 if entrance.way_in else entrance.way_out_place()
 			player.health.heal(99)

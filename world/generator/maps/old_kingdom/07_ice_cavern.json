@@ -289,7 +289,7 @@
 		"cross 11 0 up",
 		"room IceAltar",
 		"cast light",
-		"defeat all",
+		"fight Guardian230 flame",
 		"wait 60",
 		"take 230",
 		"# A crack under the span, for whoever brings a bang",

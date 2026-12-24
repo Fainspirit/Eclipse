@@ -206,7 +206,7 @@ func _connect(room: Room):
 
 func _connect_body(body: Node):
 	if body is Entrance and not body.entered.is_connected(_on_entered): body.entered.connect(_on_entered)
-	if body is Warden and not body.sent_back.is_connected(_return_to_entry): body.sent_back.connect(_return_to_entry)
+	if body.has_signal(&"sent_back") and not body.is_connected(&"sent_back", _return_to_entry): body.connect(&"sent_back", _return_to_entry)
 	if body is Enemy and not body.fell.is_connected(_on_enemy_fell): body.fell.connect(_on_enemy_fell)
 	if body is Boss and not body.woke.is_connected(_on_boss_woke): body.woke.connect(_on_boss_woke)
 	if body is LostItem and not body.collected.is_connected(_on_item_found): body.collected.connect(_on_item_found.bind(body), CONNECT_ONE_SHOT)

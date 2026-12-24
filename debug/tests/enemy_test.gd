@@ -65,6 +65,22 @@ func test_the_shield_stops_hits_from_the_front():
 	_expect(knight.health.current, 3, "health after a hit from the front while it attacks")
 
 
+func test_a_shield_all_round_only_falls_to_a_status():
+	await _open_space()
+	var king := _add_still("hollow_king", 200.0)
+	king.shield_arc = -2.0
+	king.guards_attacking = true
+	king.facing = Vector2.LEFT
+	king.pose = &"windup"
+	var attack: AttackData = load("res://enemies/data/placeholder_light_hit.tres")
+	king._on_hit(attack, Vector2.LEFT, Element.Kind.NONE)
+	_expect(king.health.current, king.health.maximum, "health after a hit from behind while it attacks")
+	king.pose = &""
+	king.add_status((load("res://spells/data/bolt.tres") as BoltSpell).shock)
+	king._on_hit(attack, Vector2.RIGHT, Element.Kind.NONE)
+	_expect(king.health.current, king.health.maximum - attack.damage, "health after a hit while it is stunned")
+
+
 func test_leaping_stays_out_of_water():
 	await _open_space()
 	_player_lives()
