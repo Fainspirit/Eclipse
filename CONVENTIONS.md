@@ -75,6 +75,7 @@ feature/
 
 ## Architecture
 
+- **Extensible first.** Write code primarily so that it is easy to extend, modify and adapt. When some code isn't, for whatever reason, consider rewriting that feature so that it is, instead of working around it.
 - **Modular and self-contained.** A feature should grow without changes elsewhere.
 - **Calls go down, signals go up.** Parents call their children directly; children report through signals and never reach for their parent.
 - **Features don't touch each other's internals.** A parent scene connects them.
