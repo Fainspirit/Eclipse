@@ -23,6 +23,7 @@ state_machine = NodePath("StateMachine")
 visual = NodePath("Visual")
 hitbox = NodePath("Hitbox")
 drops = ExtResource("drops")
+kind = "bat"
 footprint = Vector2(24, 20)
 thought = "The air is mine. Unless I get heavy."
 speed = 80.0

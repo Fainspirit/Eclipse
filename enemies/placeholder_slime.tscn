@@ -23,6 +23,7 @@ state_machine = NodePath("StateMachine")
 visual = NodePath("Visual")
 hitbox = NodePath("Hitbox")
 drops = ExtResource("drops")
+kind = "slime"
 footprint = Vector2(24, 20)
 thought = "Squish. Follow. Squish."
 speed = 60.0

@@ -19,6 +19,7 @@ func enter(_actor: Actor):
 func tick(actor: Actor, delta: float):
 	var target := (actor as Enemy).find_target()
 	if target and actor.global_position.distance_to(target.global_position) < notice_distance:
+		(actor as Enemy).wake()
 		finished.emit(chase_state)
 		return
 	_time_left -= delta

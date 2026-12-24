@@ -1,0 +1,23 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://enemies/shot_data.gd" id="shot"]
+[ext_resource type="Texture2D" path="res://assets/art/shots/ice.png" id="art"]
+[ext_resource type="Resource" path="res://enemies/data/placeholder_shot_hit.tres" id="hit"]
+[ext_resource type="Script" path="res://shared/bodies/status_data.gd" id="status"]
+
+[sub_resource type="Resource" id="chill"]
+script = ExtResource("status")
+title = "Chill"
+seconds = 2.0
+tint = Color(0.6, 0.8, 1, 1)
+speed_factor = 0.5
+ended_by = Array[int]([1])
+
+[resource]
+script = ExtResource("shot")
+texture = ExtResource("art")
+attack = ExtResource("hit")
+speed = 165.0
+reach = 280.0
+element = 5
+status = SubResource("chill")

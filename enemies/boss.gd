@@ -1,0 +1,47 @@
+class_name Boss extends Enemy
+
+# A strong enemy that guards something. Notices the player from afar, can't be thrown around, gets faster when
+# hurt, and never comes back once it is defeated
+
+signal woke(boss: Boss)
+
+const STATUS_SECONDS = 1.5 # It shakes off everything after that. Placeholder
+const FASTEST = 0.55 # Of its pauses and warnings, when it is nearly defeated. Placeholder
+const SCATTER = 90.0 # Pixels per second its drops fly apart
+
+@export var title := ""
+@export var drop_count := 8
+
+var is_awake := false
+
+
+func stays_gone() -> bool:
+	return true
+
+
+func wake():
+	if is_awake: return
+	is_awake = true
+	woke.emit(self)
+
+
+func haste() -> float:
+	return lerpf(FASTEST, 1.0, float(health.current) / health.maximum)
+
+
+func push(_velocity: Vector2, _strength := Weight.NORMAL, _is_blowing := false):
+	pass
+
+
+func add_status(status: StatusData):
+	if status.mood != StatusData.Mood.NONE: return
+	super(status)
+	if has_status(status): _statuses[status] = minf(_statuses[status], STATUS_SECONDS)
+
+
+func _on_died():
+	for i in drop_count:
+		var pickup := _leave(drops.pick(randf())) if drops else null
+		if pickup: pickup.push(Vector2.from_angle(TAU * i / drop_count) * SCATTER, Weight.HEAVY)
+	drops = null
+	super()
