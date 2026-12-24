@@ -1,6 +1,6 @@
 class_name Torch extends Trigger
 
-# Lit by fire, put out by water
+# Lit by fire, put out by water or cold
 
 const LIGHT = 96.0 # Pixels, placeholder
 
@@ -32,7 +32,7 @@ func _decide(delta: float):
 
 func _on_touched(element: Element.Kind):
 	if element == Element.Kind.FIRE: _light(true)
-	if element == Element.Kind.WATER: _light(false)
+	if element in [Element.Kind.WATER, Element.Kind.COLD]: _light(false)
 
 
 func _flicker(delta: float):

@@ -16,6 +16,7 @@ const SIGHT_STEP = 8.0 # Pixels between checks along a line of sight
 @export var drops: DropTable # Nothing without one
 @export var kind := "" # What quests call it, such as slime
 @export var hurt_by: Array[Element.Kind] = [] # Each touch costs it health
+@export var flare_reach := 0.0 # Pixels. What its weakness strikes it with bursts out this far, such as fire that lights torches
 @export var has_shield := false # Stops hits from the front while it isn't attacking
 @export var shield_arc := SHIELD_ARC # How straight from the front such a hit comes. All round below -1
 @export var guards_attacking := false # The shield is up while it attacks too, so only a status gets past it
@@ -203,8 +204,16 @@ func _on_dug_up():
 	if dug_up_status: add_status(dug_up_status)
 
 
+# Gives an element to everything around it that can't act for itself, such as torches
+func burst(element: Element.Kind, reach: float):
+	for body in space.bodies.duplicate():
+		if body != self and body is not Actor and body.is_reachable() and body.global_position.distance_to(global_position) <= reach: body.touch(element)
+
+
 func _on_touched(element: Element.Kind):
-	if element in hurt_by: hurt(WEAKNESS_DAMAGE)
+	if element not in hurt_by: return
+	hurt(WEAKNESS_DAMAGE)
+	if flare_reach > 0.0: burst(element, flare_reach)
 
 
 func _mood() -> StatusData.Mood:

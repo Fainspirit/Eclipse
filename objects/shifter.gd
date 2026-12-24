@@ -52,9 +52,10 @@ func _shift():
 	for y in cells.y:
 		for x in cells.x:
 			var cell := first + Vector2i(x, y)
-			if only and space.ground_at(cell) != Space.Ground[only]: continue
+			var now := space.lasting_ground(cell) # Not what a spell made of it for a while
+			if only and now != Space.Ground[only]: continue
 			var bridge_level := KEEP if space.bridge_height(cell) == -INF else roundi(space.bridge_height(cell) / Space.TILE)
-			_before[cell] = [space.ground_at(cell), space.level_at(cell), bridge_level]
+			_before[cell] = [now, space.level_at(cell), bridge_level]
 			if ground: space.set_ground(cell, Space.Ground[ground])
 			if level != KEEP: space.set_level(cell, level)
 			if bridge != KEEP: space.set_bridge(cell, bridge)
