@@ -371,7 +371,10 @@ func _scatter(plot: Plot, scene: String, properties := {}) -> bool:
 func _add_location(room: RoomBlueprint, location: Dictionary, cell: Vector2i, properties := {}):
 	var body_name := "Location%d" % int(location.id)
 	var is_buried: bool = BURIED in location.obstacles
-	room.add_body(BURIED_SCENE if is_buried else _scenes.get(location.kind, DEFAULT_SCENE), cell, {"is_buried": true} if is_buried else properties, body_name)
+	var scene: String = properties.get("scene", _scenes.get(location.kind, DEFAULT_SCENE)) # A drawn map may name another
+	var rest := properties.duplicate()
+	rest.erase("scene")
+	room.add_body(BURIED_SCENE if is_buried else scene, cell, {"is_buried": true} if is_buried else rest, body_name)
 	places[int(location.id)] = NodePath(room.name + "/" + body_name)
 
 

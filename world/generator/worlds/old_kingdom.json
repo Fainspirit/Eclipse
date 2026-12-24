@@ -14,7 +14,10 @@
 		{"name": "Desert Temple", "from": "Desert", "kind": "overworld", "biome": "temple", "obstacles": [], "is_drawn": true},
 		{"name": "Mountain Tower", "from": "Mountain", "kind": "overworld", "biome": "tower", "obstacles": ["wide_gap_with_post"], "is_drawn": true},
 		{"name": "Swamp Ruins", "from": "Overworld", "kind": "overworld", "biome": "ruins", "obstacles": ["wide_gap_with_seed", "unlit_torch"], "is_drawn": true},
-		{"name": "Ice Cavern", "from": "Frozen Lake", "kind": "overworld", "biome": "ice_cave", "obstacles": ["deep_water"], "is_drawn": true}
+		{"name": "Ice Cavern", "from": "Frozen Lake", "kind": "overworld", "biome": "ice_cave", "obstacles": ["deep_water"], "is_drawn": true},
+		{"name": "Silent Keeper", "from": "Overworld", "kind": "overworld", "biome": "castle", "obstacles": [], "is_drawn": true},
+		{"name": "Nameless Grave", "from": "Overworld", "kind": "overworld", "biome": "ruins", "obstacles": [], "is_drawn": true},
+		{"name": "Stray Boar", "from": "Overworld", "kind": "overworld", "biome": "field", "obstacles": [], "is_drawn": true}
 	],
 	"locations": [
 		{"id": 102, "name": "Woods Clearing", "region": "Overworld", "kind": "chest", "obstacles": []},
@@ -143,6 +146,12 @@
 		{"id": 1146, "name": "Cavern Far Landing", "region": "Ice Cavern", "kind": "chest", "obstacles": ["with_flame", "with_freeze", "with_light"], "is_drawn": true},
 		{"id": 1147, "name": "Cavern Cold Hoard", "region": "Ice Cavern", "kind": "chest", "obstacles": ["with_flame", "with_freeze", "with_light"], "is_drawn": true},
 		{"id": 1148, "name": "Cavern Cracked Cell", "region": "Ice Cavern", "kind": "chest", "obstacles": ["with_flame", "with_freeze", "with_light", "cracked_wall"], "is_drawn": true},
-		{"id": 230, "name": "Ice Altar", "region": "Ice Cavern", "kind": "reward", "obstacles": ["with_flame", "with_freeze", "with_light"], "is_drawn": true}
+		{"id": 230, "name": "Ice Altar", "region": "Ice Cavern", "kind": "reward", "obstacles": ["with_flame", "with_freeze", "with_light"], "is_drawn": true},
+		{"id": 1220, "name": "Silent Keeper", "region": "Silent Keeper", "kind": "quest", "obstacles": [], "home": "Mind Read", "is_drawn": true},
+		{"id": 1221, "name": "Hall of Quiet", "region": "Silent Keeper", "kind": "chest", "obstacles": ["with_mind_read"], "is_drawn": true},
+		{"id": 1320, "name": "Nameless Grave", "region": "Nameless Grave", "kind": "quest", "obstacles": ["with_flame"], "home": "Rot", "is_drawn": true},
+		{"id": 1321, "name": "Grave Vault", "region": "Nameless Grave", "kind": "chest", "obstacles": ["with_rot", "with_flame"], "is_drawn": true},
+		{"id": 1340, "name": "Stray Boar", "region": "Stray Boar", "kind": "quest", "obstacles": [], "home": "Charm", "is_drawn": true},
+		{"id": 1341, "name": "Boar Hollow", "region": "Stray Boar", "kind": "chest", "obstacles": ["with_charm"], "is_drawn": true}
 	]
 }

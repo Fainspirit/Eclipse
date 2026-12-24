@@ -14,6 +14,7 @@ signal sent_back # She is to go back to where she came into the room. The World 
 @export var sends_back := false # After a wrong word
 @export var wrong_words := "No."
 @export var right_words := "Yes."
+@export var forgets: Array[Trigger] = [] # Off again after a wrong word here, such as other faces of a row
 
 var _wrong := 0 # Words so far
 var _first_thought := ""
@@ -57,4 +58,5 @@ func hear(answer: int):
 	_wrong += 1
 	var turn := _wrong % (other_rights.size() + 1)
 	if other_thoughts: thought = _first_thought if turn == 0 else other_thoughts[turn - 1]
+	for other in forgets: other.reset()
 	if sends_back: sent_back.emit()

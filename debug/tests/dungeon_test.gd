@@ -231,7 +231,7 @@ func _do(words: PackedStringArray):
 			if room: world._put_player(Vector3(room.position.x + (words[2].to_int() + 0.5) * Space.TILE, room.position.y + (words[3].to_int() + 0.5) * Space.TILE, room.level_at(Vector2i(words[2].to_int(), words[3].to_int())) * Space.TILE))
 			await _wait(3)
 			_calm()
-		"knows": _check(player.journal.knows(words[1]), "she doesn't know that")
+		"knows": _check(player.journal.fits([words[1]]), "she doesn't" if not words[1].begins_with("!") else "she knows it already")
 		"walk": # Straight there, over what the path finder can't know, such as blocks that only light shows
 			var room := world.current_room
 			var goal := Vector2i(words[1].to_int(), words[2].to_int())
@@ -282,6 +282,10 @@ func _do(words: PackedStringArray):
 		"defeat":
 			for body in world.current_room.get_children(): if body is Enemy and (words[1] == "all" or body.name == words[1]): body.health.damage(999)
 			await _wait(10)
+		"at": # Where something that moved has got to, give or take a cell
+			var thing := _find(words[1])
+			var cell := world.current_room.cell_at(thing.global_position) if thing else Vector2i.ZERO
+			_check(thing != null and maxi(absi(cell.x - words[2].to_int()), absi(cell.y - words[3].to_int())) <= 1, "%s is at %s" % [words[1], cell])
 		"fight": await _fight(words[1], words[2] if words.size() > 2 else "")
 		"learn": player.spellbook.learn(load(SPELLS % words[1])) # One from elsewhere, for what needs it
 		"wake": _find(words[1]).process_mode = Node.PROCESS_MODE_INHERIT

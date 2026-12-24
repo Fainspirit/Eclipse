@@ -256,6 +256,7 @@ The player types a wish in the game, and Claude or a smaller self-hosted model (
 - Make changing much ground at once cheaper to draw; 60 cells in one frame take longer than a frame should.
 - Make every test run on each commit; they are run by hand now.
 - Make decor a tile layer once rooms are final; it is scattered by cell position now.
+- Retrace's home in the story: `31_way_back.json` (ids 1360-1379), someone at the mouth of Woods Hollow who waits for her to tell what sits at the bottom.
 
 ## TODO (Manual)
 

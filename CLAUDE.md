@@ -30,6 +30,7 @@ Move: arrows, WASD. Sword: left mouse button, Z. Roll: Shift, X, K. Pick up, thr
 - `Seed` (`objects/seed.gd`): subclasses say what it grows into. `Pillar`: what Raise makes; it is a body, not ground. `Body.bury` and `unearth` put things under the ground, `bind_to` makes one copy another's moves.
 - `Trigger` (plates, torches, switches, `Zone`, `Ambush`, `Sequence`, `Riddle`, `FactTrigger`) is on or off; `Gate`, `Shifter` (changes ground) and `Revealer` follow triggers, also of other rooms. `KeyDoor` takes keys, which `Player` holds per area. `world/generator/maps/CLAUDE.md` lists what they can do.
 - `StoryTeller` (`people/`): someone in a quest of several steps, told by `people/data/stories/`. `Journal` (on the player) keeps the facts she learned and the last hint.
+- `Animal` (`objects/animal.gd`): flees swings and enemies, goes to a thrown `Treat`, stops at water and ledges.
 - `Room.below`: where pits lead. `World` puts moved things back when she leaves a room.
 - `Entrance` (doors, cave mouths, gateways, stairwells): leads to another one, in any room. It reports who walks in; `World` fades over to the other side.
 - `RewardHolder` (chests, pedestals) and `Pickup` give things. Both can be locations of a run: `collected`, `clear_reward`, `mark_collected`.

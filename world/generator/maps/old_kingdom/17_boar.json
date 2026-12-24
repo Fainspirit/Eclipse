@@ -1,0 +1,600 @@
+{
+	"name": "Stray Boar",
+	"at": [
+		500,
+		0
+	],
+	"biome": "field",
+	"start_room": "Farm",
+	"start": [
+		11,
+		7
+	],
+	"plan": {
+		"regions": [
+			{
+				"name": "Stray Boar",
+				"from": "Overworld",
+				"kind": "overworld",
+				"biome": "field",
+				"obstacles": []
+			}
+		],
+		"locations": [
+			{
+				"id": 1340,
+				"name": "Stray Boar",
+				"region": "Stray Boar",
+				"kind": "quest",
+				"obstacles": [],
+				"home": "Charm"
+			},
+			{
+				"id": 1341,
+				"name": "Boar Hollow",
+				"region": "Stray Boar",
+				"kind": "chest",
+				"obstacles": [
+					"with_charm"
+				]
+			}
+		]
+	},
+	"rooms": [
+		{
+			"name": "DrovePath",
+			"at": [
+				0,
+				0
+			],
+			"rows": [
+				"########################################",
+				"########################################",
+				"########################################",
+				"########################################",
+				"#####.......##.###.~~.................##",
+				"#####.......##.###.~~.................##",
+				"##..........##.....~~.......##........##",
+				"##..........##.....~~.......##........##",
+				"##.................~~.......##.~~~....##",
+				"##.................~~.......##.~~~....##",
+				"##..........##.....~~.......##.~~~....##",
+				"##..........##.....~~.......##.~~~..####",
+				"##......######.....~~.###...####....####",
+				"##......######.....~~.###...####....####",
+				"###...##################################",
+				"########################################",
+				"########################################"
+			],
+			"bodies": [
+				{
+					"scene": "placeholder_young_boar",
+					"at": [
+						5,
+						9
+					],
+					"name": "Pip",
+					"with": {
+						"den": [
+							34,
+							6
+						]
+					},
+					"links": {
+						"settled": [
+							"Arrival"
+						]
+					}
+				},
+				{
+					"scene": "placeholder_turnip",
+					"at": [
+						3,
+						9
+					],
+					"name": "PenTurnip"
+				},
+				{
+					"scene": "placeholder_turnip",
+					"at": [
+						16,
+						11
+					],
+					"name": "BankTurnip"
+				},
+				{
+					"scene": "placeholder_turnip",
+					"at": [
+						23,
+						4
+					],
+					"name": "FarTurnip"
+				},
+				{
+					"scene": "placeholder_turnip",
+					"at": [
+						30,
+						4
+					],
+					"name": "HerdTurnip"
+				},
+				{
+					"scene": "placeholder_plaque",
+					"at": [
+						9,
+						5
+					],
+					"name": "DrovePlaque",
+					"with": {
+						"words": [
+							"DROVE PATH. Mind your beasts.",
+							"A beast follows its supper. It does not follow you, do not flatter yourself."
+						]
+					}
+				},
+				{
+					"scene": "placeholder_switch",
+					"at": [
+						22,
+						7
+					],
+					"name": "PlankSwitch",
+					"with": {
+						"stays_on": true
+					}
+				},
+				{
+					"scene": "placeholder_shifter",
+					"at": [
+						19,
+						9
+					],
+					"name": "Plank",
+					"with": {
+						"cells": [
+							2,
+							1
+						],
+						"bridge": 0,
+						"stays": true
+					},
+					"links": {
+						"triggers": [
+							"PlankSwitch"
+						]
+					}
+				},
+				{
+					"scene": "placeholder_slime",
+					"at": [
+						25,
+						6
+					],
+					"name": "SlimeOne"
+				},
+				{
+					"scene": "placeholder_slime",
+					"at": [
+						26,
+						10
+					],
+					"name": "SlimeTwo"
+				},
+				{
+					"scene": "placeholder_zone",
+					"at": [
+						33,
+						4
+					],
+					"name": "Arrival",
+					"with": {
+						"cells": [
+							5,
+							5
+						],
+						"only": "shoat"
+					}
+				},
+				{
+					"scene": "placeholder_fact_trigger",
+					"at": [
+						2,
+						13
+					],
+					"name": "Homecoming",
+					"with": {
+						"teaches": [
+							"boar_home"
+						]
+					},
+					"links": {
+						"triggers": [
+							"Arrival"
+						]
+					}
+				},
+				{
+					"scene": "placeholder_herd_boar",
+					"at": [
+						36,
+						4
+					],
+					"name": "Sow"
+				},
+				{
+					"scene": "placeholder_herd_boar",
+					"at": [
+						37,
+						6
+					],
+					"name": "Uncle"
+				},
+				{
+					"scene": "placeholder_herd_boar",
+					"at": [
+						37,
+						8
+					],
+					"name": "Cousin"
+				},
+				{
+					"scene": "placeholder_revealer",
+					"at": [
+						2,
+						12
+					],
+					"name": "Follower",
+					"links": {
+						"triggers": [
+							"Arrival"
+						],
+						"shows": [
+							"Location1340"
+						]
+					}
+				}
+			],
+			"entrances": {
+				"WayOut": {
+					"scene": "placeholder_way_out",
+					"at": [
+						4,
+						14
+					],
+					"to": "Farm/DroveGate"
+				},
+				"WoodsEnd": {
+					"scene": "placeholder_gateway",
+					"at": [
+						33,
+						4
+					],
+					"to": "NorthwestWoods/DroveEnd"
+				}
+			},
+			"locations": {
+				"1340": [
+					34,
+					9
+				]
+			},
+			"location_details": {
+				"1340": {
+					"scene": "placeholder_story_teller",
+					"story": "boar",
+					"part": "child_end",
+					"look": "villager_child"
+				}
+			}
+		},
+		{
+			"name": "BoarHollow",
+			"at": [
+				50,
+				0
+			],
+			"rows": [
+				"###############",
+				"###############",
+				"###############",
+				"###############",
+				"##...........##",
+				"##...........##",
+				"##...........##",
+				"##~~~~~~~~~~~##",
+				"##~~~~~~~~~~~##",
+				"##~~~~~~~~~~~##",
+				"##...........##",
+				"##...........##",
+				"##...........##",
+				"##...##.#######",
+				"#######.#######",
+				"#######.#######",
+				"#######.#######",
+				"###############",
+				"###############",
+				"###############"
+			],
+			"bodies": [
+				{
+					"scene": "placeholder_grazing_boar",
+					"at": [
+						7,
+						5
+					],
+					"name": "OldBoar"
+				},
+				{
+					"scene": "placeholder_pressure_plate",
+					"at": [
+						7,
+						6
+					],
+					"name": "BoarPlate",
+					"with": {
+						"only": "boar"
+					}
+				},
+				{
+					"scene": "placeholder_gate",
+					"at": [
+						7,
+						13
+					],
+					"name": "HollowGate",
+					"links": {
+						"triggers": [
+							"BoarPlate"
+						]
+					}
+				},
+				{
+					"scene": "placeholder_plaque",
+					"at": [
+						4,
+						11
+					],
+					"name": "HollowPlaque",
+					"with": {
+						"words": [
+							"This gate opens to the weight of the herd.",
+							"Standing on it in a big coat has been tried."
+						]
+					}
+				}
+			],
+			"entrances": {
+				"WayOut": {
+					"scene": "placeholder_way_out",
+					"at": [
+						3,
+						13
+					],
+					"to": "NorthwestWoods/HollowDoor"
+				}
+			},
+			"locations": {
+				"1341": [
+					7,
+					16
+				]
+			}
+		}
+	],
+	"adds": {
+		"Farm": {
+			"patches": [
+				{
+					"at": [
+						7,
+						2
+					],
+					"rows": [
+						"WWWWW",
+						"WWWWW",
+						"WWWWW",
+						"WW,WW",
+						"  ,  "
+					]
+				}
+			],
+			"bodies": [
+				{
+					"scene": "placeholder_story_teller",
+					"at": [
+						10,
+						6
+					],
+					"name": "Tilly",
+					"with": {
+						"story": "boar",
+						"part": "child",
+						"look": "villager_child"
+					}
+				}
+			],
+			"entrances": {
+				"DroveGate": {
+					"scene": "placeholder_gateway",
+					"at": [
+						9,
+						5
+					],
+					"to": "DrovePath/WayOut"
+				}
+			}
+		},
+		"NorthwestWoods": {
+			"patches": [
+				{
+					"at": [
+						6,
+						4
+					],
+					"rows": [
+						"       ",
+						"       ",
+						"       ",
+						"# #    ",
+						"       "
+					],
+					"heights": [
+						"2222222",
+						"2222222",
+						"2222222",
+						"       ",
+						"       "
+					]
+				}
+			],
+			"bodies": [
+				{
+					"scene": "placeholder_fact_trigger",
+					"at": [
+						5,
+						8
+					],
+					"name": "HerdKnows",
+					"with": {
+						"facts": [
+							"boar_home"
+						]
+					}
+				},
+				{
+					"scene": "placeholder_herd_boar",
+					"at": [
+						7,
+						8
+					],
+					"name": "Guard",
+					"links": {
+						"triggers": [
+							"HerdKnows"
+						]
+					}
+				},
+				{
+					"scene": "placeholder_herd_boar",
+					"at": [
+						6,
+						8
+					],
+					"name": "GuardWest",
+					"links": {
+						"triggers": [
+							"HerdKnows"
+						]
+					}
+				},
+				{
+					"scene": "placeholder_herd_boar",
+					"at": [
+						8,
+						8
+					],
+					"name": "GuardEast",
+					"links": {
+						"triggers": [
+							"HerdKnows"
+						]
+					}
+				}
+			],
+			"entrances": {
+				"HollowDoor": {
+					"scene": "placeholder_cave_mouth",
+					"at": [
+						7,
+						7
+					],
+					"to": "BoarHollow/WayOut"
+				},
+				"DroveEnd": {
+					"scene": "placeholder_cave_mouth",
+					"at": [
+						11,
+						7
+					],
+					"to": "DrovePath/WoodsEnd"
+				}
+			}
+		}
+	},
+	"areas": {
+		"World": {
+			"holds": [
+				1340,
+				[
+					1341,
+					"charm"
+				]
+			]
+		}
+	},
+	"solution": [
+		"# Before the herd is whole, the hollow is shut",
+		"travel NorthwestWoods 7 10",
+		"blocked 7 7",
+		"travel Farm 10 7",
+		"use Tilly",
+		"knows boar_asked",
+		"travel Farm 9 7",
+		"enter DroveGate",
+		"carry PenTurnip",
+		"go 7 9",
+		"throw right",
+		"wait 420",
+		"at Pip 18 9",
+		"# He will not get his feet wet, so throwing over is no use yet",
+		"carry BankTurnip",
+		"go 17 9",
+		"throw right",
+		"wait 200",
+		"at Pip 18 9",
+		"# Roll over the stream and hit the switch, far from him",
+		"go 18 5",
+		"roll right",
+		"wait 20",
+		"go 21 6",
+		"face right",
+		"hit PlankSwitch",
+		"wait 300",
+		"# Slimes are a fight, and he waits it out well away from them",
+		"wait 100",
+		"at Pip 22 9",
+		"defeat all",
+		"wait 200",
+		"at Pip 27 9",
+		"# Steel behind him sends him off",
+		"go 25 9",
+		"face right",
+		"hit Pip",
+		"wait 30",
+		"wait 90",
+		"# North along the hedge, and supper beyond the gap",
+		"carry FarTurnip",
+		"go 26 5",
+		"throw right",
+		"wait 480",
+		"expect Arrival on",
+		"knows boar_home",
+		"# Somebody followed",
+		"shot herd",
+		"use Location1340 0",
+		"knows boar_thanked",
+		"take 1340",
+		"# The herd stands aside; the old boar in the hollow needs a spell to move",
+		"travel NorthwestWoods 7 10",
+		"expect Guard open",
+		"enter HollowDoor",
+		"wake OldBoar",
+		"go 7 10",
+		"face up",
+		"expect HollowGate closed",
+		"cast charm up 120",
+		"expect BoarPlate on",
+		"expect HollowGate open",
+		"take 1341"
+	]
+}

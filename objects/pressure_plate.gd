@@ -1,12 +1,13 @@
 class_name PressurePlate extends Trigger
 
-# On while something that isn't light stands on it
+# On while something that isn't light stands on it, or only one kind of thing
 
+@export var only := "" # Such as boar, whatever it weighs. Anything that isn't light without one
 @export var is_for_things := false # Her own weight doesn't count
 
 
 func _decide(_delta: float):
 	var is_pressed := false
 	for body in space.bodies_in(bounds(), elevation - 1.0, elevation + 1.0, self):
-		if body.is_grounded and body.weight() != Weight.LIGHT and not (is_for_things and body is Player): is_pressed = true
+		if body.is_grounded and (body.is_kind(only) if only else body.weight() != Weight.LIGHT) and not (is_for_things and body is Player): is_pressed = true
 	is_on = is_pressed

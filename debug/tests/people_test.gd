@@ -16,6 +16,31 @@ func test_quests_are_complete():
 		elif quest.kind == "fetch": _expect(ResourceLoader.exists(PEOPLE % quest.what), true, "the lost thing of " + quest.name)
 
 
+# Nobody waits for something that is never said or done, so no story can get stuck, and every box fits
+func test_stories_hold_together():
+	var taught := {}
+	var waited := {}
+	var stories := StoryTeller.all()
+	for story: String in stories:
+		for part: String in stories[story].people:
+			for line: Dictionary in stories[story].people[part].lines:
+				var said: Array = line.get("say", [])
+				var answers: Array = line.get("ask", {}).get("options", [])
+				for told: Dictionary in [line] + answers:
+					for fact: String in told.get("learn", []): taught[fact] = true
+					for fact: String in told.get("if", []): waited[fact.trim_prefix("!")] = story
+					said = said + told.get("say", [])
+				for page: String in said: _expect(page.length() <= 100, true, "a short box in %s: %s" % [story, page])
+	for map in DirAccess.get_directories_at(MapBuilder.MAPS):
+		for file in MapBuilder.dungeon_files(map):
+			var dungeon := MapBuilder.read_dungeon(file)
+			for room: Dictionary in dungeon.rooms + dungeon.get("adds", {}).values():
+				for body: Dictionary in room.get("bodies", []):
+					for fact: String in body.get("with", {}).get("teaches", []): taught[fact] = true
+					for fact: String in body.get("with", {}).get("facts", []): waited[fact] = file
+	for fact: String in waited: _expect(taught.has(fact), true, "something teaches %s, which %s waits for" % [fact, waited[fact]])
+
+
 func test_a_hunt():
 	var giver: QuestGiver = await _meet("quest_giver", {"quest": "boars"})
 	await _talk()

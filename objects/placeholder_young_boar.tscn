@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://objects/animal.gd" id="body"]
+[ext_resource type="Script" path="res://objects/animal_visual.gd" id="visual"]
+
+[node name="YoungBoar" type="Node2D" node_paths=PackedStringArray("visual")]
+y_sort_enabled = true
+script = ExtResource("body")
+visual = NodePath("Visual")
+footprint = Vector2(20, 18)
+tallness = 20.0
+own_weight = 1
+kind = "shoat"
+food = "turnip"
+thought = "Turnip? Turnip. Not the shiny stick, not the shiny stick."
+
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("visual")
+animations_folder = "res://assets/art/young_boar"
+frame_size = Vector2i(48, 48)
+art_offset = Vector2(0, -9)
+shadow_width = 18.0
+frames_per_second = 8.0

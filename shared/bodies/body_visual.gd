@@ -19,7 +19,7 @@ const EFFECT_FRAMES_PER_SECOND = 10.0 # Of statuses, placeholder
 const SHADOW_COLOR = Color(0, 0, 0, 0.35)
 
 @export var texture: Texture2D # Without animations
-@export_dir var animations_folder := ""
+@export_dir var animations_folder := "": set = _set_folder
 @export var frame_size := Vector2i(32, 32) # Pixels, of every animation
 @export var first_animation := "idle"
 @export var frames_per_second := 8.0 # Placeholder
@@ -61,6 +61,15 @@ func _ready() -> void:
 	_sprite.material = ShaderMaterial.new()
 	_sprite.material.shader = COVERED
 	_shadow.draw.connect(_draw_shadow)
+
+
+# Also shows another look later
+func _set_folder(value: String):
+	animations_folder = value
+	if not _sprite: return
+	_animations = _load_animations(value)
+	_animation = ""
+	if _animations: play(first_animation)
 
 
 # Goes on when it is already playing. Others keep looping unless `loops` is off

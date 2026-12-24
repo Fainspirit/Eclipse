@@ -202,6 +202,11 @@ func is_alive() -> bool:
 	return false
 
 
+# Enemies and animals have a `kind`, such as boar, for what only reacts to some
+func is_kind(wanted: String) -> bool:
+	return str(get(&"kind")) == wanted
+
+
 func is_swimming() -> bool:
 	return _has_status(&"can_swim") and stands_on(Space.Ground.WATER)
 

@@ -1,0 +1,103 @@
+{
+	"tasks": [
+		{
+			"if": [
+				"boar_thanked"
+			],
+			"text": ""
+		},
+		{
+			"if": [
+				"boar_home"
+			],
+			"text": "Pip is home. Somebody very small followed you."
+		},
+		{
+			"if": [
+				"boar_asked"
+			],
+			"text": "Lead Pip from the Farm to his herd. He likes turnips, not steel or water."
+		}
+	],
+	"people": {
+		"child": {
+			"speaker": "Tilly",
+			"thought": "If Pip goes, who do I tell things to?",
+			"lines": [
+				{
+					"if": [
+						"boar_thanked"
+					],
+					"say": [
+						"Mum says I can have a cat now. A cat! It will not fit in my apron either."
+					]
+				},
+				{
+					"if": [
+						"boar_home"
+					],
+					"say": [
+						"He is home? I knew. I am going round by the hedge to check."
+					]
+				},
+				{
+					"say": [
+						"Shh! I have a boar. His name is Pip. Everybody wants him gone.",
+						"His family lives in the woods. The drove gate goes all the way there.",
+						"He goes where the turnips go. Swords and fighting make him run.",
+						"And he will not get his feet wet. Please do not let them make him bacon."
+					],
+					"learn": [
+						"boar_asked"
+					]
+				}
+			]
+		},
+		"child_end": {
+			"speaker": "Tilly",
+			"thought": "I am not crying. It is a hay thing.",
+			"lines": [
+				{
+					"if": [
+						"boar_thanked"
+					],
+					"say": [
+						"Twice. I counted."
+					]
+				},
+				{
+					"say": [
+						"I followed you. I am very quiet. Nobody ever counts me."
+					],
+					"ask": {
+						"words": "Did he look back?",
+						"options": [
+							{
+								"text": "He did",
+								"say": [
+									"Good. That is all I wanted.",
+									"Here. Gran's charm. She used it on geese, and once on Grandad."
+								],
+								"learn": [
+									"boar_thanked"
+								],
+								"gives": true
+							},
+							{
+								"text": "I think so",
+								"say": [
+									"You think. I will think so too, then. That makes two.",
+									"Here. Gran's charm. She used it on geese, and once on Grandad."
+								],
+								"learn": [
+									"boar_thanked"
+								],
+								"gives": true
+							}
+						]
+					}
+				}
+			]
+		}
+	}
+}

@@ -1,0 +1,328 @@
+{
+	"tasks": [
+		{
+			"if": [
+				"keeper_spoke"
+			],
+			"text": ""
+		},
+		{
+			"if": [
+				"heard_bell"
+			],
+			"text": "Hodge says the keeper loved his bell.",
+			"more": true
+		},
+		{
+			"if": [
+				"heard_pipe"
+			],
+			"text": "Barnaby says he loved his long pipe.",
+			"more": true
+		},
+		{
+			"if": [
+				"heard_flute"
+			],
+			"text": "Nan says he played the flute.",
+			"more": true
+		},
+		{
+			"if": [
+				"keeper_met"
+			],
+			"text": "The keeper is silent. His hall may know who is right."
+		}
+	],
+	"people": {
+		"keeper": {
+			"speaker": "Silent Keeper",
+			"thought": "She wanted one more.",
+			"lines": [
+				{
+					"if": [
+						"keeper_spoke"
+					],
+					"say": [
+						"(He is humming. Badly, and on purpose.)",
+						"Go well. Some people mean more than they say."
+					]
+				},
+				{
+					"if": [
+						"!has_flute",
+						"!has_bell",
+						"!has_pipe"
+					],
+					"say": [
+						"(The keeper does not look up. His hands lie open, as if something were missing.)"
+					],
+					"learn": [
+						"keeper_met"
+					]
+				},
+				{
+					"ask": {
+						"words": "(What do you hold out to him?)",
+						"options": [
+							{
+								"text": "The flute",
+								"say": [
+									"(He holds it a long while. Then he blows one thin, crooked note.)",
+									"Elin. She was seven. She asked for the goose song once more.",
+									"I was tired. I said tomorrow.",
+									"Nothing I said after that seemed worth the noise.",
+									"But I never stopped hearing. Listen underneath, child. Like this."
+								],
+								"if": [
+									"has_flute"
+								],
+								"learn": [
+									"keeper_spoke"
+								],
+								"gives": true
+							},
+							{
+								"text": "The bell",
+								"say": [
+									"(He turns it over, stills the clapper with one finger, and gives it back.)",
+									"(That was for calling others. It is not what he misses.)"
+								],
+								"if": [
+									"has_bell"
+								]
+							},
+							{
+								"text": "The pipe",
+								"say": [
+									"(He sniffs the bowl and sneezes. He hands it back very politely.)"
+								],
+								"if": [
+									"has_pipe"
+								]
+							},
+							{
+								"text": "Nothing yet",
+								"say": [
+									"(He does not mind. He has had practice.)"
+								]
+							}
+						]
+					},
+					"learn": [
+						"keeper_met"
+					]
+				}
+			]
+		},
+		"nan": {
+			"speaker": "Nan Ottilie",
+			"lines": [
+				{
+					"if": [
+						"keeper_spoke"
+					],
+					"say": [
+						"I heard a flute at dusk. I had to sit down. Was that you?"
+					]
+				},
+				{
+					"say": [
+						"The keeper? His flute. He played on his bench till the swallows answered.",
+						"The week he went quiet, he left it on a little stone, south of the graves.",
+						"I leave it be. Some things are not mine to dust."
+					],
+					"learn": [
+						"heard_flute"
+					]
+				}
+			]
+		},
+		"hodge": {
+			"speaker": "Miller Hodge",
+			"lines": [
+				{
+					"if": [
+						"keeper_spoke"
+					],
+					"say": [
+						"He nodded at me yesterday. Twice! I nearly dropped the flour."
+					]
+				},
+				{
+					"say": [
+						"The keeper loved that bell. Rang it every dusk, regular as hunger.",
+						"It still hangs by the Sanctuary wall. Nobody has had the heart to move it."
+					],
+					"learn": [
+						"heard_bell"
+					]
+				}
+			]
+		},
+		"barnaby": {
+			"speaker": "Old Barnaby",
+			"lines": [
+				{
+					"if": [
+						"keeper_spoke"
+					],
+					"say": [
+						"Talking again, is he? Then he can give me back my tobacco."
+					]
+				},
+				{
+					"if": [
+						"has_pipe"
+					],
+					"say": [
+						"Mind the stem. It has been chewed by a professional."
+					]
+				},
+				{
+					"say": [
+						"That man loved his long pipe. Sat on his bench puffing rings at God.",
+						"He left it at mine. I have been keeping it warm."
+					],
+					"learn": [
+						"heard_pipe"
+					],
+					"ask": {
+						"words": "Take it to him, if you like.",
+						"options": [
+							{
+								"text": "Take the pipe",
+								"say": [
+									"There. Tell him it misses him. So do I, but lead with the pipe."
+								],
+								"learn": [
+									"has_pipe"
+								]
+							},
+							{
+								"text": "Leave it",
+								"say": [
+									"Suit yourself. It is not going anywhere. Neither am I."
+								]
+							}
+						]
+					}
+				}
+			]
+		},
+		"bell": {
+			"speaker": "Handbell",
+			"thought": "Ding. I only ever had the one thing to say.",
+			"lines": [
+				{
+					"if": [
+						"has_bell"
+					],
+					"say": [
+						"The post by the wall. You have its bell."
+					]
+				},
+				{
+					"say": [
+						"A brass handbell on a post. Its grip is black from years of one hand."
+					],
+					"ask": {
+						"words": "Take the bell?",
+						"options": [
+							{
+								"text": "Take it",
+								"say": [
+									"It goes clonk. You hold the clapper."
+								],
+								"learn": [
+									"has_bell"
+								]
+							},
+							{
+								"text": "Leave it",
+								"say": []
+							}
+						]
+					}
+				}
+			]
+		},
+		"flute": {
+			"speaker": "Small stone",
+			"thought": "She liked the goose one.",
+			"looks": [
+				{
+					"if": [
+						"has_flute"
+					],
+					"look": "bare_stone"
+				}
+			],
+			"lines": [
+				{
+					"if": [
+						"has_flute"
+					],
+					"say": [
+						"A small stone: \"E.\" Under it, scratched by a child: \"AGAIN!\""
+					]
+				},
+				{
+					"say": [
+						"A small stone: \"E.\" Under it, scratched by a child: \"AGAIN!\"",
+						"A wooden flute lies on top, gone grey with rain."
+					],
+					"ask": {
+						"words": "Take the flute?",
+						"options": [
+							{
+								"text": "Take it",
+								"say": [
+									"It is light. Someone wiped it often, once."
+								],
+								"learn": [
+									"has_flute"
+								]
+							},
+							{
+								"text": "Leave it",
+								"say": []
+							}
+						]
+					}
+				}
+			]
+		},
+		"rack": {
+			"speaker": "Rack",
+			"thought": "He took it down every evening. Then one evening he did not put it back.",
+			"lines": [
+				{
+					"say": [
+						"A broom. An apron. And one peg with nothing on it.",
+						"Soot marks the board all over, but for one pale stripe below that peg.",
+						"Thin, straight, about as long as your forearm."
+					],
+					"learn": [
+						"saw_hook"
+					]
+				}
+			]
+		},
+		"bench": {
+			"speaker": "Bench",
+			"thought": "Scoot over. No? Six years and nobody scoots.",
+			"lines": [
+				{
+					"say": [
+						"A bench, worn pale at one end. Someone sat here for years.",
+						"No ash, no scorch marks. Only old seed husks, under an empty swallow's nest."
+					],
+					"learn": [
+						"saw_bench"
+					]
+				}
+			]
+		}
+	}
+}

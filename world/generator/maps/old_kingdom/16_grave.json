@@ -1,0 +1,355 @@
+{
+	"name": "Nameless Grave",
+	"at": [
+		400,
+		0
+	],
+	"biome": "ruins",
+	"start_room": "Sanctuary",
+	"start": [
+		21,
+		10
+	],
+	"plan": {
+		"starts_with": [
+			"flame"
+		],
+		"regions": [
+			{
+				"name": "Nameless Grave",
+				"from": "Overworld",
+				"kind": "overworld",
+				"biome": "ruins",
+				"obstacles": []
+			}
+		],
+		"locations": [
+			{
+				"id": 1320,
+				"name": "Nameless Grave",
+				"region": "Nameless Grave",
+				"kind": "quest",
+				"obstacles": [
+					"with_flame"
+				],
+				"home": "Rot"
+			},
+			{
+				"id": 1321,
+				"name": "Grave Vault",
+				"region": "Nameless Grave",
+				"kind": "chest",
+				"obstacles": [
+					"with_rot",
+					"with_flame"
+				]
+			}
+		]
+	},
+	"rooms": [
+		{
+			"name": "GraveVault",
+			"at": [
+				0,
+				0
+			],
+			"rows": [
+				"############",
+				"############",
+				"######.#####",
+				"######.#####",
+				"######.#####",
+				"##........##",
+				"##........##",
+				"##........##",
+				"##........##",
+				"#####...####",
+				"############"
+			],
+			"bodies": [
+				{
+					"scene": "placeholder_plaque",
+					"at": [
+						3,
+						5
+					],
+					"name": "VaultPlaque",
+					"with": {
+						"words": [
+							"THE FERRY LAMP. Light it for late crossers.",
+							"No fare. There never was one."
+						]
+					}
+				},
+				{
+					"scene": "placeholder_torch",
+					"at": [
+						9,
+						5
+					],
+					"name": "FerryLamp"
+				},
+				{
+					"scene": "placeholder_gate",
+					"at": [
+						6,
+						4
+					],
+					"name": "VaultGate",
+					"with": {
+						"stays_open": true
+					},
+					"links": {
+						"triggers": [
+							"FerryLamp"
+						]
+					}
+				},
+				{
+					"scene": "placeholder_crate",
+					"at": [
+						8,
+						8
+					]
+				},
+				{
+					"scene": "placeholder_crate",
+					"at": [
+						9,
+						8
+					]
+				},
+				{
+					"scene": "placeholder_crate",
+					"at": [
+						2,
+						8
+					]
+				}
+			],
+			"entrances": {
+				"WayOut": {
+					"scene": "placeholder_way_out",
+					"at": [
+						6,
+						9
+					],
+					"to": "Sanctuary/VaultDoor"
+				}
+			},
+			"locations": {
+				"1321": [
+					6,
+					2
+				]
+			}
+		}
+	],
+	"adds": {
+		"Sanctuary": {
+			"patches": [
+				{
+					"at": [
+						22,
+						2
+					],
+					"rows": [
+						"WWWW",
+						"WWWW",
+						"WW,W",
+						"  , ",
+						"  , "
+					]
+				}
+			],
+			"locations": {
+				"1320": [
+					22,
+					9
+				]
+			},
+			"location_details": {
+				"1320": {
+					"scene": "placeholder_story_teller",
+					"story": "grave",
+					"part": "wraith",
+					"look": "wraith_gentle"
+				}
+			},
+			"bodies": [
+				{
+					"scene": "placeholder_story_thing",
+					"at": [
+						24,
+						7
+					],
+					"name": "Headstone",
+					"with": {
+						"story": "grave",
+						"part": "stone",
+						"look": "nameless_stone"
+					}
+				},
+				{
+					"scene": "placeholder_torch",
+					"at": [
+						23,
+						7
+					],
+					"name": "LeftLamp"
+				},
+				{
+					"scene": "placeholder_torch",
+					"at": [
+						25,
+						7
+					],
+					"name": "RightLamp"
+				},
+				{
+					"scene": "placeholder_fact_trigger",
+					"at": [
+						24,
+						6
+					],
+					"name": "Lamps",
+					"with": {
+						"teaches": [
+							"grave_lamps"
+						]
+					},
+					"links": {
+						"triggers": [
+							"LeftLamp",
+							"RightLamp"
+						]
+					}
+				},
+				{
+					"scene": "placeholder_dead_roots",
+					"at": [
+						24,
+						5
+					],
+					"name": "DeadRoots"
+				}
+			],
+			"entrances": {
+				"VaultDoor": {
+					"scene": "placeholder_gateway",
+					"at": [
+						24,
+						4
+					],
+					"to": "GraveVault/WayOut"
+				}
+			}
+		},
+		"ElderHouse": {
+			"location_details": {
+				"140": {
+					"quest": "boars",
+					"look": "villager_elder",
+					"thought": "The castle door only opens for a spark. The old builders loved a spectacle.",
+					"aside": "grave/elder"
+				}
+			}
+		},
+		"Lumberjack": {
+			"location_details": {
+				"105": {
+					"quest": "axe",
+					"look": "villager_lumberjack",
+					"thought": "Something hollow under that mound in the west. I heard it hum.",
+					"aside": "grave/bram"
+				}
+			}
+		},
+		"Village": {
+			"bodies": [
+				{
+					"scene": "placeholder_story_thing",
+					"at": [
+						35,
+						33
+					],
+					"name": "Letter",
+					"with": {
+						"story": "grave",
+						"part": "letter",
+						"look": "burnt_letter"
+					}
+				}
+			]
+		}
+	},
+	"areas": {
+		"World": {
+			"holds": [
+				[
+					1320,
+					"flame"
+				],
+				[
+					1321,
+					"rot",
+					"flame"
+				]
+			]
+		}
+	},
+	"solution": [
+		"# The letter first, before she knows why it matters",
+		"travel Village 35 35",
+		"use Letter",
+		"travel Sanctuary 22 11",
+		"use Headstone",
+		"use Location1320",
+		"knows grave_asked",
+		"# A guess before asking anyone",
+		"use Headstone 1",
+		"knows !grave_named",
+		"expect Lamps off",
+		"use Location1320",
+		"travel Village 35 35",
+		"use Letter",
+		"knows read_letter",
+		"travel ElderHouse 12 8",
+		"use Location140",
+		"knows heard_elder",
+		"use Location140",
+		"travel Lumberjack 5 8",
+		"use Location105",
+		"knows heard_bram",
+		"# Lamps before the name, which works too",
+		"travel Sanctuary 23 10",
+		"face up",
+		"cast flame up",
+		"travel Sanctuary 25 10",
+		"face up",
+		"cast flame up",
+		"expect LeftLamp on",
+		"expect RightLamp on",
+		"knows grave_lamps",
+		"use Headstone 3",
+		"knows grave_named",
+		"use Location1320",
+		"knows grave_rested",
+		"take 1320",
+		"# At once: the roots that fire would not take",
+		"travel Sanctuary 24 6",
+		"face up",
+		"cast flame up 120",
+		"expect DeadRoots there",
+		"blocked 24 4",
+		"cast rot up 120",
+		"expect DeadRoots gone",
+		"enter VaultDoor",
+		"go 9 6",
+		"face up",
+		"expect VaultGate closed",
+		"cast flame up",
+		"expect VaultGate open",
+		"take 1321"
+	]
+}

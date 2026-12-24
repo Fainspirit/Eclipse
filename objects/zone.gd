@@ -1,9 +1,10 @@
 class_name Zone extends Trigger
 
-# On once the player was there. Can't be seen. One that asks for a spell is only on while she is there and knows it,
-# such as for a gate that shuts behind her once she has what lets her leave another way
+# On once the player was there, or something of one kind. Can't be seen. One that asks for a spell is only on while she
+# is there and knows it, such as for a gate that shuts behind her once she has what lets her leave another way
 
 @export var cells := Vector2i.ONE # Its size, with its own cell at the top left
+@export var only := "" # Who has to be there, by kind, such as an animal that is led. The player without one
 @export var knows := "" # File name of a spell, such as freeze
 
 
@@ -17,7 +18,7 @@ func load_data(data: Dictionary):
 
 func _decide(_delta: float):
 	if knows: is_on = _is_player_inside() and _player().spellbook.known.any(func(spell: Spell) -> bool: return spell.resource_path.get_file().get_basename() == knows)
-	elif not is_on: is_on = _is_player_inside()
+	elif not is_on: is_on = _is_kind_inside() if only else _is_player_inside()
 
 
 # Null when she is elsewhere
@@ -29,3 +30,8 @@ func _player() -> Player:
 func _is_player_inside() -> bool:
 	var area := Rect2(global_position - Vector2.ONE * Space.TILE / 2.0, cells * Space.TILE)
 	return space.bodies.any(func(body: Body) -> bool: return body is Player and area.encloses(body.bounds()))
+
+
+func _is_kind_inside() -> bool:
+	var area := Rect2(global_position - Vector2.ONE * Space.TILE / 2.0, cells * Space.TILE)
+	return space.bodies.any(func(body: Body) -> bool: return body.is_kind(only) and area.has_point(body.global_position))
