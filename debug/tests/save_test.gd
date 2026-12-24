@@ -69,14 +69,22 @@ func test_the_room_is_kept():
 
 
 func test_dying_goes_back_to_the_entrance():
+	for goes_home: bool in [false, true]: await _die(goes_home)
+
+
+func _die(goes_home: bool):
 	_forget()
 	await _restart()
-	var entrance := _player().global_position
+	var home := _player().global_position
+	_player().teleport(Vector2(24, 656), 0.0)
+	await _hold([&"move_left"], 25)
+	await _wait(60)
+	var entrance := home if goes_home else Vector2(_world()._entry.x, _world()._entry.y)
 	_player().add_scales(2)
-	_player().teleport(Vector2(1480, 224), 96.0)
-	await _wait(10)
 	_player().health.damage(99)
 	await _wait(150)
+	await _answer(int(goes_home))
+	await _wait(10)
 	_expect(_player().is_dead(), false, "alive again")
 	_expect(_player().health.current, _player().health.maximum, "health")
 	_expect(_player().global_position.distance_to(entrance) < 4.0, true, "back where she came in")

@@ -45,11 +45,12 @@ func save():
 	if not player.is_dead(): _write(player.to_data(), world.to_data())
 
 
-# She goes on from where she entered the room, with all her health
-func save_after_death():
+# She goes on from where she entered the room or from home, with all her health
+func save_after_death(goes_home := false):
 	var player_data := player.to_data()
 	player_data.health.current = player_data.health.maximum
 	var world_data := world.to_data()
+	if goes_home: world_data.entry = [world.home.x, world.home.y, world.home.z]
 	world_data.place = world_data.entry
 	_write(player_data, world_data)
 

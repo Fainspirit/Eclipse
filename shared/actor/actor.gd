@@ -27,6 +27,13 @@ func hurt(amount: int):
 	health.damage(amount)
 
 
+# As it was at first, at home and with all its health
+func start_over():
+	go_home()
+	for status in statuses(): remove_status(status)
+	health.heal(health.maximum)
+
+
 func is_alive() -> bool:
 	return true
 

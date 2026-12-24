@@ -90,6 +90,26 @@ func _wait(ticks: int):
 	for i in ticks: await physics_frame
 
 
+# Presses a button for a moment while a menu or a dialog is open
+func _press_in_menu(action: StringName):
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = true
+	Input.parse_input_event(event)
+	for i in 2: await process_frame
+	event = event.duplicate()
+	event.pressed = false
+	Input.parse_input_event(event)
+	for i in 4: await process_frame
+
+
+# Skips to the end of what is said, and picks the answer with that number
+func _answer(number := 0):
+	await _press_in_menu(&"grab")
+	for i in number: await _press_in_menu(&"move_down")
+	await _press_in_menu(&"grab")
+
+
 func _save_shot(shot_name: String):
 	if not _shots_folder: return
 	await RenderingServer.frame_post_draw

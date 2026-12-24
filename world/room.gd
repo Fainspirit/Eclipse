@@ -15,10 +15,12 @@ const LEVEL_DATA = "level" # TileSet custom data, for the height and bridge laye
 @export var art: Texture2D # Tiles to draw it with, arranged as GroundVisual says
 @export var trees: Texture2D # Walls are trees with it, else rock
 @export var is_dark := false # Only what glows can be seen
+@export var area := "" # Rooms with the same one belong together. Without one, the room is an area of its own
 
 var _looks: Dictionary[Vector2i, GroundVisual.Look] = {}
 var _lasting: Array[StringName] = [] # Names of things that stay gone
 var _broken: Array[StringName] = [] # Names of objects to bring back
+var _living: Array[StringName] = [] # Names of enemies, which come back when she changes areas
 
 
 func _ready() -> void:
@@ -29,6 +31,7 @@ func _ready() -> void:
 	for child in get_children():
 		if child is not Body: continue
 		if child.stays_gone(): _lasting.append(child.name)
+		elif child is Actor: _living.append(child.name)
 		_place(child)
 	if is_dark: add_child(Darkness.new(self))
 	splashed.connect(_on_splashed)
@@ -58,14 +61,28 @@ func load_data(data: Dictionary):
 # Puts broken objects back where they started, so no puzzle loses what it needs. What is fixed,
 # such as a cracked wall, stays broken
 func bring_back_broken():
-	if not _broken: return
+	_bring_back(_broken)
+	_broken.clear()
+
+
+# Enemies that died, and the others back to where they started
+func bring_back_living():
+	for body_name in _living: if not _is_gone(body_name): (get_node(NodePath(body_name)) as Actor).start_over()
+	_bring_back(_living.filter(_is_gone))
+
+
+func area_name() -> String:
+	return area if area else String(name)
+
+
+func _bring_back(names: Array[StringName]):
+	if not names: return
 	var fresh := _fresh_copy()
-	for body_name in _broken:
+	for body_name in names:
 		var body: Body = fresh.get_node(NodePath(body_name))
 		fresh.remove_child(body)
 		body.owner = null
 		_place(body)
-	_broken.clear()
 	fresh.free()
 
 

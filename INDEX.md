@@ -14,7 +14,7 @@
 - `enemies/`: Everything only enemies use: their base type and one scene per enemy.
   - `enemies/data/`: Enemy attacks.
   - `enemies/states/`: Enemy behaviors, one script each.
-- `hud/`: The panels beside the world view.
+- `hud/`: The panels beside the world view, and dialogs.
 - `main/`: The main scene, which connects the player, world and HUD, and saving the game.
 - `objects/`: Things in rooms that aren't actors: blocks, triggers, gates, chests, pedestals, and hearts, dragon hearts (more health) and golden scales to pick up.
 - `player/`: The player's scene and weapon.
@@ -25,6 +25,7 @@
   - `shared/bodies/`: Ground with heights, and the bodies on it: moving, falling, statuses, elements, drawing.
   - `shared/combat/`: Health, giving and taking hits, attack data.
   - `shared/states/`: The state machine and its base state.
+  - `shared/ui/`: Parts of menus.
 - `spells/`: Casting, and what the player knows and has ready.
   - `spells/creations/`: Bodies that spells make.
   - `spells/data/`: One file per spell. Adding a file adds a spell.

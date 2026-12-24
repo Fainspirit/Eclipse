@@ -4,6 +4,7 @@ class_name World extends Node2D
 # lead to rooms anywhere. Only the current room runs
 
 signal leaving_room
+signal area_entered(room: Room) # Another area than the one she was in
 
 const FADE_SECONDS = 0.2 # Each way through an entrance, placeholder
 
@@ -18,6 +19,7 @@ const FADE_SECONDS = 0.2 # Each way through an entrance, placeholder
 
 var current_room: Room
 var is_scrolling := false
+var home := Vector3.ZERO # Where the player started, for going back there: x, y, height
 
 var _entry := Vector3.INF # Where the player came into the room: x, y, height
 
@@ -37,6 +39,7 @@ func _ready() -> void:
 	current_room.set_running(true)
 	current_room.admit(player)
 	_entry = _place_of_player()
+	home = _entry
 	camera.global_position = _camera_position(current_room, player.global_position)
 
 
@@ -70,6 +73,7 @@ func use_rooms(rooms: Array[Room], start: Vector2):
 	assert(current_room != null, "the player starts outside every room")
 	_put_player(Vector3(start.x, start.y, 0.0))
 	_entry = _place_of_player()
+	home = _entry
 
 
 # Places are x, y and height
@@ -149,13 +153,22 @@ func _scroll_to(room: Room):
 	await tween.finished
 	current_room.hide() # High ground would stick out into the rooms above
 	current_room.bring_back_broken()
+	var before := current_room
 	current_room = room
 	room.set_running(true)
 	room.admit(player)
+	_change_area(before)
 	_entry = _place_of_player()
 	player.forget_past()
 	player.process_mode = PROCESS_MODE_INHERIT
 	is_scrolling = false
+
+
+# Enemies everywhere come back, so nobody farms or empties a room by walking in and out
+func _change_area(before: Room):
+	if current_room.area_name() == before.area_name(): return
+	for child in get_children(): if child is Room: child.bring_back_living()
+	area_entered.emit(current_room)
 
 
 func _connect_entrances(room: Room):
@@ -177,8 +190,10 @@ func _go_through(other: Entrance):
 	player.process_mode = PROCESS_MODE_DISABLED
 	await _fade(Color.BLACK)
 	current_room.bring_back_broken()
+	var before := current_room
 	var place := other.way_out_place()
 	_put_player(Vector3(place.x, place.y, other.elevation))
+	_change_area(before)
 	player.facing = -other.way_in if other.way_in else Vector2.DOWN
 	_entry = _place_of_player()
 	player.process_mode = PROCESS_MODE_INHERIT

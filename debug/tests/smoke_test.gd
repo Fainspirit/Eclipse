@@ -83,6 +83,27 @@ func test_camera_follows_the_player():
 	_expect(_world().camera.global_position.y, 220.0, "camera's y position on high ground")
 
 
+func test_enemies_come_back_with_the_area():
+	await _restart()
+	var field := _room("Field")
+	var living := field._living.size()
+	_expect(living > 1, true, "enemies in the field")
+	field.get_node(NodePath(field._living[0])).queue_free()
+	var hurt: Enemy = field.get_node(NodePath(field._living[1]))
+	hurt.health.damage(1)
+	await _walk_out(Vector2(20, 656), &"move_left", "Cave")
+	_expect(field._living.filter(field._is_gone).size(), 0, "enemies missing in another area")
+	_expect(hurt.health.current, hurt.health.maximum, "health of one that was hurt")
+	# In the same one they stay gone
+	field.area = "test"
+	_room("Cave").area = "test"
+	field.get_node(NodePath(field._living[0])).queue_free()
+	await _hold([&"move_right"], 60)
+	await _wait(20)
+	_expect(_world().current_room, field, "room after going back")
+	_expect(field._living.filter(field._is_gone).size(), 1, "enemies missing in the same area")
+
+
 func test_camera_moves_evenly():
 	await _restart()
 	_player().teleport(Vector2(800, 660), 0.0)
@@ -455,6 +476,10 @@ func test_dying_restarts_the_game():
 	_expect(_slime().find_target(), null, "whom enemies chase")
 	_expect(current_scene.get_instance_id(), old_scene, "the scene until it is over")
 	await _wait(60)
+	_expect(current_scene.dialog.is_open, true, "she is asked where to go on")
+	await _save_shot("dead")
+	await _answer()
+	await _wait(10)
 	_expect(current_scene.get_instance_id() != old_scene, true, "the main scene is new")
 	_expect(_player().health.current, 5, "player health after restarting")
 	_expect(_animation(), "idle", "animation after restarting")
@@ -557,12 +582,3 @@ func _press_key(key: Key):
 	event.physical_keycode = key
 	await _press_event(event)
 	await _wait(5)
-
-
-func _press_in_menu(action: StringName):
-	Input.action_press(action)
-	await process_frame
-	await process_frame
-	Input.action_release(action)
-	await process_frame
-	await process_frame

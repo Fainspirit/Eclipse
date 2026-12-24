@@ -7,6 +7,7 @@ extends Node2D
 @export var hud: Hud
 @export var spell_menu: SpellMenu
 @export var spell_picker: SpellPicker
+@export var dialog: Dialog
 @export var saver: GameSaver
 
 
@@ -38,5 +39,7 @@ func _ready() -> void:
 
 # Deferred, because the player is still in the middle of its tick
 func _on_death_shown():
-	saver.save_after_death()
+	saver.save_after_death() # In case the game is closed now
+	var answer := await dialog.ask("", "Everything goes dark...", ["Try again from the entrance", "Go home"])
+	if answer == 1: saver.save_after_death(true)
 	get_tree().reload_current_scene.call_deferred()

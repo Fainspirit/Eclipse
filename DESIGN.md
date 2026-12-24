@@ -8,6 +8,7 @@ Agents may make decisions here when they are logical and make sense. The owner c
 
 ## Glossary
 
+- **Area**: rooms that belong together, such as a land or a dungeon.
 - **Actor**: a body that walks and gets hit: the player and enemies.
 - **Attack**: what a hit does: damage and knockback.
 - **Body**: anything with a place and a height: actors, objects and creations.
@@ -39,7 +40,8 @@ Agents may make decisions here when they are logical and make sense. The owner c
 2. Reaching a room's edge scrolls the view to the next room, before any of the player leaves the view. Everything stands still meanwhile.
 3. Only the room the player is in runs.
 4. Enemies can't leave their room.
-5. Objects that were destroyed are back where they started once the player leaves the room and returns. Cracked walls and floors stay broken.
+5. Rooms belong to areas, such as a land, a cave or a dungeon. Enemies that died come back when she goes into another area, not between rooms of the same one.
+6. Objects that were destroyed are back where they started once the player leaves the room and returns. Cracked walls and floors stay broken.
 
 ### 3. Fighting
 
@@ -126,7 +128,7 @@ To consider: Burden, which makes something heavy for a while.
 ### 7. Saving
 
 1. The game saves by itself: every few seconds, when leaving a room and when closing. It goes on there the next time it is started.
-2. After dying she goes on where she entered the room, with all her health, and loses nothing.
+2. After dying she goes on where she entered the room, or at home where the game began, whichever the player picks. She has all her health and loses nothing.
 3. Kept are her health, scales, spells and place, what was taken, opened or broken for good, and lit torches. Enemies and moved objects are back where they started.
 
 ### 8. Runs and multiworlds
@@ -160,8 +162,6 @@ To consider: Burden, which makes something heavy for a while.
 
 ## Open Questions
 
-- **What happens when the player dies?** For now she goes on from the entrance of the room, without losing anything.
-- **Do killed enemies come back?** For now they stay dead until the game restarts or she dies.
 - **What is the player's name, and what is her story?** So far she is a half-dragon girl without either.
 - **Do her wings and tail do anything?** For now they are only looks.
 - **What are the first enemies?** For now there are a placeholder slime and a flying placeholder bat, which wander and chase the player when close. A horned slime is the tougher kind for dungeons and the deep cave: twice the health and damage, faster, and it drops more.
@@ -180,11 +180,11 @@ Nothing here has been started. Items marked with a question need an answer from 
 - Ladders as part of rooms; only stairs and vines lead up now.
 - More plants for Grow. So far there is a seed that grows a vine up what is north of it, and one that grows a bridge over the narrowest gap beside it. Both only lie in the spell lab.
 - Where the Sea Dragon form is found. (Is it a spell to learn like the others?)
-- What golden scales buy, and where more come from. For now some lie in the rooms, or under loose earth for Erupt, enemies sometimes drop one, and they are only counted. (What are they for?)
+- What golden scales buy, and where more come from. For now some lie in the rooms, or under loose earth for Erupt, enemies sometimes drop one, and they are only counted. (Prices and amounts.)
 - Final odds of hearts and golden scales from enemies.
 - Quests, shops and dungeons, each usable as a location of a run.
 - Lava that moves, enemies of their own for each land.
-- A title screen, a pause menu with settings, and what happens after dying. For now she falls down and goes on from the entrance of the room. (What should happen?)
+- A title screen, a pause menu with settings.
 - Sounds and music; there are none.
 - Talking to people; only Mind Read shows any text.
 - Real areas with puzzles that need spells, replacing the `placeholder_*` rooms.
