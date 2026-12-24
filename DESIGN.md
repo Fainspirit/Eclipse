@@ -221,6 +221,7 @@ How to make one: `world/generator/maps/CLAUDE.md`. Numbers are those of `DUNGEON
 - A place in the story to find Retrace. The idea: someone at the mouth of Woods Hollow waits for a friend who always came back the way he went in, and teaches the trick once she has been to its heart.
 - Make the outside of Woods Hollow match it: a giant dead stump.
 - Put the newer enemies into the biomes, so generated worlds have them too.
+- Bridges that Grow makes: instead of an acorn lying beside the gap (`placeholder_bridge_seed`), the first cell of the gap holds the start of a bridge, and Grow is cast on that. It shows what to do and which way the bridge goes. It stays put, so puzzles can't rest on carrying it, burying it or moving it. Swap it in wherever the acorn is used, the Swamp Ruins and the spell lab included.
 
 ### Long-term goal: quests and dungeons made by a language model
 
