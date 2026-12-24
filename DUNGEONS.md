@@ -164,7 +164,7 @@ Each has one or two rooms before the item, then rooms that need it.
 
 ### Room by room
 
-Plans to build from; nothing here is built. Each has one idea that no other place uses. `[K]` is a small key and its door. Every place has its item, one chest that needs it and one chest off the way. Rooms are a screen or two large, and the last one opens a shortcut to the entrance.
+Plans to build from. Only 14 is built; its file counts. Each has one idea that no other place uses. `[K]` is a small key and its door. Every place has its item, one chest that needs it and one chest off the way. Rooms are a screen or two large, and the last one opens a shortcut to the entrance.
 
 **9. Hill Cave: Gust.** Needs nothing. *Idea: what flies goes on until something stops it.*
 1. **Draughty Mouth**: a crate, a pit one tile wider than a throw, and a plate beyond it whose gate hides a chest. She sees the end first. A second plate over a narrow pit teaches throwing and opens the way on.
@@ -344,7 +344,7 @@ They open chests, shortcuts and easier fights in places she has already been, wh
 1. Woods Hollow grows from one room to a dungeon with a boss and a gemstone. King Squish moves there from the Cliff Cave, which becomes the small dungeon for Grow.
 2. The locks of these dungeons change to what the flow needs: Desert Temple (now hidden blocks, then none besides the land), Swamp Ruins (now deep water, then seeds and torches), Castle Keep (a stone face besides the machine), Cliff Cave (now a cliff with a seed, then torches).
 3. A volcano land with two dungeons is new, so there are eight gemstones instead of seven.
-4. The 13 small dungeons and trials get rooms. Three of the places exist now, as single caves: Hill Cave, Cliff Cave and East Mountain Cave.
+4. The 13 small dungeons and trials get rooms. Hill Cave and East Mountain Cave are still single caves.
 5. The four quests there are now, such as defeating boars, stay for smaller things and never give a spell in a story game.
 
 ## Shuffled runs
@@ -353,17 +353,9 @@ The item of a dungeon, a quest or a shop is a location, before the first room th
 
 ## How to build it
 
-1. Let a plan say that items lie at home instead of being shuffled, and add the flow as a world of its own, so the present Old Kingdom keeps working until it is done.
-2. Build Woods Hollow completely, play it, and settle size and difficulty.
-3. The other seven main dungeons in order, with Mind Read, Grow and Blast between them, and the hints.
-4. The optional dungeons, quests and shops, a few at a time.
-
-Every puzzle gets a test that solves it with real spells, as the locks have now. What the lists above ask for that the game can't do yet:
+`world/generator/maps/CLAUDE.md` says how a dungeon is made, `tools/maps/agent_brief.md` what an agent needs to know to make one. Every dungeon has a solution that a test plays with real spells. What the lists above ask for that the game can't do yet:
 - Triggers that Strike can hit from afar.
-- Bosses that react as described: the Wyrm to Erupt, the Ram to iron pillars, the Queen to frozen pools, the Heart putting out torches.
-- Statues with thoughts, for Mind Read, and a word to give as an answer.
-- Plaques and pictures to read, and hints that are kept in the pause menu.
-- Quests in several steps, with people who say something else after each, words to choose from, and an animal that follows food.
+- Bosses that react as described: the Ram to iron pillars, the Queen to frozen pools, the Heart putting out torches.
 
 ## Questions
 

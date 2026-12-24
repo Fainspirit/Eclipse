@@ -139,6 +139,17 @@ func test_generated_worlds_can_be_finished():
 		for location in plan.locations: if location.kind == "shop": _expect(placed.get(location.id) in generator.filler_names(), false, "scales for sale, seed %d" % seed_number)
 
 
+func test_the_old_kingdom_can_be_finished():
+	var generator := WorldGenerator.new()
+	var plan := generator.complete(WorldRun.read_world("old_kingdom"))
+	var placer := ItemPlacer.new(generator)
+	for way: String in ["home", "shuffled"]:
+		for seed_number in 30:
+			var contents := generator.make_pool(plan, seed_number, {"items": way})
+			var placed := placer.place(plan, contents, seed_number)
+			_expect(not placed.is_empty() and placer.can_finish(plan, contents, placed), true, "can be finished, %s, seed %d" % [way, seed_number])
+
+
 func test_shops_never_sell_golden_scales():
 	var generator := WorldGenerator.new()
 	for seed_number in 20:

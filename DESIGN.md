@@ -196,19 +196,18 @@ To consider: Burden, which makes something heavy for a while.
 
 - **What is the player's name, and what is her story?** So far she is a half-dragon girl without either.
 - **Do her wings and tail do anything?** For now they are only looks.
-- **Which enemies and bosses stay?** For now there are eleven enemies and eight bosses, all with names and numbers made up by the agent.
+- **Which enemies and bosses stay?** For now there are twenty enemies and eight bosses, all with names and numbers made up by the agent.
 - **What are the first rooms?** For now there are placeholder rooms: a field with hills and a river, a cave, a dark deep cave behind it, and a spell lab for testing.
 - **Is the order of dungeons and spells in `DUNGEONS.md` right?** It is a design; its own questions are at its end.
 - **Do auxiliary spells use the two spell buttons?** For now they do.
 
 ## TODO (Agentic)
 
-Nothing here has been started. Items marked with a question need an answer from Open Questions first.
+Items marked with a question need an answer from Open Questions first.
 
 ### Game
 
 - Learn spells one by one from key areas; until then `Spellbook.knows_everything` is on. `DUNGEONS.md` says where each one is.
-- Build the dungeons of `DUNGEONS.md`, once the owner agrees with it.
 - Ladders as part of rooms; only stairs and vines lead up now.
 - More plants for Grow. So far there is a seed that grows a vine up what is north of it, and the broken start of a bridge in a gap, which grows the rest of it the way it points.
 - Final prices, costs of spells, and odds of what enemies leave behind.
@@ -225,16 +224,17 @@ How to make one: `world/generator/maps/CLAUDE.md`. Numbers are those of `DUNGEON
 - The last main dungeon: Ember Forge (8), with a volcano land behind the Mountain. Then the Eclipse Stair.
 - Small dungeons: Gust (9), Block (10), Lift (18), Raise (19), Swap (20), Bury (21), Parch (22), Sea Dragon (26), Vanish (27), Blink (30). Trials: Strike (13), Quake (24).
 - Quests: The Two Lamps (23), The Road Home (25), The Clock on the Isle (28). Shops: Wet (12), Blast (15), Duplicate (29) with the peddler.
-- A place in the story to find Retrace. The idea: someone at the mouth of Woods Hollow waits for a friend who always came back the way he went in, and teaches the trick once she has been to its heart.
+- A place in the story to find Retrace. The idea: someone at the mouth of Woods Hollow waits for a friend who always came back the way he went in, and teaches the trick once she has been to its heart and can tell what sits there. Would be `31_way_back.json`, ids 1360 to 1379.
+- Clean up blocky terrain and area designs, for later: rooms that are close to boxes, straight cliffs and square terraces, ponds and pits, inside and outside. The Hills, Cliff Cave, Swamp Ruins and Ice Cavern show it most. `tools/maps/world_pictures.py` shows many rooms side by side.
 - Put the newer enemies into the biomes, so generated worlds have them too.
-- Eastern Palace: fight the Great Eye for real in its test, and play its rooms with live enemies. Write down here how the switched current works, and that Bolt reaches floating things. The Elder has no hint for Flame yet.
-- Castle Keep: fight the Hollow King for real in its test. It has 10 rooms, which is one fewer than planned; add one if it plays short.
+- Eastern Palace: play its rooms with live enemies. Write down here how the switched current works, and that Bolt reaches floating things. The Elder has no hint for Flame yet.
+- Castle Keep has 10 rooms, which is one fewer than planned; add one if it plays short.
 - King Squish falls to Flame within 3 to 9 seconds. Make him last longer without making the first dungeon hard.
 - Ice Cavern: vary the outlines of its rooms and dress the bare ones, make the Frost Heart last longer (its test beats it in 4 seconds), look at its dark arena, and play the hall where she slides beside water.
 - Swamp Ruins: Flame alone beats the Bog Queen in 10 seconds; fire shouldn't reach her in the water, so Freeze matters. A frozen block counts as light and opens a plate only once it thaws. Several rooms are still close to boxes.
 - Mountain Tower: the Storm Ram can be beaten without Magnet and the pillars. Its floors could use more decoration.
 - The Hollow King (4 seconds), the Bog Queen and the Frost Heart fall too quickly to the spell of their dungeon. Tune them together with King Squish.
-- Starting a run of the Old Kingdom takes about 4 seconds, as all 118 rooms are made at once. Make them when she comes near.
+- Starting a run of the Old Kingdom takes about 4 seconds, as all 122 rooms are made at once. Make them when she comes near.
 
 ### Channels in the floor, for water and energy
 
@@ -243,9 +243,6 @@ The parts are built (Mechanics 5, rules 8 to 13); no dungeon uses them yet. Left
 - Whether the Eastern Palace's current moves to these parts.
 - Ends that fill a basin of ground, turn a mill or wake a machine need a shifter or a new body; so far an end only has its own picture and is a trigger.
 - Flows other than water and energy, such as lava or light: a `flow_*.tres` and rows in the channel sheet.
-
-### Channels, what is left
-
 - A slab that goes home when she leaves the room can overlap another one that was laid into its starting hole. Only the reset stone fixes it now.
 - One swing can turn two pieces that lie beside each other. Leave a cell between them, or give them only levers.
 - `channel_check.gd` knows neither spells nor whether she can reach a piece, so a solution in the dungeon's file still has to prove it.
@@ -265,7 +262,6 @@ The player types a wish in the game, and Claude or a smaller self-hosted model (
 - Make changing much ground at once cheaper to draw; 60 cells in one frame take longer than a frame should.
 - Make every test run on each commit; they are run by hand now.
 - Make decor a tile layer once rooms are final; it is scattered by cell position now.
-- Retrace's home in the story: `31_way_back.json` (ids 1360-1379), someone at the mouth of Woods Hollow who waits for her to tell what sits at the bottom.
 
 ## TODO (Manual)
 

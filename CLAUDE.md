@@ -10,8 +10,16 @@ Number every list of questions to the owner, so they can answer by number.
 `$G` = `C:/Program Files (x86)/Steam/steamapps/common/Godot Engine/godot.windows.opt.tools.64.exe` (not on PATH)
 - Always run Godot with `--headless` when possible, so no window interrupts the owner's other work. Only screenshots need a window.
 - Import after adding assets or `class_name`s: `"$G" --headless --path . --import`
-- Test (a few seconds each, can run in parallel): `"$G" --headless --fixed-fps 60 --path . -s debug/tests/<name>_test.gd`, with `smoke` (plays the game), `height`, `spell`, `enemy`, `people` (quests and shops), `menus`, `sound`, `generator`, `builder` (rooms of generated worlds), `channel` (channels in the floor), `bog_queen` (beats that boss by inputs alone), `dungeon` (plays the drawn dungeons from start to end and checks their keys; `--dungeon=<part of the file name>`) or `save`. Options after `--`: `--only=<text in the test name>`; `--shots=<existing folder>` for screenshots, without `--headless` (`smoke`, `builder`, `people`, `menus`).
+- All tests at the same time (about a minute): `python debug/run_tests.py`; some: `python debug/run_tests.py smoke spell:mana dungeon:swamp --seeds=2,3`. Prints only what failed.
+- One suite by itself: `"$G" --headless --fixed-fps 60 --path . -s debug/tests/<name>_test.gd`, with `smoke` (plays the game), `height`, `spell`, `enemy`, `people` (quests and shops), `menus`, `sound`, `generator`, `builder` (rooms of generated worlds), `channel` (channels in the floor), `bog_queen` (beats that boss by inputs alone), `dungeon` (plays the drawn dungeons from start to end and checks their keys; `--dungeon=<part of the file name>`, `--seed=<number>` for other chances) or `save`. Options after `--`: `--only=<text in the test name>`; `--shots=<existing folder>` for screenshots, without `--headless` (`smoke`, `builder`, `people`, `menus`).
 - Look at screenshots after changing visuals; the tests barely check them.
+
+## Finishing a large piece of work
+Large work, especially with subagents, always has this cleanup as the last steps of its plan, without being asked:
+1. Merge what agents made, run every test on the merged state, and look at pictures of what is new.
+2. Go through temporary files (scratchpad, worktrees) before they are lost, and move what future work needs into the project: scripts, briefs, checkers, sources of art. No personal paths in them.
+3. Bring all documents up to date: `DESIGN.md` with its TODO, `DUNGEONS.md`, `INDEX.md`, `CONVENTIONS.md` and every `CLAUDE.md`. Take out what is done or no longer true.
+4. Remove merged worktrees and branches; ask before deleting anything unmerged. Commit.
 
 ## Controls
 Move: arrows, WASD. Sword: left mouse button, Z. Roll: Shift, X, K. Pick up, throw, put down, open chests, talk, buy: F, J. Push: walk against it. Spells: right mouse button, C or L for the first, Space, V or semicolon for the second (the HUD shows pictures of right click and Space, or of Y and the trigger once a controller is used; change them along with the keys). Quick swap: Q, R; a tap takes the next spell, holding shows all to pick one (`SpellPicker`). Menu: E, Tab, Enter. Pause: Escape. Controller: X sword, B roll, A pick up, Y and right trigger spells, bumpers quick swap (tap or hold), Start menu, Back pause. The key left of 1 opens a console (`shared/console.gd`); `help` lists its commands.

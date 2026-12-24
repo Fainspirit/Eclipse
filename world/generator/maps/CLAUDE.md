@@ -45,4 +45,6 @@ A script with `tools/maps/draw.py` makes a new file quickly. After that, change 
 
 ## Check
 - `"$G" --headless --fixed-fps 60 --path . -s debug/tests/dungeon_test.gd -- --dungeon=<part of the file name> --log`
-- `python tools/maps/room_pictures.py "$G" <part of the file name> <folder>`: pictures of whole rooms with cell numbers. Always look at them.
+- `python tools/maps/room_pictures.py "$G" <part of the file name> <folder>`: pictures of whole rooms with cell numbers. Always look at them. `python tools/maps/world_pictures.py "$G" <folder> <room or part of a file name> ...`: many rooms side by side.
+- `python debug/run_tests.py dungeon:<part> --seeds=2,3,4,5`: the solution must work with other chances, too.
+- An agent that builds a dungeon gets `tools/maps/agent_brief.md`.

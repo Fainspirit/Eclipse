@@ -46,6 +46,7 @@ func test_older_runs_can_be_played():
 		run.goal = {"item": "Gemstone", "count": 7}
 		for j in i: run.received.append(1001)
 		run.save()
+	OS.delay_msec(1100) # Files only know the second they were saved in
 	TitleScreen.is_wanted = true
 	await _start()
 	_expect(_title()._choices.has(TitleScreen.Choice.OLDER_RUNS), true, "older runs to pick from")
