@@ -1,10 +1,10 @@
-# Dungeons and their items
+# Where the items are
 
-Where each of the 30 spells is found, and in what order. A design for the Old Kingdom; nothing of it is built yet. The map now has seven dungeons that any item can be in. "Item" means a spell here.
+Where each of the 30 spells is found, and in what order: 22 in dungeons, 6 through quests and 2 in shops. A design for the Old Kingdom; nothing of it is built yet. The map now has seven dungeons that any item can be in. "Item" means a spell here.
 
 ## How every dungeon works
 
-1. Each item has a dungeon of its own. The first half can be done without the item, the second half can't.
+1. A dungeon belongs to one item. The first half can be done without the item, the second half can't.
 2. **Before**: rooms that use what she already has, each asking for a little more. One of them shows something the item will solve, such as a gate over a gap she can't cross.
 3. **The item** lies in the middle. The way out of its room needs it, so she learns it by leaving, and always can.
 4. **With it**: first alone and safe, then in a new way, then together with an older item.
@@ -12,10 +12,14 @@ Where each of the 30 spells is found, and in what order. A design for the Old Ki
 6. Nothing needed is ever used up or can be lost, and every room can be left again.
 7. "Needs" are items without which she can't finish. An optional item never appears there for a main dungeon. It only gives a shortcut or an easier fight.
 
-There are three sizes:
+There are three sizes of dungeon:
 - **Main**: 8, with 10 to 14 rooms, a boss and a gemstone. All are needed.
-- **Small**: 17, with 3 to 5 rooms. Two are needed, Grow and Blast, since they open lands.
-- **Trial**: 5, with a hard fight in one closed room, then the item, then one puzzle with it. All are optional.
+- **Small**: 12, with 3 to 5 rooms. Two are needed, Grow and Blast, since they open lands.
+- **Trial**: 2, with a hard fight in one closed room, then the item, then one puzzle with it. Both are optional.
+
+And two ways without a dungeon, only for optional items:
+- **Quest**: 6. Someone has a problem worth caring about, solved by looking, thinking and going places. Never "defeat so many" or "bring so many". It ends with the item, and a spot close by to use it at once.
+- **Shop**: 2, where a seller has a reason to own it. Expensive, so golden scales are worth collecting.
 
 ## The flow
 
@@ -40,31 +44,31 @@ From Flame until near the end there are at least two ways to go on. Erupt opens 
 | 7 | Ice Cavern | Light | Flame, Grow, Freeze | Frozen Lake, dark ice cave | The Frost Heart, melts |
 | 8 | Ember Forge | Stop | Hook, Magnet, Freeze, Light | a new volcano land behind the Mountain | The Ember Lord, hates cold |
 
-### Small dungeons and trials
+### Everything else
 
-| Nr | Dungeon | Item | Needs | Place and look | Kind |
+| Nr | Place or quest | Item | Needs | Where and look | Kind |
 |---|---|---|---|---|---|
 | 9 | Hill Cave | Gust | - | Hills, cave | small |
 | 10 | Smithy Cellar | Block | - | Farm, under the smithy | small |
-| 11 | Sanctuary Crypt | Mind Read | - | Sanctuary, castle | small |
-| 12 | Witch's Well | Wet | Flame | River, cave | small |
+| 11 | The Silent Keeper | Mind Read | - | Sanctuary | quest |
+| 12 | Witch's Hut | Wet | - | River, 30 golden scales | shop |
 | 13 | Guard Yard | Strike | - | Castle, court | trial |
 | 14 | Cliff Cave | Grow | Flame | Hills, cave | small, needed |
 | 15 | Old Powder Store | Blast | Hook | Desert Cave, cave | small, needed |
-| 16 | Graveyard Vault | Rot | Flame | Graveyard, ruins | trial |
-| 17 | Boar Den | Charm | Flame | Northwest Woods, cave | trial |
+| 16 | The Grave Without a Name | Rot | Flame | Graveyard | quest |
+| 17 | The Boar That Stayed | Charm | - | Farm and Northwest Woods | quest |
 | 18 | Lumber Loft | Lift | Bolt | Northwest Woods, house | small |
 | 19 | Pillar Garden | Raise | Bolt | East Bank, ruins | small |
 | 20 | Mirror Court | Swap | Hook | Eastern Ruins, palace | small |
 | 21 | Mole Run | Bury | Erupt | Farm, cave | small |
 | 22 | Dry Well | Parch | Hook, Erupt | Desert oasis, temple | small |
-| 23 | Twin Halls | Bind | Blast | West Mountain Cave, cave | small |
+| 23 | Two Lamps | Bind | Blast | West Mountain Cave | quest |
 | 24 | Ram Arena | Quake | Blast | East Mountain Cave, cave | trial |
-| 25 | Miner's Cave | Recall | Blast, Hook | Mountain, cave | small |
+| 25 | The Road Home | Recall | Blast, Hook | from the North Road all over | quest |
 | 26 | Drowned Shrine | Sea Dragon | Freeze | Falls, ruins | small |
 | 27 | Castle Cells | Vanish | Bolt, Light | below the Castle, castle | small |
-| 28 | Hourglass Isle | Rewind | Freeze, Magnet | Lake island, tower | small |
-| 29 | Hall of Copies | Duplicate | Light, Stop | below the Eastern Ruins, palace | trial |
+| 28 | The Clock on the Isle | Rewind | Freeze, Magnet | Lake island, tower | quest |
+| 29 | The Peddler's Last Piece | Duplicate | Light | foot of the volcano, 100 golden scales | shop |
 | 30 | Eclipse Stair | Blink | Light, Stop | top of the volcano, tower | small |
 
 ### What opens the lands
@@ -143,31 +147,49 @@ Each has one or two rooms before the item, then rooms that need it.
 |---|---|---|
 | Gust | Throw crates over gaps, too short every time | Blow crates over pits and bats off ledges |
 | Block | Too few blocks for the plates | Make the missing one. Push it as a step, a weight and a shield from shots |
-| Mind Read | Three statues, three doors, a wrong one leads back | Hear which statue lies. The chest's keeper thinks of the way |
-| Wet | Fires in the way, a path around them | Put them out, but keep the torch that holds the gate. Wet a crate so it survives fire |
 | Strike | Three knights at once | Knock crates off far ledges, and hit switches the sword can't reach |
 | Grow | Torches, and cliffs with a seed at their foot | Vines up, bridges over, and burning one to use its seed again |
 | Blast | Barrels and boulders seen from both sides, hooks over pits | Clear boulders, break cracked floors to fall to the right place |
-| Rot | Two wraiths in the dark, torches to keep lit | Wither wood that must not burn, since a chest stands behind it |
-| Charm | Six boars and a horned slime | Lead a boar over a plate and leave it there |
 | Lift | Timed gates below shelves full of crates | Lift crates up a level, and an enemy off a plate |
 | Raise | Machines, and ledges nobody can reach | Raise a crate up to a ledge. With Grow, a vine on the pillar leads to a second chest |
 | Swap | Posts over pits, blocks behind bars | Trade places through the bars, then get the block out the same way |
 | Bury | Dig up blocks for plates | Hide a block to pass it, and dig it up again on the other side |
 | Parch | Hooks over a deep well, mounds in its walls | Dry the well floor by floor to reach the doors below the water |
-| Bind | Two halls side by side, cracked walls between them | Move a block in the other hall by walking the right way here |
 | Quake | Four rams, then two at once | Topple knights with shields, break weak floors from afar |
-| Recall | A mine with one-way drops, blasted open | Mark, press the far plate, return before the gate closes |
 | Sea Dragon | Ice paths over the falls' pools | Swim where the current is too wide to freeze, deeper in, without a sword |
 | Vanish | Cells with knights on their rounds, a dark way around them | Walk past them to the keys' room |
-| Rewind | Iron crates to pull to the wrong and the right place | Let a block slide away, use the way, then take it back |
-| Duplicate | One of each guardian's helpers, all together | One block for two plates, one iron crate for a whole row |
 | Blink | Everything Stop can do, over chasms | Past bars, walls and gaps, up to the top |
+
+## Quests
+
+**The Silent Keeper: Mind Read.** The keeper of the Sanctuary has not said a word in years. Three people in the village each tell of something he loved, and they can't all be right. His own hall shows which: one empty hook, one worn spot on a bench. Bring him the right thing and he speaks, once, and teaches her to hear what others don't say.
+- At once: a locked hall whose statues only think the answer.
+
+**The Boar That Stayed: Charm.** A child at the farm hides a young boar that everyone wants gone. It has to get back to its herd in the woods. It follows thrown food, runs from the sword and from fights, and stops at water. No boar is hurt. The herd lets her pass from then on.
+- At once: a gate in the woods that only opens while a boar stands on its plate.
+
+**The Grave Without a Name: Rot.** A wraith in the Graveyard never attacks. It points at a stone without a name. The Elder, the lumberjack and a half-burnt letter in the Village each know a part of who it was. Say the right name at the stone and light its two lamps, and it can rest.
+- At once: dead roots over the vault behind the grave.
+
+**Two Lamps: Bind.** Twin miners sit on two sides of a collapse, each sure the other is lost. Blast can open the way, but only from the right side; the wrong one closes it further, until she leaves and returns. She carries words between them to find out where it is safe. They always moved alike, and teach her how.
+- At once: two halls side by side, where a block in the other one follows her steps.
+
+**The Road Home: Recall.** Wanderer Fen has walked so long that he forgot where he came from. He remembers four views: a tower's shadow, a bend in the river, red rock, a house below a hill. Find each place, and what they have in common leads to an empty house. He stays. The marks he used to find his way are hers now.
+- At once: his cellar, where the way back closes behind her.
+
+**The Clock on the Isle: Rewind.** The clockmaker stopped the big clock on the day of a quarrel and wants to turn that day back. Three gears lie in the lake's tower, moved by Magnet. When it runs she can set it to that day, or to now and bring him the letter that came since. He gives her the item either way, and speaks of her differently afterwards.
+- At once: the clock's own weights, which have to go down and come back up.
+
+## Shops
+
+**Witch's Hut: Wet.** She sells rain in a bottle, and complains that nobody buys it for its real use. A fire burns in the hut's back room, in front of a chest, to try it on.
+
+**The Peddler's Last Piece: Duplicate.** The man with the rug, whom she met in dungeons all along, sits at the foot of the volcano. He sells the one thing he has two of. Behind him is a gate with two plates and one block.
 
 ## What optional items are good for
 
 They open chests, shortcuts and easier fights in places she has already been, which makes going back worth it.
-- **Early help**: Gust, Block and Strike lie open from the start, for whoever explores first.
+- **Early help**: Gust, Block, Strike, Mind Read, Charm and Wet lie open from the start, for whoever explores first.
 - **Fights**: Wet hurts the Sand Wyrm and imps. Parch hurts the Bog Queen and frogs. Rot hurts the Storm Ram. Quake topples knights.
 - **Shortcuts**: Quake opens cracked walls, Sea Dragon and Parch cross water, Blink skips gaps and thin walls.
 - **Secrets**: Mind Read tells hints, and Raise with Grow reaches the highest ledges. Every main dungeon has one chest that needs an optional item.
@@ -177,24 +199,26 @@ They open chests, shortcuts and easier fights in places she has already been, wh
 1. Woods Hollow grows from one room to a dungeon with a boss and a gemstone. King Squish moves there from the Cliff Cave, which becomes the small dungeon for Grow.
 2. The locks of these dungeons change to what the flow needs: Desert Temple (now hidden blocks, then none besides the land), Swamp Ruins (now deep water, then seeds and torches), Cliff Cave (now a cliff with a seed, then torches).
 3. A volcano land with two dungeons is new, so there are eight gemstones instead of seven.
-4. The 22 small dungeons and trials get rooms. Six of the places exist now, as single caves: Hill Cave, Cliff Cave, Desert Cave and three in the Mountain.
+4. The 14 small dungeons and trials get rooms. Four of the places exist now, as single caves: Hill Cave, Cliff Cave, Desert Cave and East Mountain Cave.
+5. The four quests there are now, such as defeating boars, stay for smaller things and never give a spell in a story game.
 
 ## Shuffled runs
 
-The item of a dungeon is one of its locations, before the first room that needs it. In a story game it holds its own item. In a shuffled run or a multiworld it holds anything, and what lies behind it asks for the item as a lock. The same rooms work for both, and the lists above are the logic. Optional dungeons then may hold needed items.
+The item of a dungeon, a quest or a shop is a location, before the first room that needs it. In a story game it holds its own item. In a shuffled run or a multiworld it holds anything, and what lies behind it asks for the item as a lock. The same rooms work for both, and the lists above are the logic. Optional places may then hold needed items. Quests keep their story and give whatever is there.
 
 ## How to build it
 
 1. Let a plan say that items lie at home instead of being shuffled, and add the flow as a world of its own, so the present Old Kingdom keeps working until it is done.
 2. Build Woods Hollow completely, play it, and settle size and difficulty.
 3. The other seven main dungeons in order, with Grow and Blast between them.
-4. The optional ones, a few at a time.
+4. The optional dungeons, quests and shops, a few at a time.
 
 Every puzzle gets a test that solves it with real spells, as the locks have now. What the lists above ask for that the game can't do yet:
 - Triggers that Strike can hit from afar.
 - Bosses that react as described: the Wyrm to Erupt, the Ram to iron pillars, the Queen to frozen pools, the Heart putting out torches.
 - Enemies that walk rounds, for Vanish.
 - Statues with thoughts, for Mind Read.
+- Quests in several steps, with people who say something else after each, words to choose from, and an animal that follows food.
 
 ## Questions
 

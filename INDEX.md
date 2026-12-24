@@ -1,6 +1,6 @@
 # Index
 
-- `DUNGEONS.md`: Which dungeon holds which spell, in what order, and with what puzzles. Not built yet.
+- `DUNGEONS.md`: Which dungeon, quest or shop holds which spell, in what order, and with what puzzles. Not built yet.
 - `archipelago_multiworld/`: Playing with the Archipelago multiworld. Has its own `CLAUDE.md`.
   - `archipelago_multiworld/apworld/`: The Python package that generates seeds.
   - `archipelago_multiworld/tests/`: Its tests.

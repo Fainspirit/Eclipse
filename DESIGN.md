@@ -132,7 +132,7 @@ To consider: Burden, which makes something heavy for a while.
 ### 7. People, quests and shops
 
 1. The pick up button talks to people and buys things.
-2. Some people have a quest: defeat some enemies, find something lost, or give them golden scales. An exclamation mark shows who has a new one, a check mark who can be given what they asked for. Each gives one reward.
+2. Some people have a quest: defeat some enemies, find something lost, or give them golden scales. An exclamation mark shows who has a new one, a check mark who can be given what they asked for. Each gives one reward. A quest that gives a spell has a story and is never about defeating or bringing a number of something.
 3. Lost things can be found before anyone asks for them. Enemies only count once the quest was given.
 4. Golden scales buy everything that is for sale. Shops show their goods in the open on a counter, each with its price below, and the keeper stands behind it. Hearts and mana potions can be bought again and again.
 5. In some dungeons someone sits by a rug and sells hearts and mana potions.
