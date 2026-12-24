@@ -1,6 +1,6 @@
 class_name Shifter extends Body
 
-# Changes a piece of ground while all its triggers are on, such as water that drains or a bridge that comes out.
+# Changes a piece of ground while all its triggers are on (or off), such as water that drains or a bridge that comes out.
 # Triggers may be in other rooms. Can't be seen itself
 
 const KEEP = Space.NO_BRIDGE
@@ -12,6 +12,7 @@ const KEEP = Space.NO_BRIDGE
 @export var level := KEEP
 @export var bridge := KEEP # Level of a bridge over it
 @export var stays := false # Once it changed
+@export var while_off := false # While all of them are off instead
 
 var is_shifted := false
 
@@ -29,7 +30,7 @@ func load_data(data: Dictionary):
 
 func _decide(_delta: float):
 	if not (is_shifted and stays):
-		var should_be := triggers.size() > 0 and triggers.all(func(trigger: Trigger) -> bool: return trigger.is_on)
+		var should_be := triggers.size() > 0 and triggers.all(func(trigger: Trigger) -> bool: return trigger.is_on != while_off)
 		if should_be != is_shifted:
 			if should_be: _shift()
 			else: _shift_back()

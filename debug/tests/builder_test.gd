@@ -43,7 +43,7 @@ func test_biomes_are_complete():
 		for key in ["tiles", "trees"]:
 			if not biome.has(key): continue
 			var texture: Texture2D = load("res://assets/art/%s.png" % biome[key])
-			_expect(texture.get_size(), Vector2(256, 1600) if key == "tiles" else Vector2(384, 136), "size of the %s of %s" % [key, biome.name])
+			_expect(texture.get_size(), Vector2(256, 1728) if key == "tiles" else Vector2(384, 136), "size of the %s of %s" % [key, biome.name])
 		for piece in biome.terrain: _expect(terrain.has(piece), true, "%s of %s" % [piece, biome.name])
 
 
@@ -353,7 +353,7 @@ func _use_entrances(world: World):
 	for room in world.get_children():
 		if room is not BuiltRoom: continue
 		for entrance in room.get_children():
-			if entrance is not Entrance: continue
+			if not is_instance_valid(entrance) or entrance is not Entrance: continue
 			var other: Entrance = world.get_node(NodePath(entrance.leads_to))
 			var before: Vector2 = entrance.global_position - entrance.way_in * 4.0 if entrance.way_in else entrance.way_out_place()
 			player.health.heal(99)

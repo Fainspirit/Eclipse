@@ -127,6 +127,24 @@ func test_peddlers_in_dungeons():
 
 
 # Looks at every place where people are, once in a run
+func test_a_wrong_word_costs_something():
+	var face: Riddle = load(PEOPLE % "stone_face").instantiate()
+	face.thought = "One."
+	face.right = 0
+	face.other_rights = [1]
+	face.other_thoughts = ["Two."]
+	face.sends_back = true
+	var sent := [0]
+	face.sent_back.connect(func(): sent[0] += 1)
+	face.hear(2)
+	_expect([face.is_on, face.wanted(), face.thought, sent[0]], [false, 1, "Two.", 1], "after a wrong word")
+	face.hear(0)
+	_expect([face.is_on, face.wanted(), face.thought, sent[0]], [false, 0, "One.", 2], "after the old word")
+	face.hear(0)
+	_expect(face.is_on, true, "on after the right word")
+	face.free()
+
+
 func test_pictures():
 	if not _shots_folder: return
 	change_scene_to_file(MAIN)

@@ -275,7 +275,7 @@
 		"wait 30",
 		"cross 12 1 up",
 		"room HeartChamber",
-		"defeat all",
+		"fight Guardian1020 flame",
 		"wait 60",
 		"take 1020",
 		"enter HeartStairs",

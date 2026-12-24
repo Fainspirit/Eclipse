@@ -51,7 +51,6 @@ const WALL_TOP: Array[Rect2i] = [Rect2i(0, 4, 4, 2), Rect2i(0, 6, 4, 2), Rect2i(
 const SHADOW = Vector2i(4, 13)
 const SHADOW_ENDS = Vector2i(5, 13)
 const NOOK = Vector2i(6, 13) # Shade on a front, beside something that reaches further south
-const PUDDLE = Vector2i(7, 13)
 const DETAILS = Rect2i(0, 14, 8, 1)
 const STAIRS = Vector2i(5, 15) # Two tiles tall
 const STAIRS_MIDDLE = Vector2i(6, 15) # With more stairs beside them
@@ -69,6 +68,8 @@ const WEAK = Vector2i(0, 23)
 const LEDGE = Vector2i(0, 24) # The rim of raised ground
 const BRIDGE_ACROSS = Vector2i(0, 25) # Leads east and west
 const BRIDGE_ALONG = Vector2i(0, 26) # Leads north and south
+const PUDDLES = Rect2i(0, 50, 1, 4) # Different sets below each other. Puddles side by side are one pool
+const PUDDLE_ALONE = Vector2i(5, 0) # From the start of a set
 const FLOE_BESIDE_LAND = Vector2i(4, 22) # Land beside it, water above or below
 const FLOE_BESIDE_WATER = Vector2i(5, 22) # The other way around
 
@@ -225,7 +226,7 @@ func _draw_ground(canvas: Node2D, cell: Vector2i, place: Vector2):
 		Space.Ground.PIT: _draw_shapes(canvas, PIT if _is_like(Vector2i.UP, cell) else PIT_TOP, place, light, _continues.bind(cell))
 		Space.Ground.ICE: _draw_ice(canvas, cell, place, light)
 		Space.Ground.WEAK: _draw_shapes(canvas, WEAK, place, light, _is_like.bind(cell))
-		Space.Ground.PUDDLE: _draw_tile(canvas, PUDDLE, place, light)
+		Space.Ground.PUDDLE: _draw_puddle(canvas, cell, place, light)
 		Space.Ground.FLOOR: _draw_open_floor(canvas, cell, place, light)
 	if _is_shaded(cell): _draw_halves(canvas, SHADOW, SHADOW_ENDS, place, Color.WHITE, func(side: Vector2i) -> bool: return _is_shaded(_inside(cell + side)))
 
@@ -344,6 +345,12 @@ func _draw_cliff(canvas: Node2D, cell: Vector2i, place: Vector2, level: int):
 
 
 # Ice and water share their shore. Where they meet, the ice has an edge of its own, over the water
+func _draw_puddle(canvas: Node2D, cell: Vector2i, place: Vector2, light: Color):
+	var tiles := PUDDLES.position + Vector2i(0, absi(hash(cell)) % PUDDLES.size.y)
+	if _shapes(_is_like.bind(cell)).min() == Shape.OUTER: _draw_tile(canvas, tiles + PUDDLE_ALONE, place, light)
+	else: _draw_shapes(canvas, tiles, place, light, _is_like.bind(cell))
+
+
 func _draw_ice(canvas: Node2D, cell: Vector2i, place: Vector2, light: Color):
 	var shapes := _shapes(_continues.bind(cell))
 	var ice_shapes := _shapes(_is_like.bind(cell))

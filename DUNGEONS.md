@@ -81,7 +81,7 @@ There are usually two or more needed places open at once. Whoever takes Mind Rea
 | Woods, Village, Farm, Hills, River, Castle, Eastern Ruins, Swamp, Lake | - | open |
 | Desert | Hook | a wide gap with a post, stays |
 | Mountain | Blast | a cracked wall, stays. Quake opens it too |
-| Frozen Lake | Grow | a wide gap with seeds, stays |
+| Frozen Lake | Grow | a wide gap with the start of a bridge in its first cell |
 | Falls | Freeze | deep water, stays |
 | Volcano | Light | new: hidden blocks over a chasm behind the Mountain |
 
@@ -121,7 +121,7 @@ There are usually two or more needed places open at once. Whoever takes Mind Rea
 - Together: move iron crates into a row over the gaps, then send a bolt along them.
 - End: The Storm Ram, between iron pillars. Magnet pulls her out of its way, and it is stunned when it hits one.
 
-**6. Swamp Ruins: Freeze.** Needs Flame and Grow: a gate with torches behind a gap with seeds.
+**6. Swamp Ruins: Freeze.** Needs Flame and Grow: a gate with torches behind a gap with the start of a bridge.
 - Before: bridges and vines to grow, and vines to burn again to get the seed back. Water everywhere, with things on the other side.
 - Item room: an island. Freeze the way back.
 - With it: paths over water. Blocks slide on ice until something stops them. A frozen frog is a weight that can be pushed onto a plate.
@@ -162,6 +162,124 @@ Each has one or two rooms before the item, then rooms that need it.
 | Vanish | Cells with knights on their rounds, a dark way around them | Walk past them to the keys' room |
 | Blink | Everything Stop can do, over chasms | Past bars, walls and gaps, up to the top |
 
+### Room by room
+
+Plans to build from; nothing here is built. Each has one idea that no other place uses. `[K]` is a small key and its door. Every place has its item, one chest that needs it and one chest off the way. Rooms are a screen or two large, and the last one opens a shortcut to the entrance.
+
+**9. Hill Cave: Gust.** Needs nothing. *Idea: what flies goes on until something stops it.*
+1. **Draughty Mouth**: a crate, a pit one tile wider than a throw, and a plate beyond it whose gate hides a chest. She sees the end first. A second plate over a narrow pit teaches throwing and opens the way on.
+2. **Bat Ledges**: three ledges down, bats on their rims. Crates thrown down land on plates; one ledge is a drop with no way back up.
+3. **Still Chamber**: where that drop ends. The pedestal, one crate, and a plate behind a pit too wide to throw over. *Out:* blow the crate across.
+4. **Long Gallery**: three lanes over one chasm. Crates fly past a plate unless a rock stands behind it. One lane has the rock; in the second she pushes a block there first; the third ends in bats to blow off, with a chest behind them.
+- *End:* back at the mouth from above. Blow the first crate over: the chest, and the gate stays open as the shortcut.
+- *Outside:* grass bent one way, a scarf caught on a dead tree, a villager whose hats end up in the Hills.
+
+**10. Smithy Cellar: Block.** Needs nothing. *Idea: there is always one weight too few, and the made one leaves when the next is made.*
+1. **Coal Stairs**: two plates, one block. The first gate opens a side with a second block, so the order matters.
+2. **Scale Room**: three plates, two blocks and herself. The gate shuts as she steps off. She sees through the bars what a third weight would open. The way on is a side door behind two of the plates.
+3. **Quench Pit**: she drops down to the pedestal. One plate, a gate, nothing to push. *Out:* make a cube.
+4. **Bellows Hall**: a stone face shoots along a corridor; push the cube ahead as a shield. Then two plates far apart and one real block behind the first gate: the cube opens the gate, the real block takes its place, and the cube is made again at the second.
+- *End:* Scale Room with the cube: the third plate, the chest, and a hatch into the smithy.
+- *Outside:* the cellar door behind the smithy, anvils as weights beside it. The smith complains that his grandfather built scales that never balance.
+
+**13. Guard Yard: Strike.** Needs nothing, a trial. *Idea: a duel, then reach.*
+1. **Yard**: gates shut behind her. Three knights, one after another when she keeps her distance, all at once when she rushes in. Pillars to put between them.
+2. **Armory**: the pedestal opens after the fight. A switch behind bars, three tiles away. *Out:* strike it.
+3. **Range**: crates on far ledges above plates, and switches over a moat. Strike them down in the order the banners show (a sequence); a wrong one resets it. The chest, and a door back to the court.
+- *Outside:* straw dummies and a rack in the castle court, a guard who bets nobody gets past his three.
+
+**14. Cliff Cave: Grow.** Needs Flame. Needed, so it is also the clearest one. *Idea: one seed, several cliffs: a plant can be burned to get its seed back.*
+1. **Carved Mouth**: two cold torches open the gate. A relief shows a vine from foot to top.
+2. **Bare Cliffs**: seeds at the foot of three cliffs, chests on top. Nothing to do with them yet. Torches in a row lead down a one-way ledge.
+3. **Green Pool**: light from above, the pedestal, a cliff with a seed at its foot. *Out:* grow the vine.
+4. **Broken Span**: the start of a bridge in the first cell of a gap; grow it. A second stub points at a wall and does nothing useful, so she learns to look where it leads.
+5. **Two Cliffs**: one seed, a cliff on each side. Climb the first, step on the plate above that opens the second side, come down, burn the vine, carry the seed over and grow it there.
+- *End:* back in Bare Cliffs with the seeds known: one chest on each cliff that can be reached, and the last leads out above the entrance.
+- *Outside:* a ruin with a vine carved up to the cave, the only green cliff in the Hills. This is the hint for Grow.
+
+**18. Lumber Loft: Lift.** Needs Bolt. *Idea: a sawmill where the same crate is wanted on another floor.*
+1. **Saw Hall**: a machine runs the gates for a moment. Spark it, run, and pull a crate out of the way before it shuts.
+2. **Shelves**: crates stand a level up on shelves, plates too. She can only push down what is up, never the other way. Pushing the wrong one down blocks the way until she comes back in.
+3. **Sorting Pit**: she drops in with the pedestal. A crate, and a plate one level up. *Out:* lift the crate and push it onto the ledge while it floats.
+4. **Overseer's Floor**: a knight stands on a plate that keeps the gate shut and does not leave it. Lift him, and spark the machine before he lands.
+- *End:* Shelves again: a crate up to the top shelf opens the loft door, with the chest and a ladder-like stair to the yard.
+- *Outside:* a mill house in the Northwest Woods with log piles stacked on two levels. The lumberjack says the crates were on the wrong floor every morning.
+
+**19. Pillar Garden: Raise.** Needs Bolt. *Idea: the floor is a shelf, and only one pillar stands at a time.*
+1. **Fallen Colonnade**: broken pillars, two machines to spark. A block two levels below a ledge with a plate; no spell of hers gets it up.
+2. **Terraces**: ledges at three heights, seen from below, each with a carved pillar that points at a spot on the ground.
+3. **Root Court**: the pedestal, a block on a marked tile at the foot of a ledge, a plate on the ledge and a stair for her, which no block goes up. *Out:* raise the block, take the stair and push it over onto the plate.
+4. **Three Marks**: three blocks, three ledges, one pillar. It sinks when the next one rises, so each block has to be off it first. A pillar also blocks a shooting face, for the chest at the side.
+- *End:* the block of the first room. With Grow, a seed on the tile below the pillar brings a vine up its side to a second chest (needs `with_grow`).
+- *Outside:* pillars of every height in the grass of the East Bank, all snapped at the same level but one.
+
+**20. Mirror Court: Swap.** Needs Hook. *Idea: every room is two halves that mirror each other, and she belongs where something else stands.*
+1. **Glass Hall**: left and right are the same but for one thing. A plaque asks what is wrong; hook over the pit on the side where the post is missing its twin.
+2. **Twin Cells**: a block stands behind bars, in the place where she would have to stand, and the other way around. A lever inside the cell is in view.
+3. **Still Mirror**: the pedestal, reached by a hook over a pit whose post breaks off behind her. On the other side of the bars a block on the exit's side. *Out:* swap with it.
+4. **Checkered Court**: four cells, three blocks, one gate per plate. Each swap moves her and leaves a block where she stood, so she plans where to stand before casting. A knight can be swapped into a cell, too.
+- *End:* Twin Cells: swap in, pull the lever, swap out with the block that now stands outside; the chest and the shortcut.
+- *Outside:* a pool in the Eastern Ruins with the same arch on both sides, and a statue that faces its twin.
+
+**21. Mole Run: Bury.** Needs Erupt. *Idea: narrow tunnels in which the thing she pushes is also in her way.*
+1. **Molehills**: tunnels one tile wide under the field. Throw up the right mounds for blocks; some hold a mole's stolen turnips, one a worm.
+2. **Dead End**: a block fills the tunnel. It can be pushed into the last corner, and then the way is shut; leaving the room puts it back. The other tunnel leads on.
+3. **Den**: she slides down to the pedestal. A block in the only tunnel, a wall behind it. *Out:* bury it and walk over it.
+4. **The Loop**: a ring of tunnels with one block and two plates inside it. Push, bury, walk around, dig it up from the other side, push back the way she came.
+- *End:* Dead End: bury the block, pass, throw it up behind her onto the plate it covers; the chest and a hole up into the Farm.
+- *Outside:* mounds in rows across the Farm, one crop row missing. The farmer blames the boar.
+
+**22. Dry Well: Parch.** Needs Hook and Erupt. *Idea: one shaft, and the water stands lower each time she comes back.*
+1. **Rim**: the well from above, water at the top. Hook around its walls from post to post to a dry door.
+2. **Ring Walk**: a ledge around the shaft. Mounds in the wall niches: one holds the block for the plate that opens the pedestal's room.
+3. **Silt Chamber**: the door floods behind her. The pedestal, and water between her and the way out. *Out:* dry it.
+4. **The Shaft**: three floors under water, one above the other. Each has a stone plug; drying a floor shows a door, a mound or a plate, and dropping through leads to the next. The middle floor is the way to a chest only while the one above still holds water, on which a crate floats across. So she thinks before drying it. The water is back when she comes in again.
+- *End:* the bottom: an old lift chain, the chest, and a stair to the oasis, whose pool is now a dry way in.
+- *Outside:* an oasis with a well that has no rope, water marks far above the water.
+
+**24. Ram Arena: Quake.** Needs Blast, a trial. *Idea: let the arena do the work.*
+1. **Pit**: cracked rock to blast, then the gates shut. Four rams, one at a time, then two at once. Rams that hit a boulder are stunned; the boulders break, so there are fewer each time.
+2. **Trophy Room**: the pedestal, on an island of weak floor. Knights with shields behind a barred gate that opens as she takes it. *Out:* topple them and hit them while they lie, and shake the weak wall down.
+3. **Gallery Above**: weak floor under crates that stand over plates in the pit below. Shake from a safe spot; what falls lands on the plates. The chest, and an exit above the cave.
+- *Outside:* a ring of stones before the East Mountain Cave, broken horns, a miner who takes bets on rams.
+
+**26. Drowned Shrine: Sea Dragon.** Needs Freeze. *Idea: the shrine is the same above and in the water, and she chooses how to cross.*
+1. **Falls' Foot**: ice paths over calm pools behind the waterfall.
+2. **Warm Steps**: springs in which ice melts at once, so the wide middle can't be crossed. Around it, ice from islet to islet, with a block that slides onto a plate.
+3. **Shell Hall**: the pedestal on an islet; the ice she came on breaks away in the warm water. *Out:* swim.
+4. **Sunken Nave**: swimming without a sword, among crabs and jellies to steer around. Switches on islets need her on land, ledges need her in the water: two gates, one opened from each side.
+5. **Heart Pool**: freeze the cold half from the water to stop a fish that guards the last passage.
+- *End:* Warm Steps, straight over the middle: the chest, and a stream that leads out through the falls.
+- *Outside:* a dragon statue behind the Falls, half in the water, blue below the line and grey above.
+
+**27. Castle Cells: Vanish.** Needs Bolt and Light. *Idea: nobody is fought; being seen brings her back to the stairs.*
+1. **Guard Stair**: two guards on their rounds. Watch, wait, go. Niches to stand in.
+2. **Dark Row**: cells without light. Her Light shows hidden floor over a chasm, but guards see it too, so she casts it in the gaps between rounds.
+3. **Solitary**: a hole in the floor drops her into a cell with the pedestal. Its door opens every time a guard looks in. *Out:* vanish and walk past him.
+4. **Keys' Room**: three guards whose rounds leave no gap. [K] hangs in the middle, and mana for two casts, so she picks the order of the niches. A machine to spark opens the far gate for a moment and makes every guard turn to it.
+- *End:* the locked cell in Dark Row: its prisoner left a chest and a tunnel out to the moat.
+- *Outside:* a barred drain below the Castle, light passing behind it at even times.
+
+**30. Eclipse Stair: Blink.** Needs Light and Stop. The last of the small ones. *Idea: a tower that seems finished and isn't: every floor shows the next one through something she can't pass.*
+1. **First Landing**: hidden blocks over a chasm and a boulder to stop in time. The stair up is behind bars.
+2. **Hanging Weights**: stop a falling block at the right height to hold a gate open. Through a slit: the top.
+3. **Corona**: the pedestal in a ring of walls three tiles thick that shut when she takes it. *Out:* through them.
+4. **Broken Flights**: up through bars, over gaps of three tiles and past walls. She always lands on the furthest free tile, so what stands four tiles ahead decides; a crate put there makes her land short, on a ledge between.
+5. **Totality**: light, stop and blink together: show the floor, stop the shot that would break it, cross before the light goes.
+- *End:* the top under the eclipse: the chest, a view over the volcano, and a jump down to the entrance.
+- *Outside:* a black tower on the rim that throws no shadow, with a stair that ends in the air.
+
+**Parts still missing for these.** Everything else exists, such as `Warden`, a guard who walks rounds and sends her back (27); look in `world/generator/maps/CLAUDE.md` first.
+- Springs that melt ice at once (26), and sea creatures there.
+- A rack of banners or carved signs that show an order (13).
+
+**Try out before drawing the rooms**, as the plans lean on it:
+- Whether a lifted crate can be pushed onto a ledge (18), a block off a pillar too (19), and that no block goes up a stair.
+- Whether Swap and Vanish work through bars and past guards as meant (20, 27).
+- What Bury does to a block that lies on a plate, and Erupt when she stands beside it (21).
+- Whether crates float once the water under them is dried on one floor only (22).
+- That Freeze and Hook can't skip the middle of 26. Blink, Duplicate and other optional spells may skip things; that is their reward.
+
 ## Hints
 
 Nobody should have to search the whole world for something needed. For each needed item:
@@ -175,7 +293,7 @@ Nobody should have to search the whole world for something needed. For each need
 | Bolt | the Castle's dead machine, with a spark carved on its plaque | the guard before it: the last lights like that went out in the Eastern Ruins |
 | Mind Read | the stone face in the Castle Keep: "I have said it already" | a plaque under the face: "The Sanctuary's keeper always understood me". The Village talks about his silence |
 | Blast | cracked rock on the Mountain road, with black burns around an open crack beside it | the lumberjack: somebody in the Village keeps blowing up their own shed. A sign at the shop shows the same burns |
-| Grow | seeds in the gap before the Frozen Lake, and one grown bridge further along | a ruin in the Hills with a vine carved from its foot up to a cave. The herbalist says nothing grows like it does by the Cliff Cave |
+| Grow | the start of a bridge in the gap before the Frozen Lake, and one grown bridge further along | a ruin in the Hills with a vine carved from its foot up to a cave. The herbalist says nothing grows like it does by the Cliff Cave |
 | Hook | posts on both sides of the gap to the Desert, one with a torn chain | a painting in the Sanctuary: a king pulls himself over a pit in his Keep |
 | Erupt | mounds all over the land, one with a chest's corner sticking out | a half-buried pillar in the Desert, with a picture of a temple whose floor throws blocks up |
 | Freeze | deep water before the Falls, and a frozen footprint path that ends in it | Swamp plaque: "Here the Queen's pools once stood still" |
@@ -243,7 +361,6 @@ The item of a dungeon, a quest or a shop is a location, before the first room th
 Every puzzle gets a test that solves it with real spells, as the locks have now. What the lists above ask for that the game can't do yet:
 - Triggers that Strike can hit from afar.
 - Bosses that react as described: the Wyrm to Erupt, the Ram to iron pillars, the Queen to frozen pools, the Heart putting out torches.
-- Enemies that walk rounds, for Vanish.
 - Statues with thoughts, for Mind Read, and a word to give as an answer.
 - Plaques and pictures to read, and hints that are kept in the pause menu.
 - Quests in several steps, with people who say something else after each, words to choose from, and an animal that follows food.

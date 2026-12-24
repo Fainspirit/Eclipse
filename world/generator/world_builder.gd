@@ -393,8 +393,8 @@ static func _is_ware(location: Dictionary) -> bool:
 
 
 # It has to be defeated to get what is at the location, and stays gone
-func _add_guardian(room: RoomBlueprint, location: int, scene: String, cell: Vector2i):
-	var guardian := room.add_body(scene, cell, {}, "Guardian%d" % location)
+func _add_guardian(room: RoomBlueprint, location: int, scene: String, cell: Vector2i, properties := {}):
+	var guardian := room.add_body(scene, cell, properties, "Guardian%d" % location)
 	for body in room.bodies: if body.name == "Location%d" % location: body.guarded_by = guardian
 
 

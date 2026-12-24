@@ -4,3 +4,12 @@
 
 [node name="ArmoredWyrm" instance=ExtResource("wyrm")]
 is_armored = true
+
+[node name="Attack1" parent="StateMachine"]
+seconds = 2.0
+nearest = 1.0
+furthest = 2.0
+
+[node name="Attack2" parent="StateMachine"]
+seconds = 2.4
+furthest = 4.0

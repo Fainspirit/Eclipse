@@ -61,7 +61,7 @@ func _advance(distance: float):
 		return
 	_point = next
 	var area := Rect2(_point - SIZE / 2, SIZE)
-	for body in _cast.space.bodies_in(area, _elevation, _elevation + TALLNESS, _cast.caster):
+	for body in _cast.space.bodies_in(area, _elevation, _elevation + TALLNESS + _spell.reaches_up, _cast.caster):
 		if not body.can_be_targeted or body.is_below(_elevation): continue
 		_spell.reach_body(_cast, body)
 		queue_free()

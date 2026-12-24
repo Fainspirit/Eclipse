@@ -13,6 +13,10 @@ const PATIENCE = 90 # Ticks to walk one cell
 const DROP_COST = 30 # Steps she rather walks than jump off a ledge
 const FLOORS = [Space.Ground.FLOOR, Space.Ground.PUDDLE, Space.Ground.ICE, Space.Ground.WEAK, Space.Ground.STAIRS]
 const KEYS = ["small", "big"]
+const FIGHT_SECONDS = 90 # Of game time, for a boss
+const FIGHT_SEED = 1
+const EDGE = 48.0 # Pixels she stays from the sides of the room in a fight
+const REACTION_TICKS = 12 # Before she answers what an enemy just began, like a person
 
 var world: World
 var _wanted := ""
@@ -24,6 +28,7 @@ var _dungeon: Dictionary
 var _used := {} # Spells cast so far
 var _where := "" # The step, for messages
 var _has_failed := false
+var _hits_taken := 0
 
 
 func _initialize() -> void:
@@ -276,6 +281,7 @@ func _do(words: PackedStringArray):
 			var thing := _find(words[1])
 			var cell := world.current_room.cell_at(thing.global_position) if thing else Vector2i.ZERO
 			_check(thing != null and maxi(absi(cell.x - words[2].to_int()), absi(cell.y - words[3].to_int())) <= 1, "%s is at %s" % [words[1], cell])
+		"fight": await _fight(words[1], words[2] if words.size() > 2 else "")
 		"learn": player.spellbook.learn(load(SPELLS % words[1])) # One from elsewhere, for what needs it
 		"wake": _find(words[1]).process_mode = Node.PROCESS_MODE_INHERIT
 		"expect": _check(_state_of(words[1]) == words[2], "%s is %s" % [words[1], _state_of(words[1])])
@@ -427,6 +433,164 @@ func _leave_room(way: Vector2i):
 	_check(world.current_room != before, "she is still in the room")
 	await _wait(25)
 	_calm()
+
+
+# --- Fighting ---
+
+
+# Plays against an enemy with the buttons until it is gone: stays out of the way while it attacks, casts when the spell
+# would do something, and uses the sword where it can. Asks only what any enemy can tell, and notices what it does a
+# moment late. She can be hit meanwhile; her health is refilled and the hits are counted
+func _fight(enemy_name: String, spell_name: String):
+	var enemy := _find(enemy_name) as Enemy
+	if not enemy: return
+	var spell: Spell = load(SPELLS % spell_name) if spell_name else null
+	if spell:
+		_check(spell in player.spellbook.known, "she doesn't know " + spell_name)
+		if _has_failed: return
+		player.spellbook.equip(0, spell)
+	var room := world.current_room
+	var count := func(_attack: AttackData, _away: Vector2, _element: Element.Kind): _hits_taken += 1
+	_hits_taken = 0
+	player.hurtbox.process_mode = Node.PROCESS_MODE_INHERIT
+	player.hurtbox.hit.connect(count)
+	enemy.process_mode = Node.PROCESS_MODE_INHERIT
+	var shots := {} # Where each was last tick
+	var seen := [] # What it did in the last ticks: buried, attacking, able to act
+	var casts := 0
+	var was_casting := false
+	seed(FIGHT_SEED) # The same fight every run
+	var swings := 0
+	var ticks := 0
+	while ticks < FIGHT_SECONDS * 60 and is_instance_valid(enemy) and not enemy.is_queued_for_deletion():
+		seen.append([enemy.is_buried, enemy.pose != &"" or not enemy.is_grounded, enemy.can_act()])
+		if seen.size() > REACTION_TICKS: seen.pop_front()
+		var threats := _threats(room, shots)
+		var pressed := _decide_fight(enemy, spell, seen[0], threats)
+		# A button that acts is held for two ticks and let go for one, or the game misses the press
+		var is_button := [&"spell_1", &"attack", &"roll"].any(func(action: StringName) -> bool: return action in pressed)
+		for action: StringName in pressed: Input.action_press(action)
+		await _wait(2 if is_button else 1)
+		for action: StringName in pressed: Input.action_release(action)
+		if is_button: await _wait(1)
+		ticks += 3 if is_button else 1
+		casts += int(player.is_casting and not was_casting)
+		was_casting = player.is_casting
+		swings += int(&"attack" in pressed)
+		player.health.heal(99)
+	if spell and casts > 0: _used[spell_name] = true
+	player.hurtbox.hit.disconnect(count)
+	player.hurtbox.process_mode = Node.PROCESS_MODE_DISABLED
+	var is_beaten := not is_instance_valid(enemy) or enemy.is_queued_for_deletion()
+	print("fight %s: %s after %.1f s, %d casts, %d swings, %d hits taken" % [enemy_name, "won" if is_beaten else "not won", ticks / 60.0, casts, swings, _hits_taken])
+	_check(is_beaten, "%s is still there, with %s health" % [enemy_name, enemy.health.current if is_instance_valid(enemy) else 0])
+	await _wait(30)
+
+
+# Shots in the air: place and velocity
+func _threats(room: Room, last: Dictionary) -> Array:
+	var found := []
+	for child in room.get_children():
+		if child is not EnemyShot: continue
+		var point: Vector2 = child.global_position - Vector2(0, child._elevation + 1.0)
+		if last.has(child): found.append([point, (point - last[child]) * 60.0])
+		last[child] = point
+	return found
+
+
+# The buttons for this tick
+func _decide_fight(enemy: Enemy, spell: Spell, noticed: Array, shots: Array) -> Array[StringName]:
+	var room := world.current_room
+	var here := player.global_position
+	var there := enemy.global_position
+	var is_buried: bool = noticed[0] and enemy.is_buried
+	var is_attacking: bool = noticed[1]
+	var is_helpless: bool = not noticed[2] and not noticed[0] and not enemy.can_act()
+	var can_pay := spell != null and spell.cost_now(player.spellbook, player) <= player.mana.current
+	if player.is_casting or player.weapon.is_swinging() or not player.can_act(): return []
+	# Under the ground: a spell that reaches the ground ahead, from in line with it
+	if enemy.is_buried:
+		if not is_buried or not can_pay or spell.aim != Spell.Aim.AHEAD: return _walk_fight(there, 96.0, enemy, shots)
+		var under := room.cell_at(there)
+		var mine := _cell()
+		for way: Vector2i in WAYS.values():
+			for distance in range(1, ceili(spell.reach / Space.TILE) + 1):
+				if mine + way * distance == under: return _face_and(way, &"spell_1")
+		var best := Vector2.INF
+		for way: Vector2i in WAYS.values():
+			for distance: int in [1, 2, 3]:
+				var cell: Vector2i = under - way * distance
+				var place := room.center_of(cell)
+				if _is_free(place) and here.distance_to(place) < here.distance_to(best): best = place
+		return _walk_fight(best if best != Vector2.INF else there, 0.0, enemy, shots)
+	var offset := there - here
+	var way := Vector2i(int(signf(offset.x)), 0) if absf(offset.x) > absf(offset.y) else Vector2i(0, int(signf(offset.y)))
+	var along := absf(offset.x) if way.x else absf(offset.y)
+	var aside := absf(offset.y) if way.x else absf(offset.x)
+	var wide := (enemy.footprint.y if way.x else enemy.footprint.x) / 2.0
+	var deep := (enemy.footprint.x if way.x else enemy.footprint.y) / 2.0
+	var is_seen := not enemy.is_hidden and enemy.can_be_targeted
+	var can_cut := is_seen and enemy.is_grounded and not (enemy.is_armored and enemy.can_act())
+	var would_burn: bool = spell != null and spell.element != Element.Kind.NONE and spell.element in enemy.hurt_by
+	var safe := is_helpless or not is_attacking
+	if safe and can_cut and along < deep + 42.0 and aside < wide + 8.0: return _face_and(way, &"attack")
+	if is_seen and can_pay and would_burn and along < spell.reach and aside < wide and along > 72.0: return _face_and(way, &"spell_1")
+	if is_attacking and not is_helpless: return _walk_fight(there, 144.0, enemy, shots)
+	if can_cut and (is_helpless or not would_burn or not can_pay):
+		var spot := there - Vector2(way) * (deep + 26.0)
+		return _walk_fight(spot, 0.0, enemy, shots)
+	if would_burn and can_pay: # In line with it, a few tiles off
+		var spot := there - Vector2(way) * 112.0
+		return _walk_fight(spot, 0.0, enemy, shots)
+	return _walk_fight(there, 80.0, enemy, shots)
+
+
+func _face_and(way: Vector2i, button: StringName) -> Array[StringName]:
+	if player.facing == Vector2(way): return [button]
+	return [_action(way)]
+
+
+func _is_free(point: Vector2) -> bool:
+	var room := world.current_room
+	var area := Rect2(point - player.footprint / 2.0, player.footprint)
+	var inner := room.bounds().grow(-EDGE) # Not out of the room and away from the fight
+	if not inner.has_point(point) and point.distance_to(inner.get_center()) >= player.global_position.distance_to(inner.get_center()): return false
+	for cell in room.cells_in(area):
+		if not room.has_cell(cell) or room.ground_at(cell) not in FLOORS or absf(room.height_at(cell) - player.elevation) > Space.STEP: return false
+	return not room.is_blocked(player, area, player.elevation)
+
+
+# Towards a point, keeping a distance to it, around walls, the enemy and shots. Rolls when one is about to hit
+func _walk_fight(goal: Vector2, distance: float, enemy: Enemy, shots: Array) -> Array[StringName]:
+	var here := player.global_position
+	var best := Vector2i.ZERO
+	var best_cost := INF
+	var is_in_danger := false
+	for x: int in [0, -1, 1]:
+		for y: int in [0, -1, 1]:
+			var way := Vector2(x, y).normalized()
+			var place := here + way * clampf(absf(here.distance_to(goal) - distance), 4.0, 32.0)
+			if way and (not _is_free(here + way * 12.0) or not _is_free(place)): continue
+			var cost := absf(place.distance_to(goal) - distance)
+			if not enemy.is_buried and not enemy.is_hidden and enemy.can_act() and place.distance_to(enemy.global_position) < 56.0: cost += (56.0 - place.distance_to(enemy.global_position)) * 6.0
+			if distance > 0.0 and way and not _is_free(here + way * 80.0): cost += 48.0 # Not into a corner
+			for shot: Array in shots:
+				for step in range(1, 9):
+					var moment := step * 0.05
+					var gap: float = (here + way * player.speed * moment).distance_to(shot[0] + shot[1] * moment)
+					if gap < 26.0:
+						cost += 400.0 - step * 30.0
+						if way == Vector2.ZERO and step <= 4: is_in_danger = true
+						break
+			if cost < best_cost:
+				best_cost = cost
+				best = Vector2i(x, y)
+	var pressed: Array[StringName] = []
+	if best.x: pressed.append(_action(Vector2i(best.x, 0)))
+	if best.y: pressed.append(_action(Vector2i(0, best.y)))
+	if goal.distance_to(here) < 4.0 and distance == 0.0 and shots.is_empty(): pressed.clear()
+	if is_in_danger and pressed and player.can_roll(): pressed.append(&"roll")
+	return pressed
 
 
 # --- Walking ---
