@@ -5,7 +5,7 @@ class_name WorldBuilder extends RefCounted
 # per obstacle. The same plan always gives the same rooms. What there is to build with comes from
 # the files in data/
 
-const VERSION = 4 # Raise it when plans give other rooms than before. Saves then only keep the player
+const VERSION = 5 # Raise it when plans give other rooms than before. Saves then only keep the player
 const FOLDER = "res://world/generator/data"
 const ART = "res://assets/art"
 const BURIED = "buried_treasure" # Needs no lock: the location itself is under the ground
@@ -19,6 +19,9 @@ const AREA_BOTTOM = 30 # The first row of the wall below
 const WAY_NORTH = Vector2i(13, 4) # First column and width of the way to the next plot
 const WAY_EAST = Vector2i(26, 3) # First row and width
 const LOCK_EXIT = Vector2i(5, 2) # First column and width of the way on behind the lock of a region
+const GATEWAY_COLUMNS = Vector2i(7, 4) # First column and how many a way in may be at, clear of corners and ways
+const GATEWAY_WALL = Rect2i(-2, -4, 5, 4) # Masonry around it, in cells from the way in
+const WAY_OUT = Vector2i(9, AREA_BOTTOM) # In the wall below the entry
 const CHAMBER = ["##......##", "##......##"] # Holds the location
 const CHAMBER_CELL = Vector2i(4, 1)
 const BETWEEN = ".........." # Below the chamber and every lock
@@ -49,6 +52,8 @@ var _biomes := _by_name(_read("biomes"))
 var _areas := _by_name(_read("areas"))
 var _scenes: Dictionary[String, String] = {} # Of each kind of location
 var _guarded_kinds: Array[String] = [] # Kinds of locations that a boss guards
+var _ways_in: Dictionary[String, RoomBlueprint.BodyPlan] = {} # To regions inside, by their names
+var _paths: Dictionary[RoomBlueprint.BodyPlan, String] = {} # Of those, from the world
 var _random: GeneratorRandom
 var _plan: Dictionary
 var _start_plot: Vector2i
@@ -79,9 +84,9 @@ func build(plan: Dictionary) -> bool:
 	var regions: Array[Dictionary] = []
 	var groups := {} # Regions with no lock between them, by region: the name of the first
 	for region in plan.regions:
-		var is_locked: bool = not region.obstacles.is_empty()
+		var is_locked: bool = not region.obstacles.is_empty() or _is_inside(region)
 		groups[region.name] = region.name if is_locked or not region.from else groups[region.from]
-		regions.append({"name": region.name, "from": groups.get(region.from, ""), "group": groups[region.name], "is_locked": is_locked, "room_count": _rooms_for(region)})
+		regions.append({"name": region.name, "from": groups.get(region.from, ""), "group": groups[region.name], "is_locked": is_locked, "is_inside": _is_inside(region), "room_count": _rooms_for(region)})
 	for region in regions: if region.group == region.name: _make_room_for_next(region, regions)
 	var layout := WorldLayout.find(regions, _random)
 	if not layout: return false
@@ -94,7 +99,7 @@ func build(plan: Dictionary) -> bool:
 
 # So all the locked regions entered from its group can lie beside it
 func _make_room_for_next(region: Dictionary, regions: Array[Dictionary]):
-	var next := regions.filter(func(other: Dictionary) -> bool: return other.is_locked and other.from == region.name).size()
+	var next := regions.filter(func(other: Dictionary) -> bool: return other.is_locked and not other.is_inside and other.from == region.name).size()
 	var there := 0
 	for other in regions: if other.group == region.name: there += other.room_count
 	region.room_count += maxi(0, ceili(next / float(NEXT_PER_ROOM)) - there)
@@ -105,11 +110,15 @@ func _rooms_for(region: Dictionary) -> int:
 	var here := _locations_in(region)
 	var locked := here.filter(func(location: Dictionary) -> bool: return not _locks_of(location).is_empty()).size()
 	var crowded := here.filter(func(location: Dictionary) -> bool: return _locks_of(location).size() > 1).size()
+	var ways_in := _regions_inside(region).size()
 	var count := 1
 	while true:
 		var plots := count * WorldLayout.PLOTS.x * WorldLayout.PLOTS.y
-		if region.obstacles or region == _plan.regions[0]: plots -= 1
-		if plots >= locked and (plots - crowded) * WorldLayout.FREE_PER_PLOT >= here.size() - locked: break
+		var southern := count * WorldLayout.PLOTS.x # Where ways in can be
+		if region.obstacles or _is_inside(region) or region == _plan.regions[0]:
+			plots -= 1
+			southern -= 1
+		if southern >= ways_in and plots - ways_in >= locked and (plots - crowded) * WorldLayout.FREE_PER_PLOT >= here.size() - locked: break
 		count += 1
 	return count
 
@@ -122,12 +131,48 @@ func _build_region(region: Dictionary, layout: WorldLayout):
 		if room == rooms[0]: here[_start_plot].is_start = true
 		_connect_plots(here, spot)
 		plots.append_array(here.values())
+	var next := _regions_inside(region)
+	for plot: Plot in _random.sample(plots.filter(_can_have_way_in), next.size()): plot.way_in = next.pop_back().name
 	_share_out(_locations_in(region), plots)
 	for plot in plots:
 		_draw_plot(plot, region.obstacles)
+		if plot.way_in: _add_way_in(plot)
+		if plot.is_entry and _is_inside(region): _add_way_out(plot, region.name)
 	for plot in plots: _fill_plot(plot, region)
 	_add_peddler(region, plots)
 	for location in _locations_in(region): if location.kind == "quest" and BURIED not in location.obstacles: _add_details(location, region, plots)
+
+
+func _is_inside(region: Dictionary) -> bool:
+	return region.from != "" and _areas.get(region.kind, {}).get("is_inside", false)
+
+
+func _regions_inside(region: Dictionary) -> Array:
+	return _plan.regions.filter(func(other: Dictionary) -> bool: return other.from == region.name and _is_inside(other))
+
+
+# With a whole wall above it
+func _can_have_way_in(plot: Plot) -> bool:
+	return plot.index.y > 0 and not plot.is_entry and not plot.is_start
+
+
+# Where it leads to is known once that region is built
+func _add_way_in(plot: Plot):
+	var cell := Vector2i(GATEWAY_COLUMNS.x + _random.below(GATEWAY_COLUMNS.y), plot.top) + plot.origin()
+	for y in GATEWAY_WALL.size.y:
+		for x in GATEWAY_WALL.size.x: plot.room.looks[cell + GATEWAY_WALL.position + Vector2i(x, y)] = GroundVisual.Look.MASONRY
+	for y in 2: plot.room.looks[cell + Vector2i(0, y)] = GroundVisual.Look.PAVING
+	var body := plot.room.add_body("placeholder_gateway", cell)
+	if plot.room.is_dark: for side: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT]: plot.room.add_body("placeholder_torch", cell + side * 2, LIT)
+	_ways_in[plot.way_in] = body
+	_paths[body] = plot.room.name + "/" + body.name
+
+
+func _add_way_out(plot: Plot, region: String):
+	var cell := plot.origin() + WAY_OUT
+	plot.room.fill(Rect2i(cell - Vector2i(1, 0), Vector2i(3, 1)), Space.Ground.FLOOR)
+	plot.room.add_body("placeholder_way_out", cell, {"leads_to": _paths[_ways_in[region]]}, "WayOut")
+	_ways_in[region].properties = {"leads_to": plot.room.name + "/WayOut"}
 
 
 func _new_room(region: Dictionary, spot: WorldLayout.Spot) -> RoomBlueprint:
@@ -174,7 +219,7 @@ func _connect_plots(plots: Dictionary[Vector2i, Plot], spot: WorldLayout.Spot):
 
 # Those behind locks get a plot each, the others go where there is most room
 func _share_out(locations: Array, plots: Array[Plot]):
-	var free_plots := plots.filter(func(plot: Plot) -> bool: return not plot.is_entry and not plot.is_start)
+	var free_plots := plots.filter(func(plot: Plot) -> bool: return not plot.is_entry and not plot.is_start and not plot.way_in)
 	free_plots = _random.sample(free_plots, free_plots.size())
 	for location in locations: if _locks_of(location): free_plots.pop_back().vault = location
 	var hosts := plots.filter(func(plot: Plot) -> bool: return not plot.is_entry and (not plot.vault or _locks_of(plot.vault).size() < 2))
@@ -250,7 +295,7 @@ func _draw_plot(plot: Plot, region_obstacles: Array):
 	var room := plot.room
 	plot.top = AREA_TOP
 	var locks: Array = region_obstacles if plot.is_entry else _locks_of(plot.vault) if plot.vault else []
-	if locks:
+	if locks or plot.is_entry:
 		if plot.is_entry: room.fill(plot.area(LOCK_EXIT.x, -2, LOCK_EXIT.y, 2 + plot.top), Space.Ground.FLOOR)
 		else: plot.top = _draw_rows(plot, CHAMBER, "")
 		plot.top = _draw_rows(plot, [BETWEEN], "")
@@ -266,7 +311,7 @@ func _draw_plot(plot: Plot, region_obstacles: Array):
 	if Vector2i.DOWN in plot.ways: room.fill(plot.area(WAY_NORTH.x, AREA_BOTTOM, WAY_NORTH.y, PLOT.y - AREA_BOTTOM), Space.Ground.FLOOR)
 	if Vector2i.LEFT in plot.ways: room.fill(plot.area(0, WAY_EAST.x, AREA_LEFT, WAY_EAST.y), Space.Ground.FLOOR)
 	if Vector2i.RIGHT in plot.ways: room.fill(plot.area(AREA_LEFT + AREA_WIDTH, WAY_EAST.x, PLOT.x - AREA_LEFT - AREA_WIDTH, WAY_EAST.y), Space.Ground.FLOOR)
-	if not locks: _cut_corner(plot, AREA_LEFT, plot.top)
+	if not locks and not plot.is_entry: _cut_corner(plot, AREA_LEFT, plot.top)
 	if Vector2i.UP not in plot.ways: _cut_corner(plot, -1, plot.top)
 	if Vector2i.LEFT not in plot.ways: _cut_corner(plot, AREA_LEFT, AREA_BOTTOM - 2)
 	if Vector2i.RIGHT not in plot.ways and Vector2i.DOWN not in plot.ways: _cut_corner(plot, -1, AREA_BOTTOM - 2)
@@ -408,6 +453,7 @@ class Plot:
 	var ways: Array[Vector2i] = [] # Sides that lead on
 	var is_entry := false # Only holds the lock of the region
 	var is_start := false
+	var way_in := "" # The region that a gateway in its north wall leads to
 	var vault := {} # The location behind locks, or nothing
 	var locations: Array[Dictionary] = [] # In the open area
 	var top := 0 # First row of the open area
@@ -434,4 +480,4 @@ class Plot:
 
 
 	func crowd() -> int:
-		return locations.size() * 2 + (1 if vault or is_start else 0)
+		return locations.size() * 2 + (1 if vault or is_start or way_in else 0)

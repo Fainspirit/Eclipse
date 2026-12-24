@@ -192,6 +192,41 @@ func test_playing_in_built_rooms():
 	_expect(current_scene.world.get_node_or_null(^"Field") != null, true, "the field is back in a normal game")
 
 
+func test_dungeons_are_inside():
+	for seed_number in 6:
+		var plan := _generator.generate(seed_number, {"dungeon_count": 1 + seed_number})
+		var builder := WorldBuilder.new()
+		_expect(builder.build(plan), true, "rooms for seed %d" % seed_number)
+		var ways_in := 0
+		for room in builder.rooms: ways_in += room.bodies.filter(func(body: RoomBlueprint.BodyPlan) -> bool: return body.scene == "placeholder_gateway").size()
+		_expect(ways_in, 1 + seed_number, "ways into dungeons with seed %d" % seed_number)
+		for room in builder.rooms:
+			for other in builder.rooms:
+				if room.area != other.area and room.area.begins_with("Dungeon"): _expect(_area_of(room).grow(4).intersects(_area_of(other)), false, "%s lies beside %s" % [room.area, other.area])
+
+
+func test_walking_into_dungeons():
+	change_scene_to_file(MAIN)
+	await _settle()
+	var session: RunSession = root.get_node("RunSession")
+	session.console.execute("new_world 11 dungeon_count=3")
+	await _settle()
+	player = current_scene.player
+	for room in current_scene.world.get_children():
+		if room is not BuiltRoom or not room.has_node(^"Gateway1"): continue
+		var gateway: Entrance = room.get_node(^"Gateway1")
+		current_scene.world._put_player(Vector3(gateway.global_position.x, gateway.global_position.y + 64, 0))
+		await _wait(5)
+		await _save_shot("gateway_" + room.name)
+		current_scene.world._put_player(Vector3((current_scene.world.get_node(gateway.leads_to) as Entrance).way_out_place().x, (current_scene.world.get_node(gateway.leads_to) as Entrance).way_out_place().y - 64, 0))
+		await _wait(5)
+		await _save_shot("way_out_" + room.name)
+	await _use_entrances(current_scene.world)
+	session.run = null
+	session.restart()
+	await _settle()
+
+
 func test_drawn_bridges_carry():
 	if is_instance_valid(space): space.free()
 	var blueprint := RoomBlueprint.new(Vector2i(14, 12))

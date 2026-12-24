@@ -154,7 +154,7 @@ To consider: Burden, which makes something heavy for a while.
 4. The goal is either gemstones, one for clearing each dungeon, or enough trinkets hidden anywhere. Both names are placeholders.
 5. Spells that don't fit into a world's locations are known from the start.
 6. The rooms of a generated world are built from its plan, the same ones every time. What needs a spell lies behind a lock for it, such as a wide gap, a gate with an unlit torch or cracked rock. Every lock can be passed both ways with any of its spells, so nobody gets trapped. Blink may skip locks through thin walls; that is what it is for.
-7. Dungeons and houses are inside: a door, gateway or cave mouth outside leads to rooms of their own. Caves also join terraces that no stairs reach. Generated worlds don't have entrances yet.
+7. Dungeons and houses are inside: a door, gateway or cave mouth outside leads to rooms of their own. Caves also join terraces that no stairs reach. In generated worlds every dungeon is inside, behind a gateway, and its lock is just past the way in.
 8. The gate of a lock stays open once it was opened. Dark rooms have lit torches.
 
 ## Style Guide

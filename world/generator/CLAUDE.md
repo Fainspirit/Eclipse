@@ -10,7 +10,7 @@ Makes worlds from a seed and options, and plays them alone or in a multiworld. D
 ## Adding content: only edit `data/`
 Each entry shows up in the game's options, the yaml, the ids and the logic by itself.
 - `biomes.json`: which areas can look like it, and what its rooms are made of.
-- `areas.json`: kinds of regions, such as dungeons. `enemies`: ones it has besides the biome's. `peddler_percent`: how often one has someone selling hearts and mana. `has_trees`: walls are trees where the biome has them. `from`: the kind it is entered from, listed before it. `obstacles`: how many block the entrance. Without an `option`, there is one for each biome.
+- `areas.json`: kinds of regions, such as dungeons. `enemies`: ones it has besides the biome's. `peddler_percent`: how often one has someone selling hearts and mana. `has_trees`: walls are trees where the biome has them. `is_inside`: its rooms lie apart, and a gateway in a room of the region before leads to its entry. `from`: the kind it is entered from, listed before it. `obstacles`: how many block the entrance. Without an `option`, there is one for each biome.
 - `features.json`: what holds items, such as chests, quests or shops. `has_guardian`: the biome's `boss` seals it. `in_each`: in every region of its area, else spread over them. `free_percent` never have obstacles, `obstacle_percent` of the others do, up to `obstacles` at once.
 - `obstacles.json`: the spells that get past each: any one of the lists, all spells in it.
 - `goals.json`: `locked_at` puts the item at every location of that kind, else `available` many are shuffled.

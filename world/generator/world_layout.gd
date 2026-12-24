@@ -2,11 +2,12 @@ class_name WorldLayout extends RefCounted
 
 # Where the rooms of a world lie and which of their plots lead to the next room. All rooms have
 # the same size and lie in one grid. A region with obstacles is entered through one plot, which
-# only leads on to the north, through its lock
+# only leads on to the north, through its lock. Regions inside lie apart from the others, and entrances lead there
 
 const PLOTS = Vector2i(3, 2) # In each room
 const FREE_PER_PLOT = 2 # Locations without a lock
 const TRIES = 200
+const APART = 12 # Rooms to the right. Leaves space for what grows to the left
 const SIDES: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
 const NO_PLOT = Vector2i(-1, -1)
 
@@ -15,7 +16,7 @@ var spots: Array[Spot] = []
 var _taken: Dictionary[Vector2i, Spot] = {}
 
 
-# Regions need `room_count`, `is_locked` and `group`, which `from` names: regions with no lock
+# Regions need `room_count`, `is_locked`, `is_inside` and `group`, which `from` names: regions with no lock
 # between them lie anywhere beside each other. Null when it found no way
 static func find(regions: Array[Dictionary], random: GeneratorRandom) -> WorldLayout:
 	for i in TRIES:
@@ -38,6 +39,7 @@ func _place_all(regions: Array[Dictionary], random: GeneratorRandom) -> bool:
 			var beside := spots_of(region.name)
 			if i == 0: beside = spots.filter(func(other: Spot) -> bool: return other.group == region.from)
 			if not spots: _add(spot, Vector2i.ZERO)
+			elif region.is_inside and i == 0: _place_apart(spot, random)
 			elif not _place_beside(beside, spot, is_locked, random): return false
 	for spot in spots:
 		for side: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN]:
@@ -63,6 +65,14 @@ func _place_beside(others: Array[Spot], spot: Spot, is_locked: bool, random: Gen
 	_add(spot, choice[0].cell + choice[1])
 	_link(choice[0], spot, choice[1], is_locked, random)
 	return true
+
+
+# Past everything so far, with a room of nothing between them. Entered at the bottom
+func _place_apart(spot: Spot, random: GeneratorRandom):
+	var right := 0
+	for cell in _taken: right = maxi(right, cell.x)
+	_add(spot, Vector2i(right + APART, 0))
+	spot.entry = Vector2i(random.below(PLOTS.x), PLOTS.y - 1)
 
 
 func _add(spot: Spot, cell: Vector2i):

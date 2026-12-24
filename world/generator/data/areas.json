@@ -1,5 +1,5 @@
 [
 	{"name": "overworld", "region": "Overworld {area}", "from": "", "obstacles": 0, "has_trees": true},
-	{"name": "dungeon", "region": "Dungeon {area}", "from": "overworld", "obstacles": 1, "enemies": ["placeholder_horned_slime"], "peddler_percent": 40,
+	{"name": "dungeon", "region": "Dungeon {area}", "from": "overworld", "is_inside": true, "obstacles": 1, "enemies": ["placeholder_horned_slime"], "peddler_percent": 40,
 		"option": {"name": "dungeon_count", "title": "Dungeon Count", "description": "How many dungeons there are.", "range": [1, 8], "default": 4}}
 ]
