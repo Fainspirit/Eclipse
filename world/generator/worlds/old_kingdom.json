@@ -114,7 +114,7 @@
 		{"id": 190, "name": "Temple Altar", "region": "Desert Temple", "kind": "reward", "obstacles": ["with_hook", "with_erupt"], "is_drawn": true},
 		{"id": 1120, "name": "Still Pool", "region": "Swamp Ruins", "kind": "pedestal", "obstacles": ["with_grow", "with_flame"], "home": "Freeze", "is_drawn": true},
 		{"id": 1121, "name": "Lotus Walk Ledge", "region": "Swamp Ruins", "kind": "chest", "obstacles": ["with_grow", "with_flame"], "is_drawn": true},
-		{"id": 216, "name": "Ruins East Wing", "region": "Swamp Ruins", "kind": "chest", "obstacles": ["with_grow", "with_flame"], "is_drawn": true},
+		{"id": 216, "name": "Ruins East Wing", "region": "Swamp Ruins", "kind": "chest", "obstacles": ["with_freeze"], "is_drawn": true},
 		{"id": 215, "name": "Ruins West Wing", "region": "Swamp Ruins", "kind": "chest", "obstacles": ["with_grow", "with_freeze"], "is_drawn": true},
 		{"id": 1123, "name": "Ruins Lost Property", "region": "Swamp Ruins", "kind": "chest", "obstacles": ["with_grow"], "is_drawn": true},
 		{"id": 1124, "name": "Mill Race Alcove", "region": "Swamp Ruins", "kind": "chest", "obstacles": ["with_grow", "with_flame", "with_freeze"], "is_drawn": true},

@@ -20,7 +20,7 @@
 		"locations": [
 			{"id": 1120, "name": "Still Pool", "region": "Swamp Ruins", "kind": "pedestal", "obstacles": ["with_grow", "with_flame"], "home": "Freeze"},
 			{"id": 1121, "name": "Lotus Walk Ledge", "region": "Swamp Ruins", "kind": "chest", "obstacles": ["with_grow", "with_flame"]},
-			{"id": 216, "name": "Ruins East Wing", "region": "Swamp Ruins", "kind": "chest", "obstacles": ["with_grow", "with_flame"]},
+			{"id": 216, "name": "Ruins East Wing", "region": "Swamp Ruins", "kind": "chest", "obstacles": ["with_freeze"]},
 			{"id": 215, "name": "Ruins West Wing", "region": "Swamp Ruins", "kind": "chest", "obstacles": ["with_grow", "with_freeze"]},
 			{"id": 1123, "name": "Ruins Lost Property", "region": "Swamp Ruins", "kind": "chest", "obstacles": ["with_grow"]},
 			{"id": 1124, "name": "Mill Race Alcove", "region": "Swamp Ruins", "kind": "chest", "obstacles": ["with_grow", "with_flame", "with_freeze"]},
@@ -93,7 +93,7 @@
 	"areas": {
 		"Porch": {
 			"ways": {"Court": ["grow"]},
-			"holds": [[216, "flame", "grow"]]
+			"holds": [[216, "freeze"]]
 		},
 		"Court": {
 			"ways": {"Porch": ["grow"], "Lotus": [], "Nook": [], "Reed": ["small"], "Chapel": ["@hatch"], "Queen": ["big"]},
@@ -145,18 +145,6 @@
 	},
 	"solution": [
 		"# Porch: a bridge from its seed",
-		"carry PorchSeed",
-		"go 14 12",
-		"put right",
-		"go 13 12",
-		"cast grow right",
-		"take 216",
-		"go 13 12",
-		"cast flame right",
-		"wait 60",
-		"carry PorchSeed",
-		"go 7 11",
-		"put up",
 		"go 7 12",
 		"cast grow up",
 		"cross 12 2 up",
@@ -361,6 +349,15 @@
 		"go 9 9",
 		"cross 20 10 right",
 		"room QueenCourt",
+		"# The porch's islet, seen first and reached late",
+		"cross 12 18 down",
+		"room DrownedPorch",
+		"go 15 12",
+		"cast freeze right",
+		"take 216",
+		"go 15 12",
+		"cross 12 2 up",
+		"room QueenCourt",
 		"# The Queen",
 		"use QueenDoor",
 		"wait 30",
@@ -417,8 +414,8 @@
 				""
 			],
 			"bodies": [
-				{"scene": "placeholder_bridge_seed", "at": [7, 10], "name": "PorchSeed"},
-				{"scene": "placeholder_plaque", "at": [9, 11], "with": {"words": ["Her Wetness receives visitors on foot.", "One seed for every visitor. Use it wherever you like, one place at a time."]}},
+				{"scene": "placeholder_bridge_seed", "at": [7, 10], "name": "PorchSeed", "with": {"own_weight": 1}},
+				{"scene": "placeholder_plaque", "at": [9, 11], "with": {"words": ["Her Wetness receives visitors on foot.", "The bridge was let go. Its seed was not."]}},
 				{"scene": "placeholder_statue", "at": [10, 5], "with": {"speaker": "Stone heron", "words": ["Cold water keeps no road. Yet."], "thought": "I stood on one leg for this."}},
 				{"scene": "placeholder_torch", "at": [10, 13], "with": {"is_on": true, "glow": 96.0}},
 				{"scene": "placeholder_torch", "at": [15, 5], "with": {"is_on": true, "glow": 96.0}},
