@@ -305,6 +305,11 @@ How to make one: `world/generator/maps/CLAUDE.md`. Numbers are those of `DUNGEON
 
 ### Random worlds
 
+- The land looks wrong (seen by the owner in a snowy world): square terraces with stairs stand alone in an empty field and lead to nothing. They are the `hill` pieces of `terrain.json`, only three drawings, thrown into each plot at random (`WorldBuilder`, up to 5 pieces) with no reason and nothing on top. Better:
+	- Hills that belong to the land: grown in uneven shapes from the edges of a room, as ridges and shelves along its walls, not boxes in the middle.
+	- What is raised has a reason: a chest, a pickup, a way across, an entrance, enemies that shoot down. Else no stairs lead up.
+	- Paths from way in to way out first, then ponds, trees and heights around them, with bushes and small finds between. The same goals as for the bigger overworld: winding, organic, not a few boxes.
+	- Change `WorldBuilder.VERSION` with it, and look at pictures of many worlds (`tools/maps/world_pictures.py`).
 - Generated worlds don't use the newer parts yet: nine of the enemies (scarab, sentry, warden, gargoyle, magma crab, mire hand, frost shell, thorn beetle, armored wyrm), keys, channels and boxes to carry. The enemies only need lines in `biomes.json`.
 - 19 of the 31 spells open nothing in them, as `obstacles.json` and `locks.json` have no lock for them, such as Magnet, Raise, Lift, Swap, Gust and Stop.
 - DeathLink for multiworlds.
