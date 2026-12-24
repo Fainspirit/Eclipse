@@ -17,10 +17,13 @@ const SIGHT_STEP = 8.0 # Pixels between checks along a line of sight
 @export var kind := "" # What quests call it, such as slime
 @export var hurt_by: Array[Element.Kind] = [] # Each touch costs it health
 @export var has_shield := false # Stops hits from the front while it isn't attacking
+@export var shield_arc := SHIELD_ARC # How straight from the front such a hit comes. All round below -1
+@export var guards_attacking := false # The shield is up while it attacks too, so only a status gets past it
 @export var is_armored := false # The sword and thrown things do nothing while it can act
 @export var dug_up_status: StatusData # What it suffers when something throws it out of the ground
 @export var turn_seconds := 0.0 # It stands this long before it faces another way. Placeholder
 @export var route: PackedVector2Array # Cells from where it starts, walked in a loop by a PatrolState
+@export var aloft_height := 0.0 # Pixels it floats higher between its attacks, out of the sword's reach
 
 var pace := 1.0 # Of its speed, set by its states
 var pose := &"" # The animation its state wants
@@ -74,6 +77,11 @@ func set_hidden(value: bool):
 # Call when what is_harmless says has changed
 func update_harm():
 	_on_statuses_changed()
+
+
+# Whether it floats out of reach now. It comes down to attack, and when it can't act
+func is_aloft() -> bool:
+	return aloft_height > 0.0 and not pose and can_act()
 
 
 # Hook: its patrol saw the target
@@ -139,8 +147,17 @@ func find_place_near(point: Vector2, nearest: float, furthest: float) -> Vector2
 	return Vector2.INF
 
 
+func _decide(delta: float):
+	super(delta)
+	if is_aloft(): hurtbox.elevation = elevation # Else it counts as at the ground below
+
+
+func _hover_height() -> float:
+	return super() + (aloft_height if is_aloft() else 0.0)
+
+
 func _act(delta: float):
-	hitbox.elevation = layer()
+	hitbox.elevation = elevation if is_aloft() else layer()
 	match _mood():
 		StatusData.Mood.NONE:
 			var before := facing
@@ -161,7 +178,7 @@ func _on_hit(attack: AttackData, away: Vector2, element: Element.Kind):
 # Hook: whether a hit does nothing. With its shield up, only spells and hits from the side or behind get through
 func _blocks(_attack: AttackData, away: Vector2, element: Element.Kind) -> bool:
 	if is_armored and can_act() and element == Element.Kind.NONE: return true
-	return has_shield and not pose and can_act() and element == Element.Kind.NONE and away.dot(facing) < -SHIELD_ARC
+	return has_shield and (guards_attacking or not pose) and can_act() and element == Element.Kind.NONE and away.dot(facing) < -shield_arc
 
 
 # Hook: what a blocked hit does instead

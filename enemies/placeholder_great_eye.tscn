@@ -32,6 +32,7 @@ footprint = Vector2(44, 30)
 thought = "It has seen you since you were born."
 speed = 45.0
 flight_height = 10.0
+aloft_height = 32.0
 title = "The Great Eye"
 tallness = 48.0
 

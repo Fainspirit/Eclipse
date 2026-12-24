@@ -36,7 +36,7 @@ func _read_rooms(planned: Array) -> bool:
 	for drawn: Dictionary in _map.rooms:
 		var room := _read_room(drawn)
 		for id: String in drawn.get("locations", {}): if locations.has(id): _add_location(room, locations[id], _cell(drawn.locations[id]), drawn.get("location_details", {}).get(id, {}))
-		for id: String in drawn.get("guardians", {}): _add_guardian(room, int(id), drawn.guardians[id].scene, _cell(drawn.guardians[id].at))
+		for id: String in drawn.get("guardians", {}): _add_guardian(room, int(id), drawn.guardians[id].scene, _cell(drawn.guardians[id].at), drawn.guardians[id].get("with", {}))
 		rooms.append(room)
 	return places.size() == locations.size()
 
@@ -109,10 +109,8 @@ func _read_room(drawn: Dictionary) -> RoomBlueprint:
 	room.area = drawn.get("area", drawn.biome)
 	room.is_dark = drawn.get("is_dark", room.is_dark)
 	room.draw(rows, Vector2i.ZERO)
-	room.lift(drawn.get("heights", []), Vector2i.ZERO)
-	for lock: Dictionary in drawn.get("locks", []):
-		room.draw(lock.get("rows", _locks[lock.obstacle]), _cell(lock.at), lock.obstacle, GroundVisual.Look[lock.get("look", "NATURAL")], GroundVisual.Look[lock.get("floor", "NATURAL")])
-		room.lift(lock.get("heights", []), _cell(lock.at))
+	for lock: Dictionary in drawn.get("locks", []): room.draw(lock.get("rows", _locks[lock.obstacle]), _cell(lock.at), lock.obstacle, GroundVisual.Look[lock.get("look", "NATURAL")], GroundVisual.Look[lock.get("floor", "NATURAL")])
+	room.lift(drawn.get("heights", []), Vector2i.ZERO) # Also what locks were drawn over
 	for body: Dictionary in drawn.get("bodies", []): room.add_body(body.scene, _cell(body.at), body.get("with", {}), body.get("name", "")).links = body.get("links", {})
 	room.below = drawn.get("below", "")
 	room.below_offset = _cell(drawn.get("below_offset", [0, 0]))

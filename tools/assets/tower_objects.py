@@ -13,17 +13,6 @@ def R(d,x0,y0,x1,y1,c): d.rectangle([x0,y0,x1,y1],fill=(*c,255)) # both ends inc
 def P(d,pts,c,line=None): d.polygon(pts,fill=(*c,255),outline=(*(line or c),255))
 def diamond(d,cx,cy,r,c): P(d,[(cx,cy-r),(cx+r,cy),(cx,cy+r),(cx-r,cy)],c)
 
-def iron_pillar():
-    im,d=canvas(32,48)
-    R(d,5,40,26,47,LINE); R(d,6,41,25,46,IRON[1]); R(d,6,41,25,42,IRON[3]) # foot
-    R(d,8,10,23,41,LINE); R(d,9,11,22,40,IRON[2]); R(d,10,11,12,40,IRON[3]); R(d,11,11,11,40,IRON[4]); R(d,19,11,22,40,IRON[1])
-    for y in(18,33): # bands
-        R(d,7,y-1,24,y+3,LINE); R(d,8,y,23,y+2,IRON[3]); R(d,8,y+2,23,y+2,IRON[1])
-        for x in(10,15,20): d.point((x,y+1),(*IRON[4],255))
-    R(d,4,2,27,11,LINE); R(d,5,3,26,10,IRON[2]); R(d,5,3,26,4,IRON[4]); R(d,5,9,26,10,IRON[1]) # head
-    diamond(d,15.5,7,3,LINE); diamond(d,15.5,7,2,GOLDR[3])
-    save('iron_pillar',im)
-
 def weight_top(w=256,h=384):
     # seen from above: a riveted iron slab that fills the shaft, with the ring of its chain in the middle
     im,d=canvas(w,h)
@@ -105,4 +94,4 @@ def lightning_rod():
     nail(d,14,40,-6,-3); nail(d,18,30,6,3)
     save('lightning_rod',im)
 
-iron_pillar(); weight_top(); shaft_rail(); chain(); floor_cog(); scorch(); nail_rock(); lightning_rod()
+weight_top(); shaft_rail(); chain(); floor_cog(); scorch(); nail_rock(); lightning_rod()
