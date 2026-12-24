@@ -18,6 +18,7 @@ const HIT_HEIGHT = 8.0 # Pixels above the feet
 @export var tint := Color.WHITE # Of its ring
 @export var aim := Aim.TARGET
 @export var reach := 192.0 # Pixels, placeholder
+@export var reaches_up := 0.0 # Pixels higher than others it still hits what floats there
 @export var element := Element.Kind.NONE
 @export var is_grounded_only := false # Skips what is in the air
 @export var works_in_air := false
