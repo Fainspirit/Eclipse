@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://crr3shbfxidg5"
-path="res://.godot/imported/grown.png-b7fe332b1a43868c000987d5e51e7353.ctex"
+uid="uid://bibp8esoivgsu"
+path="res://.godot/imported/idle.png-ab34c7ed27078a989e71fd3b779be0e0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/bridge_seed/grown.png"
-dest_files=["res://.godot/imported/grown.png-b7fe332b1a43868c000987d5e51e7353.ctex"]
+source_file="res://assets/art/bridge_start/idle.png"
+dest_files=["res://.godot/imported/idle.png-ab34c7ed27078a989e71fd3b779be0e0.ctex"]
 
 [params]
 

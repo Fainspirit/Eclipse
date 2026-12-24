@@ -333,7 +333,7 @@ func test_grow():
 func test_grow_a_bridge():
 	await _open_space()
 	_fill(Space.Ground.PIT, 5, 0, 5, 10)
-	var seed: Seed = _add(_object("bridge_seed"), 144.0)
+	var seed: Seed = _add_bridge_start(Vector2i.RIGHT, 176.0)
 	await _cast("grow")
 	_expect(seed.is_grown, true, "the seed grew")
 	await _hold([&"move_right"], 120)
@@ -345,12 +345,18 @@ func test_grow_a_bridge():
 	_expect(seed.is_grown, false, "the plant is left after rotting")
 
 
+func _add_bridge_start(way: Vector2i, x: float) -> Seed:
+	var start: Seed = _add(_object("bridge_start"), x)
+	start.set("way", way)
+	return start
+
+
 func test_seeds_need_a_place_to_grow():
 	await _open_space()
 	var vine_seed: Seed = _add(_object("vine_seed"), 120.0)
-	var bridge_seed: Seed = _add(_object("bridge_seed"), 150.0)
+	var span: Seed = _add_bridge_start(Vector2i.RIGHT, 150.0)
 	await _cast("grow")
-	_expect(vine_seed.is_grown or bridge_seed.is_grown, false, "a seed grew in the open")
+	_expect(vine_seed.is_grown or span.is_grown, false, "a seed grew in the open")
 	_expect(vine_seed.can_be_nudged(), true, "it can still be moved")
 
 
@@ -466,7 +472,7 @@ func test_bury():
 	_expect(slime.is_buried and not slime.can_act(), true, "the slime is under the ground")
 	await _wait(5 * 60)
 	_expect(slime.is_buried, false, "it stays under the ground")
-	var seed: Seed = _add(_object("bridge_seed"), 160.0)
+	var seed: Seed = _add(_object("vine_seed"), 160.0)
 	await _cast("bury", 5 * 60)
 	_expect(seed.is_buried, true, "the seed stays under the ground")
 	var boulder := _add(_object("boulder"), 130.0)

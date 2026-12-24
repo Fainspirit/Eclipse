@@ -35,7 +35,7 @@ A script with `tools/maps/draw.py` makes a new file quickly. After that, change 
 - Animals: `young_boar` follows thrown `turnip`s, flees swings and enemies, stops at water; `settled` triggers and `den`. `grazing_boar` only moves when charmed. `herd_boar` is a gate of flesh. `dead_roots` (a `Crumbler`) only Rot takes down.
 - Keys: `key_chest` (`reward`: `{"key": "big"}` for the big one), `small_key`. As many small keys as doors.
 - Words: `plaque`, `statue` (`words`, `thought` for Mind Read, `hint_for` a spell).
-- Moving things: `block`, `iron_crate`, `crate`, `boulder`. `iron_pillar` (fixed metal that sparks run along and Magnet pulls her to; charges into it stun), `hook_post`, `bridge_seed`, `vine_seed`, `hidden_block`. `bridge_seed` will be replaced by the start of a bridge in the first cell of the gap (TODO in `DESIGN.md`), so don't build puzzles on moving it.
+- Moving things: `block`, `iron_crate`, `crate`, `boulder`. `iron_pillar` (fixed metal that sparks run along and Magnet pulls her to; charges into it stun), `hook_post`, `vine_seed`, `hidden_block`. `bridge_start` (`way`, such as [1, 0]) lies in the first cell of a gap, on the pit or water itself, and Grow finishes the bridge that way, to ground of the same height. It never moves.
 - `stairwell` in the floor (comes out one cell south of it), `way_out` in a south wall, `cave_mouth`, `gateway` and `house_door` in a north wall.
 - Large flat pictures: `ground_picture.gd`, one for each row. Small ones that only show: `shaft_rail`, `shaft_chain`, `floor_cog`, `scorch`. For stormy land: `lightning_rod` (metal), `nail_rock`.
 

@@ -144,7 +144,7 @@
 		}
 	},
 	"solution": [
-		"# Porch: a bridge from its seed",
+		"# Porch: a bridge from its broken start",
 		"go 7 12",
 		"cast grow up",
 		"cross 12 2 up",
@@ -181,7 +181,7 @@
 		"take 1121",
 		"go 4 9",
 		"cross 20 10 right",
-		"# East, for the second: up, down onto the island, and back by its seed",
+		"# East, for the second: up, down onto the island, and back by its broken start",
 		"use ReedDoor",
 		"wait 30",
 		"cross 24 10 right",
@@ -208,8 +208,8 @@
 		"enter StairsDown",
 		"room StillPool",
 		"# The item, and the only way on",
-		"go 6 12",
-		"cast grow up",
+		"go 6 10",
+		"cast grow right",
 		"expect StillGate open",
 		"take 1120",
 		"wait 30",
@@ -415,8 +415,8 @@
 				""
 			],
 			"bodies": [
-				{"scene": "placeholder_bridge_seed", "at": [7, 10], "name": "PorchSeed", "with": {"own_weight": 1}},
-				{"scene": "placeholder_plaque", "at": [9, 11], "with": {"words": ["Her Wetness receives visitors on foot.", "The bridge was let go. Its seed was not."]}},
+				{"scene": "placeholder_bridge_start", "at": [7, 9], "name": "PorchSpan", "with": {"way": [0, -1]}},
+				{"scene": "placeholder_plaque", "at": [9, 11], "with": {"words": ["Her Wetness receives visitors on foot.", "The bridge was let go. It has not given up."]}},
 				{"scene": "placeholder_statue", "at": [10, 5], "with": {"speaker": "Stone heron", "words": ["Cold water keeps no road. Yet."], "thought": "I stood on one leg for this."}},
 				{"scene": "placeholder_torch", "at": [10, 13], "with": {"is_on": true, "glow": 96.0}},
 				{"scene": "placeholder_torch", "at": [15, 5], "with": {"is_on": true, "glow": 96.0}},
@@ -519,7 +519,7 @@
 				""
 			],
 			"bodies": [
-				{"scene": "placeholder_bridge_seed", "at": [10, 13], "name": "LotusSeed", "with": {"own_weight": 1}},
+				{"scene": "placeholder_bridge_start", "at": [9, 13], "name": "LotusSpan", "with": {"way": [-1, 0]}},
 				{"scene": "placeholder_vine_seed", "at": [4, 13], "name": "VineSeed"},
 				{"scene": "placeholder_key_chest", "at": [15, 5], "name": "LotusChest"},
 				{"scene": "placeholder_plaque", "at": [11, 8], "with": {"words": ["One gardener, one climbing vine, two walls.", "The budget was not discussed."]}},
@@ -584,7 +584,7 @@
 				{"scene": "placeholder_bramble", "at": [8, 15]},
 				{"scene": "placeholder_bramble", "at": [7, 16]},
 				{"scene": "placeholder_bramble", "at": [6, 13]},
-				{"scene": "placeholder_bridge_seed", "at": [13, 10], "name": "IslandSeed", "with": {"own_weight": 1}},
+				{"scene": "placeholder_bridge_start", "at": [12, 10], "name": "IslandSpan", "with": {"way": [-1, 0]}},
 				{"scene": "placeholder_key_chest", "at": [15, 9], "name": "ReedChest"},
 				{"scene": "placeholder_bramble", "at": [14, 9]},
 				{"scene": "placeholder_bramble", "at": [16, 9]},
@@ -737,7 +737,7 @@
 			"bodies": [
 				{"scene": "placeholder_zone", "at": [6, 4], "name": "Court", "with": {"cells": [13, 13], "knows": "freeze"}},
 				{"scene": "placeholder_gate", "at": [5, 10], "name": "StillGate", "with": {"opens_when_off": true}, "links": {"triggers": ["Court"]}},
-				{"scene": "placeholder_bridge_seed", "at": [6, 10], "name": "StillSeed", "with": {"own_weight": 1}},
+				{"scene": "placeholder_bridge_start", "at": [7, 10], "name": "StillSpan", "with": {"way": [1, 0]}},
 				{"scene": "placeholder_plaque", "at": [2, 8], "with": {"words": ["The Queen held her pools still for a single guest.", "He did not leave the way he came."]}},
 				{"scene": "placeholder_torch", "at": [10, 8], "with": {"is_on": true, "glow": 96.0}},
 				{"scene": "placeholder_torch", "at": [10, 12], "with": {"is_on": true, "glow": 96.0}},
