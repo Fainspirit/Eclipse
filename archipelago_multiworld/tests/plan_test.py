@@ -1,4 +1,7 @@
-"""Checks world plans without Archipelago. Run build_apworld.py first; this reads the package it wrote."""
+"""Checks world plans without Archipelago. Run build_apworld.py first; this reads the package it wrote.
+
+RANDOM generation: a test of it.
+"""
 import importlib.util
 import json
 import subprocess

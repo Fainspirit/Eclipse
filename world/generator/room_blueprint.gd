@@ -1,5 +1,7 @@
 class_name RoomBlueprint extends RefCounted
 
+# BOTH: used for random worlds and for drawn ones.
+#
 # What a room consists of, as plain grids and a list of bodies. Can be filled by drawings: rows
 # of text with a symbol per cell, which data/symbols.json explains. Makes as many equal rooms as
 # needed

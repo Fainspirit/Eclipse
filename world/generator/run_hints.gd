@@ -1,5 +1,7 @@
 class_name RunHints extends RefCounted
 
+# RANDOM generation: makes or shuffles worlds, for the randomizer and multiworlds.
+#
 # What people and plaques say in a run instead of their own words, wherever an item doesn't lie where they think. For spells
 # they say where one is, for locations what is there. Alone, the run knows it; in a multiworld, the server sent it
 

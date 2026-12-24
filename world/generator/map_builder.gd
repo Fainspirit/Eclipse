@@ -1,5 +1,7 @@
 class_name MapBuilder extends WorldBuilder
 
+# STATIC generation: reads the drawn dungeons and maps, with nothing left to chance.
+#
 # Makes the rooms of a world with a drawn map, which its plan names under `map`. The map is a file
 # in maps/: rooms of any size, placed in cells, each with its own biome, a drawing with a symbol per
 # cell, and what stands in it. The plan alone says what has to be passed to get where; tests

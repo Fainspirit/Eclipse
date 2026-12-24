@@ -1,5 +1,7 @@
 extends TestCase
 
+# RANDOM generation: a test of it.
+#
 # Checks world generation without Archipelago, and how a run changes the game
 
 const MAIN = "res://main/main.tscn"

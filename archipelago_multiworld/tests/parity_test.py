@@ -1,4 +1,7 @@
-"""Checks that the game and the apworld make the same worlds. Usage: python parity_test.py <Godot executable>"""
+"""Checks that the game and the apworld make the same worlds. Usage: python parity_test.py <Godot executable>
+
+RANDOM generation: a test of it.
+"""
 import json
 import random
 import subprocess

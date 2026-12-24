@@ -218,6 +218,7 @@
 		"cast freeze right",
 		"cross 20 10 right",
 		"room Undercroft",
+		"defeat all",
 		"go 6 10",
 		"cast freeze right",
 		"go 12 10",

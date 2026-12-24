@@ -1,5 +1,8 @@
 """Pictures of whole rooms of a drawn dungeon, with a grid of cell numbers.
-Usage: python tools/maps/room_pictures.py <godot> <part of the dungeon's file name> <folder for the pictures>"""
+Usage: python tools/maps/room_pictures.py <godot> <part of the dungeon's file name> <folder for the pictures>
+
+STATIC generation: helps to make the drawn dungeons. Never runs in the game
+"""
 import glob
 import os
 import subprocess

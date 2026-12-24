@@ -1,5 +1,7 @@
 extends TestCase
 
+# RANDOM generation: a test of it.
+#
 # Checks the connection between runs and Archipelago. test_live only runs through live_test.py
 
 const MAIN = "res://main/main.tscn"

@@ -1,4 +1,7 @@
-"""The yaml's options. All but the first few are made from the game's data files."""
+"""The yaml's options. All but the first few are made from the game's data files.
+
+RANDOM generation: makes or shuffles worlds, for the randomizer and multiworlds.
+"""
 from dataclasses import make_dataclass
 
 from Options import Choice, FreeText, OptionSet, PerGameCommonOptions, Range, StartInventoryPool

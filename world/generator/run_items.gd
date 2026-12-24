@@ -1,5 +1,7 @@
 class_name RunItems extends RefCounted
 
+# BOTH: used for random worlds and for drawn ones.
+#
 # What each item of a run gives, from data/items.json
 
 const FILE = "res://world/generator/data/items.json"

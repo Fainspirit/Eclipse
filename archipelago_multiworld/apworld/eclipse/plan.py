@@ -4,6 +4,8 @@ A plan is the one description of a world that everything reads. The content come
 the game's world/generator/data; this only knows how to combine them. generate and make_pool do exactly
 what world_generator.gd does in the game, so a seed gives the same world in both. parity_test.py
 checks that: change them together.
+
+RANDOM generation: makes or shuffles worlds, for the randomizer and multiworlds.
 """
 import json
 import os

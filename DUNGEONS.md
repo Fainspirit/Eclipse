@@ -1,6 +1,6 @@
 # Where the items are
 
-Where each of the 30 spells is found, and in what order: 21 in dungeons, 6 through quests and 3 in shops. A design for the Old Kingdom; nothing of it is built yet. The map now has seven dungeons that any item can be in. "Item" means a spell here.
+Where each of the spells is found, and in what order: 21 in dungeons, 6 through quests and 3 in shops. A design for the Old Kingdom. Built are the main dungeons 1 to 7 and the quests 11, 16 and 17, each in a file of its number in `world/generator/maps/old_kingdom/`, which is what counts where it differs from here. What is left is in the TODO of `DESIGN.md`. "Item" means a spell here.
 
 ## How every dungeon works
 

@@ -1,4 +1,7 @@
-"""Archipelago world for Eclipse. Built and installed by build_apworld.py, which adds the data files."""
+"""Archipelago world for Eclipse. Built and installed by build_apworld.py, which adds the data files.
+
+RANDOM generation: makes or shuffles worlds, for the randomizer and multiworlds.
+"""
 from BaseClasses import Item, ItemClassification, Location, Region
 from Options import OptionError
 from worlds.AutoWorld import World

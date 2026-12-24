@@ -1,5 +1,7 @@
 class_name ItemPlacer extends RefCounted
 
+# RANDOM generation: makes or shuffles worlds, for the randomizer and multiworlds.
+#
 # Hides a world's items so that it can be finished, for playing without Archipelago, which
 # otherwise does this
 

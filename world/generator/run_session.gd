@@ -1,5 +1,7 @@
 class_name RunSession extends Node
 
+# BOTH: used for random worlds and for drawn ones.
+#
 # Plays a world plan in the game: locations give the run's items, which it saves. Works alone, or
 # with a multiworld that brings the items. Stays beside the main scene, so it survives restarts,
 # and does nothing until a run starts

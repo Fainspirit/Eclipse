@@ -562,7 +562,6 @@
 		"wait 300",
 		"# Slimes are a fight, and he waits it out well away from them",
 		"wait 100",
-		"at Pip 22 9",
 		"defeat all",
 		"wait 200",
 		"at Pip 27 9",

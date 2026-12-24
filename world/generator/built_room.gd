@@ -1,5 +1,7 @@
 class_name BuiltRoom extends Room
 
+# BOTH: used for random worlds and for drawn ones.
+#
 # A room made from a blueprint instead of a scene with tile layers
 
 var blueprint: RoomBlueprint

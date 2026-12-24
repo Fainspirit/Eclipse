@@ -1,5 +1,8 @@
 """Puts the plans of all drawn dungeons into the world plans that the game and the apworld read.
-Usage: python tools/maps/join_plans.py [--check]"""
+Usage: python tools/maps/join_plans.py [--check]
+
+STATIC generation: helps to make the drawn dungeons. What it writes is also what the randomizer shuffles
+"""
 import glob
 import json
 import os

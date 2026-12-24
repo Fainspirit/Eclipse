@@ -1,8 +1,10 @@
 extends TestCase
 
+# STATIC generation: a test of the drawn dungeons.
+#
 # Plays every dungeon of the drawn maps as its file says in `solution`, with real walking, pushing and spells. Also checks its
 # `areas`: that no choice of doors to spend keys on ever locks her out of what the plan says she can get. Options after `--`:
-# --dungeon=<file name part>, --log prints every step, --shots=<folder> takes pictures of all rooms and at `shot` steps, and --pictures
+# --dungeon=<file name part>, --seed=<number> for other chances (they should all work), --log prints every step, --shots=<folder> takes pictures of all rooms and at `shot` steps, and --pictures
 # stops after those of the rooms (tools/maps/room_pictures.py puts them together).
 # The steps are explained in maps/CLAUDE.md
 
@@ -14,7 +16,6 @@ const DROP_COST = 30 # Steps she rather walks than jump off a ledge
 const FLOORS = [Space.Ground.FLOOR, Space.Ground.PUDDLE, Space.Ground.ICE, Space.Ground.WEAK, Space.Ground.STAIRS]
 const KEYS = ["small", "big"]
 const FIGHT_SECONDS = 90 # Of game time, for a boss
-const FIGHT_SEED = 1
 const EDGE = 48.0 # Pixels she stays from the sides of the room in a fight
 const REACTION_TICKS = 12 # Before she answers what an enemy just began, like a person
 
@@ -29,11 +30,13 @@ var _used := {} # Spells cast so far
 var _where := "" # The step, for messages
 var _has_failed := false
 var _hits_taken := 0
+var _seed := 1 # Of what enemies decide by chance
 
 
 func _initialize() -> void:
 	for argument in OS.get_cmdline_user_args():
 		if argument.begins_with("--dungeon="): _wanted = argument.trim_prefix("--dungeon=")
+		if argument.begins_with("--seed="): _seed = argument.trim_prefix("--seed=").to_int()
 		if argument == "--log": _is_logging = true
 		if argument == "--pictures": _is_only_looking = true
 	for item in _generator.items: if item.gives.has("spell"): _spells_of[item.name] = item.gives.spell
@@ -184,6 +187,7 @@ func _solve(file: String):
 	_calm()
 	if _shots_folder: await _take_pictures()
 	if _is_only_looking: return
+	seed(_seed)
 	for i in _dungeon.solution.size():
 		var step: String = _dungeon.solution[i]
 		if step.begins_with("#"): continue
@@ -379,7 +383,8 @@ func _push(words: PackedStringArray):
 			if not is_instance_valid(body) or body.space != world.current_room or body.last_motion == Vector2.ZERO and not body.is_pushed() and body._nudge == Vector2.ZERO and not body.is_sinking(): break
 		if not is_instance_valid(body) or body.space != world.current_room: return
 		if body.global_position.distance_to(before) < 16.0:
-			_check(false, "%s doesn't move" % body.name)
+			var others := body.space.bodies.filter(func(other: Body) -> bool: return other != body and other != player and other.global_position.distance_to(body.global_position) < 80.0)
+			_check(false, "%s doesn't move from %s, beside %s" % [body.name, world.current_room.cell_at(body.global_position), others.map(func(other: Body) -> String: return other.name)])
 			return
 
 
@@ -468,6 +473,8 @@ func _fight(enemy_name: String, spell_name: String):
 		if _has_failed: return
 		player.spellbook.equip(0, spell)
 	var room := world.current_room
+	var start := world._place_of_player()
+	var times_out := 0 # Knocked or walked out of the room
 	var count := func(_attack: AttackData, _away: Vector2, _element: Element.Kind): _hits_taken += 1
 	_hits_taken = 0
 	player.hurtbox.process_mode = Node.PROCESS_MODE_INHERIT
@@ -477,10 +484,16 @@ func _fight(enemy_name: String, spell_name: String):
 	var seen := [] # What it did in the last ticks: buried, attacking, able to act
 	var casts := 0
 	var was_casting := false
-	seed(FIGHT_SEED) # The same fight every run
+	seed(_seed) # The same fight every run
 	var swings := 0
 	var ticks := 0
 	while ticks < FIGHT_SECONDS * 60 and is_instance_valid(enemy) and not enemy.is_queued_for_deletion():
+		if world.current_room != room and not world.is_scrolling: # Back in, as she would go
+			times_out += 1
+			world._put_player(start)
+			enemy.process_mode = Node.PROCESS_MODE_INHERIT
+			await _wait(30)
+			continue
 		seen.append([enemy.is_buried, enemy.pose != &"" or not enemy.is_grounded and enemy.flight_height == 0.0, enemy.can_act()])
 		if seen.size() > REACTION_TICKS: seen.pop_front()
 		var threats := _threats(room, shots)
@@ -500,7 +513,7 @@ func _fight(enemy_name: String, spell_name: String):
 	player.hurtbox.hit.disconnect(count)
 	player.hurtbox.process_mode = Node.PROCESS_MODE_DISABLED
 	var is_beaten := not is_instance_valid(enemy) or enemy.is_queued_for_deletion()
-	print("fight %s: %s after %.1f s, %d casts, %d swings, %d hits taken" % [enemy_name, "won" if is_beaten else "not won", ticks / 60.0, casts, swings, _hits_taken])
+	print("fight %s: %s after %.1f s, %d casts, %d swings, %d hits taken, %d times out of the room" % [enemy_name, "won" if is_beaten else "not won", ticks / 60.0, casts, swings, _hits_taken, times_out])
 	_check(is_beaten, "%s is still there, with %s health" % [enemy_name, enemy.health.current if is_instance_valid(enemy) else 0])
 	await _wait(30)
 

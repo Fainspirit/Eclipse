@@ -271,6 +271,7 @@ func _drop_player(below: Room, cell: Vector2i):
 	_put_player(Vector3(place.x, place.y, below.height_at(cell) + Room.DROP_HEIGHT))
 	_seen_elevation = below.height_at(cell)
 	_change_area(before)
+	_let_bosses_sleep(before)
 	_entry = Vector3(place.x, place.y, below.height_at(cell))
 	player.process_mode = PROCESS_MODE_INHERIT
 	await _fade(Color.WHITE)

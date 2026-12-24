@@ -1,5 +1,7 @@
 class_name GeneratorRandom extends RefCounted
 
+# RANDOM generation: makes or shuffles worlds, for the randomizer and multiworlds.
+#
 # Random numbers that are the same here and in the apworld's plan.py, so both make the same world
 # from a seed. Godot's own generator doesn't exist in Python
 

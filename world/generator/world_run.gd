@@ -1,5 +1,7 @@
 class_name WorldRun extends RefCounted
 
+# BOTH: used for random worlds and for drawn ones.
+#
 # One seed being played: its world, the items received and the locations checked. Saved after
 # every change. Alone, the items are placed in it; in a multiworld, a server knows them
 

@@ -1,6 +1,8 @@
 """Plays both kinds of world against a real local server: generates, hosts, and runs multiworld_test.gd.
 
 Usage: python live_test.py <Godot executable> [screenshot folder]. Needs the apworld installed (build_apworld.py --install).
+
+RANDOM generation: a test of it.
 """
 import socket
 import subprocess

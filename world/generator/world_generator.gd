@@ -1,5 +1,7 @@
 class_name WorldGenerator extends RefCounted
 
+# RANDOM generation: makes or shuffles worlds, for the randomizer and multiworlds.
+#
 # Makes a world plan from a seed and options: which regions, locations and obstacles there are, not
 # what rooms look like. All content comes from the files in data/, so new biomes, areas, features,
 # goals, items and obstacles need no code. plan.py in the apworld does exactly the same for

@@ -1,5 +1,7 @@
 extends TestCase
 
+# BOTH: tests random worlds and drawn ones.
+#
 # Checks the rooms built from generated plans: that every lock can be passed both ways with each
 # of its spells, and that whole worlds can be finished
 

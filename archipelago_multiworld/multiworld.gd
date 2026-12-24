@@ -1,5 +1,7 @@
 class_name Multiworld extends Node
 
+# RANDOM generation: plays worlds that a multiworld shuffled.
+#
 # Connects runs to an Archipelago server, which then decides what is where. A child of the run
 # session, which plays them. The game only calls `attach` when its main scene starts
 

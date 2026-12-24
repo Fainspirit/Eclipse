@@ -1,6 +1,8 @@
 """Packs the Archipelago world with its data. Usage: python build_apworld.py [--install]
 
 Writes build/eclipse.apworld in the project; --install also copies it to Archipelago's custom_worlds.
+
+RANDOM generation: makes or shuffles worlds, for the randomizer and multiworlds.
 """
 import json
 import os

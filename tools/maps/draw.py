@@ -10,6 +10,8 @@ and later changes are made in the file.
     hall.enter("Stairs", "stairwell", 21, 6, "Cellar/Stairs")
     hall.locations[1040] = (5, 5)
     save("02_eastern_palace.json", {"name": ..., "at": ..., "plan": ..., "areas": ..., "solution": [...]}, [hall])
+
+STATIC generation: helps to make the drawn dungeons. Never runs in the game
 """
 import json
 import os

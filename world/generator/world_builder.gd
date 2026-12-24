@@ -1,5 +1,7 @@
 class_name WorldBuilder extends RefCounted
 
+# RANDOM generation: makes or shuffles worlds, for the randomizer and multiworlds. Also the base of `MapBuilder`, for drawn ones
+#
 # Makes the rooms of a generated world from its plan. A room is a grid of plots, each with an
 # open area in the south; a location with obstacles lies in a vault north of it, behind one lock
 # per obstacle. The same plan always gives the same rooms. What there is to build with comes from

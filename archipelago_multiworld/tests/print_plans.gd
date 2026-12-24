@@ -1,5 +1,7 @@
 extends SceneTree
 
+# RANDOM generation: a test of it.
+#
 # For parity_test.py: makes the worlds listed in the file after --cases= and writes them to --out=
 
 

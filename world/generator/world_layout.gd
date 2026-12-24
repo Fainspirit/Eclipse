@@ -1,5 +1,7 @@
 class_name WorldLayout extends RefCounted
 
+# RANDOM generation: makes or shuffles worlds, for the randomizer and multiworlds.
+#
 # Where the rooms of a world lie and which of their plots lead to the next room. All rooms have
 # the same size and lie in one grid. A region with obstacles is entered through one plot, which
 # only leads on to the north, through its lock. Regions inside lie apart from the others, and entrances lead there
