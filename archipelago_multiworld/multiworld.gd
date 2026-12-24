@@ -25,7 +25,8 @@ func _ready() -> void:
 	client.joined.connect(_on_joined)
 	client.items_received.connect(_on_items_received)
 	client.locations_checked.connect(_on_locations_checked)
-	client.message_received.connect(console.write)
+	client.message_received.connect(_session.announce)
+	client.details_received.connect(console.write)
 	_session.run_started.connect(_on_run_started)
 	_session.run_left.connect(client.close)
 	_session.location_checked.connect(func(id: int): if _is_ours(): client.check([id] as Array[int]))
@@ -41,13 +42,13 @@ func _is_ours() -> bool:
 
 
 func _connect(words: PackedStringArray, _text: String):
-	_session.console.write("Connecting to %s ..." % words[0])
+	_session.announce("Connecting to %s ..." % words[0])
 	client.open(words[0], words[1], words[2] if words.size() == 3 else "")
 
 
 func _disconnect(_words: PackedStringArray, _text: String):
 	client.close()
-	_session.console.write("Disconnected")
+	_session.announce("Disconnected")
 
 
 # Resumed runs join their server again. Others leave it
@@ -55,7 +56,7 @@ func _on_run_started(run: WorldRun):
 	_is_goal_told = false
 	if not run.server: client.close()
 	elif not client.is_joined():
-		_session.console.write("Going on with %s's run. If the server has a password, use connect" % run.slot)
+		_session.announce("Going on with %s's run. If the server has a password, use connect" % run.slot)
 		client.open(run.server, run.slot)
 
 

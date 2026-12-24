@@ -32,6 +32,27 @@ func test_items_arrive_once():
 	await _end()
 
 
+func test_news_shows_for_a_moment():
+	await _begin([], [])
+	var client := _multiworld().client
+	var news := _session().news
+	client._read_command({"cmd": "PrintJSON", "type": "Join", "data": [{"text": "Dragon has joined."}]})
+	client._read_command({"cmd": "PrintJSON", "type": "Tutorial", "data": [{"text": "You can use !help."}]})
+	_expect("Dragon has joined." in news.texts(), true, "news on the screen")
+	_expect("You can use !help." in news.texts(), false, "help on the screen")
+	_session().restart()
+	await _wait(5)
+	_expect("Dragon has joined." in news.texts(), true, "news after a restart")
+	for i in 4: _session().announce("Someone found their Golden Scale in the Eastern Ruins, behind the third wall")
+	_expect(news.texts().size(), 4, "lines at once")
+	_expect("Dragon has joined." in news.texts(), false, "the oldest line")
+	await _wait(5)
+	await _save_shot("news")
+	await _wait(ceili((NewsFeed.SECONDS + NewsFeed.FADE_SECONDS) * 60) + 10)
+	_expect(news.texts().size(), 0, "lines after a while")
+	await _end()
+
+
 # --- With a server ---
 
 

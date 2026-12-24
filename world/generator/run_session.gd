@@ -16,6 +16,7 @@ const LISTS = ["biomes", "spells"] # Options that aren't numbers, besides the go
 
 var run: WorldRun # Null in a normal game
 var console := Console.new()
+var news := NewsFeed.new()
 var items := RunItems.new()
 var generator := WorldGenerator.new()
 
@@ -50,6 +51,7 @@ static func attach(player: Player, world: World, hud: Hud, spell_menu: SpellMenu
 func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS
 	add_child(console)
+	add_child(news)
 	console.toggled.connect(_on_console_toggled)
 	console.write("Enter help for the commands")
 	console.add_command("new_world", "new_world [seed] [option=value ...]", "play a generated world alone", 0, 99, _new_world)
@@ -80,6 +82,12 @@ func leave():
 	run = null
 	restart()
 	run_left.emit()
+
+
+# In the console, and for a moment on the screen
+func announce(text: String):
+	console.write(text)
+	news.add(text)
 
 
 # How far it is. Empty in a normal game

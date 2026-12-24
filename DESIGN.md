@@ -165,6 +165,7 @@ To consider: Burden, which makes something heavy for a while.
 6. The rooms of a generated world are built from its plan, the same ones every time. What needs a spell lies behind a lock for it, such as a wide gap, a gate with an unlit torch or cracked rock. Every lock can be passed both ways with any of its spells, so nobody gets trapped. Blink may skip locks through thin walls; that is what it is for.
 7. Dungeons and houses are inside: a door, gateway or cave mouth outside leads to rooms of their own. Caves also join terraces that no stairs reach. In generated worlds every dungeon is inside, behind a gateway, and its lock is just past the way in.
 8. The gate of a lock stays open once it was opened. Dark rooms have lit torches.
+9. News of a multiworld, such as who joined and who found what, shows on the left of the screen for a few seconds, at most four lines at once. The console keeps all of it.
 
 ## Style Guide
 
@@ -216,6 +217,11 @@ Items marked with a question need an answer from Open Questions first.
 - Final sounds and music. The ones so far were calculated by a script and never heard by its maker.
 - Real areas with puzzles that need spells, replacing the `placeholder_*` rooms.
 - A secret area where the world is scrambled: every tile has a random kind of ground and height, as in the test map of all terrain corners. It must still be possible to cross and leave it. (Where is it hidden, and what is found there?)
+
+### Found while playing
+
+- A thrown box flies much too far.
+- After boxes crushed her, picking the room's entrance in the question after dying hung. The game only went on once she respawned from the pause menu. Seen in a multiworld run of the Old Kingdom. The cause isn't known; make a test that dies this way first.
 
 ### Still to build of `DUNGEONS.md`
 

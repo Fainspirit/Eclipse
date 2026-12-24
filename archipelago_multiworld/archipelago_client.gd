@@ -5,12 +5,14 @@ class_name ArchipelagoClient extends Node
 signal joined(seed_name: String, slot_data: Dictionary, checked: Array[int])
 signal items_received(first_index: int, items: Array[int])
 signal locations_checked(locations: Array[int]) # By anyone playing this slot
-signal message_received(text: String)
+signal message_received(text: String) # News, such as who joined or found something
+signal details_received(text: String) # Only worth reading in a list, such as answers to commands
 
 const GAME = "Eclipse"
 const VERSION = {"major": 0, "minor": 6, "build": 6, "class": "Version"}
 const ALL_ITEMS = 7 # Also the ones from our own world and the starting ones
 const GOAL_REACHED = 30 # Client status
+const DETAILS = ["Tutorial", "CommandResult", "AdminCommandResult"] # Kinds of messages
 const RETRY_SECONDS = 5.0
 const CONNECT_SECONDS = 10.0 # Until trying the next address
 
@@ -149,7 +151,9 @@ func _read_command(packet: Dictionary):
 		"RoomUpdate":
 			if packet.has("checked_locations"): locations_checked.emit(_ids(packet.checked_locations))
 		"PrintJSON":
-			message_received.emit("".join(packet.data.map(_text_of)))
+			var text := "".join(packet.data.map(_text_of))
+			if packet.get("type", "") in DETAILS: details_received.emit(text)
+			else: message_received.emit(text)
 
 
 func _ids(values: Array) -> Array[int]:

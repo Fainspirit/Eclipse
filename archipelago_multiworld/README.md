@@ -21,6 +21,8 @@ Run `python archipelago_multiworld/build_apworld.py --install` in the project's 
 3. Host it with `ArchipelagoServer.exe <zip>`. Others reach it at the host's address and port, 38281 unless told otherwise.
 4. In the game, open the console with the key left of 1 and enter `connect <host:port> <name> [password]`.
 
+Who joins, who finds what and other news show on the left of the screen for a moment. The console keeps all of it.
+
 The run is saved by itself. `resume`, or the title screen, goes on with it and joins the server again; what was found without a connection is sent then.
 
 ## Options

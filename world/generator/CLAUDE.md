@@ -6,13 +6,14 @@ Makes worlds from a seed and options, and plays them alone or in a multiworld. D
 - `world_generator.gd`: seed and options to plan (`generate`), and which items go in (`make_pool`). `item_placer.gd`: hides them so the world can be finished, only when playing alone.
 - `world_run.gd`: one seed's progress, saved to `user://runs/` after every change, with the game as `GameSaver` keeps it. `given` counts the items that game already has. `run_items.gd`: what items give.
 - `items=home`: every item lies at the location whose `home` it is, as in the story. Otherwise they are shuffled. `run_hints.gd`: what hints (`hint_for` of people and plaques: a spell, or a location's id) say when things lie elsewhere.
+- `news_feed.gd`: lines on the left of the screen for a moment; `RunSession.announce` writes there and into the console.
 - `run_session.gd`: plays a run in the game, and has the console commands. The game's only call is in `main/main.gd`; without a run nothing changes. `_set_up_game` makes the game match the run whenever the main scene starts, also after dying.
 
 ## Random or static
 Every script here, in `archipelago_multiworld/` and in `tools/maps/` says at its top which it is for. New ones must, too.
 - **RANDOM** (randomizer, multiworlds, generated worlds): `world_generator.gd`, `world_layout.gd`, `world_builder.gd`, `item_placer.gd`, `run_hints.gd`, `generator_random.gd`, all of `archipelago_multiworld/`, `debug/try_worlds.gd`, `debug/tests/generator_test.gd`. Data: `areas`, `features`, `terrain`, `locks`, `goals`, `options`.
 - **STATIC** (the drawn dungeons, nothing left to chance): `maps/`, `map_builder.gd`, `tools/maps/`, `debug/tests/dungeon_test.gd`. `tools/maps/` only helps to make them and never runs in the game.
-- **BOTH**: `room_blueprint.gd`, `built_room.gd`, `debug/tests/builder_test.gd`, and what plays any run: `run_session.gd`, `world_run.gd`, `run_items.gd`. Data: `biomes`, `items`, `obstacles`, `symbols`; `worlds/` holds the drawn worlds' plans, which the randomizer shuffles.
+- **BOTH**: `room_blueprint.gd`, `built_room.gd`, `debug/tests/builder_test.gd`, and what plays any run: `run_session.gd`, `news_feed.gd`, `world_run.gd`, `run_items.gd`. Data: `biomes`, `items`, `obstacles`, `symbols`; `worlds/` holds the drawn worlds' plans, which the randomizer shuffles.
 
 ## Adding content: only edit `data/`
 Each entry shows up in the game's options, the yaml, the ids and the logic by itself.
