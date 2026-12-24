@@ -114,7 +114,7 @@ func center_of(cell: Vector2i) -> Vector2:
 
 func cells_in(area: Rect2) -> Array[Vector2i]:
 	var first := cell_at(area.position)
-	var last := cell_at(area.end - Vector2(0.001, 0.001))
+	var last := cell_at(area.end - Vector2(0.02, 0.02)) # Less would be lost far away from the origin
 	var cells: Array[Vector2i] = []
 	for y in range(first.y, last.y + 1):
 		for x in range(first.x, last.x + 1): cells.append(Vector2i(x, y))

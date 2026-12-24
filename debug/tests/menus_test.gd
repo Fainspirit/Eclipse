@@ -22,7 +22,7 @@ func test_title_to_a_run_and_back():
 	await _press_in_menu(&"pause")
 	_expect(_pause().visible and paused, true, "paused")
 	await _save_shot("pause")
-	for i in 3: await _press_in_menu(&"move_down")
+	for i in 4: await _press_in_menu(&"move_down")
 	await _press_in_menu(&"ui_accept")
 	await _settle()
 	_expect(_title().visible, true, "the title again")

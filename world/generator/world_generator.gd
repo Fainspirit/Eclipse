@@ -5,6 +5,7 @@ class_name WorldGenerator extends RefCounted
 # goals, items and obstacles need no code. plan.py in the apworld does exactly the same for
 # Archipelago; change them together, parity_test.py compares them
 
+const WITH = "with_" # Before a spell: an obstacle of pre-made worlds that only it gets past
 const FOLDER = "res://world/generator/data"
 const FORMAT = 1
 const AREA_STEP = 100 # Between the ids of the same location in two areas
@@ -115,8 +116,15 @@ func complete(plan: Dictionary) -> Dictionary:
 	if not plan.has("spells"):
 		plan.spells = _spell_names().keys()
 		plan.spells.sort()
-	if not plan.has("obstacles"): plan.obstacles = ways_past(plan.spells)
+	if not plan.has("obstacles"):
+		plan.obstacles = ways_past(plan.spells)
+		for spell in plan.spells: plan.obstacles[WITH + spell] = [[spell]]
 	return plan
+
+
+# Of an obstacle, or of a place that simply needs one spell, which pre-made worlds call with_<spell>
+func ways_of(obstacle: String) -> Array:
+	return [[obstacle.trim_prefix(WITH)]] if obstacle.begins_with(WITH) else obstacles[obstacle]
 
 
 # The obstacles that can be passed with some of these spells, and how

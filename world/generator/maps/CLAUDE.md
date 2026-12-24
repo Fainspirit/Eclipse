@@ -1,0 +1,38 @@
+# Drawn maps
+
+`<map>.json` holds the rooms outside and small ones, as `world/generator/CLAUDE.md` says. Each dungeon has a file of its own in the folder `<map>/`, and `01_woods_hollow.json` is the example to follow: one idea that runs through the whole dungeon, floors that hang together, rooms seen early and reached late, loops back, and an item that changes earlier rooms. `DUNGEONS.md` says what each dungeon is about.
+
+## A dungeon file
+`name` (its area, for keys), `at` (corner in the world, in cells; keep below 1000), `biome`, `start` (where the test begins), `rooms`, and:
+- `plan`: `regions` (the first is entered `from` a region of the world) and `locations` (`id`, `name`, `region`, `kind`: chest, pedestal, reward, quest or shop, `obstacles`, `home`: the item it holds when nothing is shuffled). **These are the access rules of the randomizer.** `obstacles` are names of `data/obstacles.json`, or `with_<spell>` for exactly one spell. Say everything that is needed, and nothing that isn't. `before`: what the way to the dungeon needs. `starts_with`: spells she has in the test.
+- `areas`: which part leads where, for checking keys. `ways`: next area to what it needs, `holds`: location ids, `"small"`, `"big"` and `"@events"`; one with needs is a list, such as `[1022, "flame"]`. Needs: spells, `"small"`, `"big"`, `"@event"`, or a choice, `"hook|blink"`. The first area is the entry.
+- `solution`: steps that take every location, in an order where each one is taken before spells it doesn't need are used.
+
+**Whenever a room, lock or location changes, change `plan`, `areas` and `solution` with it.** Then run `python tools/maps/join_plans.py`, which puts the plans into `worlds/<map>.json`, and rebuild the apworld (`archipelago_multiworld/CLAUDE.md`). Raise `version` of the map.
+
+A script with `tools/maps/draw.py` makes a new file quickly. After that, change the file itself.
+
+## Rooms
+- Cells of a dungeon's rooms count from its `at`. Rooms side by side scroll into each other where both have floor at the edge, at level 0. Otherwise use entrances.
+- `below` and `below_offset`: falling into a pit (`o`) leads to that room, at the same cell plus the offset, for her and for things. What fell goes back up when she leaves the lower room. Without `below`, a pit hurts.
+- Walls north of a floor need 3 rows, or their front is cut. Raised ground hides one row per level north of it. Cut corners and vary shapes, so rooms are no boxes. The view is 15 x 11 cells.
+- Moved things return to where they started when she leaves the room, so gates that puzzles open should have `stays_open`. The pause menu can bring her back to the entrance, if she is stuck. Plan so that she never needs it, except after a mistake with a block.
+- She rolls over 2 cells of pit or water, never 3. She pushes blocks by whole cells, can't pull, and can jump off ledges. Crates are light: she can carry and throw them, but they don't press plates.
+
+## Bodies
+`{"scene", "at", "name", "with": properties, "links": {property: names}}`. Links to another room are `"Room/Name"`, for lists only.
+- Gates: `gate` (`triggers`, `stays_open`, `opens_when_off`), `key_door`, `big_door` (both by keys of the area), `bramble` (burn it), `cracked_rock`, `boulder`.
+- Triggers: `pressure_plate`, `torch` and `hearth` (`burn_seconds`, `is_on`; add `glow` 96 when lit), `machine` (runs 5 seconds), `switch` (each hit of the sword or Strike; `stays_on`), `stone_face` (`words`, `options`, `right`, `thought`). Not visible: `zone` (`cells`; she was there), `ambush` (`foes` by name, `cells`; `is_trap` for gates that shut behind her), `sequence` (`parts` in order), `people/fact_trigger` (`facts` of stories).
+- `shifter` changes ground while its `triggers` are on: `cells`, `only`, `ground`, `level`, `bridge`, `stays`. `revealer` hides what it `shows` until then.
+- Keys: `key_chest` (`reward`: `{"key": "big"}` for the big one), `small_key`. As many small keys as doors.
+- Words: `plaque`, `statue` (`words`, `thought` for Mind Read, `hint_for` a spell).
+- Moving things: `block`, `iron_crate`, `crate`, `boulder`. `hook_post`, `bridge_seed`, `vine_seed`, `hidden_block`.
+- `stairwell` in the floor (comes out one cell south of it), `way_out` in a south wall, `cave_mouth`, `gateway` and `house_door` in a north wall.
+- Large flat pictures: `ground_picture.gd`, one for each row.
+
+## Steps of a solution
+`# note`, `go x y [level]` (finds the way), `push [name] way [cells]`, `hit name`, `use name [answer]`, `take id`, `touch name`, `carry name`, `put way`, `throw way`, `cast spell [way] [ticks]`, `roll way`, `enter entrance`, `cross [x y] way` (over the edge), `drop [x y] way`, `hold way ticks`, `wait ticks`, `defeat name|all`, `wake name` (enemies stand still otherwise), `face way`, `expect name open|closed|on|off|gone|there|hidden`, `blocked x y` (there must be no way), `room name`, `shot name`, `back`. Ways: up, down, left, right.
+
+## Check
+- `"$G" --headless --fixed-fps 60 --path . -s debug/tests/dungeon_test.gd -- --dungeon=<part of the file name> --log`
+- `python tools/maps/room_pictures.py "$G" <part of the file name> <folder>`: pictures of whole rooms with cell numbers. Always look at them.

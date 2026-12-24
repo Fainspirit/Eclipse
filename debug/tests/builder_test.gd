@@ -123,7 +123,7 @@ func test_drawn_maps_match_their_plans():
 			for other in builder.rooms: if other != room: _expect(_area_of(room).intersects(_area_of(other)), false, "%s overlaps %s" % [room.name, other.name])
 			for body in room.bodies:
 				var place := Vector2i(room.position / Space.TILE) + body.cell
-				_expect(room.ground.get(body.cell, Space.Ground.WALL) != Space.Ground.WALL, true, "%s of %s is free" % [body.name, room.name])
+				if body.scene.get_file().trim_suffix(".tscn").trim_prefix("placeholder_") not in ["shifter", "zone", "ambush", "revealer", "sequence"]: _expect(room.ground.get(body.cell, Space.Ground.WALL) != Space.Ground.WALL, true, "%s of %s is free" % [body.name, room.name])
 				if body.name.begins_with("Location"): _expect(taken.has(place), false, "%s of %s has a cell of its own" % [body.name, room.name])
 				taken[place] = true
 			for cell in room.levels: if not Rect2i(Vector2i.ONE, room.size - Vector2i.ONE * 2).has_point(cell): _expect(room.levels[cell], 0, "level at the edge of %s, %s" % [room.name, cell])

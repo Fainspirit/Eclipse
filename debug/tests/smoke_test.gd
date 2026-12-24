@@ -18,7 +18,7 @@ func test_data_files_are_valid():
 			_expect(resource.can_instantiate(), true, path + " can be created")
 			var scene := _body_in(resource)
 			if not scene: continue
-			_expect(scene.visual.texture != null or scene.visual.animations_folder != "", true, path + " has a picture")
+			if scene.visual: _expect(scene.visual.texture != null or scene.visual.animations_folder != "", true, path + " has a picture")
 			scene.free()
 
 
@@ -429,7 +429,7 @@ func test_animations_fit_their_frames():
 		if path.get_extension() != "tscn": continue
 		var scene := _body_in(load(path))
 		if not scene: continue
-		if scene.visual.animations_folder:
+		if scene.visual and scene.visual.animations_folder:
 			var visual: BodyVisual = scene.visual
 			_check_animations(visual, visual.animations_folder)
 			if visual is PlayerVisual: _check_animations(visual, visual.sea_folder)

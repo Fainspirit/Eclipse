@@ -1,0 +1,60 @@
+class_name Shifter extends Body
+
+# Changes a piece of ground while all its triggers are on, such as water that drains or a bridge that comes out.
+# Triggers may be in other rooms. Can't be seen itself
+
+const KEEP = Space.NO_BRIDGE
+
+@export var triggers: Array[Trigger] = []
+@export var cells := Vector2i.ONE # Its size, with its own cell at the top left
+@export var only := "" # Changes only this kind of ground, such as WATER. All without one
+@export var ground := "" # What it becomes, such as FLOOR. The same without one
+@export var level := KEEP
+@export var bridge := KEEP # Level of a bridge over it
+@export var stays := false # Once it changed
+
+var is_shifted := false
+
+var _before: Dictionary[Vector2i, Array] = {} # Ground, level and bridge of what it changed
+var _is_new := true
+
+
+func to_data() -> Dictionary:
+	return {"is_shifted": true} if is_shifted and stays else {}
+
+
+func load_data(data: Dictionary):
+	if data.get("is_shifted", false): _shift()
+
+
+func _decide(_delta: float):
+	if not (is_shifted and stays):
+		var should_be := triggers.size() > 0 and triggers.all(func(trigger: Trigger) -> bool: return trigger.is_on)
+		if should_be != is_shifted:
+			if should_be: _shift()
+			else: _shift_back()
+			if not _is_new: Sound.play(&"quake")
+	_is_new = false
+
+
+func _shift():
+	is_shifted = true
+	var first := space.cell_at(global_position)
+	for y in cells.y:
+		for x in cells.x:
+			var cell := first + Vector2i(x, y)
+			if only and space.ground_at(cell) != Space.Ground[only]: continue
+			var bridge_level := KEEP if space.bridge_height(cell) == -INF else roundi(space.bridge_height(cell) / Space.TILE)
+			_before[cell] = [space.ground_at(cell), space.level_at(cell), bridge_level]
+			if ground: space.set_ground(cell, Space.Ground[ground])
+			if level != KEEP: space.set_level(cell, level)
+			if bridge != KEEP: space.set_bridge(cell, bridge)
+
+
+func _shift_back():
+	is_shifted = false
+	for cell in _before:
+		space.set_ground(cell, _before[cell][0])
+		space.set_level(cell, _before[cell][1])
+		if bridge != KEEP: space.set_bridge(cell, _before[cell][2])
+	_before.clear()

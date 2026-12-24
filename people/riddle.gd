@@ -1,0 +1,34 @@
+class_name Riddle extends Trigger
+
+# A stone face that asks for a word, and is on once it heard the right one. What it thinks may give it away
+
+@export var speaker := "Stone face"
+@export var words := ""
+@export var options: PackedStringArray = []
+@export var right := 0
+@export var wrong_words := "No."
+@export var right_words := "Yes."
+
+
+func to_data() -> Dictionary:
+	return {"is_on": true} if is_on else {}
+
+
+func load_data(data: Dictionary):
+	is_on = data.get("is_on", false)
+
+
+func is_usable() -> bool:
+	return true
+
+
+func be_used(_player: Body, box: Control):
+	var dialog := box as Dialog
+	if is_on:
+		await dialog.say(speaker, [right_words])
+		return
+	var answer := await dialog.ask(speaker, words, options)
+	if answer == Dialog.NO_ANSWER: return
+	await dialog.say(speaker, [right_words if answer == right else wrong_words])
+	is_on = answer == right
+	if not is_on: Sound.play(&"refuse")

@@ -4,6 +4,7 @@ class_name PauseMenu extends Control
 
 signal title_wanted
 signal quit_wanted
+signal entrance_wanted # Of the area she is in
 
 const TITLE_FONT = preload("res://assets/fonts/title.fnt")
 const BOX = preload("res://assets/art/ui/box.png")
@@ -11,9 +12,10 @@ const PLACE = Rect2(60, 60, 360, 240)
 const CORNER = 8
 const MARGIN = 18.0
 const SHADE = Color(0.04, 0.03, 0.1, 0.6)
-const LINES = ["Go on", "Quests", "Settings", "To the title screen", "Quit"]
+const LINES = ["Go on", "Quests", "Settings", "Back to the entrance", "To the title screen", "Quit"]
 const NO_QUESTS = "Nobody is waiting for anything. People with an exclamation mark above them have a quest."
 
+var journal: Journal
 var goal := "" # Of a run, shown above its quests
 
 var _box := StyleBoxTexture.new()
@@ -99,8 +101,11 @@ func _on_chosen(index: int):
 			_title.text = "Settings"
 			_list.hide()
 			_settings.open()
-		3: title_wanted.emit()
-		4: quit_wanted.emit()
+		3:
+			close()
+			entrance_wanted.emit()
+		4: title_wanted.emit()
+		5: quit_wanted.emit()
 
 
 func _show_quests():
@@ -108,7 +113,9 @@ func _show_quests():
 	if goal: lines.append(goal + "\n")
 	for giver: QuestGiver in get_tree().get_nodes_in_group(QuestGiver.GROUP):
 		if giver.has_started and not giver.is_taken: lines.append(("- %s. Done!" if giver.is_complete() else "- %s") % giver.task())
+	if journal: for task in StoryTeller.tasks(journal): lines.append("- " + task)
 	if lines.size() == (1 if goal else 0): lines.append(NO_QUESTS)
+	if journal and journal.hint: lines.append("\nLast hint: " + journal.hint)
 	_title.text = "Quests"
 	_text.text = "\n".join(lines)
 	_list.hide()

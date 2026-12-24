@@ -36,7 +36,7 @@ func be_used(user: Body, box: Control):
 	var player := user as Player
 	var dialog := box as Dialog
 	var thing := title if title else reward.describe().capitalize() if reward else "Something from another world"
-	if reward and not player.has_use_for(reward):
+	if reward and not reward.is_useful_to(player):
 		await dialog.say("", ["%s. You don't need that right now." % thing])
 		return
 	var no: Array[int] = []

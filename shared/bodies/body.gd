@@ -333,6 +333,10 @@ func set_home():
 	_home = Vector3(global_position.x, global_position.y, elevation)
 
 
+func home() -> Vector3:
+	return _home
+
+
 func go_home():
 	if _home != Vector3.INF: teleport(Vector2(_home.x, _home.y), _home.z)
 
@@ -464,6 +468,9 @@ func _floats() -> bool:
 
 # At the end of sinking in water or a pit. Heavy things fill it, others come back
 func _on_sank(cell: Vector2i):
+	if space is Room and _home != Vector3.INF and not is_alive() and space.is_drop(cell):
+		(space as Room).dropped.emit(self, cell)
+		return
 	if weight() == Weight.HEAVY:
 		space.set_ground(cell, Space.Ground.FLOOR)
 		queue_free()

@@ -5,6 +5,14 @@ class_name BuiltRoom extends Room
 var blueprint: RoomBlueprint
 
 
+# Ties its bodies to those in other rooms, once all are there
+func link_to(world: Node):
+	for plan in blueprint.bodies:
+		for property: String in plan.links:
+			if plan.links[property] is String: continue
+			for other: String in plan.links[property]: if other.contains("/"): get_node(NodePath(plan.name)).get(property).append(world.get_node(NodePath(other)))
+
+
 func _fresh_copy() -> Room:
 	return blueprint.to_room()
 

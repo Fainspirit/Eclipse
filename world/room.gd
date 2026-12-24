@@ -3,6 +3,9 @@ class_name Room extends Space
 # One screen or more of the world, with its origin at the top left. Reads its ground from tile
 # layers, which are only for editing; a GroundVisual draws it. Child bodies live in it
 
+signal dropped(body: Body, cell: Vector2i) # Through a pit, to the room below
+
+const DROP_HEIGHT = 96.0 # Pixels above the floor where what fell from above appears
 const GROUND_DATA = "ground" # TileSet custom data: a Space.Ground
 const SPLASH = preload("res://assets/art/splash.png")
 const SPLASH_DEPTH = 15.0 # Pixels below a body, to where the water covers it
@@ -16,12 +19,15 @@ const LEVEL_DATA = "level" # TileSet custom data, for the height and bridge laye
 @export var trees: Texture2D # Walls are trees with it, else rock
 @export var is_dark := false # Only what glows can be seen
 @export var music := "field" # File in assets/music
+@export var below := "" # Name of the room that lies under its pits. They are deadly without one
+@export var below_offset := Vector2i.ZERO # What to add to a cell to get the one below it
 @export var area := "" # Rooms with the same one belong together. Without one, the room is an area of its own
 
 var _looks: Dictionary[Vector2i, GroundVisual.Look] = {}
 var _lasting: Array[StringName] = [] # Names of things that stay gone
 var _broken: Array[StringName] = [] # Names of objects to bring back
 var _kept: Array[Body] = [] # Added while playing, such as what bosses leave
+var _visitors: Dictionary[Body, Room] = {} # Things from above, and where they came from
 var _living: Array[StringName] = [] # Names of enemies, which come back when she changes areas
 
 
@@ -47,7 +53,7 @@ func set_running(is_running: bool):
 func to_data() -> Dictionary:
 	var states := {}
 	for child in get_children():
-		if child is not Body or child is Actor: continue
+		if child is not Body or child is Actor or child in _visitors: continue
 		var state: Dictionary = child.to_data()
 		if state: states[child.name] = state
 	var kept := []
@@ -87,6 +93,44 @@ func bring_back_broken():
 func bring_back_living():
 	for body_name in _living: if not _is_gone(body_name): (get_node(NodePath(body_name)) as Actor).start_over()
 	_bring_back(_living.filter(_is_gone))
+
+
+# Objects that can be moved, to where they started
+func put_back_moved():
+	for child in get_children():
+		if child is not Body or child is Actor or child is Pickup or child.is_fixed or child.is_queued_for_deletion() or child.is_carried(): continue
+		if _has_moved(child): child.go_home()
+
+
+# Whether falling into a pit there leads to the room below
+func is_drop(cell: Vector2i) -> bool:
+	return below != "" and ground_at(cell) == Ground.PIT
+
+
+# For something from another room, which stays until it is taken back
+func take_in(body: Body, cell: Vector2i):
+	var from := body.space as Room
+	body.space.bodies.erase(body)
+	body.space = null
+	body.reparent(self, false)
+	body.global_position = center_of(cell)
+	admit(body, height_at(cell) + DROP_HEIGHT)
+	body.is_grounded = false
+	body._home = Vector3(body.global_position.x, body.global_position.y, height_at(cell))
+	_visitors[body] = from
+
+
+# So a puzzle can be tried again
+func send_back_visitors():
+	for body in _visitors:
+		if not is_instance_valid(body): continue
+		_visitors[body]._bring_back([body.name] as Array[StringName])
+		body.queue_free()
+	_visitors.clear()
+
+
+func _has_moved(body: Body) -> bool:
+	return body.home().distance_to(Vector3(body.global_position.x, body.global_position.y, body.elevation)) > 1.0
 
 
 func area_name() -> String:

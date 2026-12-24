@@ -7,11 +7,12 @@ const FOLDER = "res://enemies"
 
 func test_every_enemy_attacks():
 	for file in ResourceLoader.list_directory(FOLDER):
-		if file.get_extension() != "tscn": continue
+		if file.get_extension() != "tscn" or file == "placeholder_warden.tscn": continue # It only catches
 		seed(5)
 		await _open_space()
 		_player_lives()
-		var enemy: Enemy = _add(load(FOLDER.path_join(file)), 200.0)
+		if file == "placeholder_mire_hand.tscn": _fill(Space.Ground.PUDDLE, 1, 3, 7, 5)
+		var enemy: Enemy = _add(load(FOLDER.path_join(file)), 160.0 if file == "placeholder_scarab.tscn" else 200.0)
 		_expect(enemy.kind != "" and enemy.thought != "", true, file + " has a kind and a thought")
 		var before := player.health.current
 		var has_shot := false
@@ -28,10 +29,11 @@ func test_every_enemy_attacks():
 
 func test_every_enemy_can_be_defeated():
 	for file in ResourceLoader.list_directory(FOLDER):
-		if file.get_extension() != "tscn": continue
+		if file.get_extension() != "tscn" or file == "placeholder_warden.tscn": continue # Can't be
 		await _open_space()
 		var enemy: Enemy = _add(load(FOLDER.path_join(file)), 200.0)
 		await _wait(5)
+		if enemy is MagmaCrab: enemy.touch(Element.Kind.WATER)
 		var fallen := [0]
 		enemy.fell.connect(func(_enemy: Enemy): fallen[0] += 1)
 		enemy.hurt(99)
@@ -79,7 +81,7 @@ func test_every_boss_leaves_more_health():
 		if file.get_extension() != "tscn" or not FileAccess.get_file_as_string(file).contains("boss.gd"): continue
 		var boss: Boss = load(file).instantiate()
 		var prize: Pickup = boss.prize.instantiate() if boss.prize else null
-		_expect(prize != null and prize.more_health > 0, true, file + " leaves more health")
+		_expect(prize != null and prize.reward.more_health > 0, true, file + " leaves more health")
 		if prize: prize.free()
 		boss.free()
 		found += 1
@@ -100,6 +102,215 @@ func test_bosses_stand_firm_and_get_faster():
 	boss.add_status(stop)
 	await _wait(100)
 	_expect(boss.has_status(stop), false, "still stopped after 1.7 seconds")
+
+
+func test_the_thorn_beetle_is_flipped():
+	var attack: AttackData = load("res://enemies/data/placeholder_light_hit.tres")
+	await _open_space()
+	var beetle := _add_still("thorn_beetle", 180.0)
+	beetle.facing = Vector2.LEFT
+	beetle._on_hit(attack, Vector2.RIGHT, Element.Kind.NONE)
+	beetle._on_hit(attack, Vector2.DOWN, Element.Kind.NONE)
+	_expect(beetle.health.current, 3, "health after hits from the front and side")
+	_expect(beetle.is_pushed(), false, "pushed by the sword")
+	beetle._on_hit(attack, Vector2.LEFT, Element.Kind.NONE)
+	_expect(beetle.health.current, 2, "health after a hit from behind")
+	for spell in ["gust", "strike"]:
+		await _open_space()
+		_fill(Space.Ground.WALL, 7, 0, 1, 10)
+		beetle = _add_still("thorn_beetle", 180.0)
+		await _cast(spell, 40)
+		_expect(beetle.is_flipped(), true, "flipped against a wall by " + spell)
+		var health := beetle.health.current
+		beetle._on_hit(attack, Vector2.RIGHT, Element.Kind.NONE)
+		_expect(beetle.health.current, health - 1, "health after a hit while flipped")
+		await _wait(250)
+		_expect(beetle.is_flipped(), false, "still flipped after 4 seconds")
+	await _open_space()
+	beetle = _add_still("thorn_beetle", 180.0)
+	await _cast("strike", 40)
+	_expect(beetle.is_flipped(), false, "flipped by a push into nothing")
+	beetle.touch(Element.Kind.FIRE)
+	_expect(beetle.is_flipped(), true, "flipped by fire")
+
+
+func test_the_thorn_beetle_turns_slowly():
+	await _open_space()
+	var beetle: Enemy = _add(load(FOLDER.path_join("placeholder_thorn_beetle.tscn")), 180.0)
+	beetle.facing = Vector2.RIGHT
+	await _wait(30)
+	_expect(beetle.facing, Vector2.RIGHT, "way it faces after half a second")
+	await _wait(45)
+	_expect(beetle.facing, Vector2.LEFT, "way it faces after 1.25 seconds")
+
+
+func test_the_sentry_walks_watches_and_is_stunned():
+	await _open_space()
+	var sentry: Enemy = load(FOLDER.path_join("placeholder_sentry.tscn")).instantiate()
+	sentry.route = PackedVector2Array([Vector2(3, 0)])
+	sentry.position = Vector2(400, 176)
+	space.admit(sentry)
+	await _wait(100)
+	_expect(sentry.global_position.x > 460.0, true, "it walks its route")
+	await _wait(200)
+	_expect(sentry.global_position.x < 460.0, true, "and back")
+	for facing: Vector2 in [Vector2.RIGHT, Vector2.LEFT]:
+		await _open_space()
+		sentry = _add(load(FOLDER.path_join("placeholder_sentry.tscn")), 200.0)
+		sentry.facing = facing
+		await _wait(5)
+		_expect(sentry.state_machine.current is ChargeState, facing == Vector2.LEFT, "charges, facing %s" % facing)
+	await _cast("bolt", 30)
+	var place := sentry.global_position
+	await _wait(30)
+	_expect(sentry.can_act(), false, "acting after Bolt")
+	_expect(sentry.global_position, place, "its place while stunned")
+	await _open_space()
+	_fill(Space.Ground.WALL, 4, 4, 1, 3)
+	sentry = _add(load(FOLDER.path_join("placeholder_sentry.tscn")), 200.0)
+	sentry.facing = Vector2.LEFT
+	await _wait(5)
+	_expect(sentry.state_machine.current is PatrolState, true, "a wall hides her")
+
+
+func test_scarabs_burst_out_together():
+	await _open_space()
+	var scarab: Scarab = _add(load(FOLDER.path_join("placeholder_scarab.tscn")), 300.0)
+	var other: Scarab = _add(load(FOLDER.path_join("placeholder_scarab.tscn")), 370.0)
+	await _wait(20)
+	_expect(scarab.is_buried and other.is_buried, true, "buried while she is away")
+	player.teleport(Vector2(210, 176), 0.0)
+	await _wait(3)
+	_expect(scarab.is_buried or other.is_buried, false, "buried once she is near one")
+	await _wait(30)
+	scarab.touch(Element.Kind.QUAKE)
+	other.push(Vector2(100, 0), Body.Weight.LIGHT, true)
+	await _wait(3)
+	_expect(is_instance_valid(scarab), false, "there after a quake")
+	_expect(is_instance_valid(other), false, "there after wind")
+
+
+func test_the_gargoyle_is_stone_until_she_is_near():
+	await _open_space()
+	_player_lives()
+	var gargoyle: Gargoyle = _add(load(FOLDER.path_join("placeholder_gargoyle.tscn")), 300.0)
+	await _wait(10)
+	gargoyle.hurt(2)
+	_expect(gargoyle.health.current, 4, "health of the statue")
+	_expect(gargoyle.hitbox.is_active, false, "the statue hurts")
+	player.teleport(Vector2(200, 176), 0.0)
+	await _wait(5)
+	_expect(gargoyle.is_stone(), false, "stone while she is near")
+	gargoyle.hurt(1)
+	_expect(gargoyle.health.current, 3, "its health once awake")
+	await _open_space()
+	gargoyle = _add(load(FOLDER.path_join("placeholder_gargoyle.tscn")), 240.0)
+	await _cast("magnet", 30)
+	_expect(gargoyle.global_position.x < 150.0, true, "Magnet pulls it, to %.0f" % gargoyle.global_position.x)
+
+
+func test_the_mire_hand_needs_water_and_breaks_frozen():
+	await _open_space()
+	_player_lives()
+	var hand: Enemy = _add(load(FOLDER.path_join("placeholder_mire_hand.tscn")), 240.0)
+	await _wait(200)
+	_expect(hand.is_hidden, true, "under, on dry ground")
+	_fill(Space.Ground.WATER, 6, 7, 1, 1)
+	var has_mud := false
+	for i in 400:
+		await _wait(1)
+		has_mud = has_mud or player.statuses().any(func(status: StatusData) -> bool: return status.title == "Mud")
+		if has_mud: break
+	_expect(has_mud, true, "its mud slows her")
+	var cell := space.cell_at(hand.global_position)
+	_expect((cell - Vector2i(6, 7)).length(), 1.0, "tiles from the water")
+	hand.add_status(load("res://spells/data/freeze.tres").status)
+	hand.hurt(1)
+	await _wait(3)
+	_expect(is_instance_valid(hand), false, "there after one hit while frozen")
+
+
+func test_the_frost_shell_mirrors_until_it_cracks():
+	var attack: AttackData = load("res://enemies/data/placeholder_light_hit.tres")
+	await _open_space()
+	_player_lives()
+	var shell: FrostShell = _add_still("frost_shell", 180.0)
+	shell.facing = Vector2.LEFT
+	shell._on_hit(attack, Vector2.RIGHT, Element.Kind.NONE)
+	await _cast("strike", 60)
+	_expect(shell.health.current, 3, "health after sword and Strike from the front")
+	_expect(player.health.current, 98, "her health after Strike comes back")
+	shell.touch(Element.Kind.FIRE)
+	shell._on_hit(attack, Vector2.RIGHT, Element.Kind.NONE)
+	_expect(shell.health.current, 2, "health once cracked")
+	_expect(shell.look(), &"cracked", "its look")
+
+
+func test_the_magma_crab_cools():
+	var attack: AttackData = load("res://enemies/data/placeholder_light_hit.tres")
+	await _open_space()
+	var crab: MagmaCrab = _add_still("magma_crab", 112.0)
+	crab._on_hit(attack, Vector2.RIGHT, Element.Kind.NONE)
+	crab.hurt(1)
+	_expect(crab.health.current, 3, "health while hot")
+	await _cast("wet")
+	_expect(crab.is_cooled(), true, "cooled by Wet")
+	crab.add_status(load("res://spells/data/freeze.tres").status)
+	_expect(crab.weight(), Body.Weight.NORMAL, "its weight after Freeze")
+	crab.hurt(1)
+	_expect(crab.health.current, 2, "health while cool")
+	_expect(crab.hitbox.is_active, false, "touching it hurts while cool")
+	var place := crab.global_position.x
+	await _hold([&"move_right"], 60)
+	_expect(crab.global_position.x >= place + Space.TILE - 1.0, true, "she pushes it, from %.0f to %.0f" % [place, crab.global_position.x])
+	var plate: Trigger = _add(_object("pressure_plate"), crab.global_position.x)
+	await _wait(5)
+	_expect(plate.is_on, true, "it holds a plate")
+	await _wait(500)
+	_expect(crab.is_cooled(), false, "cool after 8 seconds")
+
+
+func test_the_warden_catches_who_it_sees():
+	for place: Array in [[Vector2.LEFT, false, 1], [Vector2.RIGHT, false, 0], [Vector2.LEFT, true, 0]]:
+		await _open_space()
+		if place[1]: player.add_status(load("res://spells/data/vanish.tres").status)
+		var warden: Warden = load(FOLDER.path_join("placeholder_warden.tscn")).instantiate()
+		var caught := [0]
+		warden.caught.connect(func(_player: Player): caught[0] += 1)
+		warden.position = Vector2(200, 176)
+		space.admit(warden)
+		warden.facing = place[0]
+		await _wait(10)
+		_expect(caught[0], place[2], "times caught, facing %s, unseen %s" % [place[0], place[1]])
+		warden.hurt(99)
+		await _wait(3)
+		_expect(warden.health.current, 1, "its health")
+
+
+func test_a_caught_player_is_sent_back():
+	if space: space.free()
+	space = null
+	var main: Node = load("res://main/main.tscn").instantiate()
+	root.add_child(main)
+	await _wait(5)
+	var world: World = main.find_children("*", "World", true, false)[0]
+	var entry := world.player.global_position
+	var warden: Warden = load(FOLDER.path_join("placeholder_warden.tscn")).instantiate()
+	warden.position = entry - world.current_room.global_position + Vector2(64, 0)
+	world.current_room.add_child(warden)
+	world.current_room.admit(warden)
+	warden.state_machine.process_mode = Node.PROCESS_MODE_DISABLED
+	await _wait(3)
+	world.player.teleport(entry + Vector2(0, 40), world.player.elevation)
+	warden.notice(world.player)
+	await _wait(3)
+	_expect(world.player.global_position, entry, "her place once caught")
+	main.free()
+
+
+func _cast(spell: String, ticks := 25):
+	player.spellbook.cast(load("res://spells/data/%s.tres" % spell), player)
+	await _wait(ticks)
 
 
 func _player_lives():

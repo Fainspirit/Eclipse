@@ -7,6 +7,8 @@ const BAR_END = preload("res://assets/art/ui/health_bar_end.png") # The left one
 const BAR_MIDDLE = preload("res://assets/art/ui/health_bar_middle.png") # As wide as a health point
 const TITLE_FONT = preload("res://assets/fonts/title_outlined.fnt")
 const BAR_FILL = preload("res://assets/art/ui/health_bar_fill.png")
+const KEYS = {Reward.SMALL_KEY: preload("res://assets/art/ui/small_key.png"), Reward.BIG_KEY: preload("res://assets/art/ui/big_key.png")}
+const KEYS_PLACE = Vector2(8, 70)
 const BAR_PLACE = Vector2(5, 3)
 const FILL_TOP = 14.0 # In the bar
 const MARK_COLOR = Color(0.165, 0.102, 0.188) # Between health points
@@ -30,6 +32,8 @@ const MESSAGE_SECONDS = 4.0 # Placeholder
 @export var message_box: Control
 @export var message_label: Label
 
+var _small_keys := 0
+var _has_big_key := false
 var _boss_title := "" # Empty without a fight
 var _boss_part := 0.0 # Of its health
 var _message_left := 0.0
@@ -57,6 +61,7 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if _boss_title: _draw_boss()
 	_draw_mana()
+	_draw_keys()
 	# With a mark between every two health points
 	var part := float(BAR_MIDDLE.get_width())
 	var start := BAR_PLACE + Vector2(BAR_END.get_width(), 0)
@@ -78,6 +83,22 @@ func _draw_mana():
 	draw_rect(MANA_BAR, BOSS_BACK)
 	draw_rect(fill, MANA_COLOR)
 	draw_rect(Rect2(fill.position, Vector2(fill.size.x, 2)), MANA_LIGHT)
+
+
+# Only what she has of the dungeon she is in
+func _draw_keys():
+	var place := KEYS_PLACE
+	if _small_keys > 0:
+		draw_texture(KEYS[Reward.SMALL_KEY], place)
+		draw_string(scales_label.get_theme_font(&"font"), place + Vector2(18, 13), str(_small_keys), HORIZONTAL_ALIGNMENT_LEFT, -1, MenuList.FONT_SIZE)
+		place.x += 36.0
+	if _has_big_key: draw_texture(KEYS[Reward.BIG_KEY], place)
+
+
+func show_keys(small: int, has_big: bool):
+	_small_keys = small
+	_has_big_key = has_big
+	queue_redraw()
 
 
 func _draw_boss():

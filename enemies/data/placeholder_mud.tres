@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="StatusData" format=3]
+
+[ext_resource type="Script" path="res://shared/bodies/status_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+title = "Mud"
+seconds = 2.5
+tint = Color(0.72, 0.6, 0.45, 1)
+speed_factor = 0.5

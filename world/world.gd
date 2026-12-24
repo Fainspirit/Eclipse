@@ -23,6 +23,7 @@ var current_room: Room
 var is_scrolling := false
 var home := Vector3.ZERO # Where the player started, for going back there: x, y, height
 
+var _area_entry := Vector3.INF # Where she came into the area
 var _entry := Vector3.INF # Where the player came into the room: x, y, height
 
 var _seen_elevation := 0.0 # Height the camera is at
@@ -42,6 +43,7 @@ func _ready() -> void:
 	current_room.admit(player)
 	_entry = _place_of_player()
 	home = _entry
+	_area_entry = _entry
 	camera.global_position = _camera_position(current_room, player.global_position)
 
 
@@ -76,6 +78,8 @@ func use_rooms(rooms: Array[Room], start: Vector2):
 	_put_player(Vector3(start.x, start.y, 0.0))
 	_entry = _place_of_player()
 	home = _entry
+	_area_entry = _entry
+	for room in rooms: if room is BuiltRoom: room.link_to(self)
 
 
 # Places are x, y and height
@@ -83,7 +87,7 @@ func to_data() -> Dictionary:
 	var rooms := {}
 	for child in get_children(): if child is Room: rooms[child.name] = child.to_data()
 	var safe := player.safe_place()
-	return {"rooms": rooms, "place": _to_list(safe if safe != Vector3.INF else _entry), "entry": _to_list(_entry)}
+	return {"rooms": rooms, "place": _to_list(safe if safe != Vector3.INF else _entry), "entry": _to_list(_entry), "area_entry": _to_list(_area_entry)}
 
 
 func load_data(data: Dictionary):
@@ -93,6 +97,18 @@ func load_data(data: Dictionary):
 	if not _put_player(place): return
 	var entry := _from_list(data.get("entry", []))
 	_entry = entry if entry != Vector3.INF and room_at(Vector2(entry.x, entry.y)) == current_room else place
+	var area_entry := _from_list(data.get("area_entry", []))
+	_area_entry = area_entry if area_entry != Vector3.INF and room_at(Vector2(area_entry.x, area_entry.y)) else _entry
+
+
+# To where she came into the area, for when she is stuck
+func return_to_entrance():
+	if is_scrolling: return
+	leaving_room.emit()
+	_tidy(current_room)
+	_let_bosses_sleep(current_room)
+	_put_player(_area_entry)
+	_entry = _area_entry
 
 
 # At once, without scrolling. False where there is no room
@@ -154,7 +170,7 @@ func _scroll_to(room: Room):
 	tween.tween_property(player, ^"global_position", arrival, scroll_time)
 	await tween.finished
 	current_room.hide() # High ground would stick out into the rooms above
-	current_room.bring_back_broken()
+	_tidy(current_room)
 	var before := current_room
 	current_room = room
 	room.set_running(true)
@@ -162,6 +178,7 @@ func _scroll_to(room: Room):
 	_change_area(before)
 	_let_bosses_sleep(before)
 	_entry = _place_of_player()
+	if before.area_name() != current_room.area_name(): _area_entry = _entry
 	player.forget_past()
 	player.process_mode = PROCESS_MODE_INHERIT
 	is_scrolling = false
@@ -181,15 +198,22 @@ func _let_bosses_sleep(room: Room):
 
 # Also what comes later, such as enemies that are back
 func _connect(room: Room):
+	room.dropped.connect(_on_dropped.bind(room))
 	for child in room.get_children(): _connect_body(child)
 	room.child_entered_tree.connect(_connect_body)
 
 
 func _connect_body(body: Node):
 	if body is Entrance and not body.entered.is_connected(_on_entered): body.entered.connect(_on_entered)
+	if body is Warden and not body.sent_back.is_connected(_return_to_entry): body.sent_back.connect(_return_to_entry)
 	if body is Enemy and not body.fell.is_connected(_on_enemy_fell): body.fell.connect(_on_enemy_fell)
 	if body is Boss and not body.woke.is_connected(_on_boss_woke): body.woke.connect(_on_boss_woke)
 	if body is LostItem and not body.collected.is_connected(_on_item_found): body.collected.connect(_on_item_found.bind(body), CONNECT_ONE_SHOT)
+
+
+# Where she came into the room. Later in the frame, as the warden asks while the room runs
+func _return_to_entry():
+	_put_player.call_deferred(_entry)
 
 
 func _on_enemy_fell(enemy: Enemy):
@@ -215,6 +239,42 @@ func _on_entered(entrance: Entrance):
 	else: push_error("%s leads nowhere: %s" % [entrance.name, entrance.leads_to])
 
 
+# What puzzles need is back where it started
+func _tidy(room: Room):
+	room.bring_back_broken()
+	room.send_back_visitors()
+	room.put_back_moved()
+
+
+# Deferred, because it is still in the middle of its tick
+func _on_dropped(body: Body, cell: Vector2i, room: Room):
+	var below := get_node_or_null(NodePath(room.below)) as Room
+	if not below:
+		push_error("There is no room %s below %s" % [room.below, room.name])
+		return
+	if body is Player: _drop_player.call_deferred(below, cell + room.below_offset)
+	else: below.take_in.call_deferred(body, cell + room.below_offset)
+
+
+func _drop_player(below: Room, cell: Vector2i):
+	if is_scrolling: return
+	is_scrolling = true
+	leaving_room.emit()
+	current_room.set_running(false)
+	player.process_mode = PROCESS_MODE_DISABLED
+	await _fade(Color.BLACK)
+	_tidy(current_room)
+	var before := current_room
+	var place := below.center_of(cell)
+	_put_player(Vector3(place.x, place.y, below.height_at(cell) + Room.DROP_HEIGHT))
+	_seen_elevation = below.height_at(cell)
+	_change_area(before)
+	_entry = Vector3(place.x, place.y, below.height_at(cell))
+	player.process_mode = PROCESS_MODE_INHERIT
+	await _fade(Color.WHITE)
+	is_scrolling = false
+
+
 # Fades out here and in at the other entrance
 func _go_through(other: Entrance):
 	is_scrolling = true
@@ -222,7 +282,7 @@ func _go_through(other: Entrance):
 	current_room.set_running(false)
 	player.process_mode = PROCESS_MODE_DISABLED
 	await _fade(Color.BLACK)
-	current_room.bring_back_broken()
+	_tidy(current_room)
 	var before := current_room
 	var place := other.way_out_place()
 	_put_player(Vector3(place.x, place.y, other.elevation))
@@ -230,6 +290,7 @@ func _go_through(other: Entrance):
 	_let_bosses_sleep(before)
 	player.facing = -other.way_in if other.way_in else Vector2.DOWN
 	_entry = _place_of_player()
+	if before.area_name() != current_room.area_name(): _area_entry = _entry
 	player.process_mode = PROCESS_MODE_INHERIT
 	await _fade(Color.WHITE)
 	is_scrolling = false

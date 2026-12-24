@@ -461,8 +461,10 @@ func test_gate_opens():
 	space.admit(gate)
 	_expect(gate.is_solid(), true, "a closed gate blocks")
 	torch.touch(Element.Kind.FIRE)
+	await _wait(2)
 	_expect(gate.is_solid(), false, "an open gate blocks")
 	torch.touch(Element.Kind.WATER)
+	await _wait(2)
 	_expect(gate.is_solid(), true, "a gate closes again")
 
 

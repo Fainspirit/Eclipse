@@ -1,6 +1,6 @@
 # Index
 
-- `DUNGEONS.md`: Which dungeon, quest or shop holds which spell, in what order, and with what puzzles. Not built yet.
+- `DUNGEONS.md`: Which dungeon, quest or shop holds which spell, in what order, and with what puzzles. Being built.
 - `archipelago_multiworld/`: Playing with the Archipelago multiworld. Has its own `CLAUDE.md`.
   - `archipelago_multiworld/apworld/`: The Python package that generates seeds.
   - `archipelago_multiworld/tests/`: Its tests.
@@ -27,6 +27,7 @@
   - `objects/data/`: What they do to themselves, such as being sealed.
 - `people/`: Who can be talked to, quests and what they ask for, shops.
   - `people/data/`: The quests.
+    - `people/data/stories/`: Quests in several steps, one file each: who says what, and when.
 - `player/`: The player's scene and weapon.
   - `player/data/`: The player's attacks.
   - `player/states/`: What the player can be doing, one script each.
@@ -43,10 +44,12 @@
   - `spells/ui/`: The spell menu and icon.
 - `tools/`: What makes files for the game, hidden from Godot.
   - `tools/assets/`: Python scripts (numpy, Pillow, ffmpeg) that draw and compose. Run from the repo root; each overwrites its files in `assets/`: `beasts.py [names]` the newer enemies and bosses, `shots.py` what they fire, `people.py` villagers, counters and goods, `title.py`, `fonts.py`, `sounds.py`, `music.py [names]`. `paint.py` is what they draw with.
+  - `tools/maps/`: Python scripts for drawn dungeons: `draw.py` helps to make one, `room_pictures.py` shows its rooms, `join_plans.py` puts their access rules into the plans of worlds.
 - `world/`: The world view: rooms and scrolling between them.
   - `world/data/`: Tile sets.
   - `world/generator/`: Making worlds from a seed, and playing them alone or in a multiworld. Has its own `CLAUDE.md`.
     - `world/generator/data/`: What worlds can consist of. Adding an entry adds content.
     - `world/generator/worlds/`: Pre-made worlds, one file each.
-    - `world/generator/maps/`: Drawn rooms of pre-made worlds that aren't made of scenes, one file per world.
+    - `world/generator/maps/`: Drawn rooms of pre-made worlds that aren't made of scenes, one file per world. Has its own `CLAUDE.md`.
+      - `world/generator/maps/<world>/`: One file per dungeon: its rooms, access rules and solution.
   - `world/rooms/`: One scene per room.

@@ -10,16 +10,22 @@ const FOLLOW_DISTANCE = 48.0 # Pixels, placeholder
 const PLACE_TRIES = 24
 const SHIELD_ARC = 0.5 # How straight from the front a hit has to come, from 0 to 1
 const WEAKNESS_DAMAGE = 2 # Placeholder
+const SIGHT_STEP = 8.0 # Pixels between checks along a line of sight
 
 @export var hitbox: Hitbox
 @export var drops: DropTable # Nothing without one
 @export var kind := "" # What quests call it, such as slime
 @export var hurt_by: Array[Element.Kind] = [] # Each touch costs it health
 @export var has_shield := false # Stops hits from the front while it isn't attacking
+@export var turn_seconds := 0.0 # It stands this long before it faces another way. Placeholder
+@export var route: PackedVector2Array # Cells from where it starts, walked in a loop by a PatrolState
 
 var pace := 1.0 # Of its speed, set by its states
 var pose := &"" # The animation its state wants
 var pose_progress := -1.0 # From 0 to 1, or negative to play it by time
+var is_hidden := false # Nothing sees or reaches it. Set by set_hidden
+
+var _turning := 0.0 # Seconds it has wanted to face another way
 
 
 # The closest target it can see, or null
@@ -29,6 +35,58 @@ func find_target() -> Body:
 		var body := node as Body
 		if body.space == space and not body.is_unseen(): candidates.append(body)
 	return _closest(candidates)
+
+
+# Whether it looks towards a body close enough, with nothing in between. The angle is in radians to each side
+func sees(body: Body, distance: float, half_angle: float) -> bool:
+	var way := body.global_position - global_position
+	if way.length() > distance or absf(facing.angle_to(way)) > half_angle or absf(body.layer() - layer()) > LAYER_REACH: return false
+	return sight_length(way.normalized(), way.length()) >= way.length()
+
+
+# Pixels it can see one way, up to a distance. Walls, higher ground and solid objects are in the way
+func sight_length(way: Vector2, distance: float) -> float:
+	var length := 0.0
+	while length < distance:
+		var point := global_position + way * minf(length + SIGHT_STEP, distance)
+		var cell := space.cell_at(point)
+		if space.ground_at(cell) == Space.Ground.WALL or space.height_at(cell) > layer() + Space.STEP: break
+		if space.bodies_in(Rect2(point, Vector2.ONE), layer(), layer() + tallness, self).any(func(body: Body) -> bool: return body.is_solid() and body is not Actor): break
+		length += SIGHT_STEP
+	return minf(length, distance)
+
+
+# Hidden enemies can't be seen, hit or targeted, and don't hurt
+func set_hidden(value: bool):
+	is_hidden = value
+	can_be_targeted = not value
+	visual.visible = not value
+	_on_statuses_changed()
+
+
+# Call when what is_harmless says has changed
+func update_harm():
+	_on_statuses_changed()
+
+
+# Hook: its patrol saw the target
+func notice(_target: Body):
+	pass
+
+
+# Hook: whether touching it does no harm for now
+func is_harmless() -> bool:
+	return is_hidden
+
+
+# Hook: added to the names of its animations, where it has them, for another look
+func look() -> StringName:
+	return &""
+
+
+# Hook: its animation while it can't act. Without one it stands still
+func helpless_pose() -> StringName:
+	return &""
 
 
 # Factor for its pauses and warnings
@@ -77,7 +135,10 @@ func find_place_near(point: Vector2, nearest: float, furthest: float) -> Vector2
 func _act(delta: float):
 	hitbox.elevation = layer()
 	match _mood():
-		StatusData.Mood.NONE: super(delta)
+		StatusData.Mood.NONE:
+			var before := facing
+			super(delta)
+			if turn_seconds > 0.0: _turn_slowly(before, delta)
 		StatusData.Mood.FRIENDLY: _follow(find_target())
 
 
@@ -85,12 +146,32 @@ func _walk_velocity(delta: float) -> Vector2:
 	return super(delta) * pace
 
 
-# With its shield up, only spells and hits from the side or behind get through
 func _on_hit(attack: AttackData, away: Vector2, element: Element.Kind):
-	if has_shield and not pose and can_act() and element == Element.Kind.NONE and away.dot(facing) < -SHIELD_ARC:
-		push(away * attack.knockback / 2.0)
-		Sound.play(&"clang")
+	if _blocks(attack, away, element): _deflect(attack, away)
 	else: super(attack, away, element)
+
+
+# Hook: whether a hit does nothing. With its shield up, only spells and hits from the side or behind get through
+func _blocks(_attack: AttackData, away: Vector2, element: Element.Kind) -> bool:
+	return has_shield and not pose and can_act() and element == Element.Kind.NONE and away.dot(facing) < -SHIELD_ARC
+
+
+# Hook: what a blocked hit does instead
+func _deflect(attack: AttackData, away: Vector2):
+	push(away * attack.knockback / 2.0)
+	Sound.play(&"clang")
+
+
+# Stands and keeps facing the old way until it has wanted the new one long enough
+func _turn_slowly(before: Vector2, delta: float):
+	if facing == before:
+		_turning = 0.0
+		return
+	_turning += delta
+	if _turning >= turn_seconds: _turning = 0.0
+	else:
+		facing = before
+		direction = Vector2.ZERO
 
 
 func _on_touched(element: Element.Kind):
@@ -118,7 +199,8 @@ func _closest(candidates: Array[Body]) -> Body:
 
 func _on_statuses_changed():
 	super()
-	var is_dangerous := can_act() and _mood() != StatusData.Mood.FRIENDLY
+	var is_dangerous := can_act() and _mood() != StatusData.Mood.FRIENDLY and not is_harmless()
+	if is_hidden: hurtbox.is_dodging = true
 	if hitbox.is_active != is_dangerous: hitbox.is_active = is_dangerous
 
 

@@ -150,7 +150,8 @@ def check(plan: dict, location_ids: dict[str, int]):
 def complete(plan: dict) -> dict:
     """Pre-made worlds may leave out the spells and obstacles, for all of them."""
     plan.setdefault("spells", sorted(SPELLS))
-    plan.setdefault("obstacles", ways_past(plan["spells"]))
+    if "obstacles" not in plan:
+        plan["obstacles"] = {**ways_past(plan["spells"]), **{f"with_{spell}": [[spell]] for spell in plan["spells"]}}
     return plan
 
 

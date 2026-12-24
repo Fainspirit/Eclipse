@@ -26,15 +26,15 @@ func id_of(item_name: String) -> int:
 func picture_of(id: int) -> Texture2D:
 	var item: Dictionary = _items.get(id, {"picture": "parcel", "gives": {}})
 	if item.has("picture"): return load(PICTURES.path_join(item.picture + ".png"))
-	var reward := Reward.new()
-	if item.gives.has("spell"): reward.spell = load(SPELL_FOLDER.path_join(item.gives.spell + ".tres"))
-	reward.scales = int(item.gives.get("scales", 0))
-	reward.more_health = int(item.gives.get("more_health", 0))
-	return reward.picture()
+	return _reward_of(item.gives).picture()
 
 
 func give(id: int, player: Player):
-	var gives: Dictionary = _items[id].gives if _items.has(id) else {}
-	if gives.has("spell"): player.spellbook.learn(load(SPELL_FOLDER.path_join(gives.spell + ".tres")))
-	if gives.has("scales"): player.add_scales(int(gives.scales))
-	if gives.has("more_health"): player.health.raise_maximum(int(gives.more_health))
+	if _items.has(id): _reward_of(_items[id].gives).give_to(player)
+
+
+# `gives` names properties of a Reward
+func _reward_of(gives: Dictionary) -> Reward:
+	var reward := Reward.new()
+	for part: String in gives: reward.set(part, load(SPELL_FOLDER.path_join(gives.spell + ".tres")) if part == "spell" else gives[part])
+	return reward

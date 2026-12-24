@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="StatusData" format=3]
+
+[ext_resource type="Script" path="res://shared/bodies/status_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+title = "Cooled"
+seconds = 8.0
+ended_by = Array[int]([1])
+is_solid = true
+speed_factor = 0.25

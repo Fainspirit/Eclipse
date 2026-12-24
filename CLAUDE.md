@@ -10,7 +10,7 @@ Number every list of questions to the owner, so they can answer by number.
 `$G` = `C:/Program Files (x86)/Steam/steamapps/common/Godot Engine/godot.windows.opt.tools.64.exe` (not on PATH)
 - Always run Godot with `--headless` when possible, so no window interrupts the owner's other work. Only screenshots need a window.
 - Import after adding assets or `class_name`s: `"$G" --headless --path . --import`
-- Test (a few seconds each, can run in parallel): `"$G" --headless --fixed-fps 60 --path . -s debug/tests/<name>_test.gd`, with `smoke` (plays the game), `height`, `spell`, `enemy`, `people` (quests and shops), `menus`, `sound`, `generator`, `builder` (rooms of generated worlds) or `save`. Options after `--`: `--only=<text in the test name>`; `--shots=<existing folder>` for screenshots, without `--headless` (`smoke`, `builder`, `people`, `menus`).
+- Test (a few seconds each, can run in parallel): `"$G" --headless --fixed-fps 60 --path . -s debug/tests/<name>_test.gd`, with `smoke` (plays the game), `height`, `spell`, `enemy`, `people` (quests and shops), `menus`, `sound`, `generator`, `builder` (rooms of generated worlds), `dungeon` (plays the drawn dungeons from start to end and checks their keys; `--dungeon=<part of the file name>`) or `save`. Options after `--`: `--only=<text in the test name>`; `--shots=<existing folder>` for screenshots, without `--headless` (`smoke`, `builder`, `people`, `menus`).
 - Look at screenshots after changing visuals; the tests barely check them.
 
 ## Controls
@@ -28,6 +28,9 @@ Move: arrows, WASD. Sword: left mouse button, Z. Roll: Shift, X, K. Pick up, thr
 - `Hitbox` gives hits (`AttackData`); `Hurtbox` reports them. Areas, plus a height check.
 - `Spell`: `aim` picks what it reaches, subclasses in `spells/types/` override `_affect_body`, `_affect_cell` or `cast`. Its effects are strips of square frames, played by `Effect`; `StatusData.effect` loops on the body. `Spellbook` holds known and ready spells, creations and marks.
 - `Seed` (`objects/seed.gd`): subclasses say what it grows into. `Pillar`: what Raise makes; it is a body, not ground. `Body.bury` and `unearth` put things under the ground, `bind_to` makes one copy another's moves.
+- `Trigger` (plates, torches, switches, `Zone`, `Ambush`, `Sequence`, `Riddle`, `FactTrigger`) is on or off; `Gate`, `Shifter` (changes ground) and `Revealer` follow triggers, also of other rooms. `KeyDoor` takes keys, which `Player` holds per area. `world/generator/maps/CLAUDE.md` lists what they can do.
+- `StoryTeller` (`people/`): someone in a quest of several steps, told by `people/data/stories/`. `Journal` (on the player) keeps the facts she learned and the last hint.
+- `Room.below`: where pits lead. `World` puts moved things back when she leaves a room.
 - `Entrance` (doors, cave mouths, gateways, stairwells): leads to another one, in any room. It reports who walks in; `World` fades over to the other side.
 - `RewardHolder` (chests, pedestals) and `Pickup` give things. Both can be locations of a run: `collected`, `clear_reward`, `mark_collected`.
 - `Body.is_usable` and `be_used`: for what the pick up button does something with, such as `Talker`, `QuestGiver` (quests in `people/data/quests.json`) and `ShopWare`, all in `people/`. `LostItem` is what a quest looks for. `World` tells quest givers what fell or was found (`QuestGiver.note`).
@@ -50,7 +53,7 @@ Move: arrows, WASD. Sword: left mouse button, Z. Roll: Shift, X, K. Pick up, thr
 - New enemy: a scene in `enemies/` with `enemy.gd` on its root (copy `placeholder_boar.tscn`), its attacks (`AttackData`, `ShotData`) and drops (`DropTable`) in `enemies/data/`, listed in `biomes.json` or placed in a room. Its attacks are states (`AttackState`: `ChargeState`, `ShootState`, `LeapState`, `BurrowState`, `FadeState`) that `ChaseState` picks from. A boss has `boss.gd`, a `prize` (a dragon heart) and is a biome's `boss`.
 - New room: copy one in `world/rooms/`. Make it several screens large. The Ground, Heights and Bridges layers use `placeholder_tiles.tres`, which is only for editing, and are hidden in the game. Rock walls are at least 3 cells tall, so their front fits. With `trees` set (`<land>_trees.png`, layout in `GroundVisual`), walls are big trees in overlapping rows, each over 2 x 2 cells; what no tree covers becomes bushes. Crowns reach one cell further north than the walls and hide what lies there, so leave that free of things to find.
 
-- Generated worlds and runs: read `world/generator/CLAUDE.md` first. Archipelago: `archipelago_multiworld/CLAUDE.md`.
+- Generated worlds and runs: read `world/generator/CLAUDE.md` first. Dungeons: `world/generator/maps/CLAUDE.md`. Access rules for the randomizer are part of every dungeon, quest and shop; change them along with it. Archipelago: `archipelago_multiworld/CLAUDE.md`.
 
 ## Not implemented
 - Saved are her place, health, mana, scales, quests, spells, what was taken or broken, what bosses left (`Room.keep`), and torches. Not enemies, moved objects or changed ground.

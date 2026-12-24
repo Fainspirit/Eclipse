@@ -29,6 +29,8 @@ func _ready() -> void:
 	player.reward_taken.connect(func(reward: Reward): hud.show_message("You got " + reward.describe()))
 	player.used.connect(func(body: Body): body.be_used(player, dialog))
 	player.noticed.connect(hud.show_message)
+	player.keys_changed.connect(_show_keys)
+	world.area_entered.connect(func(_room: Room): _show_keys())
 	world.leaving_room.connect(player.let_go)
 	world.found.connect(hud.show_message)
 	world.boss_met.connect(_on_boss_met)
@@ -56,6 +58,9 @@ func _ready() -> void:
 	hud.show_health(player.health.current, player.health.maximum)
 	hud.show_mana(player.mana.current, player.mana.maximum)
 	hud.show_scales(player.scales)
+	_show_keys()
+	pause_menu.journal = player.journal
+	pause_menu.entrance_wanted.connect(world.return_to_entrance)
 	hud.show_spells(player.spellbook.slots)
 	spell_menu.show_spells(player.spellbook.known)
 	spell_picker.show_slots(player.spellbook.slots)
@@ -120,6 +125,11 @@ func _quit():
 # Of the room she is in
 func _play_music():
 	Music.play_piece(world.current_room.music)
+
+
+func _show_keys():
+	var area := world.current_room.area_name()
+	hud.show_keys(player.keys(area, Reward.SMALL_KEY), player.keys(area, Reward.BIG_KEY) > 0)
 
 
 func _show_goal():

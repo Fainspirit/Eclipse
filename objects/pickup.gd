@@ -5,10 +5,7 @@ class_name Pickup extends Body
 signal collected
 
 @export var sound := &"scale" # File in assets/sound
-@export var scales := 0 # Golden scales it is worth
-@export var more_health := 0 # Added to the most she can have
-@export var healing := 0 # Hearts. Stays where it is while she has all of hers
-@export var mana := 0 # The same goes for this
+@export var reward: Reward # Null when someone else decides what it gives, such as a run
 
 
 func can_crush() -> bool:
@@ -21,10 +18,7 @@ func stays_gone() -> bool:
 
 # For whoever decides itself what taking it gives, such as a multiworld
 func clear_reward():
-	scales = 0
-	more_health = 0
-	healing = 0
-	mana = 0
+	reward = null
 
 
 # Gone without anyone taking it now

@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://people/fact_trigger.gd" id="body"]
+
+[node name="FactTrigger" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("body")
+footprint = Vector2(4, 4)
+tallness = 1.0
+can_be_targeted = false
+is_fixed = true

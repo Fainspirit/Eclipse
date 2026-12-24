@@ -5,6 +5,7 @@ class_name Player extends Actor
 signal scales_changed(count: int)
 signal reward_taken(reward: Reward) # From a chest or a pedestal
 signal used(body: Body) # Something that talks, sells or the like
+signal keys_changed
 signal noticed(words: String) # Something worth telling
 signal death_shown # Some time after she died
 const FALL_DAMAGE = 1 # From sinking in water or a pit
@@ -27,7 +28,9 @@ const SLIDE_PUSH_SPEED = 240.0 # Pixels per second, for things that slide. Place
 
 var is_casting := false
 var scales := 0 # Golden ones she has collected
+var journal := Journal.new()
 
+var _keys: Dictionary[String, int] = {} # By area and kind
 var _safe_place := Vector3.INF # Where it returns to after sinking
 var _recovery_left := 0.0
 var _roll_direction := Vector2.ZERO
@@ -39,19 +42,39 @@ var _is_leaning := false
 
 
 func to_data() -> Dictionary:
-	return {"scales": scales, "health": health.to_data(), "mana": mana.to_data(), "spellbook": spellbook.to_data()}
+	return {"scales": scales, "health": health.to_data(), "mana": mana.to_data(), "spellbook": spellbook.to_data(), "keys": _keys, "journal": journal.to_data()}
 
 
 func load_data(data: Dictionary):
 	scales = data.get("scales", 0)
 	health.load_data(data.get("health", {}))
 	mana.load_data(data.get("mana", {}))
+	for lock: String in data.get("keys", {}): _keys[lock] = int(data.keys[lock])
+	journal.load_data(data.get("journal", {}))
+	keys_changed.emit()
 	if data.has("spellbook"): spellbook.load_data(data.spellbook)
 
 
 # The last safe ground she stood on: x, y, height. INF before there was any
 func safe_place() -> Vector3:
 	return _safe_place
+
+
+func add_key(area: String, key: StringName):
+	_keys[area + "/" + key] = keys(area, key) + 1
+	keys_changed.emit()
+
+
+func keys(area: String, key: StringName) -> int:
+	return _keys.get(area + "/" + key, 0)
+
+
+# A big key is kept for all big doors. False without one
+func use_key(area: String, key: StringName) -> bool:
+	if keys(area, key) < 1: return false
+	if key != Reward.BIG_KEY: _keys[area + "/" + key] -= 1
+	keys_changed.emit()
+	return true
 
 
 func add_scales(count: int):
@@ -208,7 +231,10 @@ func _floats() -> bool:
 	return is_sea_dragon()
 
 
-func _on_sank(_cell: Vector2i):
+func _on_sank(cell: Vector2i):
+	if space is Room and space.is_drop(cell):
+		(space as Room).dropped.emit(self, cell)
+		return
 	hurt(FALL_DAMAGE)
 	_recovery_left = RECOVERY_SECONDS
 	if _safe_place != Vector3.INF: teleport(Vector2(_safe_place.x, _safe_place.y), _safe_place.z)
@@ -217,12 +243,9 @@ func _on_sank(_cell: Vector2i):
 func _collect():
 	for body in space.bodies_in(bounds(), elevation - Space.STEP, top(), self):
 		var pickup := body as Pickup
-		if not pickup or pickup.healing > 0 and health.current == health.maximum or pickup.mana > 0 and mana.is_full(): continue
+		if not pickup or pickup.reward and not pickup.reward.is_useful_to(self): continue
 		pickup.queue_free()
-		health.heal(pickup.healing)
-		if pickup.mana > 0: mana.restore(pickup.mana)
-		if pickup.more_health > 0: health.raise_maximum(pickup.more_health)
-		if pickup.scales > 0: add_scales(pickup.scales)
+		if pickup.reward: pickup.reward.give_to(self)
 		Sound.play(pickup.sound)
 		pickup.collected.emit()
 
@@ -256,19 +279,9 @@ func _take_from(holder: RewardHolder):
 	if reward: receive(reward)
 
 
-# Healing and mana are wasted on who has all of it
-func has_use_for(reward: Reward) -> bool:
-	if reward.spell or reward.scales > 0 or reward.more_health > 0: return true
-	return reward.healing > 0 and health.current < health.maximum or reward.mana > 0 and not mana.is_full()
-
-
 func receive(reward: Reward):
 	Sound.play(&"reward")
-	if reward.spell: spellbook.learn(reward.spell)
-	if reward.more_health > 0: health.raise_maximum(reward.more_health)
-	health.heal(reward.healing)
-	if reward.mana > 0: mana.restore(reward.mana)
-	if reward.scales > 0: add_scales(reward.scales)
+	reward.give_to(self)
 	reward_taken.emit(reward)
 
 

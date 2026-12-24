@@ -12,8 +12,10 @@ func test_every_sound_that_is_named_exists():
 	for folder in ["enemies", "hud", "main", "menus", "objects", "people", "player", "shared", "spells", "world"]:
 		for file in _files_in("res://" + folder):
 			if file.get_extension() not in ["gd", "tscn", "tres"]: continue
-			for hit in pattern.search_all(FileAccess.get_file_as_string(file)):
-				if hit.get_string().begins_with("return") and not file.contains("enemies/"): continue
+			var text := FileAccess.get_file_as_string(file)
+			for hit in pattern.search_all(text):
+				# Something returned is a sound only where the function says so
+				if hit.get_string().begins_with("return") and not text.substr(0, hit.get_start()).get_slice("func ", text.count("func ", 0, hit.get_start())).get_slice("\n", 0).contains("sound"): continue
 				for i in [1, 2]:
 					if not hit.get_string(i): continue
 					found += 1

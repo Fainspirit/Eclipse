@@ -16,6 +16,8 @@ var size: Vector2i # Cells
 var art: Texture2D
 var trees: Texture2D # Null for walls of rock
 var is_dark := false
+var below := "" # As in Room
+var below_offset := Vector2i.ZERO
 var area := "" # As in Room
 var music := "field" # As in Room
 var ground: Dictionary[Vector2i, Space.Ground] = {}
@@ -108,11 +110,13 @@ func to_room() -> BuiltRoom:
 	room.is_dark = is_dark
 	room.area = area
 	room.music = music
+	room.below = below
+	room.below_offset = below_offset
 	for plan in bodies:
 		var body: Body = _scene_of(plan.scene).instantiate()
 		body.name = plan.name
 		body.position = (Vector2(plan.cell) + Vector2(0.5, 0.5)) * Space.TILE
-		for property: String in plan.properties: body.set(property, plan.properties[property])
+		for property: String in plan.properties: _set_property(body, property, plan.properties[property])
 		room.add_child(body)
 	for plan in bodies: if plan.guarded_by: (room.get_node(NodePath(plan.name)) as RewardHolder).guard = room.get_node(NodePath(plan.guarded_by.name))
 	for plan in bodies:
@@ -120,7 +124,30 @@ func to_room() -> BuiltRoom:
 		var triggers: Array[Trigger] = []
 		for trigger in plan.opened_by: triggers.append(room.get_node(NodePath(trigger.name)))
 		(room.get_node(NodePath(plan.name)) as Gate).triggers = triggers
+	for plan in bodies: _link(room, plan)
 	return room
+
+
+# Lists of numbers become cells or places. Rewards are written by what they give
+func _set_property(body: Body, property: String, value: Variant):
+	match typeof(body.get(property)):
+		TYPE_VECTOR2I: value = Vector2i(int(value[0]), int(value[1])) if value is Array else value
+		TYPE_VECTOR2: value = Vector2(value[0], value[1]) if value is Array else value
+		TYPE_PACKED_VECTOR2_ARRAY: value = PackedVector2Array(value.map(func(pair: Array) -> Vector2: return Vector2(pair[0], pair[1])))
+	if property == "reward" and value is Dictionary:
+		var reward := Reward.new()
+		for part: String in value: reward.set(part, value[part])
+		value = reward
+	body.set(property, value)
+
+
+# Ties bodies of this room to each other. Those in other rooms come later, from BuiltRoom
+func _link(room: Room, plan: BodyPlan):
+	var body := room.get_node(NodePath(plan.name))
+	for property: String in plan.links:
+		var names: Variant = plan.links[property]
+		if names is String: body.set(property, room.get_node(NodePath(names)))
+		else: for other: String in names: if not other.contains("/"): body.get(property).append(room.get_node(NodePath(other)))
 
 
 func _scene_of(scene: String) -> PackedScene:
@@ -138,3 +165,4 @@ class BodyPlan:
 	var properties: Dictionary
 	var guarded_by: BodyPlan # An enemy, for something that holds a reward
 	var opened_by: Array[BodyPlan] = [] # Triggers, for a gate
+	var links := {} # Property to a name or a list of names of bodies. "Room/Name" for ones elsewhere

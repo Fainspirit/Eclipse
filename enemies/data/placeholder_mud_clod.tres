@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ShotData" format=3]
+
+[ext_resource type="Script" path="res://enemies/shot_data.gd" id="shot"]
+[ext_resource type="Texture2D" path="res://assets/art/shots/mud.png" id="art"]
+[ext_resource type="Resource" path="res://enemies/data/placeholder_shot_hit.tres" id="hit"]
+[ext_resource type="Resource" path="res://enemies/data/placeholder_mud.tres" id="status"]
+
+[resource]
+script = ExtResource("shot")
+texture = ExtResource("art")
+attack = ExtResource("hit")
+speed = 130.0
+reach = 220.0
+status = ExtResource("status")
