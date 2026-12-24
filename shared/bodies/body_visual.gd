@@ -43,6 +43,7 @@ var _row := 0
 func _ready() -> void:
 	y_sort_enabled = true
 	_shadow = Node2D.new()
+	_shadow.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF # Jumps between heights
 	_sorted = Node2D.new()
 	_picture = Node2D.new()
 	_sprite = Sprite2D.new()

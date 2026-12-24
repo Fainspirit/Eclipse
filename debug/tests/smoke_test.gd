@@ -83,6 +83,19 @@ func test_camera_follows_the_player():
 	_expect(_world().camera.global_position.y, 220.0, "camera's y position on high ground")
 
 
+func test_camera_moves_evenly():
+	await _restart()
+	_player().teleport(Vector2(800, 660), 0.0)
+	await _wait(2)
+	Input.action_press(&"move_right")
+	await _wait(3)
+	for i in 10:
+		var before := _world().camera.global_position.x
+		await _wait(1)
+		_expect_near(_world().camera.global_position.x - before, _player().speed / 60.0, "pixels the camera moves each tick", 0.01)
+	Input.action_release(&"move_right")
+
+
 func test_scrolling_between_rooms():
 	await _restart()
 	var cave := _room("Cave")

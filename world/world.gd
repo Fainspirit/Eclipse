@@ -103,6 +103,7 @@ func _put_player(place: Vector3) -> bool:
 	player.forget_past()
 	_seen_elevation = place.z
 	camera.global_position = _camera_position(room, player.global_position)
+	camera.reset_physics_interpolation()
 	return true
 
 
@@ -191,7 +192,8 @@ func _fade(color: Color):
 	await tween.finished
 
 
-# Centered on `focus`, as high up as the player is, where the room is larger than the view
+# Centered on `focus`, as high up as the player is, where the room is larger than the view. Not in whole
+# pixels, or it would move unevenly
 func _camera_position(room: Room, focus: Vector2) -> Vector2:
 	var area := room.bounds()
-	return (focus - Vector2(0, _seen_elevation) - view_size / 2).clamp(area.position, area.end - view_size).round() - view_offset
+	return (focus - Vector2(0, _seen_elevation) - view_size / 2).clamp(area.position, area.end - view_size) - view_offset

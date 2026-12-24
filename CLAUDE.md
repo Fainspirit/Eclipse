@@ -33,6 +33,7 @@ Move: arrows, WASD. Sword: left mouse button, Z. Roll: Shift, X, K. Pick up, thr
 - `World` shows 448x360 pixels, between the HUD's two panels (`view_size`, `view_offset`), and scrolls between its `Room` children, placed side by side in `main/main.tscn`. `main/main.gd` connects player, world, HUD and menu.
 
 ## Rules that shape code
+- The game draws in screen pixels, not art pixels, and movement is interpolated between physics ticks, so scrolling is smooth. Whatever jumps somewhere needs `reset_physics_interpolation()` (`Body.teleport` does it). Don't round the camera.
 - Physics layers: 3 `player_attacks`, 4 `enemy_attacks`. Hitboxes sit on an attack layer; hurtboxes mask the other side's.
 - A hurtbox's `invulnerable_time` must outlast a swing, or one swing hits twice.
 - In scene files, a node's `script` line goes before the properties that script defines, or they are silently lost.

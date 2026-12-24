@@ -202,7 +202,6 @@ The player types a wish in the game, and Claude or a smaller self-hosted model (
 
 ### Code
 
-- Make the camera smooth; the owner sees it move choppily. Not looked into yet. Possible causes: it moves only on physics ticks, and it is rounded to whole pixels while the player isn't (`world/world.gd`).
 - Make changing much ground at once cheaper to draw; 60 cells in one frame take longer than a frame should.
 - Make every test run on each commit; they are run by hand now.
 - Make decor a tile layer once rooms are final; it is scattered by cell position now.

@@ -311,6 +311,7 @@ func teleport(point: Vector2, height: float):
 	_peak = height
 	_flight_goal = Vector3.INF
 	_sink_left = 0.0
+	reset_physics_interpolation()
 
 
 # Pulls it through the air until it arrives or gets stuck
