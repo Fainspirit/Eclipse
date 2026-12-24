@@ -239,6 +239,13 @@ Wanted by the owner:
 - The filler of runs and multiworlds follows (`items.json`, now 1, 5 and 10): new amounts get new ids, old ids are never reused.
 - Lush bushes as decoration that can also block the way, as things of their own that the sword cuts, not the bushes drawn at the edge of forests. They can drop health and golden scales.
 
+### Fanfare for new items
+
+Wanted by the owner: a fanfare and a sparkle animation when she gets a new item. Now a chest only opens with the short sound `reward.wav`.
+- For what is new and matters: spells, big keys, dragon hearts, goal items. Golden scales, hearts, mana and small keys keep their short sounds, or it gets tiresome.
+- She holds the item up with sparkles around it, and the music makes way for the fanfare, then goes on.
+- The same wherever it comes from: chests, pedestals, quests, shops, bosses. Items that arrive from other players of a multiworld must not stop her in a fight, so they only get the sound and sparkles.
+
 ### Found while playing
 
 - Too many plaques: the big dungeons have about one per room (12 to 16 each, Woods Hollow 6). Take out those that explain what she already knows by then, by the rule in `DUNGEONS.md` under Hints. Keep riddles, and those that hint where an item is (`hint_for`).
