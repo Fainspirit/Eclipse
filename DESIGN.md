@@ -226,6 +226,19 @@ How to make one: `world/generator/maps/CLAUDE.md`. Numbers are those of `DUNGEON
 - King Squish falls to Flame within 3 to 9 seconds. Make him last longer without making the first dungeon hard.
 - Bridges that Grow makes: instead of an acorn lying beside the gap (`placeholder_bridge_seed`), the first cell of the gap holds the start of a bridge, and Grow is cast on that. The reason is that it fits in better: it should look like it belongs to the place, as a broken or half-grown bridge, not like something dropped there. It also shows which way the bridge goes. It stays put, so puzzles can't rest on carrying it, burying it or moving it. Swap it in wherever the acorn is used, the Swamp Ruins and the spell lab included.
 
+### Channels in the floor, for water and energy
+
+Asked for by the owner as a kind of puzzle for the dungeons. Build it as general parts before Ember Forge and the small dungeons, so these can use it.
+
+- **Channel**: a groove in the floor that joins some of a cell's four sides: straight, corner, T, cross or end. What flows spreads from a source through all pieces whose sides meet, and stops at a side that meets nothing. It is flat, so she walks over it, and it lights up or fills visibly from the source on.
+- **What flows** is data (`water`, `energy`, later maybe lava or light), with its own look and `Element`. A channel may take only one of them. Flowing water puts out fire and can be frozen, which blocks it, or dried; Bolt can feed energy for a moment.
+- **Sources and ends**: a spring, a machine that runs, or any trigger that is on feeds a channel. An end is a `Trigger`, on while its flow reaches it, so gates, shifters and everything else follow it as they do now. An end can also fill a basin, turn a mill or wake a machine.
+- **Pieces that turn**: by a quarter each time, by the sword, by the pick up button or by a trigger such as a lever. Several may hang on one lever, also in opposite directions.
+- **Pieces that slide**: along a track, by a lever or button, one place further each time or back and forth.
+- **Loose tiles**: a slab with a piece of channel on it, to push or carry into a hole of its size. It then lies flush and conducts. It can be taken out again, so nothing is ever lost, and which way it faces should be visible before it is laid.
+- Pieces keep their state while she is in the dungeon and go back with a reset in the room. No solution may shut her in.
+- To decide while building: whether the Eastern Palace's current moves to these parts. `dungeon_test` needs to read a piece's direction and what flows (`expect`), and a checker that lists every state a puzzle can be in, so there are no accidental solutions.
+
 ### Long-term goal: quests and dungeons made by a language model
 
 The player types a wish in the game, and Claude or a smaller self-hosted model (such as Qwen on Ollama) answers with a random quest or dungeon, including its items, chests, enemies and puzzles. Needed for it, in this order:
