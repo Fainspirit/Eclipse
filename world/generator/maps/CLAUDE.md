@@ -5,6 +5,8 @@
 ## A dungeon file
 `name` (its area, for keys), `at` (corner in the world, in cells; keep below 1000), `biome`, `start` (where the test begins), `rooms`, and:
 - `plan`: `regions` (the first is entered `from` a region of the world) and `locations` (`id`, `name`, `region`, `kind`: chest, pedestal, reward, quest or shop, `obstacles`, `home`: the item it holds when nothing is shuffled). **These are the access rules of the randomizer.** `obstacles` are names of `data/obstacles.json`, or `with_<spell>` for exactly one spell. Say everything that is needed, and nothing that isn't. `before`: what the way to the dungeon needs. `starts_with`: spells she has in the test.
+- `adds`: what it puts into rooms of the world, by the name of the room: `bodies`, `entrances`, `locations` and the like, and `patches` of the ground (`at`, `rows` and `heights`, where spaces leave it as it is). So the door of a dungeon, the land around it, its hints and its quest people are all in its own file. Names of bodies must not be there yet.
+- `start_room`: a room of the world that `start` counts from, for quests without a dungeon.
 - `areas`: which part leads where, for checking keys. `ways`: next area to what it needs, `holds`: location ids, `"small"`, `"big"` and `"@events"`; one with needs is a list, such as `[1022, "flame"]`. Needs: spells, `"small"`, `"big"`, `"@event"`, or a choice, `"hook|blink"`. The first area is the entry.
 - `solution`: steps that take every location, in an order where each one is taken before spells it doesn't need are used.
 
@@ -31,7 +33,7 @@ A script with `tools/maps/draw.py` makes a new file quickly. After that, change 
 - Large flat pictures: `ground_picture.gd`, one for each row.
 
 ## Steps of a solution
-`# note`, `go x y [level]` (finds the way), `push [name] way [cells]`, `hit name`, `use name [answer]`, `take id`, `touch name`, `carry name`, `put way`, `throw way`, `cast spell [way] [ticks]`, `roll way`, `enter entrance`, `cross [x y] way` (over the edge), `drop [x y] way`, `hold way ticks`, `wait ticks`, `defeat name|all`, `wake name` (enemies stand still otherwise), `face way`, `expect name open|closed|on|off|gone|there|hidden`, `blocked x y` (there must be no way), `room name`, `shot name`, `back`. Ways: up, down, left, right.
+`# note`, `go x y [level]` (finds the way), `push [name] way [cells]`, `hit name`, `use name [answer]`, `take id`, `touch name`, `carry name`, `put way`, `throw way`, `cast spell [way] [ticks]`, `roll way`, `enter entrance`, `cross [x y] way` (over the edge), `drop [x y] way`, `hold way ticks`, `wait ticks`, `defeat name|all`, `wake name` (enemies stand still otherwise), `face way`, `expect name open|closed|on|off|gone|there|hidden`, `blocked x y` (there must be no way), `travel Room x y` (is brought there, for ways through the world), `knows fact` (in the journal), `room name`, `shot name`, `back`. Ways: up, down, left, right.
 
 ## Check
 - `"$G" --headless --fixed-fps 60 --path . -s debug/tests/dungeon_test.gd -- --dungeon=<part of the file name> --log`

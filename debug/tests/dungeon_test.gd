@@ -57,6 +57,7 @@ func test_plans_match_the_dungeons():
 		var dungeon := MapBuilder.read_dungeon(file)
 		var ids := []
 		for room: Dictionary in dungeon.rooms: ids.append_array(room.get("locations", {}).keys())
+		for room: Dictionary in dungeon.get("adds", {}).values(): ids.append_array(room.get("locations", {}).keys())
 		var planned: Array = dungeon.plan.locations.map(func(location: Dictionary) -> String: return str(int(location.id)))
 		ids.sort()
 		planned.sort()
@@ -217,6 +218,13 @@ func _do(words: PackedStringArray):
 	var way := WAYS.get(words[-1], Vector2i.ZERO) as Vector2i
 	match words[0]:
 		"go": await _go(Vector2i(words[1].to_int(), words[2].to_int()), words[3].to_int() if words.size() > 3 else -1)
+		"travel":
+			var room := world.get_node_or_null(words[1]) as Room
+			_check(room != null, "there is no such room")
+			if room: world._put_player(Vector3(room.position.x + (words[2].to_int() + 0.5) * Space.TILE, room.position.y + (words[3].to_int() + 0.5) * Space.TILE, room.level_at(Vector2i(words[2].to_int(), words[3].to_int())) * Space.TILE))
+			await _wait(3)
+			_calm()
+		"knows": _check(player.journal.knows(words[1]), "she doesn't know that")
 		"face":
 			player.facing = way
 			await _wait(1)
