@@ -287,8 +287,11 @@ func receive(reward: Reward):
 
 # Null when there is nobody ahead
 func _find_usable() -> Body:
-	for body in _bodies_in_reach(): if body.is_usable(): return body
-	return null
+	var ahead := global_position + facing * GRAB_REACH
+	var found: Body = null
+	for body in _bodies_in_reach(): # The nearest to where she reaches, as some lie flat beside each other
+		if body.is_usable() and (not found or body.global_position.distance_squared_to(ahead) < found.global_position.distance_squared_to(ahead)): found = body
+	return found
 
 
 # Null when there is nothing left to take ahead

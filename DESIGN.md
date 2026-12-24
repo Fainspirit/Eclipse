@@ -12,6 +12,7 @@ Agents may make decisions here when they are logical and make sense. The owner c
 - **Actor**: a body that walks and gets hit: the player and enemies.
 - **Attack**: what a hit does: damage and knockback.
 - **Body**: anything with a place and a height: actors, objects and creations.
+- **Channel**: a groove in the floor that carries a flow, such as water or energy, through the sides it joins.
 - **Creation**: something a spell made and that stays, such as a block or changed ground.
 - **Element**: what a spell or weapon carries: fire, water, spark, quake, cold, dryness, growth, decay or blast. Each body decides how it reacts.
 - **Facing**: which of the four directions an actor looks and attacks in.
@@ -74,6 +75,12 @@ Agents may make decisions here when they are logical and make sense. The owner c
 5. Walking against something solid for a moment pushes it one tile, unless it is heavy. Things on ice, and frozen enemies, slide until something stops them.
 6. Gates open while all their triggers are on: pressure plates need weight, torches fire, machines a spark.
 7. Chests and pedestals hold a reward, such as golden scales, a spell or more health. The pick up button takes it, once; they stay, empty.
+8. Channels join some of a cell's four sides: straight, corner, T, cross or end. What flows (water or energy) spreads from a source through pieces whose sides meet, at the same height, and stops at a side that meets nothing. She walks over them. Some ends take only one of the two.
+9. A spring or coil gives its flow, or only while its triggers are on. An end is on while something flows into it, so gates and the like can follow it.
+10. Pieces turn by a quarter, or slide one place further along a track (back and forth, or round), by the sword, the pick up button, or once each time a trigger such as a lever changes. One lever may move several, also opposite ways. A sliding piece conducts nothing until it arrives.
+11. A slab with a piece of channel is pushed or carried onto a hole. It then lies flush and conducts, and the pick up button takes it out again. Loose, it conducts nothing and shows which way it will lead.
+12. Cold freezes flowing water and Parch dries it, which stops it there for 8 seconds; fire or water lets it run again sooner. Water puts out fire on its channel. Bolt makes a channel it reaches a source of energy for 4 seconds, but never an end. Numbers are placeholders.
+13. Turned, slid and laid pieces stay so, also in saves. A reset stone puts all pieces of its room back.
 
 ### 6. Spells
 
@@ -233,16 +240,11 @@ How to make one: `world/generator/maps/CLAUDE.md`. Numbers are those of `DUNGEON
 
 ### Channels in the floor, for water and energy
 
-Asked for by the owner as a kind of puzzle for the dungeons. Build it as general parts before Ember Forge and the small dungeons, so these can use it.
+The parts are built (Mechanics 5, rules 8 to 13); no dungeon uses them yet. Left to decide or build:
 
-- **Channel**: a groove in the floor that joins some of a cell's four sides: straight, corner, T, cross or end. What flows spreads from a source through all pieces whose sides meet, and stops at a side that meets nothing. It is flat, so she walks over it, and it lights up or fills visibly from the source on.
-- **What flows** is data (`water`, `energy`, later maybe lava or light), with its own look and `Element`. A channel may take only one of them. Flowing water puts out fire and can be frozen, which blocks it, or dried; Bolt can feed energy for a moment.
-- **Sources and ends**: a spring, a machine that runs, or any trigger that is on feeds a channel. An end is a `Trigger`, on while its flow reaches it, so gates, shifters and everything else follow it as they do now. An end can also fill a basin, turn a mill or wake a machine.
-- **Pieces that turn**: by a quarter each time, by the sword, by the pick up button or by a trigger such as a lever. Several may hang on one lever, also in opposite directions.
-- **Pieces that slide**: along a track, by a lever or button, one place further each time or back and forth.
-- **Loose tiles**: a slab with a piece of channel on it, to push or carry into a hole of its size. It then lies flush and conducts. It can be taken out again, so nothing is ever lost, and which way it faces should be visible before it is laid.
-- Pieces keep their state while she is in the dungeon and go back with a reset in the room. No solution may shut her in.
-- To decide while building: whether the Eastern Palace's current moves to these parts. `dungeon_test` needs to read a piece's direction and what flows (`expect`), and a checker that lists every state a puzzle can be in, so there are no accidental solutions.
+- Whether the Eastern Palace's current moves to these parts.
+- Ends that fill a basin of ground, turn a mill or wake a machine need a shifter or a new body; so far an end only has its own picture and is a trigger.
+- Flows other than water and energy, such as lava or light: a `flow_*.tres` and rows in the channel sheet.
 
 ### Long-term goal: quests and dungeons made by a language model
 
