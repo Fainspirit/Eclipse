@@ -19,6 +19,7 @@ const SIGHT_STEP = 8.0 # Pixels between checks along a line of sight
 @export var has_shield := false # Stops hits from the front while it isn't attacking
 @export var turn_seconds := 0.0 # It stands this long before it faces another way. Placeholder
 @export var route: PackedVector2Array # Cells from where it starts, walked in a loop by a PatrolState
+@export var aloft_height := 0.0 # Pixels it floats higher between its attacks, out of the sword's reach
 
 var pace := 1.0 # Of its speed, set by its states
 var pose := &"" # The animation its state wants
@@ -67,6 +68,11 @@ func set_hidden(value: bool):
 # Call when what is_harmless says has changed
 func update_harm():
 	_on_statuses_changed()
+
+
+# Whether it floats out of reach now. It comes down to attack, and when it can't act
+func is_aloft() -> bool:
+	return aloft_height > 0.0 and not pose and can_act()
 
 
 # Hook: its patrol saw the target
@@ -132,8 +138,17 @@ func find_place_near(point: Vector2, nearest: float, furthest: float) -> Vector2
 	return Vector2.INF
 
 
+func _decide(delta: float):
+	super(delta)
+	if is_aloft(): hurtbox.elevation = elevation # Else it counts as at the ground below
+
+
+func _hover_height() -> float:
+	return super() + (aloft_height if is_aloft() else 0.0)
+
+
 func _act(delta: float):
-	hitbox.elevation = layer()
+	hitbox.elevation = elevation if is_aloft() else layer()
 	match _mood():
 		StatusData.Mood.NONE:
 			var before := facing

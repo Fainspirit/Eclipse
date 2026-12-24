@@ -215,6 +215,37 @@ func test_bolt():
 	_expect(wet.health.current, 2, "health of a wet slime nearby")
 
 
+# Each spark turns it over, along a line of iron, and any one lever changes the current
+func test_latching_machines_and_parity():
+	await _open_space()
+	var pillar := _add(_object("iron_pillar"), 160.0)
+	var machine: Machine = _add(_object("machine"), 240.0)
+	machine.latches = true
+	var lever: Trigger = _add(_object("switch"), 400.0, 48.0)
+	var parity: Parity = _add(_object("parity"), 400.0, 300.0)
+	parity.parts = [machine, lever] as Array[Trigger]
+	await _cast("bolt", 400)
+	_expect(machine.is_on and parity.is_on, true, "on, long after the spark that came through the pillar")
+	_expect(machine.to_data(), {"is_on": true}, "it is saved")
+	lever.hurt(1)
+	await _wait(3)
+	_expect(parity.is_on, false, "the current with both on")
+	await _cast("bolt")
+	_expect(machine.is_on, false, "off after another spark")
+	_expect(parity.is_on, true, "the current with one on")
+	_expect(is_instance_valid(pillar), true, "the pillar is still there")
+
+
+func test_bolt_reaches_what_floats_high():
+	for spell: String in ["bolt", "flame"]:
+		await _open_space()
+		var eye: Enemy = _add(load("res://enemies/placeholder_great_eye.tscn"), 220.0)
+		eye.state_machine.process_mode = Node.PROCESS_MODE_DISABLED
+		await _wait(60)
+		await _cast(spell)
+		_expect(eye.health.current < eye.health.maximum, spell == "bolt", "the floating eye is reached by " + spell)
+
+
 func test_gust():
 	await _open_space()
 	var crate := _add(_object("crate"), 140.0)

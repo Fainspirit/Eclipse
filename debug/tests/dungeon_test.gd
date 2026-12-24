@@ -189,7 +189,7 @@ func _solve(file: String):
 	if _has_failed:
 		if _shots_folder: await _save_shot("failed_" + file.get_file().get_basename())
 		return
-	for location: Dictionary in _dungeon.plan.locations: _expect(_thing(int(location.id)).is_taken, true, "%s was taken in the solution of %s" % [location.name, _dungeon.name])
+	for location: Dictionary in _dungeon.plan.locations: _expect(_is_taken(int(location.id)), true, "%s was taken in the solution of %s" % [location.name, _dungeon.name])
 
 
 func _take_pictures():
@@ -296,6 +296,12 @@ func _find(body_name: String) -> Body:
 
 func _thing(id: int) -> Node:
 	return world.find_child("Location%d" % id, true, false)
+
+
+# A pickup, such as what lies buried, is gone once it was taken
+func _is_taken(id: int) -> bool:
+	var thing := _thing(id)
+	return thing == null or thing.is_queued_for_deletion() or thing.get("is_taken") == true
 
 
 func _state_of(body_name: String) -> String:

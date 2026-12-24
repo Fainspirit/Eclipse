@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://shared/bodies/body.gd" id="body"]
+[ext_resource type="Script" path="res://shared/bodies/body_visual.gd" id="visual"]
+[ext_resource type="Texture2D" path="res://assets/art/iron_pillar.png" id="art"]
+
+[node name="IronPillar" type="Node2D" node_paths=PackedStringArray("visual")]
+y_sort_enabled = true
+script = ExtResource("body")
+visual = NodePath("Visual")
+footprint = Vector2(24, 24)
+tallness = 48.0
+is_fixed = true
+is_metal = true
+is_always_solid = true
+
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("visual")
+texture = ExtResource("art")
+art_offset = Vector2(0, -20.0)
+shadow_width = 22.0
