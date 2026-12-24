@@ -15,6 +15,7 @@ script = ExtResource("body")
 visual = NodePath("Visual")
 ware_sprite = NodePath("Visual/Ware")
 price_tag = NodePath("Visual/Price")
+is_on_white = false
 price = 2
 restocks = true
 title = "A heart"

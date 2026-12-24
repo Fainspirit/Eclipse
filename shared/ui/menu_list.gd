@@ -33,14 +33,16 @@ func _ready() -> void:
 
 func _input(event: InputEvent) -> void:
 	if not is_listening or not is_visible_in_tree() or get_viewport().gui_get_focus_owner() is LineEdit: return
-	if event is InputEventMouse: _on_mouse(event)
-	elif event.is_echo() or not event.is_pressed(): return
-	elif ACCEPT.any(event.is_action): _choose()
-	elif CANCEL.any(event.is_action): cancelled.emit()
-	else:
-		for action in WAYS: if event.is_action_pressed(action): _go(WAYS[action])
+	if event is InputEventMouse:
+		_on_mouse(event)
 		return
-	if not event is InputEventMouse: get_viewport().set_input_as_handled()
+	if event.is_echo() or not event.is_pressed(): return
+	for action in WAYS: if event.is_action_pressed(action): _go(WAYS[action])
+	var is_accepted := ACCEPT.any(event.is_action)
+	if not is_accepted and not CANCEL.any(event.is_action): return
+	get_viewport().set_input_as_handled() # First, since the choice may end the whole scene
+	if is_accepted: _choose()
+	else: cancelled.emit()
 
 
 func _draw() -> void:

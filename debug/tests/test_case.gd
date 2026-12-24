@@ -19,6 +19,8 @@ var _only := ""
 
 func _initialize() -> void:
 	GameSaver.file = "" # Never the player's
+	Settings.file = ""
+	TitleScreen.is_wanted = false
 	for argument in OS.get_cmdline_user_args():
 		if argument.begins_with("--shots="): _shots_folder = argument.trim_prefix("--shots=")
 		if argument.begins_with("--only="): _only = argument.trim_prefix("--only=")

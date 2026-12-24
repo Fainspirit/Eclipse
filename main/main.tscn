@@ -12,8 +12,10 @@
 [ext_resource type="PackedScene" path="res://spells/ui/spell_menu.tscn" id="menu"]
 [ext_resource type="PackedScene" path="res://spells/ui/spell_picker.tscn" id="picker"]
 [ext_resource type="Script" path="res://hud/dialog.gd" id="dialog"]
+[ext_resource type="Script" path="res://menus/pause_menu.gd" id="pause"]
+[ext_resource type="Script" path="res://menus/title_screen.gd" id="title"]
 
-[node name="Main" type="Node2D" node_paths=PackedStringArray("player", "world", "hud", "spell_menu", "spell_picker", "dialog", "saver")]
+[node name="Main" type="Node2D" node_paths=PackedStringArray("player", "world", "hud", "spell_menu", "spell_picker", "dialog", "saver", "title_screen", "pause_menu")]
 script = ExtResource("main")
 player = NodePath("World/Player")
 world = NodePath("World")
@@ -22,6 +24,8 @@ spell_menu = NodePath("HudLayer/SpellMenu")
 spell_picker = NodePath("HudLayer/SpellPicker")
 dialog = NodePath("HudLayer/Dialog")
 saver = NodePath("Saver")
+title_screen = NodePath("HudLayer/TitleScreen")
+pause_menu = NodePath("HudLayer/PauseMenu")
 
 [node name="World" type="Node2D" parent="." node_paths=PackedStringArray("player", "camera")]
 script = ExtResource("world")
@@ -56,6 +60,20 @@ process_callback = 0
 
 [node name="Dialog" type="Control" parent="HudLayer"]
 script = ExtResource("dialog")
+
+[node name="PauseMenu" type="Control" parent="HudLayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("pause")
+
+[node name="TitleScreen" type="Control" parent="HudLayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("title")
 
 [node name="Saver" type="Node" parent="." node_paths=PackedStringArray("player", "world")]
 script = ExtResource("saver")

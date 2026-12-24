@@ -8,7 +8,7 @@ const SCALE_FRAME = Rect2(0, 0, 20, 20)
 const PRICES = Vector2i(4, 12) # Lowest and highest in generated worlds, placeholder
 const FONT_SIZE = 16
 const FRAMES_PER_SECOND = 8.0
-const OUTLINE = Color(0.105, 0.115, 0.2)
+const INK = Color(0.165, 0.102, 0.188)
 
 @export var price := 5 # Golden scales, placeholder
 @export var restocks := false # Can be bought again and again
@@ -16,6 +16,7 @@ const OUTLINE = Color(0.105, 0.115, 0.2)
 @export var picture: Texture2D # A strip of square frames. The reward's own without one
 @export var ware_sprite: Sprite2D # Shows it. In the visual, so it lies on what is drawn there
 @export var price_tag: Node2D
+@export var is_on_white := true # What the price is seen against
 
 var _age := 0.0
 
@@ -75,5 +76,5 @@ func _show_ware():
 func _draw_tag():
 	var font := ThemeDB.fallback_font
 	price_tag.draw_texture_rect_region(SCALE, Rect2(Vector2.ZERO, SCALE_FRAME.size), SCALE_FRAME)
-	price_tag.draw_string_outline(font, Vector2(17, 16), str(price), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, 5, OUTLINE)
-	price_tag.draw_string(font, Vector2(17, 16), str(price), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, MenuList.PLAIN)
+	if not is_on_white: price_tag.draw_string_outline(font, Vector2(17, 16), str(price), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, 5, INK)
+	price_tag.draw_string(font, Vector2(17, 16), str(price), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, INK if is_on_white else MenuList.PLAIN)

@@ -143,6 +143,9 @@ To consider: Burden, which makes something heavy for a while.
 2. After dying she goes on where she entered the room, or at home where the game began, whichever the player picks. She has all her health and loses nothing.
 3. Kept are her health, mana, scales, spells and place, quests, what was taken, bought, opened or broken for good, and lit torches. Enemies and moved objects are back where they started.
 
+4. The game starts with a title screen: go on with what was played last, or start in the Old Kingdom or a random world. Starting anew keeps older runs' files, but only the last one can be continued from there.
+5. The pause menu shows the quests and how far a run's goal is, and has the settings.
+
 ### 9. Runs and multiworlds
 
 1. A run shuffles spells and other items in a world. It is played alone, or as part of an Archipelago multiworld, which shuffles them between games.
@@ -196,7 +199,6 @@ Nothing here has been started. Items marked with a question need an answer from 
 - Final prices, costs of spells, and odds of what enemies leave behind.
 - Final texts of people and quests.
 - Lava that moves.
-- A title screen, a pause menu with settings.
 - Sounds and music; there are none.
 - Real areas with puzzles that need spells, replacing the `placeholder_*` rooms.
 - A secret area where the world is scrambled: every tile has a random kind of ground and height, as in the test map of all terrain corners. It must still be possible to cross and leave it. (Where is it hidden, and what is found there?)
@@ -221,5 +223,6 @@ The player types a wish in the game, and Claude or a smaller self-hosted model (
 - Play the field, cave, deep cave and spell lab. Nobody has played any of this by hand; only tests and screenshots were checked.
 - Judge the feel: walking, rolling, pushing, throwing, sword reach, casting pause, scrolling and how the camera follows heights. All numbers are guesses.
 - Try a controller; it was never tested with a real one.
+- Look at the shops, talk to everyone in the Old Kingdom, and judge prices and mana costs.
 - Say what to change about the player's looks, the terrain and the spell icons.
 - Answer the Open Questions.

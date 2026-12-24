@@ -73,6 +73,19 @@ func start(new_run: WorldRun):
 	run_started.emit(run)
 
 
+func leave():
+	leaving_game.emit()
+	run = null
+	restart()
+	run_left.emit()
+
+
+# How far it is. Empty in a normal game
+func goal_text() -> String:
+	if not run: return ""
+	return "%s: %d of %d" % [run.goal.item, run.received.filter(func(id: int) -> bool: return items.name_of(id) == run.goal.item).size(), run.goal.count]
+
+
 func restart():
 	_was_paused = false
 	if console.visible: console.toggle()
@@ -288,19 +301,14 @@ func _leave_run(_words: PackedStringArray, _text: String):
 	if not run:
 		console.write("There is no run")
 		return
-	leaving_game.emit()
-	run = null
-	restart()
-	run_left.emit()
+	leave()
 
 
 func _show_status(_words: PackedStringArray, _text: String):
 	if not run:
 		console.write("There is no run")
 		return
-	var goal_items := run.received.filter(func(id: int) -> bool: return items.name_of(id) == run.goal.item).size()
-	console.write("%s: world %s, %s %d of %d, %d of %d locations checked" % [run.slot, run.plan.name, run.goal.item, goal_items, run.goal.count,
-		run.checked.size(), run.plan.locations.size()])
+	console.write("%s: world %s, %s, %d of %d locations checked" % [run.slot, run.plan.name, goal_text(), run.checked.size(), run.plan.locations.size()])
 
 
 func _save_world(words: PackedStringArray, _text: String):
