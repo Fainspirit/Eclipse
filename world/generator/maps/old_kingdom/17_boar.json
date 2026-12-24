@@ -386,7 +386,7 @@
 			"patches": [
 				{
 					"at": [
-						4,
+						7,
 						2
 					],
 					"rows": [
@@ -417,7 +417,7 @@
 				"DroveGate": {
 					"scene": "placeholder_gateway",
 					"at": [
-						6,
+						9,
 						5
 					],
 					"to": "DrovePath/WayOut"
@@ -539,7 +539,7 @@
 		"travel Farm 10 7",
 		"use Tilly",
 		"knows boar_asked",
-		"travel Farm 6 7",
+		"travel Farm 9 7",
 		"enter DroveGate",
 		"carry PenTurnip",
 		"go 7 9",

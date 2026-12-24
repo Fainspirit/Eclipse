@@ -335,14 +335,16 @@ func _check_rooms(plan: Dictionary, builder: WorldBuilder, what: String):
 	var map := WorldMap.new(builder, _dungeon_rooms(plan))
 	var others: Array = plan.locations.filter(func(location: Dictionary) -> bool: return not location.get("is_drawn", false))
 	var everywhere := map.reach([], false)
-	_expect(map.found_in(everywhere).size(), others.size(), "reachable locations, " + what)
+	var ids: Array = others.map(func(location: Dictionary) -> int: return int(location.id))
+	var own := func(found: Array) -> Array: return found.filter(func(id: int) -> bool: return id in ids) # Not those a dungeon's file adds to the world
+	_expect(own.call(map.found_in(everywhere)).size(), others.size(), "reachable locations, " + what)
 	var ways_back := map.reach([], true)
 	_expect(everywhere.keys().filter(func(cell: Vector2i) -> bool: return not ways_back.has(cell)).size(), 0, "cells without a way back, " + what)
 	for obstacle in plan.obstacles:
 		var expected: Array = others.filter(func(location: Dictionary) -> bool: return obstacle not in _obstacles_before(plan, location)).map(func(location: Dictionary) -> int: return int(location.id))
 		expected.sort()
 		var reached := map.reach([obstacle], false)
-		_expect(map.found_in(reached), expected, "locations without %s, %s" % [obstacle, what])
+		_expect(own.call(map.found_in(reached)), expected, "locations without %s, %s" % [obstacle, what])
 		for door in map.doors: _expect(reached.has(door), obstacle not in _obstacles_before(plan, {"obstacles": [], "region": map.doors[door]}), "the way to %s without %s" % [map.doors[door], obstacle])
 
 
@@ -522,7 +524,7 @@ func _find_gate() -> Gate:
 # Which cells of a whole world lead to which, and through what
 class WorldMap:
 	const CLOSED = ["placeholder_cracked_rock", "placeholder_boulder", "placeholder_gate"]
-	const OPEN = ["placeholder_cave_mouth", "placeholder_house_door", "placeholder_gateway", "placeholder_way_out", "placeholder_stairwell", "placeholder_vine_seed", "placeholder_bridge_seed", "placeholder_golden_scale", "placeholder_slime", "placeholder_horned_slime", "placeholder_bat"]
+	const OPEN = ["placeholder_cave_mouth", "placeholder_house_door", "placeholder_gateway", "placeholder_way_out", "placeholder_stairwell", "placeholder_vine_seed", "placeholder_bridge_seed", "placeholder_golden_scale", "placeholder_dead_roots", "placeholder_herd_boar", "placeholder_slime", "placeholder_horned_slime", "placeholder_bat"]
 
 	var doors: Dictionary[Vector2i, String] = {} # To the regions of dungeons
 
