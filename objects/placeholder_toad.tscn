@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://objects/toad.gd" id="body"]
+[ext_resource type="Script" path="res://shared/bodies/body_visual.gd" id="visual"]
+
+[node name="Toad" type="Node2D" node_paths=PackedStringArray("visual")]
+y_sort_enabled = true
+script = ExtResource("body")
+visual = NodePath("Visual")
+footprint = Vector2(28, 28)
+tallness = 28.0
+is_dense = true
+swims = true
+thought = "Sit. Only sit. Cold makes me smooth, warmth brings me home."
+
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("visual")
+animations_folder = "res://assets/art/bog_frog"
+frame_size = Vector2i(48, 48)
+first_animation = "idle"
+frames_per_second = 3.0
+art_offset = Vector2(0, -9)
+shadow_width = 22.0

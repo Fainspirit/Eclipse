@@ -19,6 +19,7 @@ const SIGHT_STEP = 8.0 # Pixels between checks along a line of sight
 @export var has_shield := false # Stops hits from the front while it isn't attacking
 @export var is_armored := false # The sword and thrown things do nothing while it can act
 @export var dug_up_status: StatusData # What it suffers when something throws it out of the ground
+@export var slip_status: StatusData # What it suffers when it comes down from a jump on ice
 @export var turn_seconds := 0.0 # It stands this long before it faces another way. Placeholder
 @export var route: PackedVector2Array # Cells from where it starts, walked in a loop by a PatrolState
 
@@ -124,7 +125,7 @@ func fire(shot: ShotData, count: int, spread: float, is_shifted := false):
 # Whether a step, also in the air, stays over ground as high as below it
 func is_safe_ahead(step: Vector2) -> bool:
 	for cell in space.cells_in(Rect2(bounds().position + step, bounds().size)):
-		if space.ground_at(cell) in [Space.Ground.WATER, Space.Ground.PIT, Space.Ground.WALL]: return false
+		if space.ground_at(cell) in [Space.Ground.PIT, Space.Ground.WALL] or space.ground_at(cell) == Space.Ground.WATER and not swims: return false
 		if absf(space.height_at(cell) - _surface_height) > Space.STEP: return false
 	return true
 
@@ -186,6 +187,20 @@ func _on_dug_up():
 	if dug_up_status: add_status(dug_up_status)
 
 
+func _land():
+	var fell_from := _peak - elevation
+	super()
+	if not slip_status or fell_from <= Space.STEP or not _is_on_ice(): return
+	add_status(slip_status)
+	_walking = Vector2.ZERO # It lies where it came down instead of sliding on
+	direction = Vector2.ZERO
+
+
+# Any part of it, since it is large and a path of ice is narrow
+func _is_on_ice() -> bool:
+	return space.cells_in(bounds()).any(func(cell: Vector2i) -> bool: return space.ground_at(cell) == Space.Ground.ICE and absf(space.height_at(cell) - elevation) < 1.0)
+
+
 func _on_touched(element: Element.Kind):
 	if element in hurt_by: hurt(WEAKNESS_DAMAGE)
 
@@ -220,7 +235,8 @@ func _fears(step: Vector2) -> bool:
 	if is_pushed() or not is_grounded or not can_act(): return false
 	var cell := space.cell_at(global_position + step)
 	if space.bridge_height(cell) == elevation: return false
-	if space.ground_at(cell) in [Space.Ground.WATER, Space.Ground.PIT]: return true
+	if space.ground_at(cell) == Space.Ground.WATER: return not swims
+	if space.ground_at(cell) == Space.Ground.PIT: return true
 	return space.height_at(cell) < elevation - Space.STEP - (Space.TILE if space.ground_at(cell) == Space.Ground.STAIRS else 0)
 
 

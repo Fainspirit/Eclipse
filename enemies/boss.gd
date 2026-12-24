@@ -46,7 +46,7 @@ func push(_velocity: Vector2, _strength := Weight.NORMAL, _is_blowing := false):
 func add_status(status: StatusData):
 	if status.mood != StatusData.Mood.NONE: return
 	super(status)
-	if has_status(status): _statuses[status] = minf(_statuses[status], STATUS_SECONDS)
+	if has_status(status) and status != slip_status: _statuses[status] = minf(_statuses[status], STATUS_SECONDS) # Its own fall lasts
 
 
 func _death_sound() -> StringName:
@@ -64,6 +64,7 @@ func _on_died():
 
 # Where it stood at first when it fell over water or a pit, so the prize can't be lost
 func _leave_prize():
-	if space.ground_at(space.cell_at(global_position)) in [Space.Ground.WATER, Space.Ground.PIT]: go_home()
+	var cell := space.cell_at(global_position)
+	if space.ground_at(cell) in [Space.Ground.WATER, Space.Ground.PIT] or space.ground_at(cell) == Space.Ground.ICE and not space.is_safe(cell, elevation): go_home()
 	var pickup := _leave(prize)
 	if pickup and space is Room: (space as Room).keep(pickup)
