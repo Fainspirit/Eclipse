@@ -220,7 +220,7 @@
 		"use AltarDoor",
 		"cross 12 1 up",
 		"room TempleAltar",
-		"defeat all",
+		"fight Guardian190 erupt",
 		"wait 60",
 		"take 190",
 		"# A crack in the vault, for whoever brings a bang",
