@@ -37,6 +37,7 @@ func _ready() -> void:
 	spell_picker.next_wanted.connect(player.spellbook.equip_next)
 	player.spellbook.slots_changed.connect(spell_picker.show_slots)
 	_session = RunSession.attach(player, world, hud, spell_menu)
+	_session.run_left.connect(func(): TitleScreen.is_wanted = true)
 	Multiworld.attach(_session)
 	world.leaving_room.connect(hud.hide_boss)
 	if TitleScreen.is_wanted and not _session.run:
@@ -96,9 +97,11 @@ func _continue():
 
 func _go_to_title():
 	saver.save()
+	if _session.run:
+		_session.leave()
+		return
 	TitleScreen.is_wanted = true
-	if _session.run: _session.leave()
-	else: _session.restart()
+	_session.restart()
 
 
 func _quit():

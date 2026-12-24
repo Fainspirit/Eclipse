@@ -22,6 +22,7 @@ Move: arrows, WASD. Sword: left mouse button, Z. Roll: Shift, X, K. Pick up, thr
 - `StatusData`: a timed change to a body; most new effects only need new data. `Element`: what bodies and ground react to in `_on_touched` and `touch_ground`.
 - `BodyVisual`: draws a body at its height. Y-sorting uses position plus height, so every parent up to `World` needs `y_sort_enabled`. `is_flat` puts it under whoever stands on it; `_cover_sides` hides wings under higher ground beside them.
 - Animations: one PNG each in `assets/art/<thing>/`, named after the animation, frames left to right, one row or three (down, up, right). `BodyVisual.animations_folder` loads them all by name; `play`, `play_at` and `play_once` show them. `PlayerVisual`, `EnemyVisual` and `gate_visual.gd` pick which. Her sea form has its own copies in `player_sea/`, with `swim`; change them along with `player/`. Triggers need `on` and `off`, reward holders `full`, `take` and `taken`, seeds `idle` and `grown`, enemies may have `walk`, `hurt`, `die` and the poses of their attacks (`windup`, `charge`, `cast`, `leap`, `fade`).
+- Pictures of rewards and goods (`Reward.picture`, `items/`) are strips of square frames.
 - `Actor`: base of `Player` and `Enemy`: a body with `Health`, `Hurtbox` and a `StateMachine`. Hooks: `_act`, `_on_died`.
 - `State`: hooks `enter`, `exit`, `tick`, all given the actor. Ends by emitting `finished(next)`.
 - `Hitbox` gives hits (`AttackData`); `Hurtbox` reports them. Areas, plus a height check.

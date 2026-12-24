@@ -54,7 +54,7 @@ func _ready() -> void:
 	console.add_command("options", "options", "what new_world and play_world can be given", 0, 0, _show_options)
 	console.add_command("play_world", "play_world <name> [seed] [option=value ...]", "play a pre-made or saved world alone", 1, 99, _play_world)
 	console.add_command("resume", "resume", "go on with the last run", 0, 0, _resume)
-	console.add_command("leave_run", "leave_run", "go back to the normal game. resume returns to the run", 0, 0, _leave_run)
+	console.add_command("leave_run", "leave_run", "go back to the title screen. resume returns to the run", 0, 0, _leave_run)
 	console.add_command("status", "status", "goal, items and checks", 0, 0, _show_status)
 	console.add_command("save_world", "save_world <name>", "keep this run's world for play_world, or premade_world in a yaml", 1, 1, _save_world)
 	if OS.is_debug_build():

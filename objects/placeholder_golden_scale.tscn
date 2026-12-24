@@ -16,7 +16,7 @@ scales = 1
 [node name="Visual" type="Node2D" parent="."]
 script = ExtResource("visual")
 animations_folder = "res://assets/art/golden_scale"
-frame_size = Vector2i(16, 20)
+frame_size = Vector2i(20, 20)
 first_animation = "idle"
 art_offset = Vector2(0, -6)
 shadow_width = 10.0

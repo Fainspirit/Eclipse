@@ -115,6 +115,12 @@ func test_runs_keep_their_own_game():
 	await _wait(10)
 	_session().console.execute("leave_run")
 	await _wait(5)
+	TitleScreen.is_wanted = false
+	paused = false
+	_expect(current_scene.title_screen.visible, true, "the title screen after leaving")
+	TitleScreen.is_wanted = false
+	_session().restart()
+	await _wait(5)
 	_expect(_player().scales, 7, "golden scales back in the normal game")
 	_expect(_player().spellbook.known.size(), Spellbook.load_all().size(), "known spells there")
 	_session().console.execute("resume")
@@ -132,6 +138,8 @@ func test_runs_keep_their_own_game():
 	_expect(_player().scales, 1, "an item the saved game doesn't have yet")
 	_session().console.execute("leave_run")
 	await _wait(5)
+	TitleScreen.is_wanted = false
+	paused = false
 
 
 func test_starting_over():

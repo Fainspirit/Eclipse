@@ -39,6 +39,8 @@
   - `spells/data/`: One file per spell. Adding a file adds a spell.
   - `spells/types/`: What spells can do, one script each.
   - `spells/ui/`: The spell menu and icon.
+- `tools/`: What makes files for the game, hidden from Godot.
+  - `tools/assets/`: Python scripts (numpy, Pillow, ffmpeg) that draw and compose. Run from the repo root; each overwrites its files in `assets/`: `beasts.py [names]` the newer enemies and bosses, `shots.py` what they fire, `people.py` villagers, counters and goods, `title.py`, `sounds.py`, `music.py [names]`. `paint.py` is what they draw with.
 - `world/`: The world view: rooms and scrolling between them.
   - `world/data/`: Tile sets.
   - `world/generator/`: Making worlds from a seed, and playing them alone or in a multiworld. Has its own `CLAUDE.md`.

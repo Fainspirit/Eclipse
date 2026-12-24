@@ -134,6 +134,14 @@ func test_pictures():
 		await _save_shot("run_%s_%d" % [location.kind, location.id])
 
 
+func test_pictures_of_goods_are_square_strips():
+	var items := RunItems.new()
+	var pictures: Array[Texture2D] = [Reward.GOLDEN_SCALE, Reward.DRAGON_HEART, Reward.HEART]
+	for id in items._items: pictures.append(items.picture_of(id))
+	for picture in pictures:
+		if picture: _expect(picture.get_width() % picture.get_height(), 0, "leftover pixels in " + picture.resource_path)
+
+
 # --- Helpers ---
 
 
