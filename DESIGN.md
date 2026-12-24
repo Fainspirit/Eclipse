@@ -219,6 +219,16 @@ Items marked with a question need an answer from Open Questions first.
 - Real areas with puzzles that need spells, replacing the `placeholder_*` rooms.
 - A secret area where the world is scrambled: every tile has a random kind of ground and height, as in the test map of all terrain corners. It must still be possible to cross and leave it. (Where is it hidden, and what is found there?)
 
+### A bigger overworld
+
+Wanted by the owner: the 19 rooms outside twice as wide and high, for more space, with edges that are less straight and square. Belongs together with the blocky terrain above. To consider:
+- First make rooms load only when needed (see below): this has four times the cells outside, and more than twice in all.
+- Don't just stretch each cell to 2 x 2; that makes longer walks through emptier, equally square land. Stretch by script as a start, then redraw land by land: winding forest edges, coves, clearings, cliffs in steps, side paths, bushes. Try one land first, such as Home, and walk through it.
+- Locks, stairs, bridges, doors and houses keep their size; gaps must stay 3 cells or more, but not wider than spells reach.
+- What dungeons and quests put outside (`adds`, `travel` and `go` steps in their files) moves with it. Ids and access rules stay.
+- The land would be 320 x 320 cells and run into rooms inside at y 200 and dungeons at x 300, so those move first.
+- On the map it is twice as big as the screen, so the map needs a smaller scale besides moving it.
+
 ### Golden scales, chests and bushes
 
 Wanted by the owner:
@@ -232,7 +242,7 @@ Wanted by the owner:
 
 - The map has no button on the controller yet, and no names of places on it.
 - A thrown box flies much too far.
-- After boxes crushed her, picking the room's entrance in the question after dying hung. The game only went on once she respawned from the pause menu. Seen in a multiworld run of the Old Kingdom. The cause isn't known; make a test that dies this way first.
+- Respawning after dying takes about 3 seconds in the Old Kingdom, in which the game seems to hang, whatever killed her (seen with boxes and drowning). `main.gd` reloads the whole scene, which makes all 122 rooms again: about 2 s to make them, 1.4 s to put them into the tree, 0.4 s to free the old ones. Making rooms only when she comes near (or needs them, such as for triggers of other rooms) fixes this and the start of a run together.
 
 ### Still to build of `DUNGEONS.md`
 
@@ -250,7 +260,6 @@ How to make one: `world/generator/maps/CLAUDE.md`. Numbers are those of `DUNGEON
 - Swamp Ruins: Flame alone beats the Bog Queen in 10 seconds; fire shouldn't reach her in the water, so Freeze matters. A frozen block counts as light and opens a plate only once it thaws. Several rooms are still close to boxes.
 - Mountain Tower: the Storm Ram can be beaten without Magnet and the pillars. Its floors could use more decoration.
 - The Hollow King (4 seconds), the Bog Queen and the Frost Heart fall too quickly to the spell of their dungeon. Tune them together with King Squish.
-- Starting a run of the Old Kingdom takes about 4 seconds, as all 122 rooms are made at once. Make them when she comes near.
 
 ### Random worlds
 
