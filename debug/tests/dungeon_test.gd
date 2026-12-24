@@ -57,6 +57,7 @@ func test_plans_match_the_dungeons():
 		var dungeon := MapBuilder.read_dungeon(file)
 		var ids := []
 		for room: Dictionary in dungeon.rooms: ids.append_array(room.get("locations", {}).keys())
+		for room: Dictionary in dungeon.get("adds", {}).values(): ids.append_array(room.get("locations", {}).keys())
 		var planned: Array = dungeon.plan.locations.map(func(location: Dictionary) -> String: return str(int(location.id)))
 		ids.sort()
 		planned.sort()
@@ -189,7 +190,9 @@ func _solve(file: String):
 	if _has_failed:
 		if _shots_folder: await _save_shot("failed_" + file.get_file().get_basename())
 		return
-	for location: Dictionary in _dungeon.plan.locations: _expect(_is_taken(int(location.id)), true, "%s was taken in the solution of %s" % [location.name, _dungeon.name])
+	for location: Dictionary in _dungeon.plan.locations:
+		var thing := _thing(int(location.id)) # A pickup is gone once it is taken
+		_expect(thing == null or thing.is_taken, true, "%s was taken in the solution of %s" % [location.name, _dungeon.name])
 
 
 func _take_pictures():
@@ -217,6 +220,13 @@ func _do(words: PackedStringArray):
 	var way := WAYS.get(words[-1], Vector2i.ZERO) as Vector2i
 	match words[0]:
 		"go": await _go(Vector2i(words[1].to_int(), words[2].to_int()), words[3].to_int() if words.size() > 3 else -1)
+		"travel":
+			var room := world.get_node_or_null(words[1]) as Room
+			_check(room != null, "there is no such room")
+			if room: world._put_player(Vector3(room.position.x + (words[2].to_int() + 0.5) * Space.TILE, room.position.y + (words[3].to_int() + 0.5) * Space.TILE, room.level_at(Vector2i(words[2].to_int(), words[3].to_int())) * Space.TILE))
+			await _wait(3)
+			_calm()
+		"knows": _check(player.journal.knows(words[1]), "she doesn't know that")
 		"face":
 			player.facing = way
 			await _wait(1)
@@ -262,6 +272,7 @@ func _do(words: PackedStringArray):
 		"defeat":
 			for body in world.current_room.get_children(): if body is Enemy and (words[1] == "all" or body.name == words[1]): body.health.damage(999)
 			await _wait(10)
+		"learn": player.spellbook.learn(load(SPELLS % words[1])) # One from elsewhere, for what needs it
 		"wake": _find(words[1]).process_mode = Node.PROCESS_MODE_INHERIT
 		"expect": _check(_state_of(words[1]) == words[2], "%s is %s" % [words[1], _state_of(words[1])])
 		"room": _check(world.current_room.name == words[1], "she is somewhere else")
@@ -296,12 +307,6 @@ func _find(body_name: String) -> Body:
 
 func _thing(id: int) -> Node:
 	return world.find_child("Location%d" % id, true, false)
-
-
-# A pickup, such as what lies buried, is gone once it was taken
-func _is_taken(id: int) -> bool:
-	var thing := _thing(id)
-	return thing == null or thing.is_queued_for_deletion() or thing.get("is_taken") == true
 
 
 func _state_of(body_name: String) -> String:

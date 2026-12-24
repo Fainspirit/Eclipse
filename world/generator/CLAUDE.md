@@ -5,6 +5,7 @@ Makes worlds from a seed and options, and plays them alone or in a multiworld. D
 - **Plan**: JSON that says which regions, locations, obstacles and spells a world has. Pre-made (`worlds/`), saved by the player (`user://worlds/`) or generated. A location's `node` is a path below `World`; the node needs the signal `collected` and the functions `clear_reward()` and `mark_collected()`, as `RewardHolder` (chests, pedestals) and `Pickup` have. Quests and shops should have them too.
 - `world_generator.gd`: seed and options to plan (`generate`), and which items go in (`make_pool`). `item_placer.gd`: hides them so the world can be finished, only when playing alone.
 - `world_run.gd`: one seed's progress, saved to `user://runs/` after every change, with the game as `GameSaver` keeps it. `given` counts the items that game already has. `run_items.gd`: what items give.
+- `items=home`: every item lies at the location whose `home` it is, as in the story. Otherwise they are shuffled. `run_hints.gd`: what hints (`hint_for` of people and plaques: a spell, or a location's id) say when things lie elsewhere.
 - `run_session.gd`: plays a run in the game, and has the console commands. The game's only call is in `main/main.gd`; without a run nothing changes. `_set_up_game` makes the game match the run whenever the main scene starts, also after dying.
 
 ## Adding content: only edit `data/`

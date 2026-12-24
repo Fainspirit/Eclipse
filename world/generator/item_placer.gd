@@ -32,6 +32,7 @@ func can_finish(plan: Dictionary, contents: Dictionary, placed: Dictionary) -> b
 func _try(plan: Dictionary, contents: Dictionary, random: GeneratorRandom) -> Dictionary:
 	var placed := {}
 	for id in contents.locked: placed[id] = contents.goal.item
+	for home in contents.homes: placed[home.id] = home.item
 	var needed := _generator.needed_spells(plan)
 	var pool: Array = random.sample(contents.pool, contents.pool.size())
 	var is_needed := func(item: String) -> bool: return _spells_by_item.get(item) in needed

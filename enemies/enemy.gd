@@ -17,6 +17,8 @@ const SIGHT_STEP = 8.0 # Pixels between checks along a line of sight
 @export var kind := "" # What quests call it, such as slime
 @export var hurt_by: Array[Element.Kind] = [] # Each touch costs it health
 @export var has_shield := false # Stops hits from the front while it isn't attacking
+@export var is_armored := false # The sword and thrown things do nothing while it can act
+@export var dug_up_status: StatusData # What it suffers when something throws it out of the ground
 @export var turn_seconds := 0.0 # It stands this long before it faces another way. Placeholder
 @export var route: PackedVector2Array # Cells from where it starts, walked in a loop by a PatrolState
 @export var aloft_height := 0.0 # Pixels it floats higher between its attacks, out of the sword's reach
@@ -27,6 +29,11 @@ var pose_progress := -1.0 # From 0 to 1, or negative to play it by time
 var is_hidden := false # Nothing sees or reaches it. Set by set_hidden
 
 var _turning := 0.0 # Seconds it has wanted to face another way
+
+
+func _ready() -> void:
+	super()
+	if is_buried: _on_statuses_changed() # Placed under the ground, where it can't hurt
 
 
 # The closest target it can see, or null
@@ -168,6 +175,7 @@ func _on_hit(attack: AttackData, away: Vector2, element: Element.Kind):
 
 # Hook: whether a hit does nothing. With its shield up, only spells and hits from the side or behind get through
 func _blocks(_attack: AttackData, away: Vector2, element: Element.Kind) -> bool:
+	if is_armored and can_act() and element == Element.Kind.NONE: return true
 	return has_shield and not pose and can_act() and element == Element.Kind.NONE and away.dot(facing) < -SHIELD_ARC
 
 
@@ -187,6 +195,10 @@ func _turn_slowly(before: Vector2, delta: float):
 	else:
 		facing = before
 		direction = Vector2.ZERO
+
+
+func _on_dug_up():
+	if dug_up_status: add_status(dug_up_status)
 
 
 func _on_touched(element: Element.Kind):

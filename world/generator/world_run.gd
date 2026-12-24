@@ -17,6 +17,7 @@ var goal := {} # item: a name, count
 var received: Array[int] = [] # Item ids, in the server's order
 var checked: Array[int] = [] # Location ids
 var placed: Array[int] = [] # Item ids, in the order of the plan's locations. Empty in a multiworld
+var hints := {} # From a multiworld: where spells are and what is at locations. See `RunHints`
 var game := {} # What GameSaver keeps, and how many items were given by then
 var layout := 0 # The version of the builder that made its rooms
 var given := 0 # How many of the received items the game being played has. Not saved here
@@ -71,7 +72,7 @@ func item_at(location: int) -> int:
 
 
 func to_data() -> Dictionary:
-	return {"server": server, "slot": slot, "seed_name": seed_name, "plan": plan, "goal": goal, "received": received, "checked": checked, "placed": placed, "game": game, "layout": layout}
+	return {"server": server, "slot": slot, "seed_name": seed_name, "plan": plan, "goal": goal, "received": received, "checked": checked, "placed": placed, "hints": hints, "game": game, "layout": layout}
 
 
 func save() -> bool:
@@ -110,6 +111,7 @@ func _read(file: String) -> bool:
 	received.assign(data.get("received", []))
 	checked.assign(data.get("checked", []))
 	placed.assign(data.get("placed", []))
+	hints = data.get("hints", {})
 	game = data.get("game", {})
 	layout = data.get("layout", 0)
 	return true
