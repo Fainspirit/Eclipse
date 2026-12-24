@@ -1,6 +1,6 @@
 # Where the items are
 
-Where each of the 30 spells is found, and in what order: 22 in dungeons, 6 through quests and 2 in shops. A design for the Old Kingdom; nothing of it is built yet. The map now has seven dungeons that any item can be in. "Item" means a spell here.
+Where each of the 30 spells is found, and in what order: 21 in dungeons, 6 through quests and 3 in shops. A design for the Old Kingdom; nothing of it is built yet. The map now has seven dungeons that any item can be in. "Item" means a spell here.
 
 ## How every dungeon works
 
@@ -10,26 +10,29 @@ Where each of the 30 spells is found, and in what order: 22 in dungeons, 6 throu
 4. **With it**: first alone and safe, then in a new way, then together with an older item.
 5. **The end**: a main dungeon has a boss that the item helps against, a dragon heart and a gemstone. A small one has a chest and a shortcut out.
 6. Nothing needed is ever used up or can be lost, and every room can be left again.
-7. "Needs" are items without which she can't finish. An optional item never appears there for a main dungeon. It only gives a shortcut or an easier fight.
+7. "Needs" are items without which she can't finish. They can come from any kind of place, as long as something hints at it (see Hints). Optional items only give shortcuts or easier fights.
 
 There are three sizes of dungeon:
 - **Main**: 8, with 10 to 14 rooms, a boss and a gemstone. All are needed.
-- **Small**: 12, with 3 to 5 rooms. Two are needed, Grow and Blast, since they open lands.
+- **Small**: 11, with 3 to 5 rooms. One is needed: Grow, which opens a land.
 - **Trial**: 2, with a hard fight in one closed room, then the item, then one puzzle with it. Both are optional.
 
-And two ways without a dungeon, only for optional items:
-- **Quest**: 6. Someone has a problem worth caring about, solved by looking, thinking and going places. Never "defeat so many" or "bring so many". It ends with the item, and a spot close by to use it at once.
-- **Shop**: 2, where a seller has a reason to own it. Expensive, so golden scales are worth collecting.
+And two ways without a dungeon:
+- **Quest**: 6. Someone has a problem worth caring about, solved by looking, thinking and going places. Never "defeat so many" or "bring so many". It ends with the item, and a spot close by to use it at once. One is needed: Mind Read.
+- **Shop**: 3, where a seller has a reason to own it. Expensive, so golden scales are worth collecting. One is needed: Blast. What is needed costs at most half of the scales that lie in reach before it, in chests and not only from enemies.
 
 ## The flow
 
 ```
-Start ── Flame ── Bolt ── Hook ─┬─ Erupt
-           │                    └─ Blast ── Magnet ─┐
-           └─ Grow ── Freeze ── Light ──────────────┴─ Stop ── all eight gemstones
+Start ─┬─ Flame ─┬─ Bolt ──────┬─ Hook ── Erupt
+       │         └─ Grow ── Freeze ── Light ─┐
+       ├─ Mind Read (quest) ───┘             ├─ Stop ── all eight gemstones
+       └─ Blast (shop) ── Magnet ────────────┘
 ```
 
-From Flame until near the end there are at least two ways to go on. Erupt opens only optional places, but its dungeon has a gemstone. A script checked that everything can be reached in this order, and that nothing needed depends on an optional item.
+Hook needs Bolt and Mind Read. Magnet needs Blast, Bolt and Hook. Stop needs Hook, Magnet, Freeze and Light.
+
+There are usually two or more needed places open at once. Whoever takes Mind Read and Blast first has only Flame left, and the last one or two come one by one. Erupt opens only optional places, but its dungeon has a gemstone. A script checked that everything can be reached in this order, and that nothing needed depends on an optional item.
 
 ### Main dungeons
 
@@ -37,7 +40,7 @@ From Flame until near the end there are at least two ways to go on. Erupt opens 
 |---|---|---|---|---|---|
 | 1 | Woods Hollow | Flame | - | Northwest Woods, cave | King Squish, burns |
 | 2 | Eastern Palace | Bolt | Flame | Eastern Ruins, palace | The Great Eye |
-| 3 | Castle Keep | Hook | Bolt | Castle, castle | The Hollow King, hates sparks |
+| 3 | Castle Keep | Hook | Bolt, Mind Read | Castle, castle | The Hollow King, hates sparks |
 | 4 | Desert Temple | Erupt | Hook | Desert, temple | The Sand Wyrm, burrows |
 | 5 | Mountain Tower | Magnet | Bolt, Hook, Blast | Mountain, tower | The Storm Ram |
 | 6 | Swamp Ruins | Freeze | Flame, Grow | Swamp, ruins | The Bog Queen, leaps from pool to pool |
@@ -50,11 +53,11 @@ From Flame until near the end there are at least two ways to go on. Erupt opens 
 |---|---|---|---|---|---|
 | 9 | Hill Cave | Gust | - | Hills, cave | small |
 | 10 | Smithy Cellar | Block | - | Farm, under the smithy | small |
-| 11 | The Silent Keeper | Mind Read | - | Sanctuary | quest |
+| 11 | The Silent Keeper | Mind Read | - | Sanctuary | quest, needed |
 | 12 | Witch's Hut | Wet | - | River, 30 golden scales | shop |
 | 13 | Guard Yard | Strike | - | Castle, court | trial |
 | 14 | Cliff Cave | Grow | Flame | Hills, cave | small, needed |
-| 15 | Old Powder Store | Blast | Hook | Desert Cave, cave | small, needed |
+| 15 | The Powder Maker | Blast | - | Village, 25 golden scales | shop, needed |
 | 16 | The Grave Without a Name | Rot | Flame | Graveyard | quest |
 | 17 | The Boar That Stayed | Charm | - | Farm and Northwest Woods | quest |
 | 18 | Lumber Loft | Lift | Bolt | Northwest Woods, house | small |
@@ -97,8 +100,8 @@ From Flame until near the end there are at least two ways to go on. Erupt opens 
 - Together: torches for one half of a gate, a machine for the other.
 - End: The Great Eye floats out of the sword's reach between its attacks. Bolt reaches it.
 
-**3. Castle Keep: Hook.** Needs Bolt to enter: a machine.
-- Before: timed gates with knights behind them. A gallery whose floor is missing, with posts in the walls.
+**3. Castle Keep: Hook.** Needs Bolt to enter, for a machine, and Mind Read inside.
+- Before: a stone face guards the stairs and asks for a word it only thinks. Timed gates with knights behind them. A gallery whose floor is missing, with posts in the walls.
 - Item room: the bridge has fallen. Pull yourself over with the post.
 - With it: from post to post, choosing the order. Pull a block over a gap onto a plate. Pull bats down to the sword.
 - Together: spark a machine, then hook over the pit before the gate closes.
@@ -149,7 +152,6 @@ Each has one or two rooms before the item, then rooms that need it.
 | Block | Too few blocks for the plates | Make the missing one. Push it as a step, a weight and a shield from shots |
 | Strike | Three knights at once | Knock crates off far ledges, and hit switches the sword can't reach |
 | Grow | Torches, and cliffs with a seed at their foot | Vines up, bridges over, and burning one to use its seed again |
-| Blast | Barrels and boulders seen from both sides, hooks over pits | Clear boulders, break cracked floors to fall to the right place |
 | Lift | Timed gates below shelves full of crates | Lift crates up a level, and an enemy off a plate |
 | Raise | Machines, and ledges nobody can reach | Raise a crate up to a ledge. With Grow, a vine on the pillar leads to a second chest |
 | Swap | Posts over pits, blocks behind bars | Trade places through the bars, then get the block out the same way |
@@ -159,6 +161,29 @@ Each has one or two rooms before the item, then rooms that need it.
 | Sea Dragon | Ice paths over the falls' pools | Swim where the current is too wide to freeze, deeper in, without a sword |
 | Vanish | Cells with knights on their rounds, a dark way around them | Walk past them to the keys' room |
 | Blink | Everything Stop can do, over chasms | Past bars, walls and gaps, up to the top |
+
+## Hints
+
+Nobody should have to search the whole world for something needed. For each needed item:
+1. The first thing that needs it shows what it wants: a picture on a plaque, or something broken the same way beside it.
+2. At least one hint says where to look. It names a place or a person, not the item's name.
+3. People stop hinting once she has it. The last hint heard stays in the pause menu.
+
+| Item | What shows that it is needed | Where the hint is, and what it says |
+|---|---|---|
+| Flame | cold torches at the Palace gate | the Elder: something under the mound in the Northwest Woods hums and is warm |
+| Bolt | the Castle's dead machine, with a spark carved on its plaque | the guard before it: the last lights like that went out in the Eastern Ruins |
+| Mind Read | the stone face in the Castle Keep: "I have said it already" | a plaque under the face: "The Sanctuary's keeper always understood me". The Village talks about his silence |
+| Blast | cracked rock on the Mountain road, with black burns around an open crack beside it | the lumberjack: somebody in the Village keeps blowing up their own shed. A sign at the shop shows the same burns |
+| Grow | seeds in the gap before the Frozen Lake, and one grown bridge further along | a ruin in the Hills with a vine carved from its foot up to a cave. The herbalist says nothing grows like it does by the Cliff Cave |
+| Hook | posts on both sides of the gap to the Desert, one with a torn chain | a painting in the Sanctuary: a king pulls himself over a pit in his Keep |
+| Erupt | mounds all over the land, one with a chest's corner sticking out | a half-buried pillar in the Desert, with a picture of a temple whose floor throws blocks up |
+| Freeze | deep water before the Falls, and a frozen footprint path that ends in it | Swamp plaque: "Here the Queen's pools once stood still" |
+| Light | a chasm behind the Mountain, where dust hangs in the air over nothing | a wall in the Swamp Ruins shows a lamp under ice. A fisher at the Lake sees a glow beyond the snow |
+| Magnet | an iron door in the Forge, bent towards one side | the smith: his nails fly to the Mountain Tower in every storm |
+| Stop | the big rock at the Forge's end, over a pit | the Forge itself: a relief of a smith whose hammer hangs still in the air |
+
+Optional items need no hint, but most have one, such as something a villager says.
 
 ## Quests
 
@@ -182,6 +207,8 @@ Each has one or two rooms before the item, then rooms that need it.
 
 ## Shops
 
+**The Powder Maker: Blast.** Half of the shed is gone, and what is left of it is a shop. The seller hands it over gladly, one careful step back. A cracked wall behind the shed hides a chest, to try it on.
+
 **Witch's Hut: Wet.** She sells rain in a bottle, and complains that nobody buys it for its real use. A fire burns in the hut's back room, in front of a chest, to try it on.
 
 **The Peddler's Last Piece: Duplicate.** The man with the rug, whom she met in dungeons all along, sits at the foot of the volcano. He sells the one thing he has two of. Behind him is a gate with two plates and one block.
@@ -189,7 +216,7 @@ Each has one or two rooms before the item, then rooms that need it.
 ## What optional items are good for
 
 They open chests, shortcuts and easier fights in places she has already been, which makes going back worth it.
-- **Early help**: Gust, Block, Strike, Mind Read, Charm and Wet lie open from the start, for whoever explores first.
+- **Early help**: Gust, Block, Strike, Charm and Wet lie open from the start, for whoever explores first.
 - **Fights**: Wet hurts the Sand Wyrm and imps. Parch hurts the Bog Queen and frogs. Rot hurts the Storm Ram. Quake topples knights.
 - **Shortcuts**: Quake opens cracked walls, Sea Dragon and Parch cross water, Blink skips gaps and thin walls.
 - **Secrets**: Mind Read tells hints, and Raise with Grow reaches the highest ledges. Every main dungeon has one chest that needs an optional item.
@@ -197,27 +224,28 @@ They open chests, shortcuts and easier fights in places she has already been, wh
 ## Changes to the Old Kingdom
 
 1. Woods Hollow grows from one room to a dungeon with a boss and a gemstone. King Squish moves there from the Cliff Cave, which becomes the small dungeon for Grow.
-2. The locks of these dungeons change to what the flow needs: Desert Temple (now hidden blocks, then none besides the land), Swamp Ruins (now deep water, then seeds and torches), Cliff Cave (now a cliff with a seed, then torches).
+2. The locks of these dungeons change to what the flow needs: Desert Temple (now hidden blocks, then none besides the land), Swamp Ruins (now deep water, then seeds and torches), Castle Keep (a stone face besides the machine), Cliff Cave (now a cliff with a seed, then torches).
 3. A volcano land with two dungeons is new, so there are eight gemstones instead of seven.
-4. The 14 small dungeons and trials get rooms. Four of the places exist now, as single caves: Hill Cave, Cliff Cave, Desert Cave and East Mountain Cave.
+4. The 13 small dungeons and trials get rooms. Three of the places exist now, as single caves: Hill Cave, Cliff Cave and East Mountain Cave.
 5. The four quests there are now, such as defeating boars, stay for smaller things and never give a spell in a story game.
 
 ## Shuffled runs
 
-The item of a dungeon, a quest or a shop is a location, before the first room that needs it. In a story game it holds its own item. In a shuffled run or a multiworld it holds anything, and what lies behind it asks for the item as a lock. The same rooms work for both, and the lists above are the logic. Optional places may then hold needed items. Quests keep their story and give whatever is there.
+The item of a dungeon, a quest or a shop is a location, before the first room that needs it. In a story game it holds its own item. In a shuffled run or a multiworld it holds anything, and what lies behind it asks for the item as a lock. The same rooms work for both, and the lists above are the logic. Optional places may then hold needed items. Quests keep their story and give whatever is there. Plaques then still show what is needed, but hints about places have to come from where the item really is, or stay out.
 
 ## How to build it
 
 1. Let a plan say that items lie at home instead of being shuffled, and add the flow as a world of its own, so the present Old Kingdom keeps working until it is done.
 2. Build Woods Hollow completely, play it, and settle size and difficulty.
-3. The other seven main dungeons in order, with Grow and Blast between them.
+3. The other seven main dungeons in order, with Mind Read, Grow and Blast between them, and the hints.
 4. The optional dungeons, quests and shops, a few at a time.
 
 Every puzzle gets a test that solves it with real spells, as the locks have now. What the lists above ask for that the game can't do yet:
 - Triggers that Strike can hit from afar.
 - Bosses that react as described: the Wyrm to Erupt, the Ram to iron pillars, the Queen to frozen pools, the Heart putting out torches.
 - Enemies that walk rounds, for Vanish.
-- Statues with thoughts, for Mind Read.
+- Statues with thoughts, for Mind Read, and a word to give as an answer.
+- Plaques and pictures to read, and hints that are kept in the pause menu.
 - Quests in several steps, with people who say something else after each, words to choose from, and an animal that follows food.
 
 ## Questions

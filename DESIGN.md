@@ -136,6 +136,7 @@ To consider: Burden, which makes something heavy for a while.
 3. Lost things can be found before anyone asks for them. Enemies only count once the quest was given.
 4. Golden scales buy everything that is for sale. Shops show their goods in the open on a counter, each with its price below, and the keeper stands behind it. Hearts and mana potions can be bought again and again.
 5. In some dungeons someone sits by a rug and sells hearts and mana potions.
+6. Whatever is needed to go on can be in a dungeon, a quest or a shop, and at least one plaque, ruin or person hints at where.
 
 ### 8. Saving
 
