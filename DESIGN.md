@@ -252,6 +252,9 @@ Wanted by the owner: a fanfare and a sparkle animation when she gets a new item.
 
 ### Found while playing
 
+- Between the Farm and the Grove she met an edge she couldn't walk over, and one step further south she crossed and was stuck in a tree. Two causes:
+	- The Farm's east side is open ground at rows 102 to 117 of the world, but the Grove starts with trees at all of them but 111 to 114, so an invisible wall stands there. The same at Home > EastBank, Desert > Farm, River > Sanctuary, and a cell or two at Mountain > Sanctuary, Falls > River, River > Falls, Desert > Grove and FrozenLake > EastBank. Where one side is open and the other a wall, trees or rocks must show it on both sides. Let `builder_test.gd` check it for every edge.
+	- `World._room_past_edge` only looks at the cell of her middle, so she can cross at 111 with her footprint inside the tree at 110. It must look at her whole footprint, where she arrives (`entry_margin`), and push her to the nearest free place. Right behind the crossing is a wall at NorthwestWoods > NorthRoad (48 and 57, 40) and EastBank > Home (119, 112), so she may get stuck there too.
 - In a multiworld, every ware in a shop is a parcel called "Something from another world", also her own items, such as Stop at the Smithy. `RunSession` asks `WorldRun.item_at`, which only knows what a run alone has placed. In a multiworld, take the name and the player from `run.hints.places`, which the server sends for each location: her own items with their name and picture, others as a parcel with "<item>, for <player>". Test it in `multiworld_test.gd`.
 - Too many plaques: the big dungeons have about one per room (12 to 16 each, Woods Hollow 6). Take out those that explain what she already knows by then, by the rule in `DUNGEONS.md` under Hints. Keep riddles, and those that hint where an item is (`hint_for`).
 - The map has no button on the controller yet, and no names of places on it.
