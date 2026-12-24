@@ -354,6 +354,13 @@ The player types a wish in the game, and Claude or a smaller self-hosted model (
 - A checker that refuses or repairs bad data: unknown names, places nobody can reach, and puzzles that can't be solved with the spells the player knows.
 - One way to ask any model, with Claude and Ollama behind it, a waiting screen, and a hand-made dungeon to fall back on when there is no answer. API keys belong in the player's settings, never in the project.
 
+### Front page for a resume
+
+The owner wants to show this project as a resume example, later. Keep the words of `README.md` as they are, and add around them, after asking:
+- At the top one line on what the game is, and two or three screenshots.
+- What it shows technically: the world generator, the multiworld client, tests that play whole dungeons, how work with agents was organized.
+- How to run it: the version of Godot, and the command.
+
 ### Code
 
 - Make changing much ground at once cheaper to draw; 60 cells in one frame take longer than a frame should.
