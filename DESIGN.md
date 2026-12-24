@@ -246,6 +246,13 @@ The parts are built (Mechanics 5, rules 8 to 13); no dungeon uses them yet. Left
 - Ends that fill a basin of ground, turn a mill or wake a machine need a shifter or a new body; so far an end only has its own picture and is a trigger.
 - Flows other than water and energy, such as lava or light: a `flow_*.tres` and rows in the channel sheet.
 
+### Channels, what is left
+
+- A slab that goes home when she leaves the room can overlap another one that was laid into its starting hole. Only the reset stone fixes it now.
+- One swing can turn two pieces that lie beside each other. Leave a cell between them, or give them only levers.
+- `channel_check.gd` knows neither spells nor whether she can reach a piece, so a solution in the dungeon's file still has to prove it.
+- Play them by hand: whether a piece shows clearly enough that it turns, slides or comes out.
+
 ### Long-term goal: quests and dungeons made by a language model
 
 The player types a wish in the game, and Claude or a smaller self-hosted model (such as Qwen on Ollama) answers with a random quest or dungeon, including its items, chests, enemies and puzzles. Needed for it, in this order:
