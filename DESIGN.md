@@ -250,6 +250,15 @@ Wanted by the owner: a fanfare and a sparkle animation when she gets a new item.
 - She holds the item up with sparkles around it, and the music makes way for the fanfare, then goes on.
 - The same wherever it comes from: chests, pedestals, quests, shops, bosses. Items that arrive from other players of a multiworld must not stop her in a fight, so they only get the sound and sparkles.
 
+### Footprints
+
+Wanted by the owner, who likes the snowy land a lot: she leaves footprints when she walks in snow, sand and mud.
+- Which prints a land has is data beside its tiles (`biomes.json` and `Room`): snow, desert sand and swamp mud have some, others none. None on paths, paving, planks, ice, bridges or stairs, or in water.
+- Pairs of small prints, left and right in turn, turned the way she goes, that fade after some seconds. Snow is deep and keeps them longest, mud is dark and wet. Her tail may draw a line between them.
+- Drawn flat, right over the ground and under everything else, at the height of the ground (level and bridges). One node for a room draws them all, with a limit on how many, so it stays cheap.
+- Enemies and animals too, each with prints of its own size; flying ones none. This could make a puzzle later: follow the prints to what hides.
+- Only for looks at first: nothing is saved, and they go when she leaves the room.
+
 ### An inventory for things she carries
 
 Wanted by the owner: see what she has found for others, such as Perrin's savings and Bram's axe. Now they vanish when picked up, and only their quest knows about them (`QuestGiver.progress`).
