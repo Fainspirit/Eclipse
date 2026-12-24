@@ -120,7 +120,7 @@ func to_room() -> BuiltRoom:
 		body.position = (Vector2(plan.cell) + Vector2(0.5, 0.5)) * Space.TILE
 		for property: String in plan.properties: _set_property(body, property, plan.properties[property])
 		room.add_child(body)
-	for plan in bodies: if plan.guarded_by: (room.get_node(NodePath(plan.name)) as RewardHolder).guard = room.get_node(NodePath(plan.guarded_by.name))
+	for plan in bodies: if plan.guarded_by: room.get_node(NodePath(plan.name)).set(&"guard", room.get_node(NodePath(plan.guarded_by.name)))
 	for plan in bodies:
 		if not plan.opened_by: continue
 		var triggers: Array[Trigger] = []

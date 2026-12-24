@@ -1,11 +1,19 @@
 class_name Pickup extends Body
 
-# Something the player takes by touching it. Some lie under the ground, for Erupt to throw out
+# Something the player takes by touching it. Some lie under the ground, for Erupt to throw out.
+# A guardian keeps it there while it stands
 
 signal collected
 
 @export var sound := &"scale" # File in assets/sound
 @export var reward: Reward # Null when someone else decides what it gives, such as a run
+
+var guard: Body # Nobody guards it without one
+
+
+func dig_up():
+	if is_instance_valid(guard) and not guard.is_queued_for_deletion(): Sound.play(&"refuse")
+	else: super()
 
 
 func can_crush() -> bool:

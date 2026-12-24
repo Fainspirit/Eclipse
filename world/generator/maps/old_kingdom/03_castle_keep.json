@@ -315,7 +315,7 @@
 		"enter ThroneWay",
 		"room KeepThrone",
 		"go 12 14",
-		"defeat all",
+		"fight Guardian150 bolt",
 		"wait 60",
 		"take 150"
 	],

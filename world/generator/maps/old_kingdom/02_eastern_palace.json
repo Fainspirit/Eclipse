@@ -311,7 +311,7 @@
 		"cross 13 1 up",
 		"room EyeChamber",
 		"go 13 11",
-		"defeat all",
+		"fight Guardian160 bolt",
 		"wait 90",
 		"take 160",
 		"enter EyeStairs",

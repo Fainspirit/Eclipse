@@ -18,7 +18,7 @@ class WorldType(Choice):
 class PremadeWorld(FreeText):
     """For premade: a world that comes with the game, or one saved with the game's save_world command."""
     display_name = "Premade World"
-    default = "placeholder"
+    default = "old_kingdom"
 
 
 class Items(Choice):

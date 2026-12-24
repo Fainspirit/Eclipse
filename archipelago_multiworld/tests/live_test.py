@@ -13,7 +13,8 @@ ARCHIPELAGO = Path("C:/ProgramData/Archipelago")
 PROJECT = Path(__file__).resolve().parents[2]
 YAML = """name: Pre
 game: Eclipse
-Eclipse: {}
+Eclipse:
+  premade_world: placeholder
 ---
 name: Gen
 game: Eclipse

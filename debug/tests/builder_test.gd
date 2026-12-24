@@ -111,6 +111,28 @@ func test_built_worlds_can_be_finished():
 		_check_rooms(plan, builder, "seed %d" % seed_number)
 
 
+func test_buried_rewards_wait_for_their_guardians():
+	var plan := _generator.generate(123, {}) # Has rewards of dungeons under the ground
+	var builder := WorldBuilder.new()
+	_expect(builder.build(plan), true, "the rooms")
+	var found := 0
+	for blueprint in builder.rooms:
+		if not blueprint.bodies.any(func(body: RoomBlueprint.BodyPlan) -> bool: return body.guarded_by and body.scene == WorldBuilder.BURIED_SCENE): continue
+		var room := blueprint.to_room()
+		for body in blueprint.bodies:
+			if not body.guarded_by: continue
+			var prize: Pickup = room.get_node(NodePath(body.name))
+			var guard: Body = room.get_node(NodePath(body.guarded_by.name))
+			prize.dig_up()
+			_expect(prize.is_buried, true, "it stays under the ground")
+			guard.free()
+			prize.dig_up()
+			_expect(prize.is_buried, false, "it comes out once nobody guards it")
+			found += 1
+		room.free()
+	_expect(found > 0, true, "such rewards")
+
+
 func test_drawn_maps_match_their_plans():
 	for plan in _drawn_plans():
 		var builder := WorldBuilder.for_plan(plan)

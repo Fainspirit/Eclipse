@@ -55,7 +55,7 @@ func test_live():
 		await _wait(30)
 		for id in ids: _session().check(id)
 		await _until(func() -> bool: return _multiworld()._is_goal_told, slot + " reaches the goal")
-		var known := _session().run.received.filter(func(id: int) -> bool: return id <= 30)
+		var known := _session().run.received.filter(func(id: int) -> bool: return id < 1000) # Spells
 		if slot == "Gen": _expect(known.size(), Spellbook.load_all().size(), "Gen's spells once both worlds are empty")
 		_expect(_player().spellbook.known.size(), known.size(), slot + " knows them")
 		await _save_shot("multiworld_" + slot)

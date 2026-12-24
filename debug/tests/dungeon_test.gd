@@ -481,7 +481,7 @@ func _fight(enemy_name: String, spell_name: String):
 	var swings := 0
 	var ticks := 0
 	while ticks < FIGHT_SECONDS * 60 and is_instance_valid(enemy) and not enemy.is_queued_for_deletion():
-		seen.append([enemy.is_buried, enemy.pose != &"" or not enemy.is_grounded, enemy.can_act()])
+		seen.append([enemy.is_buried, enemy.pose != &"" or not enemy.is_grounded and enemy.flight_height == 0.0, enemy.can_act()])
 		if seen.size() > REACTION_TICKS: seen.pop_front()
 		var threats := _threats(room, shots)
 		var pressed := _decide_fight(enemy, spell, seen[0], threats)
@@ -548,8 +548,8 @@ func _decide_fight(enemy: Enemy, spell: Spell, noticed: Array, shots: Array) -> 
 	var wide := (enemy.footprint.y if way.x else enemy.footprint.x) / 2.0
 	var deep := (enemy.footprint.x if way.x else enemy.footprint.y) / 2.0
 	var is_seen := not enemy.is_hidden and enemy.can_be_targeted
-	var can_cut := is_seen and enemy.is_grounded and not (enemy.is_armored and enemy.can_act())
-	var would_burn: bool = spell != null and spell.element != Element.Kind.NONE and spell.element in enemy.hurt_by
+	var can_cut := is_seen and (enemy.is_grounded or enemy.flight_height > 0.0 and not enemy.is_aloft()) and not (enemy.is_armored and enemy.can_act())
+	var would_burn: bool = spell != null and spell.element != Element.Kind.NONE and spell.element in enemy.hurt_by or spell != null and enemy.is_aloft() # Or brings it down
 	var safe := is_helpless or not is_attacking
 	if safe and can_cut and along < deep + 42.0 and aside < wide + 8.0: return _face_and(way, &"attack")
 	if is_seen and can_pay and would_burn and along < spell.reach and aside < wide and along > 72.0: return _face_and(way, &"spell_1")
