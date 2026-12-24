@@ -259,6 +259,11 @@ Wanted by the owner: see what she has found for others, such as Perrin's savings
 
 ### Found while playing
 
+- Raise puts its pillar right through things that are fixed, such as hook posts. Rule of the owner: it lifts what stands there, or can't be cast there; a pillar never goes through anything. `RaiseSpell.cast` only looks at the ground and at other pillars, and bodies with `is_fixed` stay down. To do:
+	- What stands by itself goes up with it: hook posts, torches, plaques, also when it is otherwise fixed. It comes down again with the pillar.
+	- What is part of the ground or a wall refuses it: doors, gates, entrances, counters, channels. So does what only partly stands on the cell and can't move aside. Seeds may stay under it, as now.
+	- Refused, it sounds like `refuse` and costs no mana. Its effect may not hide why.
+	- Hooking to a raised post may reach places the plans don't know: play the dungeons that have posts, and correct their rules. Test each kind of thing in `spell_test.gd`, and look at Block, Grow and Duplicate for the same mistake.
 - The Desert Temple needs work, first of all outside:
 	- Two stairs stand in the open and lead nowhere, left and right of its road (Desert, columns 15 and 22, row 11). `adds` of `04_desert_temple.json` lifts the two hourglasses' platforms to level 1, but the ground there is level 1 already; it needs level 2. Let `builder_test.gd` check that every stair leads up to something.
 	- The hourglasses there think "Nothing has run in me since the door shut" (`people/placeholder_dry_glass.tscn`), but the temple stands open. Either give it a door that is shut at first and opens, with its rule in the plan, or change the words.
