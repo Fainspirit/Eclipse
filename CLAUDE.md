@@ -46,13 +46,13 @@ Move: arrows, WASD. Sword: left mouse button, Z. Roll: Shift, X, K. Pick up, thr
 - In scene files, a node's `script` line goes before the properties that script defines, or they are silently lost.
 - Room edges next to each other must be at level 0 where the player crosses.
 - New spell: a file in `spells/data/` with a `cost` and a `sound`, an icon in `assets/art/spells/`, a line in `world/generator/data/items.json`, a `hit_effect` (and a `bolt_effect` when it aims at a target), plus a test `test_<file name>` (checked).
-- New enemy: a scene in `enemies/` with `enemy.gd` on its root (copy `placeholder_boar.tscn`), its attacks (`AttackData`, `ShotData`) and drops (`DropTable`) in `enemies/data/`, listed in `biomes.json` or placed in a room. Its attacks are states (`AttackState`: `ChargeState`, `ShootState`, `LeapState`, `BurrowState`, `FadeState`) that `ChaseState` picks from. A boss has `boss.gd` and is a biome's `boss`.
+- New enemy: a scene in `enemies/` with `enemy.gd` on its root (copy `placeholder_boar.tscn`), its attacks (`AttackData`, `ShotData`) and drops (`DropTable`) in `enemies/data/`, listed in `biomes.json` or placed in a room. Its attacks are states (`AttackState`: `ChargeState`, `ShootState`, `LeapState`, `BurrowState`, `FadeState`) that `ChaseState` picks from. A boss has `boss.gd`, a `prize` (a dragon heart) and is a biome's `boss`.
 - New room: copy one in `world/rooms/`. Make it several screens large. The Ground, Heights and Bridges layers use `placeholder_tiles.tres`, which is only for editing, and are hidden in the game. Rock walls are at least 3 cells tall, so their front fits. With `trees` set (`<land>_trees.png`, layout in `GroundVisual`), walls are big trees in overlapping rows, each over 2 x 2 cells; what no tree covers becomes bushes. Crowns reach one cell further north than the walls and hide what lies there, so leave that free of things to find.
 
 - Generated worlds and runs: read `world/generator/CLAUDE.md` first. Archipelago: `archipelago_multiworld/CLAUDE.md`.
 
 ## Not implemented
-- Saved are her place, health, mana, scales, quests, spells, what was taken or broken, and torches. Not enemies, moved objects or changed ground.
+- Saved are her place, health, mana, scales, quests, spells, what was taken or broken, what bosses left (`Room.keep`), and torches. Not enemies, moved objects or changed ground.
 - Learning spells, ladders.
 - Final rooms, and final numbers of objects and enemies: everything named `placeholder_*`. Their art is final and has no prefix.
 - The full list of pending work is in the TODO sections of `DESIGN.md`.

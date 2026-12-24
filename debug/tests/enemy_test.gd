@@ -73,6 +73,19 @@ func test_leaping_stays_out_of_water():
 	_expect(is_instance_valid(frog) and frog.global_position.x < 224.0, true, "the frog stays on its side")
 
 
+func test_every_boss_leaves_more_health():
+	var found := 0
+	for file in _files_in("res://enemies"):
+		if file.get_extension() != "tscn" or not FileAccess.get_file_as_string(file).contains("boss.gd"): continue
+		var boss: Boss = load(file).instantiate()
+		var prize: Pickup = boss.prize.instantiate() if boss.prize else null
+		_expect(prize != null and prize.more_health > 0, true, file + " leaves more health")
+		if prize: prize.free()
+		boss.free()
+		found += 1
+	_expect(found, 8, "bosses")
+
+
 func test_bosses_stand_firm_and_get_faster():
 	await _open_space()
 	var boss: Boss = _add_still("slime_king", 300.0)

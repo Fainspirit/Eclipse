@@ -53,7 +53,7 @@ Agents may make decisions here when they are logical and make sense. The owner c
 5. An enemy without health disappears.
 6. Every land has enemies of its own. They warn before they attack, and rest after it. Boars and rams charge, imps and wisps shoot from afar, worms spit and burrow, frogs leap, wraiths fade away and come back elsewhere. A knight's shield stops the sword from the front unless it is attacking.
 7. Some elements hurt some enemies, such as water an imp or fire a wisp.
-8. A boss guards every gemstone, and its pedestal stays sealed until the boss is defeated. A boss gets faster as it loses health, can't be pushed or charmed, shakes off other spells quickly, and never comes back. If she leaves the room, the fight starts over.
+8. A boss guards every gemstone, and its pedestal stays sealed until the boss is defeated. A boss gets faster as it loses health, can't be pushed or charmed, shakes off other spells quickly, and never comes back. It leaves a dragon heart, which stays until she takes it. If she leaves the room, the fight starts over.
 
 ### 4. Height
 

@@ -52,6 +52,37 @@ func test_the_game_goes_on():
 	_expect(_room("Field").has_node("Slime"), true, "enemies come back")
 
 
+func test_what_a_boss_leaves_is_kept():
+	_forget()
+	await _restart()
+	var most := _player().health.maximum
+	var boss: Boss = load("res://enemies/placeholder_slime_king.tscn").instantiate()
+	boss.position = _player().position + Vector2(96, 0)
+	_room("Field").admit(boss)
+	await _wait(2)
+	boss.hurt(999)
+	await _wait(60)
+	_expect(_hearts().size(), 1, "dragon hearts it left")
+	var heart: Body = _hearts()[0]
+	var place := heart.global_position
+	_room("Field").set_ground(_room("Field").cell_at(place + Vector2(0, 64)), Space.Ground.PIT)
+	heart.teleport(place + Vector2(0, 64), heart.elevation)
+	await _wait(120)
+	_expect(is_instance_valid(heart) and heart.global_position.distance_to(place) < 4.0, true, "back out of a pit")
+	_saver().save()
+	await _restart()
+	_expect(_hearts().size(), 1, "dragon hearts after loading")
+	_expect(_player().health.maximum, most, "most health before taking it")
+	_player().teleport(_hearts()[0].global_position, _hearts()[0].elevation)
+	await _wait(10)
+	_expect(_player().health.maximum, most + 1, "most health")
+	_expect(_player().health.current, most + 1, "health")
+	_saver().save()
+	await _restart()
+	_expect(_hearts().size(), 0, "dragon hearts once it is taken")
+	_expect(_player().health.maximum, most + 1, "most health after loading")
+
+
 func test_the_room_is_kept():
 	_forget()
 	await _restart()
@@ -154,6 +185,11 @@ func test_starting_over():
 
 
 # --- Helpers ---
+
+
+# Those that weren't in the field at the start
+func _hearts() -> Array:
+	return _room("Field")._kept.filter(func(body: Variant) -> bool: return is_instance_valid(body) and not body.is_queued_for_deletion())
 
 
 # Without a scene that would save again

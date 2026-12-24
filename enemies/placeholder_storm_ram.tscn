@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://objects/placeholder_dragon_heart.tscn" id="prize"]
 [ext_resource type="Resource" path="res://enemies/data/placeholder_boss_drops.tres" id="drops"]
 [ext_resource type="Script" path="res://shared/states/state_machine.gd" id="machine"]
 [ext_resource type="Script" path="res://enemies/states/wander_state.gd" id="wander"]
@@ -24,6 +25,7 @@ state_machine = NodePath("StateMachine")
 visual = NodePath("Visual")
 hitbox = NodePath("Hitbox")
 drops = ExtResource("drops")
+prize = ExtResource("prize")
 kind = "storm_ram"
 footprint = Vector2(44, 30)
 thought = "The top of the tower. Finally nobody above."

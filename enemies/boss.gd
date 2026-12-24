@@ -11,6 +11,7 @@ const SCATTER = 90.0 # Pixels per second its drops fly apart
 
 @export var title := ""
 @export var drop_count := 8
+@export var prize: PackedScene # Always left behind, and kept until it is taken
 
 var is_awake := false
 
@@ -57,4 +58,12 @@ func _on_died():
 		var pickup := _leave(drops.pick(randf())) if drops else null
 		if pickup: pickup.push(Vector2.from_angle(TAU * i / drop_count) * SCATTER, Weight.HEAVY)
 	drops = null
+	_leave_prize()
 	super()
+
+
+# Where it stood at first when it fell over water or a pit, so the prize can't be lost
+func _leave_prize():
+	if space.ground_at(space.cell_at(global_position)) in [Space.Ground.WATER, Space.Ground.PIT]: go_home()
+	var pickup := _leave(prize)
+	if pickup and space is Room: (space as Room).keep(pickup)

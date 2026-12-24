@@ -21,6 +21,7 @@ const LEVEL_DATA = "level" # TileSet custom data, for the height and bridge laye
 var _looks: Dictionary[Vector2i, GroundVisual.Look] = {}
 var _lasting: Array[StringName] = [] # Names of things that stay gone
 var _broken: Array[StringName] = [] # Names of objects to bring back
+var _kept: Array[Body] = [] # Added while playing, such as what bosses leave
 var _living: Array[StringName] = [] # Names of enemies, which come back when she changes areas
 
 
@@ -49,7 +50,11 @@ func to_data() -> Dictionary:
 		if child is not Body or child is Actor: continue
 		var state: Dictionary = child.to_data()
 		if state: states[child.name] = state
-	return {"gone": _lasting.filter(_is_gone), "states": states}
+	var kept := []
+	for body in _kept:
+		if not is_instance_valid(body) or body.is_queued_for_deletion(): continue
+		kept.append({"scene": body.scene_file_path, "x": body.position.x, "y": body.position.y, "elevation": body.elevation})
+	return {"gone": _lasting.filter(_is_gone), "states": states, "kept": kept}
 
 
 # Skips what isn't in the room any more
@@ -57,6 +62,18 @@ func load_data(data: Dictionary):
 	for body_name in data.get("gone", []): if has_node(NodePath(body_name)): get_node(NodePath(body_name)).queue_free()
 	var states: Dictionary = data.get("states", {})
 	for body_name in states: if has_node(NodePath(body_name)): (get_node(NodePath(body_name)) as Body).load_data(states[body_name])
+	for lying: Dictionary in data.get("kept", []):
+		if not ResourceLoader.exists(lying.scene): continue
+		var body: Body = load(lying.scene).instantiate()
+		body.position = Vector2(lying.x, lying.y)
+		admit(body, lying.elevation)
+		keep(body)
+
+
+# Saves something that wasn't there at the start, until it is gone. It returns here when it falls into a hole
+func keep(body: Body):
+	body.set_home()
+	_kept.append(body)
 
 
 # Puts broken objects back where they started, so no puzzle loses what it needs. What is fixed,
