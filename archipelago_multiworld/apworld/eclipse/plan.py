@@ -224,10 +224,11 @@ def generate(seed: int, options: dict) -> dict:
 
 
 def make_pool(plan: dict, seed: int, options: dict) -> dict:
-    """What goes into a world's locations. Options are the goal and the goals' numbers.
+    """What goes into a world's locations. Options are the goal, the goals' numbers, and items: at home they
+    lie where the plan says, else shuffled.
 
-    goal: item, count. pool: item names, one for each location that isn't locked. locked: location
-    ids that hold the goal's item. start: items known from the start, as they didn't fit.
+    goal: item, count. pool: item names, one for each location that isn't locked or a home. locked: location
+    ids that hold the goal's item. homes: ids and their items. start: items known from the start, as they didn't fit.
     """
     random = Random(seed)
     goal = GOALS[options.get("goal", next(iter(GOALS)))]
@@ -242,10 +243,16 @@ def make_pool(plan: dict, seed: int, options: dict) -> dict:
         count = min(count, len(locked))
     else:
         pool += [goal["item"]] * max(count, options.get(goal["available"]["name"], goal["available"]["default"]))
-    room = len(plan["locations"]) - len(locked)
+    homes = []
+    if options.get("items") == "home":
+        homes = [{"id": location["id"], "item": location["home"]} for location in plan["locations"]
+                 if "home" in location and location["id"] not in locked]
+    at_home = [home["item"] for home in homes]
+    pool = [name for name in pool if name not in at_home]
+    room = len(plan["locations"]) - len(locked) - len(homes)
     if len(pool) > room:
         raise ValueError(f"{len(pool)} needed items don't fit in {room} locations")
-    others = sorted(SPELLS[spell] for spell in plan["spells"] if SPELLS[spell] not in needed)
+    others = sorted(SPELLS[spell] for spell in plan["spells"] if SPELLS[spell] not in needed and SPELLS[spell] not in at_home)
     others = random.sample(others, len(others))
     fitting = room - len(pool)
     pool += others[:fitting]
@@ -253,11 +260,12 @@ def make_pool(plan: dict, seed: int, options: dict) -> dict:
         pool += [item["name"]] * min(item.get("in_pool", 0), room - len(pool))
     treat = next(item["name"] for item in ITEMS if "in_pool" in item)  # More of it where nothing else is left for shops
     useful = sum(name not in needed and name != goal["item"] for name in pool)
-    shops = sum(is_without_filler(location) for location in plan["locations"])
+    shops = sum(is_without_filler(location) and location["id"] not in [home["id"] for home in homes] for location in plan["locations"])
     pool += [treat] * min(shops - useful, room - len(pool))
     while len(pool) < room:
         pool.append(_pick_filler(random))
-    return {"goal": {"item": goal["item"], "count": count}, "pool": pool, "locked": locked, "start": others[fitting:]}
+    return {"goal": {"item": goal["item"], "count": count}, "pool": pool, "locked": locked, "homes": homes,
+            "start": others[fitting:]}
 
 
 def is_without_filler(location: dict) -> bool:

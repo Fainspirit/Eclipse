@@ -37,6 +37,7 @@ class EclipseWorld(World):
             plans.check(self.plan, self.location_name_to_id)
             self.contents = plans.make_pool(self.plan, seed, {
                 "goal": self.options.goal.current_key,
+                "items": self.options.items.current_key,
                 **{option["name"]: self._number(option["name"]) for option in plans.goal_options()}})
         except (ValueError, KeyError) as error:
             raise OptionError(f"{self.player_name}: {error}") from error
@@ -55,6 +56,7 @@ class EclipseWorld(World):
         return getattr(self.options, option_name).value
 
     def create_regions(self):
+        homes = {home["id"]: home["item"] for home in self.contents["homes"]}
         menu = Region(self.origin_region_name, self.player, self.multiworld)
         self.multiworld.regions.append(menu)
         regions = {"": menu}
@@ -72,6 +74,8 @@ class EclipseWorld(World):
             region.locations.append(location)
             if data["id"] in self.contents["locked"]:
                 location.place_locked_item(self.create_item(self.contents["goal"]["item"]))
+            elif data["id"] in homes:
+                location.place_locked_item(self.create_item(homes[data["id"]]))
 
     def _rule(self, obstacles: list[str]):
         return lambda state: plans.can_pass(self.plan, obstacles, lambda spell: state.has(plans.SPELLS[spell], self.player))
@@ -99,4 +103,19 @@ class EclipseWorld(World):
         return self.random.choice(plans.filler_names())
 
     def fill_slot_data(self) -> dict:
-        return {"plan": self.plan, "goal": self.contents["goal"]}
+        return {"plan": self.plan, "goal": self.contents["goal"], "hints": self._hints()}
+
+    def _hints(self) -> dict:
+        """What people and plaques in the game can say: where each needed spell is, and what is at each location."""
+        spells, places = {}, {}
+        for spell in plans.needed_spells(self.plan):
+            found = self.multiworld.find_item_locations(plans.SPELLS[spell], self.player)
+            if found:
+                spells[spell] = {"item": found[0].item.name, "location": found[0].address, "place": found[0].name, "player": self._other(found[0].player)}
+        for location in self.multiworld.get_filled_locations(self.player):
+            places[str(location.address)] = {"item": location.item.name, "player": self._other(location.item.player)}
+        return {"spells": spells, "places": places}
+
+    def _other(self, player: int) -> str:
+        """Empty for this game's own player."""
+        return "" if player == self.player else self.multiworld.get_player_name(player)

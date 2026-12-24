@@ -22,6 +22,11 @@ def join(name: str) -> str:
         with open(path, encoding="utf8") as file:
             plan = json.load(file)["plan"]
         waiting += [{**region, "is_drawn": True} for region in plan["regions"]]
+        # A dungeon may replace a place of the world that wasn't drawn yet
+        ids = [location["id"] for location in plan["locations"]]
+        names = [region["name"] for region in plan["regions"]]
+        regions = [region for region in regions if region["name"] not in names]
+        locations = [location for location in locations if location.get("is_drawn") or location["id"] not in ids]
         locations += [{**location, "is_drawn": True} for location in plan["locations"]]
     while waiting:  # Each after the one it is reached from
         known = {region["name"] for region in regions}

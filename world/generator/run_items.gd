@@ -13,6 +13,10 @@ func _init() -> void:
 	for item in JSON.parse_string(FileAccess.get_file_as_string(FILE)): _items[int(item.id)] = item
 
 
+func all() -> Array[Dictionary]:
+	return _items.values()
+
+
 func name_of(id: int) -> String:
 	return _items[id].name if _items.has(id) else "unknown item %d" % id
 

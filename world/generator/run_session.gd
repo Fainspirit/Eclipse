@@ -181,6 +181,7 @@ func _set_up_game():
 			thing.clear_reward()
 			if thing is ShopWare: _show_ware(thing, run.item_at(location.id))
 			thing.collected.connect(check.bind(location.id))
+	_player.journal.rumors = RunHints.new(run, items).rumors()
 	_give_missing()
 	if missing > 0: console.write("%d locations are not in the game yet. Test builds can use check <location>" % missing)
 
@@ -281,7 +282,7 @@ func _read_option(key: String, value: String, options: Dictionary) -> String:
 func _choices() -> Dictionary:
 	var names := func(part: Dictionary) -> String: return part.name
 	var spells := generator.items.filter(func(item: Dictionary) -> bool: return item.gives.has("spell")).map(func(item: Dictionary) -> String: return item.gives.spell)
-	return {"goal": generator.goals.map(names), "biomes": generator.biomes.map(names), "spells": spells}
+	return {"goal": generator.goals.map(names), "items": ["shuffled", "home"], "biomes": generator.biomes.map(names), "spells": spells}
 
 
 func _show_options(_words: PackedStringArray, _text: String):

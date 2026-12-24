@@ -19,11 +19,14 @@ func build(plan: Dictionary) -> bool:
 	return _read_rooms(plan.locations)
 
 
-# One dungeon alone, for tests
+# One dungeon alone with the rooms of the world it adds to, for tests
 func build_dungeon(dungeon: Dictionary) -> bool:
 	_read_scenes()
-	_map = {"rooms": dungeon.rooms}
-	start = (Vector2(_cell(dungeon.at) + _cell(dungeon.start)) + Vector2(0.5, 0.5)) * Space.TILE
+	_map = read_map(dungeon.map)
+	_map.rooms = _map.rooms.filter(func(room: Dictionary) -> bool: return room.get("dungeon", "") == dungeon.name or dungeon.get("adds", {}).has(room.name))
+	var corner := _cell(dungeon.at)
+	for room: Dictionary in _map.rooms: if room.name == dungeon.get("start_room", ""): corner = _cell(room.at)
+	start = (Vector2(corner + _cell(dungeon.start)) + Vector2(0.5, 0.5)) * Space.TILE
 	return _read_rooms(dungeon.plan.locations)
 
 
@@ -49,8 +52,32 @@ static func read_map(map_name: String) -> Dictionary:
 	var file := MAPS.path_join(map_name.validate_filename() + ".json")
 	if not FileAccess.file_exists(file): return {}
 	var map := SaveFile.read(file)
-	for dungeon_file in dungeon_files(map_name): map.rooms.append_array(read_dungeon(dungeon_file).rooms)
+	var dungeons := Array(dungeon_files(map_name)).map(read_dungeon)
+	for dungeon: Dictionary in dungeons:
+		for room: Dictionary in map.rooms: if dungeon.get("adds", {}).has(room.name): _add_to(room, dungeon.adds[room.name])
+	for dungeon: Dictionary in dungeons: map.rooms.append_array(dungeon.rooms)
 	return map
+
+
+# What a dungeon or quest puts into a room of the world: bodies, entrances and so on, and `patches` of its ground, where
+# spaces leave it as it is
+static func _add_to(room: Dictionary, more: Dictionary):
+	for key: String in more:
+		if key == "patches": for patch: Dictionary in more.patches: _patch(room, patch)
+		elif more[key] is Array: room.get_or_add(key, []).append_array(more[key])
+		elif more[key] is Dictionary: room.get_or_add(key, {}).merge(more[key], true)
+		else: room[key] = more[key]
+
+
+static func _patch(room: Dictionary, patch: Dictionary):
+	for key: String in ["rows", "heights"]:
+		if not patch.has(key): continue
+		var lines: Array = room.get_or_add(key, [])
+		while lines.size() < room.rows.size(): lines.append("")
+		for y in patch[key].size():
+			var line: String = lines[patch.at[1] + y].rpad(room.rows[0].length())
+			for x in patch[key][y].length(): if patch[key][y][x] != " ": line[patch.at[0] + x] = patch[key][y][x]
+			lines[patch.at[1] + y] = line
 
 
 static func dungeon_files(map_name: String) -> PackedStringArray:
@@ -63,6 +90,7 @@ static func dungeon_files(map_name: String) -> PackedStringArray:
 
 static func read_dungeon(file: String) -> Dictionary:
 	var dungeon := SaveFile.read(file)
+	dungeon.map = file.get_base_dir().get_file()
 	for room: Dictionary in dungeon.rooms:
 		room.at = [room.at[0] + dungeon.at[0], room.at[1] + dungeon.at[1]]
 		room.area = room.get("area", dungeon.name)

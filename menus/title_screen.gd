@@ -5,10 +5,10 @@ class_name TitleScreen extends Control
 signal picked(choice: Choice)
 signal run_picked(run: WorldRun) # One of the older ones
 
-enum Choice { CONTINUE, OLDER_RUNS, OLD_KINGDOM, RANDOM_WORLD, TEST_ROOMS, SETTINGS, QUIT }
+enum Choice { CONTINUE, OLDER_RUNS, OLD_KINGDOM, SHUFFLED_KINGDOM, RANDOM_WORLD, TEST_ROOMS, SETTINGS, QUIT }
 
 const PICTURE = preload("res://assets/art/ui/title.png")
-const LINES: Dictionary[Choice, String] = {Choice.CONTINUE: "Continue", Choice.OLDER_RUNS: "Older runs", Choice.OLD_KINGDOM: "The Old Kingdom", Choice.RANDOM_WORLD: "Random world",
+const LINES: Dictionary[Choice, String] = {Choice.CONTINUE: "Continue", Choice.OLDER_RUNS: "Older runs", Choice.OLD_KINGDOM: "The Old Kingdom", Choice.SHUFFLED_KINGDOM: "Shuffled Kingdom", Choice.RANDOM_WORLD: "Random world",
 	Choice.TEST_ROOMS: "Test rooms", Choice.SETTINGS: "Settings", Choice.QUIT: "Quit"}
 const LIST_TOP = 232.0
 const LIST_WIDTH = 240.0

@@ -120,6 +120,27 @@ func test_bosses_stand_firm_and_get_faster():
 	_expect(boss.has_status(stop), false, "still stopped after 1.7 seconds")
 
 
+func test_erupt_stuns_the_armored_wyrm():
+	await _open_space()
+	var wyrm := _add_still("armored_wyrm", 250.0)
+	await _wait(5)
+	var attack: AttackData = load("res://enemies/data/placeholder_light_hit.tres")
+	var full := wyrm.health.current
+	wyrm._on_hit(attack, Vector2.RIGHT, Element.Kind.NONE)
+	_expect(wyrm.health.current, full, "health after a sword hit on its armor")
+	wyrm.bury()
+	wyrm.dig_up()
+	await _wait(3)
+	_expect(wyrm.can_act(), false, "acting once it was thrown out")
+	wyrm._on_hit(attack, Vector2.RIGHT, Element.Kind.NONE)
+	_expect(wyrm.health.current, full - 1, "health after a hit while it lies still")
+	await _wait(100)
+	_expect(wyrm.can_act(), true, "acting again after a moment")
+	wyrm.bury()
+	wyrm.unearth()
+	_expect(wyrm.can_act(), true, "acting after coming out by itself")
+
+
 func test_the_thorn_beetle_is_flipped():
 	var attack: AttackData = load("res://enemies/data/placeholder_light_hit.tres")
 	await _open_space()

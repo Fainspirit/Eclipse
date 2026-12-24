@@ -2,7 +2,8 @@ class_name StoryTeller extends Talker
 
 # Someone in a story, who says something else as it goes on. Stories come from data/stories/, one file each.
 # Every line has `if` (facts of the journal, "!" for unknown ones), `say` (pages), maybe `ask` (words, and options with `text`, and
-# `say` and `learn` of their own), `learn` (facts) and `gives` (the reward, once). The first line that fits is said
+# `say` and `learn` of their own), `learn` (facts), `hint_for` (as `Talker`, for
+# what is said) and `gives` (the reward, once). The first line that fits is said
 
 signal collected
 
@@ -66,7 +67,8 @@ func be_used(user: Body, box: Control):
 	var dialog := box as Dialog
 	for line: Dictionary in _data.lines:
 		if not player.journal.fits(line.get("if", [])): continue
-		await dialog.say(speaker, PackedStringArray(line.get("say", [])))
+		var words := PackedStringArray(line.get("say", []))
+		await dialog.say(speaker, player.journal.hear(line.hint_for, words) if line.has("hint_for") else words)
 		if line.has("ask"):
 			var texts: PackedStringArray
 			for option: Dictionary in line.ask.options: texts.append(option.text)
