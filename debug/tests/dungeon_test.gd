@@ -227,6 +227,11 @@ func _do(words: PackedStringArray):
 			await _wait(3)
 			_calm()
 		"knows": _check(player.journal.knows(words[1]), "she doesn't know that")
+		"walk": # Straight there, over what the path finder can't know, such as blocks that only light shows
+			var room := world.current_room
+			var goal := Vector2i(words[1].to_int(), words[2].to_int())
+			for i in 6: if await _walk_to(goal) or world.current_room != room: break # Far walks take several
+			_check(_cell() == goal and world.current_room == room, "she didn't walk there")
 		"face":
 			player.facing = way
 			await _wait(1)

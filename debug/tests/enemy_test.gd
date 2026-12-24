@@ -142,6 +142,18 @@ func test_erupt_stuns_the_armored_wyrm():
 	_expect(wyrm.can_act(), true, "acting after coming out by itself")
 
 
+func test_the_frost_heart_puts_lamps_out_and_fire_lights_them():
+	await _open_space()
+	var heart := _add_still("frost_heart", 220.0)
+	var torch: Torch = load("res://objects/placeholder_torch.tscn").instantiate()
+	torch.position = heart.position + Vector2(96, 0)
+	space.admit(torch)
+	heart.touch(Element.Kind.FIRE)
+	await _wait(3)
+	_expect(torch.is_on, true, "the torch after fire struck the heart")
+	heart.burst(Element.Kind.COLD, 480.0)
+	_expect(torch.is_on, false, "the torch after the heart let out its cold")
+
 func test_the_thorn_beetle_is_flipped():
 	var attack: AttackData = load("res://enemies/data/placeholder_light_hit.tres")
 	await _open_space()
