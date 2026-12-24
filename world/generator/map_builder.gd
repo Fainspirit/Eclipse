@@ -110,7 +110,7 @@ func _read_room(drawn: Dictionary) -> RoomBlueprint:
 	room.is_dark = drawn.get("is_dark", room.is_dark)
 	room.is_cold = drawn.get("is_cold", false)
 	room.draw(rows, Vector2i.ZERO)
-	for lock: Dictionary in drawn.get("locks", []): room.draw(_locks[lock.obstacle], _cell(lock.at), lock.obstacle, GroundVisual.Look[lock.get("look", "NATURAL")], GroundVisual.Look[lock.get("floor", "NATURAL")])
+	for lock: Dictionary in drawn.get("locks", []): room.draw(lock.get("rows", _locks[lock.obstacle]), _cell(lock.at), lock.obstacle, GroundVisual.Look[lock.get("look", "NATURAL")], GroundVisual.Look[lock.get("floor", "NATURAL")])
 	room.lift(drawn.get("heights", []), Vector2i.ZERO) # Also what locks were drawn over
 	for body: Dictionary in drawn.get("bodies", []): room.add_body(body.scene, _cell(body.at), body.get("with", {}), body.get("name", "")).links = body.get("links", {})
 	room.below = drawn.get("below", "")

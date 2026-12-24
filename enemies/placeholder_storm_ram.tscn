@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://shared/combat/hitbox.gd" id="hitbox"]
 [ext_resource type="Script" path="res://enemies/states/charge_state.gd" id="charge"]
 [ext_resource type="Resource" path="res://enemies/data/placeholder_boss_touch.tres" id="boss_touch"]
+[ext_resource type="Resource" path="res://enemies/data/placeholder_stunned.tres" id="stunned"]
 
 [sub_resource type="RectangleShape2D" id="body"]
 size = Vector2(44, 30)
@@ -58,6 +59,7 @@ windup_seconds = 0.6
 seconds = 1.0
 speed_factor = 5.0
 rest_seconds = 0.9
+crash_status = ExtResource("stunned")
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("health")
