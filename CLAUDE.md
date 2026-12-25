@@ -6,6 +6,8 @@ Read `CONVENTIONS.md` before changing anything, `INDEX.md` to find or place file
 
 Number every list of questions to the owner, so they can answer by number.
 
+When deleting files, always check that only the intended ones go: list exactly what matches first, look inside what you did not make yourself, and list what is left afterwards. No `rm -f` or wildcards on folders that others use too, such as shared scratch folders and `user://runs`. Agents too: put this in their briefs.
+
 ## Commands (repo root)
 `$G` = `C:/Program Files (x86)/Steam/steamapps/common/Godot Engine/godot.windows.opt.tools.64.exe` (not on PATH)
 - Always run Godot with `--headless` when possible, so no window interrupts the owner's other work. Only screenshots need a window.
