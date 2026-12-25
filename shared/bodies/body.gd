@@ -26,6 +26,7 @@ const STRUGGLE_SECONDS = 1.4 # For the living, in water. Placeholder
 const SPLASH_SECONDS = 0.25 # Between splashes while they struggle. Placeholder
 const SINK_DRIFT = 60.0 # Pixels per second towards the middle of what it sinks in
 const UNEARTH_SPEED = 300.0 # Pixels per second, placeholder
+const GLIDE_SPEED = 320.0 # Pixels per second, once time goes on again. Placeholder
 
 @export var visual: BodyVisual
 @export var footprint := Vector2(20, 20) # Pixels of ground it covers
@@ -66,6 +67,8 @@ var _push := Vector2.ZERO
 var _saved_push := Vector2.ZERO
 var _is_blown := false # The push goes on until something is in the way
 var _nudge := Vector2.ZERO # Pixels it still has to be moved
+var _saved_steps := Vector2.ZERO # Tiles it was pushed by hand while its time stood still
+var _glide := Vector2.ZERO # Pixels it still flies because of them, straight on over gaps
 var _carrier: Body
 var _support: Body
 var _thrower: Body # Is not crushed by it
@@ -234,7 +237,15 @@ func is_unseen() -> bool:
 
 
 func is_pushed() -> bool:
-	return _push != Vector2.ZERO
+	return _push != Vector2.ZERO or is_gliding()
+
+
+func is_gliding() -> bool:
+	return _glide != Vector2.ZERO
+
+
+func is_stopped() -> bool:
+	return _has_status(&"stops_time")
 
 
 func can_act() -> bool:
@@ -281,6 +292,8 @@ func remove_status(status: StatusData):
 	if status.stops_time:
 		_push = _saved_push
 		_saved_push = Vector2.ZERO
+		_glide += _saved_steps * Space.TILE
+		_saved_steps = Vector2.ZERO
 	_on_statuses_changed()
 
 
@@ -314,6 +327,11 @@ func can_be_nudged() -> bool:
 	return not is_fixed and not is_bound() and weight() != Weight.HEAVY and _nudge == Vector2.ZERO and not is_pushed() and not _has_status(&"stops_time")
 
 
+# A push by hand while its time stands still. It flies as many tiles as there were, all at once, when time goes on
+func save_step(way: Vector2):
+	if not is_fixed and weight() != Weight.HEAVY: _saved_steps += way
+
+
 func teleport(point: Vector2, height: float):
 	global_position = point
 	elevation = height
@@ -321,6 +339,8 @@ func teleport(point: Vector2, height: float):
 	is_grounded = is_fixed
 	_push = Vector2.ZERO
 	_nudge = Vector2.ZERO
+	_glide = Vector2.ZERO
+	_saved_steps = Vector2.ZERO
 	_peak = height
 	_flight_goal = Vector3.INF
 	_sink_left = 0.0
@@ -484,7 +504,7 @@ func _current_push_friction() -> float:
 
 # Whether it crosses gaps, water and pits without falling
 func _is_held_up() -> bool:
-	return _is_blown and is_pushed()
+	return is_gliding() or _is_blown and is_pushed()
 
 
 func _floats() -> bool:
@@ -507,6 +527,9 @@ func _on_sank(cell: Vector2i):
 
 
 func _move(delta: float):
+	if is_gliding():
+		_go_on_gliding(delta)
+		return
 	var walking := _walk_velocity(delta)
 	var motion := (_push if is_pushed() else walking) * delta
 	if is_instance_valid(_support) and is_grounded: motion += _support.last_motion
@@ -521,6 +544,14 @@ func _move(delta: float):
 		if is_y_blocked: _push.y = 0.0
 		if not is_sliding() and not _is_blown: _push = _push.move_toward(Vector2.ZERO, _current_push_friction() * delta)
 	elif is_x_blocked or is_y_blocked: _on_walk_blocked(walking, delta)
+
+
+func _go_on_gliding(delta: float):
+	var motion := _glide.limit_length(GLIDE_SPEED * delta)
+	_glide -= motion
+	if _slide(Vector2(motion.x, 0)): _glide.x = 0.0
+	if _slide(Vector2(0, motion.y)): _glide.y = 0.0
+	if not is_gliding(): _has_dropped = true # So it snaps to its tile
 
 
 # Moves until something is in the way, and returns whether something was
@@ -690,6 +721,7 @@ func _start_sinking(cell: Vector2i):
 	_sink_seconds = STRUGGLE_SECONDS if is_alive() and space.ground_at(cell) == Space.Ground.WATER else SINK_SECONDS
 	_sink_left = _sink_seconds
 	_push = Vector2.ZERO
+	_glide = Vector2.ZERO
 	_nudge = Vector2.ZERO
 	_on_statuses_changed()
 	if is_sinking_in_water(): space.splashed.emit(self)

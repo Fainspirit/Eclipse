@@ -719,6 +719,28 @@ func test_stop():
 	_expect(slime.global_position.x > before.x + 200.0, true, "saved pushes add up")
 
 
+func test_pushes_by_hand_add_up_while_time_stands_still():
+	await _open_space()
+	_fill(Space.Ground.PIT, 5, 0, 3, 10)
+	var block := _add(_object("block"), 144.0)
+	await _cast("stop")
+	await _hold([&"move_right"], 115) # Up to it, and five pushes of a third of a second
+	_expect(block.global_position.x, 144.0, "place while stopped")
+	await _wait(200)
+	_expect(block.global_position, Vector2(144.0 + 5 * Space.TILE, 176.0), "place, a tile further for each push and over the pit")
+	_expect(block.elevation, 0.0, "height after the flight")
+
+
+func test_pushes_from_two_sides_add_up():
+	await _open_space()
+	var block := _add(_object("block"), 144.0)
+	await _cast("stop")
+	for i in 3: block.save_step(Vector2.RIGHT)
+	for i in 2: block.save_step(Vector2.DOWN)
+	await _wait(300)
+	_expect(block.global_position, Vector2(144.0 + 3 * Space.TILE, 176.0 + 2 * Space.TILE), "place after both")
+
+
 func test_rewind():
 	await _open_space()
 	var block := _add(_object("block"), 200.0)

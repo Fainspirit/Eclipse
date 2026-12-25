@@ -120,7 +120,7 @@ The spells:
   - Magnet: works on metal only, and switches between pulling and pushing with each cast. Heavy or fixed metal moves the caster instead.
   - Bind: something copies the caster's movement at the same distance until the next cast. It reaches four tiles, and something stuck holds the caster back at five tiles, so nothing bound leaves the view. Getting further away by magic, such as Blink, ends it. It floats over water and pits, rises when the caster climbs, and shoves enemies along, or stops when they can not go further.
 - **Time and space**
-  - Stop: stops something in time.
+  - Stop: stops something in time, for four seconds. What pushes it meanwhile is saved up. Each push by hand counts as one tile: when time goes on, it flies as many tiles as there were, all at once and straight over gaps, also slanting when she pushed from two sides.
   - Rewind: puts something back where it was five seconds ago.
   - Swap: trades places with something.
   - Recall: marks a place, then returns there.

@@ -333,12 +333,13 @@ func _lean(delta: float):
 		var offset := body.global_position - global_position
 		if absf(offset.dot(facing.orthogonal())) > LEAN_WIDTH or body.is_fixed or body.weight() == Weight.HEAVY: continue
 		_is_leaning = true
-		if not body.can_be_nudged(): return
+		if not body.can_be_nudged() and not body.is_stopped(): return
 		_leaned += delta
 		if _leaned < LEAN_SECONDS: return
 		_leaned = 0.0
 		Sound.play(&"push")
-		if body.is_sliding(): body.push(facing * SLIDE_PUSH_SPEED)
+		if body.is_stopped(): body.save_step(facing)
+		elif body.is_sliding(): body.push(facing * SLIDE_PUSH_SPEED)
 		else: body.nudge(facing * Space.TILE)
 		return
 
