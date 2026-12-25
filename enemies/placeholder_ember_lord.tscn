@@ -86,7 +86,7 @@ drop = ExtResource("drop")
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("health")
-maximum = 26
+maximum = 20
 
 [node name="Hurtbox" type="Area2D" parent="." node_paths=PackedStringArray("own_hitbox")]
 collision_layer = 0

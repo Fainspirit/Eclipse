@@ -43,9 +43,9 @@ func can_hold(_other: Body) -> bool:
 	return false
 
 
-# While it is held up, spells and shots go through below it
+# Spells and shots go through below it while it is held or propped up
 func _on_statuses_changed():
-	can_be_targeted = not is_stopped() or is_solid()
+	can_be_targeted = is_solid() or not is_stopped() and not is_propped()
 
 
 func _decide(delta: float):
@@ -54,9 +54,7 @@ func _decide(delta: float):
 	match _phase:
 		Phase.DOWN:
 			_left -= delta
-			var props := _props()
-			for body in props: body.teleport(body.global_position, body.elevation) # Its weight holds them fast
-			if props.is_empty():
+			if _props().is_empty():
 				if is_propped(): _phase = Phase.FALLING
 				elif is_working and _left <= 0.0: _phase = Phase.RISING
 		Phase.RISING:
@@ -73,6 +71,7 @@ func _decide(delta: float):
 			var lowest := 0.0 if _props().is_empty() else PROPPED_LIFT
 			if lift <= lowest: _strike(lowest)
 	is_on = _phase == Phase.DOWN and not is_propped()
+	_on_statuses_changed()
 
 
 func _sound() -> StringName:

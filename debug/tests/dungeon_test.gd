@@ -27,6 +27,7 @@ var _spells_of := {} # By item name
 var _generator := WorldGenerator.new()
 var _dungeon: Dictionary
 var _used := {} # Spells cast so far
+var _used_before := {} # Those cast when she first came to a room
 var _where := "" # The step, for messages
 var _has_failed := false
 var _hits_taken := 0
@@ -168,6 +169,7 @@ func _has_all(needs: Array, found: Dictionary, spells: Array) -> bool:
 func _solve(file: String):
 	_dungeon = MapBuilder.read_dungeon(file)
 	_used.clear()
+	_used_before.clear()
 	_has_failed = false
 	_where = "start"
 	change_scene_to_file(MAIN)
@@ -227,6 +229,7 @@ func _take_pictures():
 
 func _do(words: PackedStringArray):
 	var way := WAYS.get(words[-1], Vector2i.ZERO) as Vector2i
+	if not _used_before.has(world.current_room.name): _used_before[world.current_room.name] = _used.duplicate()
 	match words[0]:
 		"go": await _go(Vector2i(words[1].to_int(), words[2].to_int()), words[3].to_int() if words.size() > 3 else -1)
 		"travel":
@@ -283,6 +286,7 @@ func _do(words: PackedStringArray):
 			await _wait(4)
 		"hold": await _hold([_action(WAYS[words[1]])], words[2].to_int())
 		"wait": await _wait(words[1].to_int())
+		"afresh": _used = _used_before[world.current_room.name].duplicate() # Back at a fork: other branches need nothing of this one
 		"until": # As expect, or with `at x y` as that, but gives it up to ten seconds, such as for what goes to and fro
 			for i in 600:
 				var body := _find(words[1])

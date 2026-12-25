@@ -313,6 +313,7 @@ func test_guardians_keep_rewards_shut():
 		_expect(current_scene.hud._boss_title, boss.title, "title above the health bar")
 		_expect(holder.take(), null, "what she can take from " + location.name)
 		_expect(holder.is_taken, false, location.name + " is still full")
+		if boss is EmberLord: boss.spend() # Nothing hurts him before
 		boss.hurt(99)
 		await _wait(5)
 		_expect(holder.is_sealed(), false, location.name + " is sealed after the fight")
@@ -377,7 +378,7 @@ func _use_entrances(world: World):
 	for room in world.get_children():
 		if room is not BuiltRoom: continue
 		for entrance in room.get_children():
-			if not is_instance_valid(entrance) or entrance is not Entrance or not entrance.visible: continue # Some only show after a fight
+			if not is_instance_valid(entrance) or entrance is not Entrance or not entrance.visible or _is_covered(entrance): continue # Some only show after a fight
 			var other: Entrance = world.get_node(NodePath(entrance.leads_to))
 			var before: Vector2 = entrance.global_position - entrance.way_in * 4.0 if entrance.way_in else entrance.way_out_place()
 			player.health.heal(99)
@@ -389,6 +390,11 @@ func _use_entrances(world: World):
 			_expect(world.current_room, other.get_parent(), "room behind " + what)
 			_expect(player.global_position.distance_to(other.way_out_place()) < 40.0, true, "place behind " + what)
 			_expect(player.elevation, other.elevation, "height behind " + what)
+
+
+# Such as by a hammer that lies still until the forge runs
+func _is_covered(entrance: Entrance) -> bool:
+	return entrance.space.bodies.any(func(body: Body) -> bool: return body is Hammer and body.is_solid() and body.bounds().has_point(entrance.global_position))
 
 
 # Every room in parts as large as the view
@@ -548,7 +554,7 @@ func _find_gate() -> Gate:
 # Which cells of a whole world lead to which, and through what
 class WorldMap:
 	const CLOSED = ["placeholder_cracked_rock", "placeholder_boulder", "placeholder_gate"]
-	const OPEN = ["placeholder_cave_mouth", "placeholder_house_door", "placeholder_gateway", "placeholder_way_out", "placeholder_stairwell", "placeholder_vine_seed", "placeholder_bridge_start", "placeholder_golden_scale", "placeholder_dead_roots", "placeholder_herd_boar", "placeholder_slime", "placeholder_horned_slime", "placeholder_bat"]
+	const OPEN = ["placeholder_cave_mouth", "placeholder_house_door", "placeholder_gateway", "placeholder_way_out", "placeholder_stairwell", "placeholder_vine_seed", "placeholder_bridge_start", "placeholder_golden_scale", "placeholder_dead_roots", "placeholder_herd_boar", "placeholder_slime", "placeholder_horned_slime", "placeholder_bat", "placeholder_dust_motes"]
 
 	var doors: Dictionary[Vector2i, String] = {} # To the regions of dungeons
 
