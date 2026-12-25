@@ -28,7 +28,7 @@
 					"rows": [".", "."]
 				}
 			],
-			"locations": {"1580": [12, 33], "1581": [6, 27]},
+			"locations": {"1580": [11, 33], "1581": [6, 27]},
 			"location_details": {"1580": {"scene": "placeholder_rug_ware", "price": 1000, "thought": "There were two of me this morning."}},
 			"bodies": [
 				{"scene": "placeholder_rug", "at": [12, 33], "name": "LastRug"},
