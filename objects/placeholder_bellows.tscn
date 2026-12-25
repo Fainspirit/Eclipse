@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://objects/switch.gd" id="body"]
+[ext_resource type="Script" path="res://objects/bellows.gd" id="body"]
 [ext_resource type="Script" path="res://shared/bodies/body_visual.gd" id="visual"]
 [ext_resource type="Script" path="res://shared/combat/hurtbox.gd" id="hurtbox"]
 

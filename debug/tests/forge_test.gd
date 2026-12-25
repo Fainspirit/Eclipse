@@ -161,3 +161,15 @@ func _stop() -> StatusData:
 func _cast(file: String, ticks := 25):
 	player.spellbook.cast(load("res://spells/data/%s.tres" % file), player)
 	await _wait(ticks)
+
+
+func test_bellows_keep_going_in_saves():
+	await _open_space()
+	var pumped: Bellows = _add(_object("bellows"), 300.0)
+	_expect(pumped.to_data(), {}, "what is kept of cold ones")
+	pumped.hurt(1)
+	pumped.hurt(1)
+	var loaded: Bellows = _add(_object("bellows"), 400.0)
+	loaded.load_data(JSON.parse_string(JSON.stringify(pumped.to_data())))
+	await _wait(5)
+	_expect(loaded.is_on, true, "on after loading")
