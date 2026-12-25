@@ -14,6 +14,9 @@ func test_every_enemy_attacks():
 		if file == "placeholder_mire_hand.tscn": _fill(Space.Ground.PUDDLE, 1, 3, 7, 5)
 		var enemy: Enemy = _add(load(FOLDER.path_join(file)), 160.0 if file == "placeholder_scarab.tscn" else 200.0)
 		_expect(enemy.kind != "" and enemy.thought != "", true, file + " has a kind and a thought")
+		if enemy.state_machine.initial is PatrolState and enemy.state_machine.get_child_count() == 1: # It only harms whoever is in its way
+			enemy.route = PackedVector2Array([Vector2(-4, 0)])
+			enemy.state_machine.initial.enter(enemy)
 		var before := player.health.current
 		var has_shot := false
 		var least := INF
