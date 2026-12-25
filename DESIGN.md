@@ -257,6 +257,13 @@ What the owner wants of the redraw, after seeing the whole land in one picture (
 
 The Mountain becomes an elaborate network of caves and tunnels that connect its different heights. Use the larger map for more entrances and deliberately designed areas, not cramped entrances and canyons outside.
 
+Where the lands go, as the owner decided after a first sketch:
+- The Frozen Lake moves to the northeast corner, above the Falls.
+- The Eastern Ruins stop being desert.
+- Something new fills the empty northwest, between the woods and the Volcano. Proposed: a burnt forest, the Ashwood.
+- Where the Frozen Lake was, in the southeast, maybe a coast.
+- Most lands are joined to their neighbors in a few places, so the randomizer has different routes. Not every pair needs a way. The Woods, Sanctuary and Falls can all lead into the Mountain, and River and East Bank into the Eastern Ruins.
+
 Examples the owner gave, as the places were on 2026-12-25 (room, and cell in it):
 - Bad: the doorway of the dry well (Desert, 13, 30). It is layered wrongly, and its building is impossibly thin.
 - Bad: the statue standing in the pool and the stray pillar of rock west of it (Falls, around 11, 6 and 2, 9).
