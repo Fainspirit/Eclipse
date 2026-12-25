@@ -231,6 +231,7 @@ Items marked with a question need an answer from Open Questions first.
 ### A bigger overworld
 
 Wanted by the owner: the 19 rooms outside twice as wide and high, for more space, with edges that are less straight and square. Belongs together with the blocky terrain above. The owner agreed to these steps:
+- Before anything is restructured or redrawn, make the plan of the whole new world (lands, places, paths, puzzles, what guards what) and show it to the owner.
 - The goal: areas that feel labyrinthine and organic, not like a few boxes stacked around. Paths that wind, fork, loop back and cross over and under each other; ledges seen before the way up is found; hidden clearings; no terrace or pond that is a plain rectangle.
 - First make rooms load only when needed (see below): this has four times the cells outside, and more than twice in all.
 - Don't just stretch each cell to 2 x 2; that makes longer walks through emptier, equally square land. Stretch by script as a start, then redraw land by land: winding forest edges, coves, clearings, cliffs in steps, side paths, bushes. Try one land first, such as Home, and walk through it.
@@ -238,6 +239,26 @@ Wanted by the owner: the 19 rooms outside twice as wide and high, for more space
 - What dungeons and quests put outside (`adds`, `travel` and `go` steps in their files) moves with it. Ids and access rules stay.
 - The land would be 320 x 320 cells and run into rooms inside at y 200 and dungeons at x 300, so those move first.
 - On the map it is twice as big as the screen, so the map needs a smaller scale besides moving it.
+
+What the owner wants of the redraw, after seeing the whole land in one picture (`tools/maps/world_map.py`):
+1. Every area has a purpose or is decorated. No empty, barren fields.
+2. Place puzzles, locations and paths sensibly first, then the decorations around them.
+3. Each kind of entrance has surroundings that fit it. No stone entrance that leads into trees.
+4. Buildings make sense: no random walls around a chest, no door into a building 1 or 2 tiles thick.
+5. Lands make sense and reach into each other a little. No abrupt cutoffs.
+6. Prefer winding paths, treelines and edges to straight lines.
+7. Different kinds of buildings and surroundings look the part, above all dungeons and buildings. Make new parts and tiles where they are needed.
+8. A doorway is never too tall for the structure it is in, and always shows in front of the terrain behind it.
+9. Every area is of one piece, not thrown together. If it has ruins, a variety of them is scattered sensibly.
+10. Enemies guard a path, an area or a treasure, and don't just stand anywhere.
+
+Examples the owner gave, as the places were on 2026-12-25 (room, and cell in it):
+- Bad: the doorway of the dry well (Desert, 13, 30). It is layered wrongly, and its building is impossibly thin.
+- Bad: the statue standing in the pool and the stray pillar of rock west of it (Falls, around 11, 6 and 2, 9).
+- Bad: the Mountain. Most of it is plain and barren, with no interesting ways through it, such as puzzles or connected caves.
+- Good: the entrance of the shrine (Falls, 9, 4).
+- Good: the outside of the Desert Temple (Desert, 19, 9), though its main path leads nowhere.
+- Fairly good: the outside of the Ice Cavern (FrozenLake), but too cramped and busy: a chest and a stone right at the edge, and grass right beside the frozen dungeon.
 
 ### Lands that blend into each other
 
