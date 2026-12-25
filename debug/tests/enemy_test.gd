@@ -410,3 +410,22 @@ func _add_still(enemy_name: String, x: float) -> Enemy:
 	enemy.speed = 0.0
 	for child in enemy.state_machine.get_children(): if child is WanderState: child.notice_distance = 0.0
 	return enemy
+
+
+func test_a_weakness_hurts_bosses_only_now_and_then():
+	await _open_space()
+	var king: Boss = _add_still("slime_king", 300.0)
+	var full := king.health.current
+	for i in 3: king.touch(Element.Kind.FIRE)
+	_expect(king.health.current, full - Enemy.WEAKNESS_DAMAGE, "health after three touches at once")
+	await _wait(Boss.WEAKNESS_PAUSE + 1)
+	king.touch(Element.Kind.FIRE)
+	_expect(king.health.current, full - 2 * Enemy.WEAKNESS_DAMAGE, "health after another one later")
+	_fill(Space.Ground.WATER, 10, 2, 8, 7)
+	var queen: Boss = _add_still("bog_queen", 440.0)
+	queen.is_grounded = true
+	await _wait(2)
+	var whole := queen.health.current
+	if queen.stands_on(Space.Ground.WATER): queen.touch(Element.Kind.FIRE)
+	_expect(queen.stands_on(Space.Ground.WATER), true, "the queen is in the water")
+	_expect(queen.health.current, whole, "health after fire in the water")

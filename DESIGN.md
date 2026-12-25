@@ -261,11 +261,9 @@ How to make one: `world/generator/maps/CLAUDE.md`. Numbers are those of `DUNGEON
 - Clean up blocky terrain and area designs, for later: rooms that are close to boxes, straight cliffs and square terraces, ponds and pits, inside and outside. The Hills, Cliff Cave, Swamp Ruins and Ice Cavern show it most. `tools/maps/world_pictures.py` shows many rooms side by side.
 - Eastern Palace: play its rooms with live enemies. Write down here how the switched current works, and that Bolt reaches floating things. The Elder has no hint for Flame yet.
 - Castle Keep has 10 rooms, which is one fewer than planned; add one if it plays short.
-- King Squish falls to Flame within 3 to 9 seconds. Make him last longer without making the first dungeon hard.
-- Ice Cavern: vary the outlines of its rooms and dress the bare ones, make the Frost Heart last longer (its test beats it in 4 seconds), look at its dark arena, and play the hall where she slides beside water.
-- Swamp Ruins: Flame alone beats the Bog Queen in 10 seconds; fire shouldn't reach her in the water, so Freeze matters. A frozen block counts as light and opens a plate only once it thaws. Several rooms are still close to boxes.
+- Ice Cavern: vary the outlines of its rooms and dress the bare ones, look at its dark arena, and play the hall where she slides beside water.
+- Swamp Ruins: A frozen block counts as light and opens a plate only once it thaws. Several rooms are still close to boxes.
 - Mountain Tower: the Storm Ram can be beaten without Magnet and the pillars. Its floors could use more decoration.
-- The Hollow King (4 seconds), the Bog Queen and the Frost Heart fall too quickly to the spell of their dungeon. Tune them together with King Squish.
 
 ### Random worlds
 
