@@ -23,6 +23,7 @@
 		{"name": "Nameless Grave", "from": "Overworld", "kind": "overworld", "biome": "ruins", "obstacles": [], "is_drawn": true},
 		{"name": "Stray Boar", "from": "Overworld", "kind": "overworld", "biome": "field", "obstacles": [], "is_drawn": true},
 		{"name": "Lumber Loft", "from": "Overworld", "kind": "overworld", "biome": "house", "obstacles": [], "is_drawn": true},
+		{"name": "Pillar Garden", "from": "Overworld", "kind": "overworld", "biome": "ruins", "obstacles": [], "is_drawn": true},
 		{"name": "Ember Forge", "from": "Volcano", "kind": "overworld", "biome": "volcano", "obstacles": [], "is_drawn": true}
 	],
 	"locations": [
@@ -169,6 +170,10 @@
 		{"id": 1360, "name": "Sorting Pit", "region": "Lumber Loft", "kind": "pedestal", "obstacles": ["with_bolt"], "home": "Lift", "is_drawn": true},
 		{"id": 1361, "name": "Shelf Nook", "region": "Lumber Loft", "kind": "chest", "obstacles": ["with_bolt"], "is_drawn": true},
 		{"id": 1362, "name": "Saw Store", "region": "Lumber Loft", "kind": "chest", "obstacles": ["with_bolt", "with_lift"], "is_drawn": true},
-		{"id": 1363, "name": "Top Loft", "region": "Lumber Loft", "kind": "chest", "obstacles": ["with_bolt", "with_lift"], "is_drawn": true}
+		{"id": 1363, "name": "Top Loft", "region": "Lumber Loft", "kind": "chest", "obstacles": ["with_bolt", "with_lift"], "is_drawn": true},
+		{"id": 1380, "name": "Root Court", "region": "Pillar Garden", "kind": "pedestal", "obstacles": ["with_bolt"], "home": "Raise", "is_drawn": true},
+		{"id": 1381, "name": "Lone Terrace", "region": "Pillar Garden", "kind": "chest", "obstacles": ["with_bolt", "with_raise"], "is_drawn": true},
+		{"id": 1382, "name": "Fallen Colonnade", "region": "Pillar Garden", "kind": "chest", "obstacles": ["with_bolt", "with_raise"], "is_drawn": true},
+		{"id": 1383, "name": "Overgrown Perch", "region": "Pillar Garden", "kind": "chest", "obstacles": ["with_raise", "with_grow"], "is_drawn": true}
 	]
 }
