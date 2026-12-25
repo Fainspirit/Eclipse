@@ -28,6 +28,8 @@ const LEVEL_DATA = "level" # TileSet custom data, for the height and bridge laye
 
 var _mounds := Mounds.new(self)
 var _footprints := Footprints.new(self)
+var _lands: Dictionary[Vector2i, LandLook] = {} # Cells near the edge that look like the land beside it
+var _own_land: LandLook
 var _looks: Dictionary[Vector2i, GroundVisual.Look] = {}
 var _lasting: Array[StringName] = [] # Names of things that stay gone
 var _broken: Array[StringName] = [] # Names of objects to bring back
@@ -39,7 +41,7 @@ var _living: Array[StringName] = [] # Names of enemies, which come back when she
 func _ready() -> void:
 	y_sort_enabled = true
 	_read_layers()
-	add_child(GroundVisual.new(self, art, trees, _looks))
+	add_child(GroundVisual.new(self, _own_look(), _looks, _lands))
 	add_child(_mounds)
 	add_child(_footprints)
 	for child in get_children():
@@ -168,7 +170,18 @@ func look_of(cell: Vector2i) -> GroundVisual.Look:
 
 # Nothing where people built something, or on ice, bridges and the like
 func prints_at(cell: Vector2i) -> StringName:
-	return prints if ground_at(cell) == Ground.FLOOR and look_of(cell) == GroundVisual.Look.NATURAL and bridge_height(cell) == -INF else &""
+	return land_at(cell).prints if ground_at(cell) == Ground.FLOOR and look_of(cell) == GroundVisual.Look.NATURAL and bridge_height(cell) == -INF else &""
+
+
+# What it is drawn with there
+func land_at(cell: Vector2i) -> LandLook:
+	return _lands[cell] if _lands.has(cell) else _own_look()
+
+
+# The map may ask before the room is ready
+func _own_look() -> LandLook:
+	if not _own_land: _own_land = LandLook.new(art, trees, prints)
+	return _own_land
 
 
 func area_name() -> String:

@@ -24,3 +24,4 @@ func _read_layers():
 	_levels.assign(blueprint.levels)
 	_bridges.assign(blueprint.bridges)
 	_looks.assign(blueprint.looks)
+	_lands.assign(blueprint.lands)
