@@ -249,11 +249,9 @@ Built (`LandBlender`): one land reaches a few cells into the next, along a windi
 
 How to make one: `world/generator/maps/CLAUDE.md`. Numbers are those of `DUNGEONS.md`, which has a plan of every room.
 
-- The Eclipse Stair (30), on the terrace at the top of the volcano.
+- The trials: Guard Yard for Strike (13, ids 1260 to 1279) and Ram Arena for Quake (24, ids 1480 to 1499).
+- Play the small dungeons and quests of 2026-12-25 (9, 10, 12, 15, 18 to 23, 25 to 31) by hand: their tests play with enemies that stand still, and set off talking and buying directly. Some chests that show off a new spell can also be reached with another one, while the rules name only the intended one.
 - Ember Forge: play it with live enemies and check the feel of the numbers of its hammers, pans and lord (all placeholders).
-- Small dungeons: Gust (9), Block (10), Lift (18), Raise (19), Swap (20), Bury (21), Parch (22), Sea Dragon (26), Vanish (27), Blink (30). Trials: Strike (13), Quake (24).
-- Quests: The Two Lamps (23), The Road Home (25), The Clock on the Isle (28). Shops: Wet (12), Blast (15), Duplicate (29) with the peddler.
-- A place in the story to find Retrace. The idea: someone at the mouth of Woods Hollow waits for a friend who always came back the way he went in, and teaches the trick once she has been to its heart and can tell what sits there. Would be `31_way_back.json`, ids 1360 to 1379.
 - Clean up blocky terrain and area designs, for later: rooms that are close to boxes, straight cliffs and square terraces, ponds and pits, inside and outside. The Hills, Cliff Cave, Swamp Ruins and Ice Cavern show it most. `tools/maps/world_pictures.py` shows many rooms side by side.
 - Eastern Palace: play its rooms with live enemies. Write down here how the switched current works, and that Bolt reaches floating things. The Elder has no hint for Flame yet.
 - Castle Keep has 10 rooms, which is one fewer than planned; add one if it plays short.

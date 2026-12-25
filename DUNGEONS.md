@@ -1,6 +1,6 @@
 # Where the items are
 
-Where each of the spells is found, and in what order: 21 in dungeons, 6 through quests and 3 in shops. A design for the Old Kingdom. Built are the main dungeons 1 to 8, the small dungeon 14 and the quests 11, 16 and 17, each in a file of its number in `world/generator/maps/old_kingdom/`, which is what counts where it differs from here. What is left is in the TODO of `DESIGN.md`. "Item" means a spell here.
+Where each of the spells is found, and in what order: 21 in dungeons, 7 through quests and 3 in shops. A design for the Old Kingdom. All of it is built but the trials 13 and 24, each part in a file of its number in `world/generator/maps/old_kingdom/`, which is what counts where it differs from here. What is left is in the TODO of `DESIGN.md`. "Item" means a spell here.
 
 ## How every dungeon works
 
@@ -18,7 +18,7 @@ There are three sizes of dungeon:
 - **Trial**: 2, with a hard fight in one closed room, then the item, then one puzzle with it. Both are optional.
 
 And two ways without a dungeon:
-- **Quest**: 6. Someone has a problem worth caring about, solved by looking, thinking and going places. Never "defeat so many" or "bring so many". It ends with the item, and a spot close by to use it at once. One is needed: Mind Read.
+- **Quest**: 7. Someone has a problem worth caring about, solved by looking, thinking and going places. Never "defeat so many" or "bring so many". It ends with the item, and a spot close by to use it at once. One is needed: Mind Read.
 - **Shop**: 3, where a seller has a reason to own it. Expensive, so golden scales are worth collecting. One is needed: Blast. What is needed costs at most half of the scales that lie in reach before it, in chests and not only from enemies.
 
 ## The flow
@@ -73,6 +73,7 @@ There are usually two or more needed places open at once. Whoever takes Mind Rea
 | 28 | The Clock on the Isle | Rewind | Freeze, Magnet | Lake island, tower | quest |
 | 29 | The Peddler's Last Piece | Duplicate | Light | foot of the volcano, 1000 golden scales | shop |
 | 30 | Eclipse Stair | Blink | Light, Stop | top of the volcano, tower | small |
+| 31 | A Way Back | Retrace | Flame | outside Woods Hollow | quest |
 
 ### What opens the lands
 
@@ -323,6 +324,9 @@ Optional items need no hint, but most have one, such as something a villager say
 
 **The Clock on the Isle: Rewind.** The clockmaker stopped the big clock on the day of a quarrel and wants to turn that day back. Three gears lie in the lake's tower, moved by Magnet. When it runs she can set it to that day, or to now and bring him the letter that came since. He gives her the item either way, and speaks of her differently afterwards.
 - At once: the clock's own weights, which have to go down and come back up.
+
+**A Way Back: Retrace.** Someone outside Woods Hollow waits for a friend who always came back the way he went in, and teaches the trick once she can tell what sits at its heart.
+- At once: a drop in the north of the woods, behind a gate for those who know the way back.
 
 ## Shops
 
