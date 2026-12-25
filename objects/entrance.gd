@@ -29,3 +29,8 @@ func _is_going_in(actor: Actor) -> bool:
 	if not way_in: return actor.global_position.distance_to(global_position) < REACH
 	var gap := (Space.TILE - actor.footprint.y) / 2.0 - (actor.global_position - global_position).dot(way_in)
 	return gap < TOUCH and actor.facing.dot(way_in) > 0.9
+
+
+# It belongs to the wall
+func can_be_lifted() -> bool:
+	return false

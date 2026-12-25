@@ -37,7 +37,7 @@ func _gap() -> Array[Vector2i]:
 	if space.ground_at(cell) not in [Space.Ground.WATER, Space.Ground.PIT, Space.Ground.ICE]: return []
 	while cells.size() <= LONGEST:
 		if not space.has_cell(cell) or space.ground_at(cell) == Space.Ground.WALL or space.level_at(cell) > _level(): return []
-		if space.bridge_height(cell) != -INF: return []
+		if space.bridge_height(cell) != -INF or _is_something_at(cell): return []
 		var is_hole := space.ground_at(cell) in [Space.Ground.WATER, Space.Ground.PIT]
 		if not is_hole and space.level_at(cell) == _level() and not cells.is_empty(): return cells
 		cells.append(cell)
@@ -45,5 +45,14 @@ func _gap() -> Array[Vector2i]:
 	return []
 
 
+# A bridge doesn't grow through things
+func _is_something_at(cell: Vector2i) -> bool:
+	return space.bodies.any(func(body: Body) -> bool: return body.is_fixed and body.is_solid() and space.cell_at(body.global_position) == cell)
+
+
 func _level() -> int:
 	return roundi(elevation / Space.TILE)
+
+
+func can_be_lifted() -> bool:
+	return false

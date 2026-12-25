@@ -31,7 +31,6 @@ offset_left = 386.0
 offset_top = 8.0
 offset_right = 426.0
 offset_bottom = 48.0
-mouse_filter = 2
 
 [node name="Spell2" parent="." instance=ExtResource("icon")]
 layout_mode = 0
@@ -39,7 +38,6 @@ offset_left = 432.0
 offset_top = 8.0
 offset_right = 472.0
 offset_bottom = 48.0
-mouse_filter = 2
 
 [node name="Button1" type="TextureRect" parent="."]
 process_mode = 3

@@ -83,3 +83,8 @@ func _draw_tag():
 		return
 	price_tag.draw_texture_rect_region(SCALE, Rect2(Vector2.ZERO, SCALE_FRAME.size), SCALE_FRAME)
 	price_tag.draw_string(FONT_OUTLINED, Vector2(17, 15), str(price), HORIZONTAL_ALIGNMENT_LEFT, -1, MenuList.FONT_SIZE, MenuList.PLAIN)
+
+
+# It belongs to the counter
+func can_be_lifted() -> bool:
+	return false

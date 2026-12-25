@@ -416,7 +416,6 @@
 			],
 			"bodies": [
 				{"scene": "placeholder_bridge_start", "at": [7, 9], "name": "PorchSpan", "with": {"way": [0, -1]}},
-				{"scene": "placeholder_plaque", "at": [9, 11], "with": {"words": ["Her Wetness receives visitors on foot.", "The bridge was let go. It has not given up."]}},
 				{"scene": "placeholder_statue", "at": [10, 5], "with": {"speaker": "Stone heron", "words": ["Cold water keeps no road. Yet."], "thought": "I stood on one leg for this."}},
 				{"scene": "placeholder_torch", "at": [10, 13], "with": {"is_on": true, "glow": 96.0}},
 				{"scene": "placeholder_torch", "at": [15, 5], "with": {"is_on": true, "glow": 96.0}},
@@ -457,7 +456,6 @@
 			"bodies": [
 				{"scene": "placeholder_big_door", "at": [12, 3], "name": "QueenDoor"},
 				{"scene": "placeholder_key_door", "at": [23, 10], "name": "ReedDoor"},
-				{"scene": "placeholder_plaque", "at": [14, 4], "with": {"words": ["Audiences are held upstairs, past the large door.", "Bring the large key. Dry feet are not expected."]}},
 				{"scene": "placeholder_statue", "at": [10, 5], "with": {"speaker": "Stone heron", "words": ["She moved from pool to pool all day, and called it governing."], "thought": "She never landed where it was hard."}},
 				{"scene": "placeholder_statue", "at": [15, 16], "with": {"speaker": "Stone heron", "words": ["The floor by the east wall is older than it looks."], "thought": "I am not going near that corner."}},
 				{"scene": "placeholder_torch", "at": [10, 4], "with": {"is_on": true, "glow": 96.0}},
@@ -522,7 +520,6 @@
 				{"scene": "placeholder_bridge_start", "at": [9, 13], "name": "LotusSpan", "with": {"way": [-1, 0]}},
 				{"scene": "placeholder_vine_seed", "at": [4, 13], "name": "VineSeed"},
 				{"scene": "placeholder_key_chest", "at": [15, 5], "name": "LotusChest"},
-				{"scene": "placeholder_plaque", "at": [11, 8], "with": {"words": ["One gardener, one climbing vine, two walls.", "The budget was not discussed."]}},
 				{"scene": "placeholder_thorn_beetle", "at": [13, 12]},
 				{"scene": "placeholder_bog_frog", "at": [16, 14]},
 				{"scene": "placeholder_bat", "at": [6, 9]},
@@ -590,7 +587,6 @@
 				{"scene": "placeholder_bramble", "at": [16, 9]},
 				{"scene": "placeholder_bramble", "at": [15, 10]},
 				{"scene": "placeholder_bramble", "at": [15, 8]},
-				{"scene": "placeholder_plaque", "at": [6, 9], "with": {"words": ["The royal island has no bridge, by order.", "Visitors arrive from above, being lesser and therefore falling."]}},
 				{"scene": "placeholder_thorn_beetle", "at": [9, 5]},
 				{"scene": "placeholder_bat", "at": [12, 14]},
 				{"scene": "placeholder_torch", "at": [3, 11], "with": {"is_on": true, "glow": 96.0}}
@@ -795,13 +791,11 @@
 			],
 			"bodies": [
 				{"scene": "placeholder_vine_seed", "at": [18, 14], "name": "NookSeed"},
-				{"scene": "placeholder_plaque", "at": [22, 16], "with": {"words": ["Lost property. Ask at the top of the stairs."]}},
 				{"scene": "placeholder_torch", "at": [22, 12], "with": {"is_on": true, "glow": 96.0}},
 				{"scene": "placeholder_key_door", "at": [4, 7], "name": "ChapelDoor"},
 				{"scene": "placeholder_block", "at": [13, 6], "name": "Block1"},
 				{"scene": "placeholder_pressure_plate", "at": [20, 6], "name": "ChannelPlate", "with": {"is_for_things": true}},
 				{"scene": "placeholder_gate", "at": [23, 10], "name": "EastGate", "with": {"stays_open": true}, "links": {"triggers": ["ChannelPlate"]}},
-				{"scene": "placeholder_plaque", "at": [17, 5], "with": {"words": ["Deliveries: set on the ice and push once.", "Do not push twice. There is no twice."]}},
 				{"scene": "placeholder_torch", "at": [3, 9], "with": {"is_on": true, "glow": 96.0}},
 				{"scene": "placeholder_torch", "at": [15, 9], "with": {"is_on": true, "glow": 96.0}},
 				{"scene": "placeholder_bog_frog", "at": [15, 16]},
@@ -844,7 +838,6 @@
 				{"scene": "placeholder_pressure_plate", "at": [16, 11], "name": "EastPlate", "with": {"is_for_things": true}},
 				{"scene": "placeholder_pressure_plate", "at": [3, 11], "name": "WestPlate", "with": {"is_for_things": true}},
 				{"scene": "placeholder_gate", "at": [19, 13], "name": "RaceGate", "with": {"stays_open": true}, "links": {"triggers": ["EastPlate", "WestPlate"]}},
-				{"scene": "placeholder_plaque", "at": [7, 8], "with": {"words": ["The race runs one way. The miller could be reasoned with."]}},
 				{"scene": "placeholder_torch", "at": [1, 8], "with": {"is_on": true, "glow": 96.0}},
 				{"scene": "placeholder_torch", "at": [18, 8], "with": {"is_on": true, "glow": 96.0}},
 				{"scene": "placeholder_torch", "at": [9, 2], "with": {"is_on": true, "glow": 96.0}},

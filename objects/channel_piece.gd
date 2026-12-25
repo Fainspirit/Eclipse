@@ -59,7 +59,7 @@ func mask() -> int:
 
 # Whether it takes part in the flow at all
 func conducts() -> bool:
-	return mask() != 0 and not is_moving()
+	return mask() != 0 and not is_moving() and not is_lifted
 
 
 func is_moving() -> bool:
@@ -83,7 +83,7 @@ func takes(flow: Flow) -> bool:
 
 # One step: a quarter turn, or one place further
 func act():
-	if is_moving(): return
+	if is_moving() or is_lifted and not track.is_empty(): return
 	if turn_way != 0:
 		turns = posmod(turns + turn_way, 4)
 		spin = -turn_way * PI / 2
@@ -113,6 +113,16 @@ func set_state(new_turns: int, new_place: int, way := 1):
 	_goal = Vector2.INF
 	spin = 0.0
 	if not track.is_empty(): teleport(place_of(place), elevation)
+	_changed()
+
+
+func can_be_lifted() -> bool:
+	return not is_moving()
+
+
+# Cut off from its neighbors, which stay where they are
+func _set_lifted(value: bool):
+	super(value)
 	_changed()
 
 

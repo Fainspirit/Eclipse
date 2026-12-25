@@ -22,6 +22,7 @@ var is_cold := false
 var below := "" # As in Room
 var below_offset := Vector2i.ZERO
 var area := "" # As in Room
+var land := "" # As in Room
 var map_name := "" # As in Room
 var music := "field" # As in Room
 var ground: Dictionary[Vector2i, Space.Ground] = {}
@@ -102,22 +103,37 @@ func is_plain(area: Rect2i) -> bool:
 	return true
 
 
+# Pixels, in the world
+func bounds() -> Rect2:
+	return Rect2(position, Vector2(size * Space.TILE))
+
+
+# Names of other rooms with bodies that its own are linked to
+func tied_rooms() -> Array[StringName]:
+	var names: Array[StringName] = []
+	for plan in bodies:
+		for others: Variant in plan.links.values():
+			if others is String: continue
+			for other: String in others: if other.contains("/") and StringName(other.get_slice("/", 0)) not in names: names.append(StringName(other.get_slice("/", 0)))
+	return names
+
+
+func has_quest() -> bool:
+	return bodies.any(func(plan: BodyPlan) -> bool: return plan.properties.has("quest"))
+
+
+# Where its doors are, in pixels of the world, but those that only show once something is done
+func doors() -> PackedVector2Array:
+	var hidden := []
+	for plan in bodies: hidden.append_array(plan.links.get("shows", []))
+	var places: PackedVector2Array = []
+	for plan in bodies: if plan.properties.has("leads_to") and plan.name not in hidden: places.append(position + (Vector2(plan.cell) + Vector2(0.5, 0.5)) * Space.TILE)
+	return places
+
+
 # Not in the tree yet
 func to_room() -> BuiltRoom:
-	var room := BuiltRoom.new()
-	room.blueprint = self
-	room.name = name
-	room.position = position
-	room.size = Vector2(size * Space.TILE)
-	room.art = art
-	room.trees = trees
-	room.is_dark = is_dark
-	room.is_cold = is_cold
-	room.area = area
-	room.map_name = map_name
-	room.music = music
-	room.below = below
-	room.below_offset = below_offset
+	var room := to_empty_room()
 	for plan in bodies:
 		var body: Body = _scene_of(plan.scene).instantiate()
 		body.name = plan.name
@@ -131,6 +147,26 @@ func to_room() -> BuiltRoom:
 		for trigger in plan.opened_by: triggers.append(room.get_node(NodePath(trigger.name)))
 		(room.get_node(NodePath(plan.name)) as Gate).triggers = triggers
 	for plan in bodies: _link(room, plan)
+	return room
+
+
+# Only its ground, without anything in it
+func to_empty_room() -> BuiltRoom:
+	var room := BuiltRoom.new()
+	room.blueprint = self
+	room.name = name
+	room.position = position
+	room.size = Vector2(size * Space.TILE)
+	room.art = art
+	room.trees = trees
+	room.is_dark = is_dark
+	room.is_cold = is_cold
+	room.area = area
+	room.land = land
+	room.map_name = map_name
+	room.music = music
+	room.below = below
+	room.below_offset = below_offset
 	return room
 
 

@@ -43,6 +43,7 @@ const GLIDE_SPEED = 320.0 # Pixels per second, once time goes on again. Placehol
 @export_group("Traits")
 @export var is_always_solid := false
 @export var is_fixed := false # Never moves
+@export var is_part_of_wall := false # Or of a counter. The ground can't go up with it
 @export var is_metal := false
 @export var is_burnable := false # And rots
 @export var is_fragile := false # Breaks in a quake or a blast
@@ -56,6 +57,7 @@ var space: Space
 var elevation := 0.0 # Pixels
 var rise_speed := 0.0 # Pixels per second, negative when falling
 var is_grounded := false
+var is_lifted := false: set = _set_lifted # By a pillar under it, though it never moves by itself
 var last_motion := Vector2.ZERO
 var carrying: Body
 var bound_to: Body # Copies how this one moves
@@ -305,6 +307,15 @@ func has_status(status: StatusData) -> bool:
 	return _statuses.has(status)
 
 
+# --- Being seen ---
+
+
+# Hook: before its room can be seen, and before its first tick. Whoever shows or hides others does it here
+func appear():
+	if is_grounded or is_fixed or is_buried: _surface_height = space.surface_under(self, bounds(), elevation).height
+	if visual: visual.show_body(self, _surface_height)
+
+
 # --- Things done to it ---
 
 
@@ -459,6 +470,15 @@ func is_usable() -> bool:
 
 func be_used(_player: Body, _dialog: Control):
 	pass
+
+
+# Whether the ground can go up with it, for what never moves by itself. Not when it belongs to a wall
+func can_be_lifted() -> bool:
+	return not is_part_of_wall
+
+
+func _set_lifted(value: bool):
+	is_lifted = value
 
 
 # Something else threw it out of the ground

@@ -29,7 +29,7 @@ func _ready() -> void:
 
 func show_body(body: Body, surface_height: float):
 	var piece := body as ChannelPiece
-	if piece: _show_piece(piece)
+	if piece and not piece.is_stopped(): _show_piece(piece)
 	super(body, surface_height)
 
 

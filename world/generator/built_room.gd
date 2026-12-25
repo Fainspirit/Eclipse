@@ -7,7 +7,7 @@ class_name BuiltRoom extends Room
 var blueprint: RoomBlueprint
 
 
-# Ties its bodies to those in other rooms, once all are there
+# Ties its bodies to those in other rooms, once those are there
 func link_to(world: Node):
 	for plan in blueprint.bodies:
 		for property: String in plan.links:

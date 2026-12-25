@@ -1,7 +1,8 @@
 class_name SpellPicker extends Control
 
 # Quick swap. A tap on its button asks for the next spell. Holding it pauses the game and shows every
-# spell in its own place, with a cursor; letting go picks the spell there. It only reports both
+# spell in its own place, with a cursor; letting go picks the spell there, and so does a click. Opened by a click on
+# a spell of the HUD, it stays until something is picked. It only reports both
 
 signal next_wanted(slot: int)
 signal spell_chosen(slot: int, spell: Spell)
@@ -23,6 +24,8 @@ var _known: Array[Spell] = []
 var _slots: Array[Spell] = []
 var _slot := NOBODY # Whose button is held
 var _held := 0.0 # Seconds
+var _stays := false # Without a button being held
+var _is_closing := false
 var _cursor := 0
 var _way := Vector2i.ZERO # Where the cursor was told to go
 var _repeat_left := INF
@@ -39,6 +42,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if _is_closing: return
 	if _slot == NOBODY:
 		_look_for_button()
 		return
@@ -47,15 +51,71 @@ func _process(delta: float) -> void:
 		_slot = NOBODY
 		return
 	_held += delta
+	if _stays: return
 	if not Input.is_action_pressed(_action(_slot)): _let_go()
 	elif not visible and _held >= HOLD_SECONDS and _known: _open()
 
 
 func _input(event: InputEvent) -> void:
+	if not visible or _is_closing: return
 	var motion := event as InputEventMouseMotion
-	if not visible or not motion or not motion.relative: return
+	var click := event as InputEventMouseButton
+	if motion and motion.relative:
+		var under := _icon_at(motion.position)
+		if under != NOBODY: _point_at(under)
+	elif click and click.pressed: _on_click(click)
+	elif _stays and not click and MenuList.ACCEPT.any(event.is_action_pressed): _close(true)
+	elif _stays and not click and (MenuList.CANCEL + [&"pause"] as Array[StringName]).any(event.is_action_pressed): _close(false)
+	else: return
+	if not motion: get_viewport().set_input_as_handled()
+
+
+func _on_click(click: InputEventMouseButton):
+	match click.button_index:
+		MOUSE_BUTTON_WHEEL_UP: _turn(-1)
+		MOUSE_BUTTON_WHEEL_DOWN: _turn(1)
+		MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT:
+			var under := _icon_at(click.position)
+			if under != NOBODY:
+				_point_at(under)
+				_close(true)
+			elif _stays: _close(false)
+
+
+# Known spells only
+func _icon_at(place: Vector2) -> int:
+	for i in _icons.size(): if _icons[i].spell and _icons[i].get_global_rect().has_point(place): return i
+	return NOBODY
+
+
+# To the next known spell, or the one before
+func _turn(way: int):
+	var next := _cursor
 	for i in _icons.size():
-		if _icons[i].spell and _icons[i].get_global_rect().has_point(motion.position): _point_at(i)
+		next = posmod(next + way, _icons.size())
+		if _icons[next].spell: break
+	_point_at(next)
+
+
+# For a click on the HUD
+func open_for(slot: int):
+	if get_tree().paused or _slot != NOBODY or not _known: return
+	_slot = slot
+	_stays = true
+	_open()
+
+
+# A moment later, so the click does nothing else
+func _close(is_picked: bool):
+	var slot := _slot
+	_is_closing = true
+	hide()
+	if is_picked: spell_chosen.emit(slot, _icons[_cursor].spell)
+	for i in 2: await get_tree().physics_frame
+	get_tree().paused = false
+	_slot = NOBODY
+	_stays = false
+	_is_closing = false
 
 
 func show_known(spells: Array[Spell]):

@@ -245,16 +245,7 @@
 				}
 			}
 		},
-		"ElderHouse": {
-			"location_details": {
-				"140": {
-					"quest": "boars",
-					"look": "villager_elder",
-					"thought": "The castle door only opens for a spark. The old builders loved a spectacle.",
-					"aside": "grave/elder"
-				}
-			}
-		},
+		"ElderHouse": {},
 		"Lumberjack": {
 			"location_details": {
 				"105": {
@@ -315,9 +306,9 @@
 		"use Letter",
 		"knows read_letter",
 		"travel ElderHouse 12 8",
-		"use Location140",
+		"use Elder",
 		"knows heard_elder",
-		"use Location140",
+		"use Elder",
 		"travel Lumberjack 5 8",
 		"use Location105",
 		"knows heard_bram",

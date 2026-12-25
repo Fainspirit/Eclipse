@@ -200,6 +200,8 @@
 		"take 1021",
 		"cross 20 11 right",
 		"# Out by the mouth, a loop, and back to the west",
+		"cast flame right",
+		"wait 60",
 		"go 12 5",
 		"cross 12 2 up",
 		"cross 1 10 left",
@@ -564,7 +566,6 @@
 				{"scene": "placeholder_gate", "at": [15, 8], "name": "TreasureGate", "links": {"triggers": ["NearSwitch"]}},
 				{"scene": "placeholder_gate", "at": [17, 14], "name": "StairGate", "with": {"opens_when_off": true}, "links": {"triggers": ["NearSwitch", "FarSwitch"]}},
 				{"scene": "placeholder_key_door", "at": [10, 2], "name": "MillDoor"},
-				{"scene": "placeholder_plaque", "at": [3, 6], "with": {"words": ["What the first eye opens, the second eye guards."]}},
 				{"scene": "placeholder_bat", "at": [10, 7]},
 				{"scene": "placeholder_thorn_beetle", "at": [15, 11]},
 				{"scene": "placeholder_crate", "at": [3, 15]}
@@ -639,7 +640,6 @@
 				{"scene": "placeholder_sequence", "at": [2, 10], "name": "Day", "links": {"parts": ["East", "South", "West", "North"]}},
 				{"scene": "placeholder_hearth", "at": [7, 5], "name": "Hearth"},
 				{"scene": "placeholder_gate", "at": [8, 5], "name": "DayGate", "with": {"stays_open": true}, "links": {"triggers": ["Day"]}},
-				{"scene": "placeholder_plaque", "at": [7, 11], "with": {"words": ["The wheel holds this door. High water lifts it."]}},
 				{"scene": "placeholder_horned_slime", "at": [15, 12]},
 				{"scene": "placeholder_slime", "at": [5, 12]},
 				{"scene": "placeholder_crate", "at": [18, 13]}
@@ -850,7 +850,6 @@
 				{"scene": "placeholder_hearth", "at": [4, 14], "name": "Hearth"},
 				{"scene": "placeholder_horned_slime", "at": [9, 14]},
 				{"scene": "placeholder_horned_slime", "at": [8, 10]},
-				{"scene": "placeholder_plaque", "at": [8, 8], "with": {"words": ["Take it, and be careful with the furniture."]}},
 				{"scene": "placeholder_slime", "at": [17, 14]},
 				{"scene": "placeholder_crate", "at": [15, 16]}
 			],

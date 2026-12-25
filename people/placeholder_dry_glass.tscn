@@ -13,7 +13,7 @@ tallness = 40.0
 own_weight = 2
 is_always_solid = true
 look = ""
-thought = "Nothing has run in me since the door shut."
+thought = "Nothing has run in me since they carried my sand indoors."
 is_fixed = true
 
 [node name="Visual" type="Node2D" parent="."]

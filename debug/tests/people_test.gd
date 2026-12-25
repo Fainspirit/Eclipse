@@ -6,6 +6,18 @@ const MAIN = "res://main/main.tscn"
 const PEOPLE = "res://people/placeholder_%s.tscn"
 
 
+# Runs of its own, never the player's
+func _run():
+	WorldRun.folder = "user://test_people_%d" % OS.get_process_id()
+	await super()
+
+
+func _finalize() -> void:
+	if not DirAccess.dir_exists_absolute(WorldRun.folder): return
+	for file in _files_in(WorldRun.folder): DirAccess.remove_absolute(file)
+	for sub_folder in ["runs", ""]: DirAccess.remove_absolute(WorldRun.folder.path_join(sub_folder))
+
+
 func test_quests_are_complete():
 	var quests := QuestGiver.all()
 	for quest in quests.values():
@@ -145,6 +157,29 @@ func test_a_wrong_word_costs_something():
 	face.free()
 
 
+func test_the_elders_chest():
+	change_scene_to_file(MAIN)
+	await _wait(5)
+	root.get_node("RunSession").console.execute("play_world old_kingdom 3")
+	await _wait(5)
+	player = current_scene.player
+	var room: Room = current_scene.world.find("ElderHouse")
+	current_scene.world._put_player(Vector3(room.position.x + 14.5 * 32, room.position.y + 6.5 * 32, 0))
+	await _wait(5)
+	var gate: Gate = room.get_node(^"ChestGate")
+	var elder: QuestGiver = room.get_node(^"Elder")
+	_expect([gate.is_solid(), room.get_node(^"Location140") is RewardHolder], [true, true], "a chest behind a gate")
+	elder.has_started = true
+	elder.progress = elder.count
+	player.teleport(elder.global_position + Vector2(0, 34), 0.0)
+	player.facing = Vector2.UP
+	await _wait(3)
+	await _talk()
+	await _wait(30)
+	_expect([elder.is_taken, gate.is_solid()], [true, false], "the gate after the boars are gone")
+	_expect(room.get_node(^"Location140").is_taken, false, "the reward waits in the chest")
+
+
 func test_pictures():
 	if not _shots_folder: return
 	change_scene_to_file(MAIN)
@@ -154,7 +189,7 @@ func test_pictures():
 	await _wait(5)
 	player = current_scene.player
 	for place in ["Smithy", "WitchHut", "VillageHouse", "ElderHouse", "Lumberjack"]:
-		var room: Room = current_scene.world.get_node(place)
+		var room: Room = current_scene.world.find(place)
 		current_scene.world._put_player(Vector3(room.position.x + 6.5 * 32, room.position.y + 8.5 * 32, 0))
 		await _wait(20)
 		await _save_shot("people_" + place)
@@ -164,7 +199,7 @@ func test_pictures():
 	session.console.execute("new_world 5 shop_items=8 quests=8")
 	await _wait(5)
 	player = current_scene.player
-	for room in current_scene.world.get_children():
+	for room in _all_rooms(current_scene.world):
 		if not room.has_node(^"Peddler1"): continue
 		var peddler: Node2D = room.get_node(^"Peddler1")
 		current_scene.world._put_player(Vector3(peddler.global_position.x, peddler.global_position.y + 80, 0))

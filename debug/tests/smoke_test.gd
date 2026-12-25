@@ -219,7 +219,7 @@ func test_broken_objects_come_back():
 
 func test_room_edges_fit_together():
 	await _restart()
-	for room in _world().get_children():
+	for room in _all_rooms(_world()):
 		if room is not Room: continue
 		for cell: Vector2i in room.cells_in(room.bounds()):
 			if room.ground_at(cell) == Space.Ground.WALL: continue
@@ -236,7 +236,7 @@ func test_room_edges_fit_together():
 
 func test_nothing_starts_inside_a_wall():
 	await _restart()
-	for room in _world().get_children():
+	for room in _all_rooms(_world()):
 		if room is not Room: continue
 		for body: Body in room.bodies:
 			_expect(room.ground_at(room.cell_at(body.global_position)) != Space.Ground.WALL, true, "%s in %s stands free" % [body.name, room.name])
@@ -245,7 +245,7 @@ func test_nothing_starts_inside_a_wall():
 # The front of rock is two cells tall, so thinner walls look like steps of the wrong height
 func test_walls_are_tall_enough():
 	await _restart()
-	for room in _world().get_children():
+	for room in _all_rooms(_world()):
 		if room is not Room or room.trees: continue
 		var last: int = int(room.size.y / Space.TILE) - 1
 		for x in int(room.size.x / Space.TILE):
@@ -296,6 +296,34 @@ func test_menu_and_quick_swap_keys():
 	_expect(paused, true, "E opens the menu")
 	await _press_key(KEY_E)
 	_expect(paused, false, "E closes the menu")
+
+
+func test_a_thrown_box_lands_nearby():
+	await _open_space()
+	var crate := _add(_object("crate"), 110.0)
+	player.facing = Vector2.RIGHT
+	await _wait(2)
+	player.pick_up(crate)
+	await _wait(2)
+	player._throw_ahead()
+	await _wait(90)
+	var cells := (crate.global_position.x - player.global_position.x) / Space.TILE
+	_expect(cells > 3.0 and cells < 5.0, true, "a throw of %.1f tiles" % cells)
+	space.free()
+
+
+# Before its own first tick
+func test_buried_things_are_hidden_at_once():
+	await _restart()
+	var room := _room("Cave")
+	var block := _object("block").instantiate() as Body
+	block.is_buried = true
+	block.position = Vector2(320, 320)
+	room.admit(block)
+	_world()._put_player(Vector3(room.position.x + 320.0, room.position.y + 400.0, 0.0))
+	_expect(room.visible, true, "the room is seen")
+	_expect(block.visual._picture.visible, false, "the buried block is seen")
+	_expect(room._mounds._sprites.has(block.get_instance_id()), true, "its mound")
 
 
 func test_holding_quick_swap_picks_a_spell():
@@ -551,7 +579,7 @@ func _frame() -> int:
 
 
 func _room(room_name: String) -> Room:
-	return _world().get_node(room_name)
+	return _world().find(room_name)
 
 
 func _slime() -> Enemy:

@@ -69,6 +69,11 @@ func cost_now(_book: Spellbook, _caster: Actor) -> int:
 	return cost
 
 
+# Hook: whether it would do something here. If not, it costs nothing
+func can_cast(_spell_cast: SpellCast) -> bool:
+	return true
+
+
 # Hook
 func _affect_body(_spell_cast: SpellCast, _body: Body):
 	pass

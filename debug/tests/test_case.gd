@@ -129,6 +129,13 @@ func _save_shot(shot_name: String):
 	await _wait(1) # Back in step with the physics ticks
 
 
+# Also makes those that nothing has needed so far
+func _all_rooms(world: World) -> Array[Room]:
+	var rooms: Array[Room] = []
+	for room in world.all_rooms(): rooms.append(world.room_named(room.name))
+	return rooms
+
+
 # Skips hidden folders
 func _files_in(folder: String) -> PackedStringArray:
 	var files: PackedStringArray

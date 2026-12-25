@@ -290,7 +290,7 @@
 					"",
 					"",
 					"",
-					"               11     11",
+					"               22     22",
 					"",
 					"",
 					"",
@@ -392,8 +392,7 @@
 				{"scene": "placeholder_gate", "at": [18, 4], "name": "GateNiche", "with": {"stays_open": true}, "links": {"triggers": ["GatePlate"]}},
 				{"scene": "placeholder_pressure_plate", "at": [18, 7], "name": "GatePlate"},
 				{"scene": "placeholder_block", "at": [18, 7], "name": "GateBlock", "with": {"is_buried": true}},
-				{"scene": "placeholder_plaque", "at": [9, 7], "with": {"words": ["The Temple of the Glass.", "What the sand keeps, it keeps under a little hill."]}},
-				{"scene": "placeholder_plaque", "at": [16, 13], "with": {"words": ["Visitors: the floor is older than you. Look where you put it."]}}
+				{"scene": "placeholder_plaque", "at": [9, 7], "with": {"words": ["The Temple of the Glass.", "What the sand keeps, it keeps under a little hill."]}}
 			],
 			"locations": {"1081": [18, 3]},
 			"entrances": {"WayOut": {"scene": "placeholder_way_out", "at": [12, 15], "to": "Desert/Entrance39"}}
@@ -432,29 +431,31 @@
 				"                    111",
 				"                    111",
 				"                    111",
-				"      1          1  111",
-				"      1          1  111",
+				"                 1  111",
+				"                 1  111",
 				"                    111",
 				"                    111",
 				"                    111",
 				"                    111",
-				"                    111",
-				"                    111",
-				"                    111",
-				"                    111",
-				"                    111",
+				"     111            111",
+				"     111            111",
+				"     111            111",
+				"     111            111",
+				"     111            111",
 				"",
 				""
 			],
 			"bodies": [
 				{"scene": "placeholder_shifter", "at": [20, 4], "name": "Dune", "with": {"cells": [3, 14], "level": 0}, "links": {"triggers": ["TempleSunHall/Glass"]}},
+				{"scene": "placeholder_loose_sand", "at": [20, 4], "with": {"cells": [3, 14], "level": 1, "grates": [[1, 3], [1, 10]]}, "links": {"triggers": ["TempleSunHall/Glass"]}},
+				{"scene": "placeholder_shifter", "at": [5, 13], "name": "WestDune", "with": {"cells": [3, 5], "level": 0}, "links": {"triggers": ["TempleSunHall/Glass"]}},
+				{"scene": "placeholder_loose_sand", "at": [5, 13], "with": {"cells": [3, 5], "level": 1, "grates": [[1, 2]]}, "links": {"triggers": ["TempleSunHall/Glass"]}},
 				{"scene": "placeholder_hourglass", "at": [12, 9], "name": "Glass"},
 				{"scene": "placeholder_plaque", "at": [14, 9], "with": {"words": ["The glass is patient. Strike it, and the sand goes down.", "Strike again, and it comes back. Sand has no pride."]}},
 				{"scene": "placeholder_big_door", "at": [12, 3], "name": "AltarDoor"},
 				{"scene": "placeholder_key_door", "at": [23, 11], "name": "GalleryDoor"},
 				{"scene": "placeholder_shifter", "at": [10, 14], "name": "ThinFloor", "with": {"cells": [1, 1], "ground": "WEAK"}, "links": {"triggers": ["TempleSunHall/Glass"]}},
 				{"scene": "placeholder_boulder", "at": [10, 14], "name": "Weight", "with": {"is_buried": true}},
-				{"scene": "placeholder_plaque", "at": [8, 14], "with": {"words": ["A heavy thing sleeps here. The floor wishes it would sleep elsewhere."]}},
 				{"scene": "placeholder_torch", "at": [9, 6], "with": {"is_on": true, "glow": 96.0}},
 				{"scene": "placeholder_torch", "at": [15, 6], "with": {"is_on": true, "glow": 96.0}},
 				{"scene": "placeholder_torch", "at": [9, 15], "with": {"is_on": true, "glow": 96.0}},
@@ -518,8 +519,7 @@
 				{"scene": "placeholder_scarab", "at": [15, 15], "name": "Scarab6"},
 				{"scene": "placeholder_ambush", "at": [3, 5], "name": "Nest", "with": {"foes": ["Scarab1", "Scarab2", "Scarab3", "Scarab4", "Scarab5", "Scarab6"], "cells": [17, 13]}},
 				{"scene": "placeholder_key_chest", "at": [11, 8], "name": "CourtChest"},
-				{"scene": "placeholder_revealer", "at": [3, 6], "name": "NestGift", "links": {"triggers": ["Nest"], "shows": ["CourtChest"]}},
-				{"scene": "placeholder_plaque", "at": [17, 9], "with": {"words": ["Six sleepers. They wake in threes, like any bad family."]}}
+				{"scene": "placeholder_revealer", "at": [3, 6], "name": "NestGift", "links": {"triggers": ["Nest"], "shows": ["CourtChest"]}}
 			],
 			"locations": {"1082": [10, 16]}
 		},
@@ -575,7 +575,6 @@
 				{"scene": "placeholder_block", "at": [7, 7], "name": "Heavy"},
 				{"scene": "placeholder_hook_post", "at": [15, 11], "name": "EastPost"},
 				{"scene": "placeholder_hook_post", "at": [6, 9], "name": "WestPost"},
-				{"scene": "placeholder_plaque", "at": [4, 7], "with": {"words": ["What falls here is not lost. It is merely downstairs.", "The glass decides how far down that is."]}},
 				{"scene": "placeholder_sentry", "at": [18, 9], "with": {"route": [[0, 0], [0, 6], [-2, 6], [-2, 0]]}},
 				{"scene": "placeholder_torch", "at": [8, 16], "with": {"is_on": true, "glow": 96.0}},
 				{"scene": "placeholder_torch", "at": [15, 6], "with": {"is_on": true, "glow": 96.0}}
@@ -681,7 +680,6 @@
 				{"scene": "placeholder_gate", "at": [9, 4], "name": "VaultNiche", "with": {"stays_open": true}, "links": {"triggers": ["VaultPlate"]}},
 				{"scene": "placeholder_key_chest", "at": [9, 3], "name": "BigChest", "with": {"reward": {"key": "big"}}},
 				{"scene": "placeholder_cracked_rock", "at": [16, 4], "name": "VaultCrack"},
-				{"scene": "placeholder_plaque", "at": [14, 5], "with": {"words": ["The plate is here. The stone is there. The architect has retired."]}},
 				{"scene": "placeholder_scarab", "at": [8, 15], "name": "Guard1"},
 				{"scene": "placeholder_scarab", "at": [9, 15], "name": "Guard2"}
 			],
@@ -795,9 +793,10 @@
 			"bodies": [
 				{"scene": "placeholder_shifter", "at": [5, 5], "name": "Fill", "with": {"cells": [3, 13], "only": "PIT", "ground": "FLOOR"}, "links": {"triggers": ["TempleSunHall/Glass"]}},
 				{"scene": "placeholder_shifter", "at": [15, 8], "name": "Ramp", "with": {"cells": [1, 1], "ground": "STAIRS"}, "links": {"triggers": ["TempleSunHall/Glass"]}},
+				{"scene": "placeholder_loose_sand", "at": [5, 5], "with": {"cells": [3, 13], "while_on": true, "streams": [[1, 2], [1, 10]]}, "links": {"triggers": ["TempleSunHall/Glass"]}},
+				{"scene": "placeholder_loose_sand", "at": [15, 8], "with": {"level": 1, "is_slope": true, "while_on": true, "streams": [[0, 0]]}, "links": {"triggers": ["TempleSunHall/Glass"]}},
 				{"scene": "placeholder_gate", "at": [10, 4], "name": "WeightNiche", "with": {"stays_open": true}, "links": {"triggers": ["WeightPlate"]}},
 				{"scene": "placeholder_pressure_plate", "at": [10, 14], "name": "WeightPlate"},
-				{"scene": "placeholder_plaque", "at": [12, 6], "with": {"words": ["Sand goes where it is told. Ask upstairs."]}},
 				{"scene": "placeholder_sand_worm", "at": [12, 15]},
 				{"scene": "placeholder_sand_worm", "at": [13, 12]}
 			],
@@ -857,7 +856,6 @@
 				{"scene": "placeholder_pressure_plate", "at": [15, 8], "name": "LedgeEast"},
 				{"scene": "placeholder_block", "at": [15, 8], "name": "LedgeBlockEast", "with": {"is_buried": true}},
 				{"scene": "placeholder_scarab", "at": [10, 8], "name": "LedgeSleeper", "with": {"is_buried": true}},
-				{"scene": "placeholder_plaque", "at": [11, 12], "with": {"words": ["No stairs were ever built. The priests were very proud of this."]}},
 				{"scene": "placeholder_revealer", "at": [3, 9], "name": "LedgeGift", "links": {"triggers": ["LedgeWest", "LedgeEast"], "shows": ["Location197"]}},
 				{"scene": "placeholder_torch", "at": [3, 10], "with": {"is_on": true, "glow": 96.0}},
 				{"scene": "placeholder_torch", "at": [19, 14], "with": {"is_on": true, "glow": 96.0}}
@@ -919,7 +917,6 @@
 				{"scene": "placeholder_pressure_plate", "at": [9, 6], "name": "UnderPlate"},
 				{"scene": "placeholder_gate", "at": [7, 4], "name": "KeyNiche", "with": {"stays_open": true}, "links": {"triggers": ["UnderPlate"]}},
 				{"scene": "placeholder_key_chest", "at": [7, 3], "name": "UnderChest"},
-				{"scene": "placeholder_plaque", "at": [5, 11], "with": {"words": ["The sand heap: our only lift. Out of order while the glass is full."]}},
 				{"scene": "placeholder_sand_worm", "at": [15, 13]}
 			],
 			"locations": {"193": [18, 10]},
@@ -949,7 +946,6 @@
 			"bodies": [
 				{"scene": "placeholder_hook_post", "at": [6, 6], "name": "WestPost"},
 				{"scene": "placeholder_hook_post", "at": [14, 9], "name": "EastPost"},
-				{"scene": "placeholder_plaque", "at": [15, 11], "with": {"words": ["Cistern. Emptied of water, then of sand, then of staff."]}},
 				{"scene": "placeholder_scarab", "at": [15, 6], "name": "Wet1"},
 				{"scene": "placeholder_scarab", "at": [16, 6], "name": "Wet2"},
 				{"scene": "placeholder_scarab", "at": [5, 11], "name": "Wet3"}

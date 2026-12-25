@@ -52,6 +52,51 @@ func test_the_game_goes_on():
 	_expect(_room("Field").has_node("Slime"), true, "enemies come back")
 
 
+func test_rooms_are_made_when_needed():
+	_forget()
+	await _restart()
+	_session().console.execute("play_world old_kingdom 3")
+	await _restart()
+	_expect(_world().is_waiting(^"Farm") and _world().is_waiting(^"RootMill"), true, "far rooms wait")
+	_expect(_world().get_child_count() < 10, true, "few rooms at the start")
+	var giver := _giver("boars")
+	giver.has_started = true
+	var room := String(giver.get_parent().name)
+	_saver().save()
+	await _restart()
+	_expect(_world().is_waiting(NodePath(room)), false, "whoever waits for something is there")
+	_expect(_giver("boars").has_started, true, "the quest after loading")
+	_expect(_world().is_waiting(^"Farm"), true, "others wait")
+	_world().room_named(&"RootMill")
+	_expect(_world().is_waiting(^"RootMill"), false, "a room something needs")
+	for tied: StringName in _world()._tied.get(&"RootMill", []): _expect(_world().is_waiting(NodePath(tied)), false, "%s, which is tied to it" % tied)
+	# Found before the one who asks for it was ever made
+	var place := ""
+	var item := ""
+	for blueprint in _world()._waiting.values():
+		for body: RoomBlueprint.BodyPlan in blueprint.bodies:
+			if not body.properties.has("quest") or QuestGiver.all()[body.properties.quest].kind != "fetch": continue
+			place = "%s/%s" % [blueprint.name, body.name]
+			item = body.properties.get("what", QuestGiver.all()[body.properties.quest].get("what", ""))
+	_expect(place != "", true, "someone waits for a thing")
+	var found := LostItem.new()
+	found.item = item
+	_world()._on_item_found(found)
+	found.free()
+	_saver().save()
+	await _restart()
+	_expect(_world().is_waiting(NodePath(place)), true, "nobody needed them so far")
+	_expect((_world().find(NodePath(place)) as QuestGiver).progress, 1, "what was found before")
+	_session().run = null
+	await _restart()
+
+
+func _giver(quest: String) -> QuestGiver:
+	for blueprint in _session()._builder.rooms:
+		for body in blueprint.bodies: if body.properties.get("quest", "") == quest: return _world().find(NodePath("%s/%s" % [blueprint.name, body.name]))
+	return null
+
+
 func test_what_a_boss_leaves_is_kept():
 	_forget()
 	await _restart()
@@ -217,7 +262,7 @@ func _world() -> World:
 
 
 func _room(room_name: String) -> Room:
-	return _world().get_node(room_name)
+	return _world().find(room_name)
 
 
 func _session() -> RunSession:

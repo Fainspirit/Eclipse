@@ -1,12 +1,15 @@
 class_name Dialog extends Control
 
-# A box with someone's words and maybe answers to pick from. The game stands still meanwhile. Whoever asks
+# A box with someone's words and maybe answers to pick from. Their name stands above it. It always has room for
+# three lines, which no text may need more than. The game stands still meanwhile. Whoever asks
 # waits for the answer: `var answer := await dialog.ask(...)`
 
-const TITLE_FONT = preload("res://assets/fonts/title.fnt")
+const TITLE_FONT = preload("res://assets/fonts/title_outlined.fnt")
 const BOX = preload("res://assets/art/ui/box.png")
 const CORNER = 8 # Pixels of the box that keep their size
-const PLACE = Rect2(24, 0, 432, 352) # Of the screen. The box grows up from its bottom
+const PLACE = Rect2(24, 0, 432, 352) # Of the screen. The box stands on its bottom
+const LINES = 3
+const PADDING = 8.0 # Pixels above and below the words
 const MARGIN = 14.0
 const FONT_SIZE = 16
 const LETTERS_PER_SECOND = 70.0 # Placeholder
@@ -74,6 +77,12 @@ func say(speaker: String, pages: PackedStringArray):
 	for page in pages: await ask(speaker, page)
 
 
+# How many lines a text takes here, for tests
+func lines_of(text: String) -> int:
+	_words.text = text
+	return _words.get_line_count()
+
+
 func _process(delta: float) -> void:
 	if not visible or _is_said(): return
 	var before := int(_letters / LETTERS_PER_SOUND)
@@ -116,18 +125,18 @@ func _finish(answer: int):
 
 
 func _frame() -> Rect2:
-	var top := (_speaker if _speaker.text else _words).position.y - 6.0
+	var top := _words.position.y - PADDING
 	return Rect2(PLACE.position.x, top, PLACE.size.x, PLACE.end.y - top)
 
 
 func _lay_out():
 	var line := float(_words.get_line_height())
-	_words.size.y = line * _words.get_line_count()
-	var bottom := PLACE.end.y - 10.0
+	_words.size.y = line * maxi(LINES, _words.get_line_count()) # More only for names from other games
+	var bottom := PLACE.end.y - PADDING
 	if _options:
 		_answers.position = Vector2(PLACE.position.x + MARGIN, bottom - MenuList.ROW * _options.size())
 		_answers.size.x = PLACE.size.x - 2.0 * MARGIN
 		bottom = _answers.position.y - 4.0
 	_words.position = Vector2(PLACE.position.x + MARGIN, bottom - _words.size.y)
-	_speaker.position = Vector2(PLACE.position.x + MARGIN, _words.position.y - line)
+	_speaker.position = Vector2(PLACE.position.x + MARGIN, _words.position.y - PADDING - line - 2.0)
 	queue_redraw()

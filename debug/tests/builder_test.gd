@@ -188,7 +188,7 @@ func test_playing_in_built_rooms():
 	var run := session.run
 	var world: World = current_scene.world
 	player = current_scene.player
-	_expect(world.get_node_or_null(^"Field"), null, "the hand-made field")
+	_expect(world.find(^"Field"), null, "the hand-made field")
 	_expect(world.current_room.name, &"Room1", "first room")
 	for location in run.plan.locations:
 		var thing := session._thing_at(location)
@@ -213,7 +213,7 @@ func test_playing_in_built_rooms():
 	session.run = null
 	session.restart()
 	await _settle()
-	_expect(current_scene.world.get_node_or_null(^"Field") != null, true, "the field is back in a normal game")
+	_expect(current_scene.world.find(^"Field") != null, true, "the field is back in a normal game")
 
 
 func test_dungeons_are_inside():
@@ -236,13 +236,13 @@ func test_walking_into_dungeons():
 	session.console.execute("new_world 11 dungeon_count=3")
 	await _settle()
 	player = current_scene.player
-	for room in current_scene.world.get_children():
+	for room in _all_rooms(current_scene.world):
 		if room is not BuiltRoom or not room.has_node(^"Gateway1"): continue
 		var gateway: Entrance = room.get_node(^"Gateway1")
 		current_scene.world._put_player(Vector3(gateway.global_position.x, gateway.global_position.y + 64, 0))
 		await _wait(5)
 		await _save_shot("gateway_" + room.name)
-		current_scene.world._put_player(Vector3((current_scene.world.get_node(gateway.leads_to) as Entrance).way_out_place().x, (current_scene.world.get_node(gateway.leads_to) as Entrance).way_out_place().y - 64, 0))
+		current_scene.world._put_player(Vector3((current_scene.world.find(gateway.leads_to) as Entrance).way_out_place().x, (current_scene.world.find(gateway.leads_to) as Entrance).way_out_place().y - 64, 0))
 		await _wait(5)
 		await _save_shot("way_out_" + room.name)
 	await _use_entrances(current_scene.world)
@@ -288,6 +288,60 @@ func test_playing_a_drawn_map():
 		session.run = null
 		session.restart()
 		await _settle()
+
+
+# Where one side of an edge is open and the other isn't, she meets a wall nobody sees
+func test_edges_match_on_both_sides():
+	var plans := _drawn_plans()
+	for seed_number in 4: plans.append(_generator.generate(seed_number))
+	for plan: Dictionary in plans:
+		var builder := WorldBuilder.for_plan(plan)
+		_expect(builder.build(plan), true, "the rooms")
+		for room in builder.rooms:
+			for other in builder.rooms:
+				for way: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN]:
+					for cell in _shared_edge(room, other, way):
+						var beyond := cell + _area_of(room).position + way - _area_of(other).position
+						var is_open: bool = room.ground.get(cell) != Space.Ground.WALL
+						_expect(other.ground.get(beyond) != Space.Ground.WALL, is_open, "open at %s of %s, beyond %s of %s" % [beyond, other.name, cell, room.name])
+						if is_open: _expect([room.levels.get(cell, 0), other.levels.get(beyond, 0)], [0, 0], "levels at %s of %s" % [cell, room.name])
+
+
+func test_she_never_arrives_in_something_solid():
+	change_scene_to_file(MAIN)
+	await _settle()
+	var session: RunSession = root.get_node("RunSession")
+	session.console.execute("play_world old_kingdom 3")
+	await _settle()
+	var world: World = current_scene.world
+	player = current_scene.player
+	var before := player.global_position
+	for room in session._builder.rooms:
+		for other in session._builder.rooms:
+			for way: Vector2i in STEPS:
+				for cell in _shared_edge(room, other, way):
+					if room.ground.get(cell) != Space.Ground.FLOOR: continue
+					var middle := room.position + (Vector2(cell) + Vector2(0.5, 0.5)) * Space.TILE
+					for shift: float in [-10.0, 0.0, 10.0]:
+						player.global_position = middle + Vector2(way.y, way.x) * shift
+						var arrival := world._arrival_in(world.room_named(other.name), player.global_position)
+						_expect(arrival != Vector2.INF, true, "a place to arrive from %s of %s in %s" % [cell, room.name, other.name])
+	player.global_position = before
+	session.run = null
+	session.restart()
+	await _settle()
+
+
+func test_stairs_lead_up_to_something():
+	for plan: Dictionary in _drawn_plans():
+		var builder := WorldBuilder.for_plan(plan)
+		builder.build(plan)
+		for room in builder.rooms:
+			for cell: Vector2i in room.ground:
+				if room.ground[cell] != Space.Ground.STAIRS: continue
+				var top := cell + Vector2i.UP
+				var level: int = room.levels.get(cell, 0) + 1
+				_expect(room.levels.get(top, 0) == level or room.bridges.get(top, 0) == level, true, "stairs at %s of %s lead up" % [cell, room.name])
 
 
 func test_guardians_keep_rewards_shut():
@@ -337,6 +391,18 @@ func _drawn_plans() -> Array:
 	return plans
 
 
+# Cells of a room that touch the other one on that side
+func _shared_edge(room: RoomBlueprint, other: RoomBlueprint, way: Vector2i) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	var area := _area_of(room)
+	var beyond := _area_of(other)
+	if room == other or not Rect2i(area.position + way, area.size).intersects(beyond): return cells
+	for i in area.size.y if way.x else area.size.x:
+		var cell := Vector2i(area.size.x - 1 if way.x > 0 else 0, i) if way.x else Vector2i(i, area.size.y - 1 if way.y > 0 else 0)
+		if beyond.has_point(area.position + cell + way): cells.append(cell)
+	return cells
+
+
 func _area_of(room: RoomBlueprint) -> Rect2i:
 	return Rect2i(Vector2i(room.position / Space.TILE), room.size)
 
@@ -375,11 +441,11 @@ func _check_rooms(plan: Dictionary, builder: WorldBuilder, what: String):
 
 # Walks into every one, which has to end at the other side, on the ground there
 func _use_entrances(world: World):
-	for room in world.get_children():
+	for room in _all_rooms(world):
 		if room is not BuiltRoom: continue
 		for entrance in room.get_children():
 			if not is_instance_valid(entrance) or entrance is not Entrance or not entrance.visible or _is_covered(entrance): continue # Some only show after a fight
-			var other: Entrance = world.get_node(NodePath(entrance.leads_to))
+			var other: Entrance = world.find(NodePath(entrance.leads_to))
 			var before: Vector2 = entrance.global_position - entrance.way_in * 4.0 if entrance.way_in else entrance.way_out_place()
 			player.health.heal(99)
 			world._put_player(Vector3(before.x, before.y, entrance.elevation))
@@ -402,7 +468,7 @@ func _save_map_shots(session: RunSession):
 	if not _shots_folder: return
 	var world: World = current_scene.world
 	player.health.raise_maximum(5)
-	for room in world.get_children():
+	for room in _all_rooms(world):
 		if room is not BuiltRoom: continue
 		var parts := Vector2i((room.size / world.view_size).ceil())
 		for part in parts.x * parts.y:
@@ -416,7 +482,7 @@ func _save_shots(session: RunSession):
 	if not _shots_folder: return
 	var world: World = current_scene.world
 	player.health.raise_maximum(5)
-	for room in world.get_children():
+	for room in _all_rooms(world):
 		if room is not BuiltRoom: continue
 		for plot in 6:
 			var middle: Vector2 = room.position + Vector2((plot % 3) * 18 + 9, (plot / 3) * 32 + [8, 25][plot % 2]) * Space.TILE
@@ -554,7 +620,7 @@ func _find_gate() -> Gate:
 # Which cells of a whole world lead to which, and through what
 class WorldMap:
 	const CLOSED = ["placeholder_cracked_rock", "placeholder_boulder", "placeholder_gate"]
-	const OPEN = ["placeholder_cave_mouth", "placeholder_house_door", "placeholder_gateway", "placeholder_way_out", "placeholder_stairwell", "placeholder_vine_seed", "placeholder_bridge_start", "placeholder_golden_scale", "placeholder_dead_roots", "placeholder_herd_boar", "placeholder_slime", "placeholder_horned_slime", "placeholder_bat", "placeholder_dust_motes"]
+	const OPEN = ["placeholder_cave_mouth", "placeholder_house_door", "placeholder_gateway", "placeholder_way_out", "placeholder_stairwell", "placeholder_vine_seed", "placeholder_bridge_start", "placeholder_golden_scale", "placeholder_dead_roots", "placeholder_herd_boar", "placeholder_slime", "placeholder_horned_slime", "placeholder_bat", "placeholder_quest_trigger", "placeholder_dust_motes"]
 
 	var doors: Dictionary[Vector2i, String] = {} # To the regions of dungeons
 
@@ -585,6 +651,7 @@ class WorldMap:
 					_places[here] = body.name.to_int()
 					if body.properties.get("is_buried", false): _buried[here] = true
 				if body.scene == "placeholder_vine_seed": _seeds[here] = true
+				if _opens_for_quest(room, body): continue
 				if body.scene == "placeholder_hidden_block": _level[here] = 1
 				if body.scene == "placeholder_hidden_block": _needs[here] = "hidden_block"
 				elif body.scene in CLOSED: _needs[here] = room.lock_at.get(body.cell, NEVER)
@@ -598,6 +665,12 @@ class WorldMap:
 				var region: String = dungeon_rooms.get(body.properties.leads_to.get_slice("/", 0), "")
 				if region: doors[door] = region
 				else: _lead(door, _way_out_of(builder, body.properties.leads_to))
+
+
+	# Whoever is asked for something is in the same room, and anyone can do it
+	func _opens_for_quest(room: RoomBlueprint, body: RoomBlueprint.BodyPlan) -> bool:
+		var triggers: Array = body.links.get("triggers", [])
+		return triggers.size() > 0 and triggers.all(func(trigger: String) -> bool: return room.bodies.any(func(other: RoomBlueprint.BodyPlan) -> bool: return other.name == trigger and other.scene == "placeholder_quest_trigger"))
 
 
 	# Where someone comes out of an entrance

@@ -19,7 +19,7 @@ from concurrent.futures import ThreadPoolExecutor
 GODOT = os.environ.get("GODOT", "C:/Program Files (x86)/Steam/steamapps/common/Godot Engine/godot.windows.opt.tools.64.exe")
 AT_ONCE = max(2, min(8, (os.cpu_count() or 4) - 2))
 SECONDS = 400
-LOGS = os.path.join(tempfile.gettempdir(), "eclipse_tests")
+LOGS = os.path.join(tempfile.gettempdir(), "eclipse_tests", os.path.basename(os.getcwd())) # Worktrees may test at the same time
 SUITES = {os.path.basename(file)[:-8]: file for file in sorted(glob.glob("debug/tests/*_test.gd"))}
 SUITES["multiworld"] = "archipelago_multiworld/tests/multiworld_test.gd"
 MULTIWORLD = "archipelago_multiworld/"
