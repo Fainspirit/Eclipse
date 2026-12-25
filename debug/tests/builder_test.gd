@@ -614,7 +614,7 @@ func _find_gate() -> Gate:
 # Which cells of a whole world lead to which, and through what
 class WorldMap:
 	const CLOSED = ["placeholder_cracked_rock", "placeholder_boulder", "placeholder_gate"]
-	const OPEN = ["placeholder_cave_mouth", "placeholder_house_door", "placeholder_gateway", "placeholder_way_out", "placeholder_stairwell", "placeholder_vine_seed", "placeholder_bridge_start", "placeholder_golden_scale", "placeholder_dead_roots", "placeholder_herd_boar", "placeholder_slime", "placeholder_horned_slime", "placeholder_bat"]
+	const OPEN = ["placeholder_cave_mouth", "placeholder_house_door", "placeholder_gateway", "placeholder_way_out", "placeholder_stairwell", "placeholder_vine_seed", "placeholder_bridge_start", "placeholder_golden_scale", "placeholder_dead_roots", "placeholder_herd_boar", "placeholder_slime", "placeholder_horned_slime", "placeholder_bat", "placeholder_quest_trigger"]
 
 	var doors: Dictionary[Vector2i, String] = {} # To the regions of dungeons
 
@@ -645,6 +645,7 @@ class WorldMap:
 					_places[here] = body.name.to_int()
 					if body.properties.get("is_buried", false): _buried[here] = true
 				if body.scene == "placeholder_vine_seed": _seeds[here] = true
+				if _opens_for_quest(room, body): continue
 				if body.scene == "placeholder_hidden_block": _level[here] = 1
 				if body.scene == "placeholder_hidden_block": _needs[here] = "hidden_block"
 				elif body.scene in CLOSED: _needs[here] = room.lock_at.get(body.cell, NEVER)
@@ -658,6 +659,12 @@ class WorldMap:
 				var region: String = dungeon_rooms.get(body.properties.leads_to.get_slice("/", 0), "")
 				if region: doors[door] = region
 				else: _lead(door, _way_out_of(builder, body.properties.leads_to))
+
+
+	# Whoever is asked for something is in the same room, and anyone can do it
+	func _opens_for_quest(room: RoomBlueprint, body: RoomBlueprint.BodyPlan) -> bool:
+		var triggers: Array = body.links.get("triggers", [])
+		return triggers.size() > 0 and triggers.all(func(trigger: String) -> bool: return room.bodies.any(func(other: RoomBlueprint.BodyPlan) -> bool: return other.name == trigger and other.scene == "placeholder_quest_trigger"))
 
 
 	# Where someone comes out of an entrance
