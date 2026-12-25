@@ -359,5 +359,5 @@ The item of a dungeon, a quest or a shop is a location, before the first room th
 1. Is the volcano behind the Mountain right, or should it lie somewhere else? The owner will look at it later.
 
 Decided by the owner on 2026-12-25:
-- After eight gemstones comes a final dungeon. She goes past the edge of the mountain, and it lies out there. Not designed yet; for now the run is simply won.
+- After eight gemstones comes a final dungeon. She goes past the edge of the mountain, and it lies out there: the gemstones open a way out past the far edge of the volcano land, into the eclipse, with a bit of space to it. Not designed yet; for now the run is simply won.
 - The start stays without any item.
