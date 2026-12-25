@@ -8,6 +8,8 @@ Number every list of questions to the owner, so they can answer by number.
 
 When deleting files, always check that only the intended ones go: list exactly what matches first, look inside what you did not make yourself, and list what is left afterwards. No `rm -f` or wildcards on folders that others use too, such as shared scratch folders and `user://runs`. Agents too: put this in their briefs.
 
+Graphics: change only the ones the owner names, by hand at their real size, never in bulk (no scaling or recoloring by script), and leave the rest as they are. "Like the crystals" means those and what is plainly the same, not everything nearby. A hook (`.claude/hooks/ask_before_graphics.py`) asks the owner before a graphic on `main` changes; new ones pass. Agents too.
+
 ## Commands (repo root)
 `$G` = `C:/Program Files (x86)/Steam/steamapps/common/Godot Engine/godot.windows.opt.tools.64.exe` (not on PATH)
 - Always run Godot with `--headless` when possible, so no window interrupts the owner's other work. Only screenshots need a window.
