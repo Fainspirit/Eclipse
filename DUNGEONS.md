@@ -270,16 +270,8 @@ Plans to build from. Only 14 is built; its file counts. Each has one idea that n
 - *End:* the top under the eclipse: the chest, a view over the volcano, and a jump down to the entrance.
 - *Outside:* a black tower on the rim that throws no shadow, with a stair that ends in the air.
 
-**Parts still missing for these.** Everything else exists, such as `Warden`, a guard who walks rounds and sends her back (27); look in `world/generator/maps/CLAUDE.md` first.
-- Springs that melt ice at once (26), and sea creatures there.
+**Parts still missing for these.** Everything else exists; look in `world/generator/maps/CLAUDE.md` first.
 - A rack of banners or carved signs that show an order (13).
-
-**Try out before drawing the rooms**, as the plans lean on it:
-- Whether a lifted crate can be pushed onto a ledge (18), a block off a pillar too (19), and that no block goes up a stair.
-- Whether Swap and Vanish work through bars and past guards as meant (20, 27).
-- What Bury does to a block that lies on a plate, and Erupt when she stands beside it (21).
-- Whether crates float once the water under them is dried on one floor only (22).
-- That Freeze and Hook can't skip the middle of 26. Blink, Duplicate and other optional spells may skip things; that is their reward.
 
 ## Hints
 
@@ -349,7 +341,7 @@ They open chests, shortcuts and easier fights in places she has already been, wh
 1. Woods Hollow grows from one room to a dungeon with a boss and a gemstone. King Squish moves there from the Cliff Cave, which becomes the small dungeon for Grow.
 2. The locks of these dungeons change to what the flow needs: Desert Temple (now hidden blocks, then none besides the land), Swamp Ruins (now deep water, then seeds and torches), Castle Keep (a stone face besides the machine), Cliff Cave (now a cliff with a seed, then torches).
 3. A volcano land with two dungeons is new, so there are eight gemstones instead of seven.
-4. The 13 small dungeons and trials get rooms. Hill Cave and East Mountain Cave are still single caves.
+4. The small dungeons have their rooms. The two trials don't yet: East Mountain Cave is still a single cave.
 5. The four quests there are now, such as defeating boars, stay for smaller things and never give a spell in a story game.
 
 ## Shuffled runs

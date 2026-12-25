@@ -41,7 +41,7 @@ def main():
     godot, folder, wanted = sys.argv[1], os.path.abspath(sys.argv[2]), sys.argv[3:]
     os.makedirs(folder, exist_ok=True)
     if godot != "-":
-        subprocess.run([godot, "--fixed-fps", "60", "--path", ".", "-s", "debug/tests/builder_test.gd", "--", "--only=drawn_map", "--shots=" + folder], capture_output=True)
+        subprocess.run([godot, "--audio-driver", "Dummy", "--fixed-fps", "60", "--path", ".", "-s", "debug/tests/builder_test.gd", "--", "--only=drawn_map", "--shots=" + folder], capture_output=True)
     rooms = [room for room in rooms_of(MAP) if room["name"] in wanted]
     for file in sorted(glob.glob(MAP[:-5] + "/*.json")):
         is_wanted = any(part in os.path.basename(file) for part in wanted)
