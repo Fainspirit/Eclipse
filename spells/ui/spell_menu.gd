@@ -1,10 +1,13 @@
 class_name SpellMenu extends Control
 
-# Pauses the game to choose which spells are ready. It only reports choices
+# Pauses the game to choose which spells are ready. It only reports choices. The keys for walking move through the
+# spells, too. The pick up button readies one as the first
 
 signal spell_chosen(slot: int, spell: Spell)
 
 const CLICKED_SLOT = 1 # The right mouse button already is the first spell's
+const SIDES: Dictionary[StringName, Side] = {&"move_up": SIDE_TOP, &"move_down": SIDE_BOTTOM, &"move_left": SIDE_LEFT, &"move_right": SIDE_RIGHT}
+const PICK = &"grab"
 const ICON = preload("res://spells/ui/spell_icon.tscn")
 
 @export var grid: GridContainer
@@ -20,6 +23,23 @@ func _process(_delta: float) -> void:
 		if icon and Input.is_action_just_pressed(&"spell_%d" % (slot + 1)): spell_chosen.emit(slot, icon.spell)
 
 
+# Before the focus moves by itself, or arrow keys would count twice. It does so with a stick
+func _input(event: InputEvent) -> void:
+	if not visible or event is InputEventMouse or event is InputEventJoypadMotion: return
+	var icon := get_viewport().gui_get_focus_owner() as SpellIcon
+	if not icon: return
+	for action in SIDES:
+		if not event.is_action_pressed(action, true): continue
+		var next := icon.find_valid_focus_neighbor(SIDES[action])
+		if next: next.grab_focus()
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed(PICK): spell_chosen.emit(0, icon.spell)
+	elif MenuList.CANCEL.any(func(action: StringName) -> bool: return event.is_action_pressed(action)): _close()
+	else: return
+	get_viewport().set_input_as_handled()
+
+
 func show_spells(spells: Array[Spell]):
 	for child in grid.get_children(): child.queue_free()
 	for spell in spells:
@@ -33,9 +53,19 @@ func show_spells(spells: Array[Spell]):
 
 func _toggle():
 	if get_tree().paused and not visible: return # The picker or the console is open
-	visible = not visible
-	get_tree().paused = visible
-	if visible and grid.get_child_count() > 0: (grid.get_child(0) as Control).grab_focus()
+	if visible:
+		_close()
+		return
+	show()
+	get_tree().paused = true
+	if grid.get_child_count() > 0: (grid.get_child(0) as Control).grab_focus()
+
+
+# A moment later, so the button that closed it does nothing else
+func _close():
+	hide()
+	for i in 2: await get_tree().physics_frame
+	if not visible: get_tree().paused = false
 
 
 func _describe(spell: Spell):

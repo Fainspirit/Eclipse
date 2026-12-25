@@ -709,6 +709,40 @@ func test_bound_things_rise_with_the_caster():
 # --- Time and space ---
 
 
+func test_stop_holds_the_picture():
+	await _open_space()
+	var animal := _add(_object("grazing_boar"), 160.0)
+	var torch := _add(_object("torch"), 160.0, 80.0) as Torch
+	torch.touch(Element.Kind.FIRE)
+	var slime := _add_calm_slime(240.0)
+	await _wait(8)
+	slime.hurt(1)
+	for body: Body in [animal, torch, slime]: body.add_status((_spell("stop") as StatusSpell).status)
+	await _wait(1)
+	var look := func(body: Body) -> Array: return [body.visual._animation, body.visual._sprite.frame, body.visual._picture.visible]
+	var before := [look.call(animal), look.call(torch), look.call(slime)]
+	for i in 60:
+		await _wait(1)
+		if [look.call(animal), look.call(torch), look.call(slime)] != before: break
+	_expect([look.call(animal), look.call(torch), look.call(slime)], before, "pictures while stopped")
+
+
+func test_mounds_stay_with_their_bodies():
+	await _open_space()
+	var mounds := Mounds.new(space)
+	space.add_child(mounds)
+	var blocks := [_add(_object("block"), 160.0), _add(_object("block"), 260.0), _add(_object("block"), 360.0)]
+	await _wait(5)
+	for block: Body in blocks: block.bury()
+	mounds.update()
+	var second := mounds._sprites[blocks[1].get_instance_id()]
+	var place := second.global_position
+	blocks[0].free()
+	mounds.update()
+	_expect(mounds._sprites.size(), 2, "mounds after one is gone")
+	_expect(mounds._sprites[blocks[1].get_instance_id()] == second and second.global_position == place, true, "the second mound stays")
+
+
 func test_stop():
 	var slime := await _cast_at_slime("stop")
 	var before := slime.global_position

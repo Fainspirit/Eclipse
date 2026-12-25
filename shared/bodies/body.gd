@@ -237,6 +237,10 @@ func is_pushed() -> bool:
 	return _push != Vector2.ZERO
 
 
+func is_stopped() -> bool:
+	return _has_status(&"stops_time")
+
+
 func can_act() -> bool:
 	return not is_under() and not _has_status(&"stops_acting") and not _has_status(&"stops_time")
 
@@ -290,6 +294,15 @@ func statuses() -> Array[StatusData]:
 
 func has_status(status: StatusData) -> bool:
 	return _statuses.has(status)
+
+
+# --- Being seen ---
+
+
+# Hook: before its room can be seen, and before its first tick. Whoever shows or hides others does it here
+func appear():
+	if is_grounded or is_fixed or is_buried: _surface_height = space.surface_under(self, bounds(), elevation).height
+	if visual: visual.show_body(self, _surface_height)
 
 
 # --- Things done to it ---

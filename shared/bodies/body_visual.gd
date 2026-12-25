@@ -108,7 +108,8 @@ func has_animation(animation: String) -> bool:
 
 
 func show_body(body: Body, surface_height: float):
-	if _once: _go_on_once()
+	if body.is_stopped(): pass # In the middle of whatever it was doing
+	elif _once: _go_on_once()
 	elif _animations: _animate(body)
 	_sorted.position.y = minf(body.elevation + 0.5, _covered_height(body)) - (FLAT_SORTING if is_flat else 0.0)
 	_picture.position.y = -_sorted.position.y - body.elevation
@@ -117,7 +118,7 @@ func show_body(body: Body, surface_height: float):
 	_show_sinking(body)
 	_cover_sides(body)
 	_shadow.visible = body.sink_progress() == 0.0 and not body.is_swimming() and not body.is_buried
-	var is_shown := not _is_blinking or Engine.get_physics_frames() % (BLINK_TICKS * 2) < BLINK_TICKS
+	var is_shown := not _is_blinking or body.is_stopped() or Engine.get_physics_frames() % (BLINK_TICKS * 2) < BLINK_TICKS
 	_picture.visible = is_shown and not body.is_buried
 	_show_effects(body)
 	_shadow.queue_redraw()
@@ -187,6 +188,7 @@ func _show_effects(body: Body):
 		var sprite := _effects[status]
 		sprite.visible = not body.is_under()
 		sprite.position = _picture.position + art_offset
+		if body.is_stopped() and not status.stops_time: continue
 		sprite.frame = int(Engine.get_physics_frames() * EFFECT_FRAMES_PER_SECOND / Engine.physics_ticks_per_second) % sprite.hframes
 
 

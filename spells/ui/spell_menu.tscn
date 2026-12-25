@@ -6,6 +6,12 @@
 [ext_resource type="Texture2D" path="res://assets/art/ui/panel.png" id="panel"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/box.png" id="box"]
 
+[ext_resource type="Script" path="res://hud/button_picture.gd" id="button_picture"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/right_click.png" id="right_click"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/left_click.png" id="left_click"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/controller_y.png" id="controller_y"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/controller_right_trigger.png" id="controller_right_trigger"]
+
 [node name="SpellMenu" type="Control" node_paths=PackedStringArray("grid", "title_label", "description_label")]
 process_mode = 3
 visible = false
@@ -64,13 +70,44 @@ theme_override_font_sizes/font_size = 16
 autowrap_mode = 2
 theme_override_constants/line_spacing = 0
 
-[node name="Help" type="Label" parent="."]
-offset_left = 48.0
-offset_top = 296.0
-offset_right = 432.0
-offset_bottom = 342.0
+[node name="FirstButton" type="TextureRect" parent="."]
+offset_left = 84.0
+offset_top = 302.0
+offset_right = 112.0
+offset_bottom = 330.0
+mouse_filter = 2
+stretch_mode = 3
+script = ExtResource("button_picture")
+texture = ExtResource("right_click")
+controller_texture = ExtResource("controller_y")
+
+[node name="FirstHelp" type="Label" parent="."]
+offset_left = 120.0
+offset_top = 304.0
+offset_right = 234.0
+offset_bottom = 328.0
 theme_override_colors/font_color = Color(0.58, 0.69, 0.76, 1)
 theme_override_font_sizes/font_size = 16
-text = "Press a spell's button to ready it there. Right click: first, left click or Space: second"
-autowrap_mode = 2
-theme_override_constants/line_spacing = 0
+text = "First spell"
+vertical_alignment = 1
+
+[node name="SecondButton" type="TextureRect" parent="."]
+offset_left = 260.0
+offset_top = 302.0
+offset_right = 288.0
+offset_bottom = 330.0
+mouse_filter = 2
+stretch_mode = 3
+script = ExtResource("button_picture")
+texture = ExtResource("left_click")
+controller_texture = ExtResource("controller_right_trigger")
+
+[node name="SecondHelp" type="Label" parent="."]
+offset_left = 296.0
+offset_top = 304.0
+offset_right = 410.0
+offset_bottom = 328.0
+theme_override_colors/font_color = Color(0.58, 0.69, 0.76, 1)
+theme_override_font_sizes/font_size = 16
+text = "Second spell"
+vertical_alignment = 1

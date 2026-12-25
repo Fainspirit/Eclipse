@@ -43,6 +43,10 @@ func _decide(_delta: float):
 			else: _shift_back()
 			if not _is_new: Sound.play(&"quake")
 	_is_new = false
+	appear()
+
+
+func appear():
 	for body in shows: if is_instance_valid(body): body.visible = is_shifted
 
 

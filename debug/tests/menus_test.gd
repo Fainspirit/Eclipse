@@ -150,6 +150,104 @@ func test_map_of_a_world():
 	for folder in ["runs", ""]: DirAccess.remove_absolute(WorldRun.folder.path_join(folder))
 
 
+func test_spell_menu_with_keys():
+	await _start()
+	var menu: SpellMenu = current_scene.spell_menu
+	await _press_in_menu(&"menu")
+	_expect(menu.visible and paused, true, "the spell menu")
+	await _press_key(KEY_D)
+	_expect(_focused(menu), 1, "spell after D")
+	await _press_key(KEY_S)
+	_expect(_focused(menu), 9, "spell after S")
+	await _press_key(KEY_A)
+	await _press_key(KEY_W)
+	_expect(_focused(menu), 0, "spell after A and W")
+	await _press_key(KEY_RIGHT)
+	_expect(_focused(menu), 1, "one step for an arrow key")
+	var spell := (menu.grid.get_child(1) as SpellIcon).spell
+	await _press_key(KEY_F)
+	_expect(current_scene.player.spellbook.slots[0], spell, "the first spell after F")
+	await _save_shot("spell_menu")
+	await _press_key(KEY_ESCAPE)
+	await _wait(4)
+	_expect(menu.visible or paused, false, "still open")
+
+
+func test_spells_by_mouse():
+	await _start()
+	var menu: SpellMenu = current_scene.spell_menu
+	var picker: SpellPicker = current_scene.spell_picker
+	var book: Spellbook = current_scene.player.spellbook
+	await _press_in_menu(&"menu")
+	var icons := menu.grid.get_children()
+	await _click(icons[5], MOUSE_BUTTON_RIGHT)
+	_expect(book.slots[0], (icons[5] as SpellIcon).spell, "first spell after a right click")
+	await _click(icons[6], MOUSE_BUTTON_LEFT)
+	_expect(book.slots[1], (icons[6] as SpellIcon).spell, "second spell after a left click")
+	await _press_in_menu(&"menu")
+	await _wait(4)
+	await _click(current_scene.hud.spell_icons[0], MOUSE_BUTTON_LEFT)
+	_expect(picker.visible and paused, true, "the picker after a click on the HUD")
+	await _save_shot("picker_by_mouse")
+	await _click(picker._icons[3], MOUSE_BUTTON_LEFT)
+	await _wait(4)
+	_expect(picker.visible or paused, false, "still open")
+	_expect(book.slots[0], picker._icons[3].spell, "first spell after the click")
+	_expect(current_scene.player.weapon.is_swinging(), false, "a click in the picker swings the sword")
+	await _click(current_scene.hud.spell_icons[1], MOUSE_BUTTON_LEFT)
+	var before := picker._cursor
+	await _click(picker._icons[before], MOUSE_BUTTON_WHEEL_DOWN)
+	_expect(picker._cursor, before + 1, "the next spell after turning the wheel")
+	await _press_key(KEY_ESCAPE)
+	await _wait(4)
+	_expect(picker.visible or paused, false, "still open after Escape")
+
+
+# Also what runs say about where things lie
+func test_words_fit_the_dialog():
+	await _start()
+	var dialog: Dialog = current_scene.dialog
+	var words := {}
+	for quest: Dictionary in QuestGiver.all().values(): for part in ["ask", "wait", "done", "after", "task"]: _collect(quest.get(part, ""), "quest " + quest.name, words)
+	for story: String in StoryTeller.all(): _collect(StoryTeller.all()[story], "story " + story, words)
+	var map := MapBuilder.read_map("old_kingdom")
+	for room: Dictionary in map.rooms: for body: Dictionary in room.get("bodies", []): _collect(body.get("with", {}), "%s in %s" % [body.get("name", body.scene), room.name], words)
+	for room: Dictionary in map.rooms: _collect(room.get("location_details", {}), room.name, words)
+	for file in _files_in("res://people"):
+		if file.get_extension() != "tscn": continue
+		var person := (load(file) as PackedScene).instantiate()
+		if person is Talker:
+			_collect(person.words, file, words)
+			_collect(person.thought, file, words)
+		person.free()
+	var run := WorldRun.new()
+	run.plan = WorldGenerator.new().complete(WorldRun.read_world("old_kingdom"))
+	var items := RunItems.new()
+	for i in run.plan.locations.size(): run.placed.append(items.all()[i % items.all().size()].id)
+	_collect(RunHints.new(run, items).rumors().values(), "hints of a run", words)
+	for text: String in words: _expect(dialog.lines_of(text) <= Dialog.LINES, true, "%s: %s" % [words[text], text])
+	_expect(words.size() > 300, true, "%d texts" % words.size())
+
+
+func test_dialog_has_room():
+	await _start()
+	var dialog: Dialog = current_scene.dialog
+	dialog.ask("Elder Moss", "One line.")
+	var small := dialog._frame()
+	await _press_in_menu(&"grab")
+	await _save_shot("dialog_short")
+	await _press_in_menu(&"grab")
+	await _wait(4)
+	dialog.ask("Elder Moss", "One line, and then another that goes on until there is no more room in the first, nor in the second one, which is where it ends.", ["Yes", "No"])
+	_expect(dialog._frame().size.y > small.size.y, true, "answers have room of their own")
+	_expect(dialog._speaker.position.y + dialog._speaker.size.y <= dialog._frame().position.y + 4.0, true, "the name is above the box")
+	await _press_in_menu(&"grab")
+	await _save_shot("dialog_answers")
+	await _press_in_menu(&"grab")
+	await _wait(4)
+	_expect(dialog._words.get_line_count() * dialog._words.get_line_height() <= dialog._words.size.y, true, "all lines are seen")
+
+
 func test_settings():
 	await _start()
 	var before := Settings.music
@@ -170,6 +268,49 @@ func test_settings():
 
 
 # --- Helpers ---
+
+
+# Texts of the keys that hold what is shown in the dialog, wherever they are
+func _collect(data: Variant, place: String, words: Dictionary):
+	if data is String: if data: words[data] = place
+	if data is Array or data is PackedStringArray: for part: Variant in data: _collect(part, place, words)
+	if data is Dictionary:
+		for key: String in data:
+			if key in ["if", "learn", "options", "hint_for", "look", "looks", "story", "part", "aside", "quest", "what", "reward", "scene", "speaker", "only", "kind", "name"]: continue
+			if data[key] is String and key not in ["words", "thought", "say", "text"]: continue
+			_collect(data[key], place, words)
+
+
+func _focused(menu: SpellMenu) -> int:
+	return root.gui_get_focus_owner().get_index() if menu.visible else -1
+
+
+func _press_key(key: Key):
+	for is_pressed: bool in [true, false]:
+		var event := InputEventKey.new()
+		event.physical_keycode = key
+		event.keycode = key
+		event.pressed = is_pressed
+		Input.parse_input_event(event)
+		for i in 2: await process_frame
+
+
+func _click(icon: Control, button: MouseButton):
+	var place := root.get_final_transform() * icon.get_global_rect().get_center()
+	var motion := InputEventMouseMotion.new()
+	motion.position = place
+	motion.global_position = place
+	motion.relative = Vector2.ONE
+	Input.parse_input_event(motion)
+	await process_frame
+	for is_pressed: bool in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.position = place
+		event.global_position = place
+		event.button_index = button
+		event.pressed = is_pressed
+		Input.parse_input_event(event)
+		for i in 2: await process_frame
 
 
 func _start():

@@ -298,6 +298,34 @@ func test_menu_and_quick_swap_keys():
 	_expect(paused, false, "E closes the menu")
 
 
+func test_a_thrown_box_lands_nearby():
+	await _open_space()
+	var crate := _add(_object("crate"), 110.0)
+	player.facing = Vector2.RIGHT
+	await _wait(2)
+	player.pick_up(crate)
+	await _wait(2)
+	player._throw_ahead()
+	await _wait(90)
+	var cells := (crate.global_position.x - player.global_position.x) / Space.TILE
+	_expect(cells > 3.0 and cells < 5.0, true, "a throw of %.1f tiles" % cells)
+	space.free()
+
+
+# Before its own first tick
+func test_buried_things_are_hidden_at_once():
+	await _restart()
+	var room := _room("Cave")
+	var block := _object("block").instantiate() as Body
+	block.is_buried = true
+	block.position = Vector2(320, 320)
+	room.admit(block)
+	_world()._put_player(Vector3(room.position.x + 320.0, room.position.y + 400.0, 0.0))
+	_expect(room.visible, true, "the room is seen")
+	_expect(block.visual._picture.visible, false, "the buried block is seen")
+	_expect(room._mounds._sprites.has(block.get_instance_id()), true, "its mound")
+
+
 func test_holding_quick_swap_picks_a_spell():
 	await _restart()
 	var picker: SpellPicker = current_scene.spell_picker

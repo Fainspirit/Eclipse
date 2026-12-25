@@ -37,6 +37,7 @@ func _ready() -> void:
 	world.boss_met.connect(_on_boss_met)
 	spell_menu.spell_chosen.connect(player.spellbook.equip)
 	spell_picker.spell_chosen.connect(player.spellbook.equip)
+	hud.spell_clicked.connect(spell_picker.open_for)
 	spell_picker.next_wanted.connect(player.spellbook.equip_next)
 	player.spellbook.slots_changed.connect(spell_picker.show_slots)
 	_session = RunSession.attach(player, world, hud, spell_menu)

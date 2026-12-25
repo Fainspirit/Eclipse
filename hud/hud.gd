@@ -3,6 +3,8 @@ class_name Hud extends Control
 # Floats over the world. At the top left the health bar, longer the more health there can be, with a smaller
 # mana bar and the golden scales below it. At the top right the ready spells with their buttons. Messages appear at the bottom
 
+signal spell_clicked(slot: int)
+
 const BAR_END = preload("res://assets/art/ui/health_bar_end.png") # The left one
 const BAR_MIDDLE = preload("res://assets/art/ui/health_bar_middle.png") # As wide as a health point
 const TITLE_FONT = preload("res://assets/fonts/title_outlined.fnt")
@@ -44,6 +46,7 @@ var _shown_health := 0.0 # Follows the real health
 
 func _ready() -> void:
 	texture_repeat = TEXTURE_REPEAT_ENABLED
+	for i in spell_icons.size(): spell_icons[i].chosen.connect(spell_clicked.emit.bind(i))
 	_shown_health = health
 
 

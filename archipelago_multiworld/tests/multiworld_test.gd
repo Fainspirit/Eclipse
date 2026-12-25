@@ -53,6 +53,21 @@ func test_news_shows_for_a_moment():
 	await _end()
 
 
+# The server says what lies where
+func test_wares_have_names():
+	await _begin([], [])
+	var run := _session().run
+	run.hints = {"spells": {}, "places": {"1": {"item": "Stop", "player": ""}, "2": {"item": "Hookshot", "player": "Link"}}}
+	var ware: ShopWare = load("res://people/placeholder_shop_ware.tscn").instantiate()
+	current_scene.world.current_room.admit(ware)
+	_session()._show_ware(ware, 1)
+	_expect(ware.title, "Stop", "her own item")
+	_expect(ware.picture, RunItems.new().picture_of(RunItems.new().id_of("Stop")), "its picture")
+	_session()._show_ware(ware, 2)
+	_expect(ware.title, "Hookshot, for Link", "someone else's")
+	await _end()
+
+
 # --- With a server ---
 
 
