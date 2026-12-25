@@ -108,7 +108,7 @@ The spells:
   - Rot: withers living things and wood.
 - **Earth**
   - Quake: shakes the ground, toppling enemies and breaking weak things.
-  - Raise: slowly raises a pillar two levels high ahead, with what stands there. It is not a way up for the caster. A seed on the tile below it can grow up its side; that vine goes when the pillar sinks. The pillar stays until the spell is cast at it again or raises another.
+  - Raise: slowly raises a pillar two levels high ahead. The ground goes up, so all on it or in it goes along and comes down again, also what never moves otherwise: hook posts, switches, torches, plaques, pressure plates with what holds them, buried things. A lifted switch still works; a lifted piece of a channel is cut off. What belongs to a wall or reaches past the cell (doors, gates, entrances, counters) refuses it: a sound, and no mana spent. It is not a way up for the caster. A seed on the tile below it can grow up its side; that vine goes when the pillar sinks. The pillar stays until the spell is cast at it again or raises another.
   - Block: makes a cube on the ground ahead, which can be pushed. Not where someone stands.
   - Bury: puts something under the ground, such as a seed. Enemies dig themselves out, and heavy things stay where they are.
   - Erupt: throws up what is in the ground, at once. Digs out seeds, to plant elsewhere.
@@ -120,11 +120,11 @@ The spells:
   - Magnet: works on metal only, and switches between pulling and pushing with each cast. Heavy or fixed metal moves the caster instead.
   - Bind: something copies the caster's movement at the same distance until the next cast. It reaches four tiles, and something stuck holds the caster back at five tiles, so nothing bound leaves the view. Getting further away by magic, such as Blink, ends it. It floats over water and pits, rises when the caster climbs, and shoves enemies along, or stops when they can not go further.
 - **Time and space**
-  - Stop: stops something in time.
+  - Stop: stops something in time, also its picture.
   - Rewind: puts something back where it was five seconds ago.
   - Swap: trades places with something.
   - Recall: marks a place, then returns there.
-  - Retrace: goes back to where the caster came into the area, such as a dungeon's door. Free. Shuffled runs start with it, so a place may shut her in until she uses the item that lies there; in the story the item is always there, and Retrace is found.
+  - Retrace: goes back to where the caster came into the land she is in, such as the forest's edge or a dungeon's door. Free. Shuffled runs start with it, so a place may shut her in until she uses the item that lies there; in the story the item is always there, and Retrace is found.
   - Blink: skips the caster up to four tiles ahead, so past anything three tiles wide. Late in the game.
   - Duplicate: makes a second one of an object. Late in the game.
 - **Body**
@@ -154,7 +154,7 @@ To consider: Burden, which makes something heavy for a while.
 
 4. The game starts with a title screen: go on with what was played last, pick one of the older runs, or start in the Old Kingdom or a random world.
 5. The pause menu shows the quests and how far a run's goal is, and has the settings.
-6. The map stops the game and shows every room she has been to, as it is now: all the land around when outside, else the building or dungeon. It marks her and the doors, and never shows rooms she hasn't seen.
+6. The map stops the game and shows every room she has been to, as it is now: all the land around when outside, else the building or dungeon. It marks her and the doors, names the lands outside, and never shows rooms she hasn't seen.
 
 ### 9. Runs and multiworlds
 
@@ -191,7 +191,7 @@ To consider: Burden, which makes something heavy for a while.
   - `text_outlined` and `title_outlined`: over the world, where no box is behind them.
 - Colors of text: pale blue-white (`MenuList.PLAIN`) for most, gold for headings and what the cursor is on, gray-blue (`MenuList.DIM`) for what can't be picked, dark purple on white cloth. Color never is the only sign for something.
 - Lines are 16 pixels apart in running text and 20 in lists. Text keeps 14 pixels from the edge of its box, and never lies on the world without a box or an outline.
-- Sentences are short and start with a capital; only names have capitals in the middle. Golden scales, not gold or coins. A dialog's page has at most four lines.
+- Sentences are short and start with a capital; only names have capitals in the middle. Golden scales, not gold or coins. A dialog's page has at most three lines.
 - Spell icons are 32 x 32 pixels with a dark outline and show the effect, not a letter.
 
 ## Open Questions
@@ -275,35 +275,6 @@ Wanted by the owner: see what she has found for others, such as Perrin's savings
 - A part of the menu (E) besides the spells, or a page of its own: each thing with its picture and name (`LostItem.title`), and who wants it. It leaves once it is given back.
 - Also what else she holds and can't see in one place: keys of the area, gemstones or trinkets of a run's goal, treats.
 - Kept in the save. A thing found before its quest was taken must show, too.
-
-### Found while playing
-
-- WASD should work in every menu. The spell menu (E) moves by Godot's own focus, which only knows the arrow keys and the controller; the pause menu, title, questions and quick swap (`MenuList`, `SpellPicker`) already use the keys for walking. Let the spell menu do the same, also with the buttons to pick. Test it in `menus_test.gd` with W, A, S and D themselves.
-- When she enters a room, such as in the Desert Temple, buried things show for a moment without their mound. Pictures are only set by the body's own tick (`BodyVisual.show_body`), and mounds by `Mounds._process`, but the room is shown before it runs: for the whole scroll at an edge, for a tick after a door. Let `Room` show every body and mound once before it becomes visible. That also puts things on raised ground at their right height from the first moment. Test it by looking at a buried thing's picture right after `show()`.
-- Raise puts its pillar right through things that are fixed, such as hook posts. Rule of the owner: it lifts what stands there, or can't be cast there; a pillar never goes through anything. `RaiseSpell.cast` only looks at the ground and at other pillars, and bodies with `is_fixed` stay down. To do:
-	- The ground goes up, so everything on it goes along (decided by the owner): what lies flat, such as pressure plates with whatever holds them down, scorch marks and pieces of channels, and what stands there: hook posts, switches, torches, plaques, also when it is otherwise fixed. It comes down again with the pillar. The owner wants this for puzzles, such as a switch that is lifted to where a shot from a ledge hits it, or out of reach of what would hit it below. A lifted switch keeps its state and what it works.
-	- A lifted piece of a channel is cut off from its neighbors, so nothing flows through until it is down again. What is buried there goes up inside the ground.
-	- Only what reaches past the cell or belongs to a wall refuses it: doors, gates, entrances, counters, and what stands partly on the cell and can't move aside.
-	- Refused, it sounds like `refuse` and costs no mana. Its effect may not hide why.
-	- Hooking to a raised post may reach places the plans don't know: play the dungeons that have posts, and correct their rules. Test each kind of thing in `spell_test.gd`, and look at Block, Grow and Duplicate for the same mistake.
-- The Desert Temple needs work, first of all outside:
-	- Two stairs stand in the open and lead nowhere, left and right of its road (Desert, columns 15 and 22, row 11). `adds` of `04_desert_temple.json` lifts the two hourglasses' platforms to level 1, but the ground there is level 1 already; it needs level 2. Let `builder_test.gd` check that every stair leads up to something.
-	- The hourglasses there think "Nothing has run in me since the door shut" (`people/placeholder_dry_glass.tscn`), but the temple stands open. Either give it a door that is shut at first and opens, with its rule in the plan, or change the words.
-	- Inside, nobody can tell that the glass in the Sun Hall moves sand to the hall below (seen by the owner, who thought it did nothing). It works when tried by script: the dune sinks, and below, the long pit is filled and a stair leads up. But the dune, the fill and the stair look like the ordinary floor and a ladder, the change happens out of sight, and the dune lies in the east while the pit below is in the west. Make it plain: heaps of loose sand as ground of their own, sand that visibly runs down through a grate, the pit right under the dune, sand trickling from the ceiling below, and a slope of sand instead of the ladder.
-- After killing a sand worm, all sand piles flashed and jumped around. `Mounds` hands its sprites to the buried bodies by their place in a list, so when one of them leaves the list, each sprite after it goes to the next pile, and interpolation shows it sliding there. Diving and coming up should do the same. Keep one sprite for each body, and call `reset_physics_interpolation()` when it appears or the body teleports.
-- What Stop holds keeps moving in its picture. Most enemies already hold still (`EnemyVisual._animate`), but not while hurt or helpless, and nothing holds other bodies still, such as animals, seeds and torches. Wanted by the owner: its animation pauses too, and goes on from the same frame. `BodyVisual` counts `_age` without looking at `StatusData.stops_time`, and may switch to another animation meanwhile; neither should happen. Only the effect of the spell itself goes on. Also for things that animate in their own code, such as wares, channels and water wheels. Test it in `spell_test.gd`.
-- The owner wants to select a spell with the mouse. The code already has parts of it, but nothing on the screen says so, and it wasn't tried by hand: in the spell menu, pointing at a spell and right clicking makes it the first spell, left clicking the second; in the quick swap, pointing picks when the button is let go, and clicks do nothing. First check that it works in the real window. Then make a click pick at once in the quick swap, open it by clicking a spell on the HUD, maybe turn the wheel to go through spells, and show the pictures of both buttons in the spell menu.
-- Outside, Retrace goes back much too far: to the last door she came out of, even in town, not to the edge of the forest she is in. It goes to where she came into the `area`, and 14 of the 19 rooms outside share the area `field`, from the Village to the Lake. Wanted by the owner: the edge of the land she is in. So give each land its own `area` (forest, town, farm, lake and so on), or let Retrace use the last edge or door it went through outside. A smaller `area` also brings enemies back more often and moves "Back to the entrance" of the pause menu; decide whether that is wanted, else give Retrace its own place to go back to. Dungeons are fine as they are.
-- Elder Moss (quest `boars`, location 140) promises "what I kept in my chest", but there is no chest; he hands the reward over. Wanted by the owner: a chest in his house, seen behind a gate from the start, which he opens once the boars are gone. The chest then holds location 140, with the same id and rule, and he gives nothing himself, so a quest needs a way to open a gate instead of giving (such as a `Trigger` that is on once it is done; `FactTrigger` does it for stories). Look for other quests whose words promise things nobody sees.
-- The text box cuts off long words: the burnt letter in the Village has two lines, but the box was only as tall as one. It should grow by itself (`Dialog._lay_out`), so the line count it gets is probably too low at that moment; the cause isn't checked. Wanted by the owner: a taller box that always fits three lines, and the speaker's name above the box instead of in it. Then no text may need more than three lines; let a test check all words of people, plaques, quests and stories, also what `RunHints` makes. Answers to pick from need their own room.
-- Between the Farm and the Grove she met an edge she couldn't walk over, and one step further south she crossed and was stuck in a tree. Two causes:
-	- The Farm's east side is open ground at rows 102 to 117 of the world, but the Grove starts with trees at all of them but 111 to 114, so an invisible wall stands there. The same at Home > EastBank, Desert > Farm, River > Sanctuary, and a cell or two at Mountain > Sanctuary, Falls > River, River > Falls, Desert > Grove and FrozenLake > EastBank. Where one side is open and the other a wall, trees or rocks must show it on both sides. Let `builder_test.gd` check it for every edge.
-	- `World._room_past_edge` only looks at the cell of her middle, so she can cross at 111 with her footprint inside the tree at 110. It must look at her whole footprint, where she arrives (`entry_margin`), and push her to the nearest free place. Right behind the crossing is a wall at NorthwestWoods > NorthRoad (48 and 57, 40) and EastBank > Home (119, 112), so she may get stuck there too.
-- In a multiworld, every ware in a shop is a parcel called "Something from another world", also her own items, such as Stop at the Smithy. `RunSession` asks `WorldRun.item_at`, which only knows what a run alone has placed. In a multiworld, take the name and the player from `run.hints.places`, which the server sends for each location: her own items with their name and picture, others as a parcel with "<item>, for <player>". Test it in `multiworld_test.gd`.
-- Too many plaques: the big dungeons have about one per room (12 to 16 each, Woods Hollow 6). Take out those that explain what she already knows by then, by the rule in `DUNGEONS.md` under Hints. Keep riddles, and those that hint where an item is (`hint_for`).
-- The map has no button on the controller yet, and no names of places on it.
-- A thrown box flies much too far.
-- Respawning after dying takes about 3 seconds in the Old Kingdom, in which the game seems to hang, whatever killed her (seen with boxes and drowning). `main.gd` reloads the whole scene, which makes all 122 rooms again: about 2 s to make them, 1.4 s to put them into the tree, 0.4 s to free the old ones. Making rooms only when she comes near (or needs them, such as for triggers of other rooms) fixes this and the start of a run together.
 
 ### Still to build of `DUNGEONS.md`
 
