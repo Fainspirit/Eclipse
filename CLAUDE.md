@@ -10,11 +10,11 @@ When deleting files, always check that only the intended ones go: list exactly w
 
 ## Commands (repo root)
 `$G` = `C:/Program Files (x86)/Steam/steamapps/common/Godot Engine/godot.windows.opt.tools.64.exe` (not on PATH)
-- Always run Godot with `--headless`. Never open a game window while the owner may be using the computer: it takes the focus and unlocks their cursor. That goes for screenshots too: collect what has to be looked at, ask for a good time, then take all pictures in one go, and say until then what nobody has looked at.
+- Always run Godot with `--headless` when possible, so no window interrupts the owner's other work. Only screenshots need a window.
 - Import after adding assets or `class_name`s: `"$G" --headless --path . --import`
 - All tests at the same time (about a minute): `python debug/run_tests.py`; some: `python debug/run_tests.py smoke spell:mana dungeon:swamp --seeds=2,3`. Prints only what failed. `archipelago` rebuilds and installs the apworld and runs all its checks.
 - One suite by itself: `"$G" --headless --fixed-fps 60 --path . -s debug/tests/<name>_test.gd`, with `smoke` (plays the game), `height`, `spell`, `enemy`, `people` (quests and shops), `forge` (the parts of the Ember Forge), `menus`, `sound`, `generator`, `builder` (rooms of generated worlds), `channel` (channels in the floor), `bog_queen` (beats that boss by inputs alone), `dungeon` (plays the drawn dungeons from start to end and checks their keys; `--dungeon=<part of the file name>`, `--seed=<number>` for other chances) or `save`. Options after `--`: `--only=<text in the test name>`; `--shots=<existing folder>` for screenshots, without `--headless` (`smoke`, `builder`, `people`, `menus`).
-- Visual changes need screenshots, as the tests barely check them, but only once the owner says a window is fine (see above).
+- Look at screenshots after changing visuals; the tests barely check them.
 
 ## Finishing a large piece of work
 Large work, especially with subagents, always has this cleanup as the last steps of its plan, without being asked:
