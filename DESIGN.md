@@ -241,13 +241,9 @@ Wanted by the owner: the 19 rooms outside twice as wide and high, for more space
 
 ### Lands that blend into each other
 
-Wanted by the owner: tiles for the change from one land to another, instead of the abrupt switch at the edge of a room. The Old Kingdom has 15 such edges (field meets desert, mountain, swamp and winter), generated worlds have more, between any two.
-- A room has one `art` for all cells now. Let a cell have another land's (`GroundVisual`), so a room may start in one land and end in the next. The change then lies a few cells inside, along a winding line that goes on into the neighbor, and not at the straight edge.
-- No set of tiles for every pair: all sheets have the same layout, so draw the other land's floor over this one with one ragged mask for each `Shape` (as paths have). Then every pair works, also in generated worlds and with lands to come.
-- Between them a strip with some of both: tufts in the sand, patches of snow on grass, single trees of the other land. Trees and walls change along the same line.
-- Whoever draws the map says where the line goes with a layer of its own (as `heights`); `WorldBuilder` makes one by itself where two lands meet.
-- Music, enemies and `area` still change at the edge of the room. The map (`RoomSketch`) and footprints (`Room.prints_at`) must ask the cell for its land, not the room.
-- Best done before the bigger overworld is drawn, as its edges need it.
+Built (`LandBlender`): one land reaches a few cells into the next, along a winding line. Still open:
+- Let whoever draws a map say where the line goes, with a layer of its own (as `heights`), once the bigger overworld needs it. Now it is always made up.
+- Single trees and tufts of the other land beyond the line; only patches of floor lie there now.
 
 ### Still to build of `DUNGEONS.md`
 

@@ -9,12 +9,14 @@ const KINDS = 4 # Side by side in the picture
 @export var hurtbox: Hurtbox
 @export var drops: DropTable
 
+var _is_dressed := false
+var _look := AtlasTexture.new()
+
 
 func _enter_tree() -> void:
-	var picture := AtlasTexture.new() # Before its visual gets ready, which reads it
-	picture.atlas = _picture("")
-	picture.region = Rect2(absi(hash(Vector2i(position))) % KINDS * Space.TILE, 0, Space.TILE, Space.TILE)
-	visual.texture = picture
+	_look.atlas = load(ART % USUAL_LAND) # Until the room knows its lands. Its visual reads it when it gets ready
+	_look.region = Rect2(absi(hash(Vector2i(position))) % KINDS * Space.TILE, 0, Space.TILE, Space.TILE)
+	visual.texture = _look
 
 
 func _ready() -> void:
@@ -44,13 +46,21 @@ func cut():
 	queue_free()
 
 
+func appear():
+	_look.atlas = _picture("")
+	super()
+
+
 func _decide(_delta: float):
+	if not _is_dressed: appear() # Grown again while she was there
+	_is_dressed = true
 	hurtbox.elevation = elevation
 
 
 # Of the land it grows in
 func _picture(part: String) -> Texture2D:
 	var room := get_parent() as Room
-	var land := room.trees.resource_path.get_file().trim_suffix("_trees.png") if room and room.trees else USUAL_LAND
+	var trees := room.land_at(room.cell_at(global_position)).trees if room else null
+	var land := trees.resource_path.get_file().trim_suffix("_trees.png") if trees else USUAL_LAND
 	var file := ART % (land + part)
 	return load(file if ResourceLoader.exists(file) else ART % (USUAL_LAND + part))

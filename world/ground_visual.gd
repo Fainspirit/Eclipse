@@ -77,8 +77,9 @@ const CORNERS: Array[Vector2i] = [Vector2i(-1, -1), Vector2i(1, -1), Vector2i(1,
 const LEDGE_CUT: Array[int] = [9, 7, 5, 4, 4, 3, 3, 2] # Pixels missing beside raised ground, for each row from its corner on. The last one goes on
 
 var _space: Space
-var _art: Texture2D
-var _trees: Texture2D # Laid out as above. Null for rock
+var _own_land: LandLook
+var _lands: Dictionary[Vector2i, LandLook] # Cells near the edge that look like the land beside it
+var _land: LandLook # Of the cell that is being drawn
 var _looks: Dictionary[Vector2i, Look] # Cells without one are natural
 var _size: Vector2i # Cells
 var _rows: Dictionary[int, Array] = {} # Everything to draw again when a row changes
@@ -91,11 +92,12 @@ var _water_frame := 0
 var _seconds := 0.0
 
 
-func _init(space: Space, art: Texture2D, trees: Texture2D = null, looks: Dictionary[Vector2i, Look] = {}) -> void:
+func _init(space: Space, land: LandLook, looks: Dictionary[Vector2i, Look] = {}, lands: Dictionary[Vector2i, LandLook] = {}) -> void:
 	_looks = looks
-	_trees = trees
+	_own_land = land
+	_land = land
+	_lands = lands
 	_space = space
-	_art = art
 	_size = Vector2i(space.size / TILE)
 	y_sort_enabled = true
 
@@ -116,7 +118,7 @@ func _ready() -> void:
 		for level in range(1, Space.HIGHEST_LEVEL + 2):
 			_add_canvas(row, Space.ground_sorting(row, level), _draw_slice.bind(row, level))
 			_add_canvas(row, (row + level) * TILE - Space.BRIDGE_SORTING, _draw_bridges.bind(row, level))
-	if _trees:
+	if _own_land.trees or _lands.values().any(func(land: LandLook) -> bool: return land.trees != null):
 		for row in _size.y + TREES_BEYOND:
 			for level in Space.HIGHEST_LEVEL + 1: _add_canvas(row, Space.standing_sorting(row, level), _draw_trees.bind(row, level))
 	_space.ground_changed.connect(_on_ground_changed)
@@ -163,17 +165,21 @@ func _draw_flat(canvas: Node2D, row: int):
 	for column in _size.x:
 		var cell := Vector2i(column, row)
 		if _space.level_at(cell) != 0: continue
+		_land = _land_at(cell)
 		_draw_floor(canvas, cell, cell * TILE)
 		if not _is_afloat(cell): _draw_ground(canvas, cell, cell * TILE)
 
 
 func _draw_water():
 	if not _is_water_known: _find_water()
-	for cell in _water_cells: _draw_ground(_water, cell, Vector2(cell * TILE) - _water.position)
+	for cell in _water_cells:
+		_land = _land_at(cell)
+		_draw_ground(_water, cell, Vector2(cell * TILE) - _water.position)
 
 
 func _draw_low_bridges():
 	for cell in _space.bridged_cells():
+		_land = _land_at(cell)
 		if _space.bridge_height(cell) == 0.0: _draw_bridge(_low_bridges, cell, Vector2(cell * TILE) - _low_bridges.position)
 
 
@@ -182,6 +188,7 @@ func _draw_slice(canvas: Node2D, row: int, level: int):
 		var cell := Vector2i(column, row)
 		var cell_level := _space.level_at(cell)
 		if cell_level < level - 1: continue
+		_land = _land_at(cell)
 		var place := Vector2(column * TILE, (row - level) * TILE - canvas.position.y)
 		if cell_level == level - 1:
 			if _space.ground_at(cell) == Space.Ground.STAIRS: _draw_stairs(canvas, cell, place)
@@ -196,6 +203,7 @@ func _draw_bridges(canvas: Node2D, row: int, level: int):
 	for column in _size.x:
 		var cell := Vector2i(column, row)
 		if _space.bridge_height(cell) != level * TILE: continue
+		_land = _land_at(cell)
 		_draw_bridge(canvas, cell, Vector2(column * TILE, (row - level) * TILE - canvas.position.y))
 
 
@@ -210,12 +218,52 @@ func _draw_floor(canvas: Node2D, cell: Vector2i, place: Vector2):
 	var shapes: Array[Shape] = [Shape.FULL, Shape.FULL, Shape.FULL, Shape.FULL]
 	if level > 0: shapes = _shapes(_is_level_or_leads_on.bind(cell))
 	if shapes.max() == Shape.FULL:
-		_draw_tile(canvas, tile, place, light)
+		if _lands.has(cell): _draw_end_of_land(canvas, cell, tile, place, light)
+		else: _draw_tile(canvas, tile, place, light)
 		return
 	for i in CORNERS.size():
 		if shapes[i] == Shape.OUTER and CORNERS[i].y > 0: _draw_quarter(canvas, _pattern(CLIFF_ENDS, cell), CORNERS[i], place, light)
 		_draw_ledge_quarter(canvas, tile, CORNERS[i], place, light, shapes[i])
 		if shapes[i] != Shape.FULL: _draw_quarter(canvas, LEDGE + Vector2i(shapes[i], 0), CORNERS[i], place, light)
+
+
+# The floor of the land beside, over the room's own where that begins
+func _draw_end_of_land(canvas: Node2D, cell: Vector2i, tile: Vector2i, place: Vector2, light: Color):
+	var shapes := _land_shapes(cell)
+	if shapes.max() == Shape.FULL:
+		_draw_tile(canvas, tile, place, light)
+		return
+	var land := _land
+	_land = _own_land
+	_draw_tile(canvas, tile, place, light)
+	_land = land
+	for i in CORNERS.size(): _draw_ragged_quarter(canvas, FLOOR, tile, shapes[i], CORNERS[i], place, light)
+
+
+# Paths and paving change along the same line
+func _draw_built_floor(canvas: Node2D, cell: Vector2i, tiles: Vector2i, place: Vector2, light: Color):
+	var ends := _land_shapes(cell)
+	if not _lands.has(cell) or ends.max() == Shape.FULL:
+		_draw_shapes(canvas, tiles, place, light, _has_same_floor.bind(cell))
+		return
+	var land := _land
+	_land = _own_land
+	_draw_shapes(canvas, tiles, place, light, _has_same_floor.bind(cell))
+	_land = land
+	var shapes := _shapes(_has_same_floor.bind(cell))
+	for i in CORNERS.size(): _draw_ragged_quarter(canvas, Rect2i(tiles, Vector2i(Shape.size(), 1)), tiles + Vector2i(shapes[i], 0), ends[i], CORNERS[i], place, light)
+
+
+# `tile` is one of `tiles`, which are made ragged together
+func _draw_ragged_quarter(canvas: Node2D, tiles: Rect2i, tile: Vector2i, shape: Shape, corner: Vector2i, place: Vector2, light: Color):
+	var part := Rect2((corner + Vector2i.ONE) / 2 * HALF, Vector2(HALF, HALF))
+	var from := Vector2((tile - tiles.position + Vector2i(0, shape * tiles.size.y)) * TILE) + part.position
+	canvas.draw_texture_rect_region(_land.ragged(tiles), Rect2(place + part.position, part.size), Rect2(from, part.size), light)
+
+
+# How the land of a cell ends there
+func _land_shapes(cell: Vector2i) -> Array[Shape]:
+	return _shapes(func(side: Vector2i) -> bool: return _land_at(_inside(cell + side)) == _land)
 
 
 func _draw_ground(canvas: Node2D, cell: Vector2i, place: Vector2):
@@ -233,7 +281,7 @@ func _draw_ground(canvas: Node2D, cell: Vector2i, place: Vector2):
 
 func _draw_wall(canvas: Node2D, cell: Vector2i, place: Vector2, light: Color):
 	if _is_forest(cell):
-		if _is_deep_in_forest(cell): canvas.draw_texture_rect_region(_trees, Rect2(place, Vector2(TILE, TILE)), Rect2(FOREST_FLOOR, Vector2(TILE, TILE)), light)
+		if _is_deep_in_forest(cell): canvas.draw_texture_rect_region(_land.trees, Rect2(place, Vector2(TILE, TILE)), Rect2(FOREST_FLOOR, Vector2(TILE, TILE)), light)
 		else: _draw_litter(canvas, cell, place, light)
 		return
 	var part := _wall_part(cell)
@@ -257,12 +305,13 @@ func _draw_trees(canvas: Node2D, row: int, level: int):
 	var light := _light(level)
 	for column in range(-1, _size.x + 1):
 		var cell := Vector2i(column, row)
+		var sheet := _land_at(_inside(cell)).trees
 		if _stands_tree(cell, level):
 			var tree := Rect2(Vector2(absi(hash(cell)) % TREES * TREE_SIZE.x, 0), TREE_SIZE)
-			canvas.draw_texture_rect_region(_trees, Rect2(Vector2((column + 1) * TILE - TREE_SIZE.x / 2, bottom - TREE_FOOT), TREE_SIZE), tree, light)
+			canvas.draw_texture_rect_region(sheet, Rect2(Vector2((column + 1) * TILE - TREE_SIZE.x / 2, bottom - TREE_FOOT), TREE_SIZE), tree, light)
 		elif _has_forest(cell, level) and not _is_under_tree(cell, level):
 			var bush := Rect2(BUSHES + Vector2(absi(hash(cell)) % TREES * TILE, 0), Vector2(TILE, TILE))
-			canvas.draw_texture_rect_region(_trees, Rect2(Vector2(column * TILE, bottom - TILE), bush.size), bush, light)
+			canvas.draw_texture_rect_region(sheet, Rect2(Vector2(column * TILE, bottom - TILE), bush.size), bush, light)
 
 
 # Whether a tree has its foot on this cell and the next to the east. It needs one more row of
@@ -295,7 +344,7 @@ func _has_forest(cell: Vector2i, level: int) -> bool:
 
 # Whether it is a wall of trees, not of rock or stones
 func _is_forest(cell: Vector2i) -> bool:
-	return _trees != null and _space.ground_at(cell) == Space.Ground.WALL and _look_at(cell) == Look.NATURAL
+	return _land_at(cell).trees != null and _space.ground_at(cell) == Space.Ground.WALL and _look_at(cell) == Look.NATURAL
 
 
 # It ends where the wall beside it stops further north, and is shaded where that goes on
@@ -387,9 +436,9 @@ func _draw_stairs(canvas: Node2D, cell: Vector2i, place: Vector2):
 
 func _draw_open_floor(canvas: Node2D, cell: Vector2i, place: Vector2, light: Color):
 	var look := _look_at(cell)
-	if BUILT_FLOORS.has(look): _draw_shapes(canvas, BUILT_FLOORS[look], place, light, _has_same_floor.bind(cell))
+	if BUILT_FLOORS.has(look): _draw_built_floor(canvas, cell, BUILT_FLOORS[look], place, light)
 	else:
-		if _trees: _draw_litter(canvas, cell, place, light)
+		if _land.trees: _draw_litter(canvas, cell, place, light)
 		_draw_decor(canvas, cell, place, light)
 
 
@@ -413,7 +462,7 @@ func _draw_litter(canvas: Node2D, cell: Vector2i, place: Vector2, light: Color):
 			if tile == Shape.FULL: continue
 		var part := Rect2((end + Vector2i.ONE) / 2 * HALF, Vector2(HALF, HALF))
 		var target := Rect2(place + Vector2((corner + Vector2i.ONE) / 2 * HALF), part.size)
-		canvas.draw_texture_rect_region(_trees, target, Rect2(LITTER + Vector2(tile * TILE, 0) + part.position, part.size), light)
+		canvas.draw_texture_rect_region(_land.trees, target, Rect2(LITTER + Vector2(tile * TILE, 0) + part.position, part.size), light)
 
 
 # Whether the north (-1) or south (1) half of a cell is shaded. Only crowns hang over a forest's first row,
@@ -502,7 +551,7 @@ func _draw_tile(canvas: Node2D, tile: Vector2i, place: Vector2, light := Color.W
 
 
 func _draw_part(canvas: Node2D, tile: Vector2i, part: Rect2, place: Vector2, light: Color):
-	canvas.draw_texture_rect_region(_art, Rect2(place + part.position, part.size), Rect2(Vector2(tile * TILE) + part.position, part.size), light)
+	canvas.draw_texture_rect_region(_land.art, Rect2(place + part.position, part.size), Rect2(Vector2(tile * TILE) + part.position, part.size), light)
 
 
 func _pattern(tiles: Rect2i, cell: Vector2i) -> Vector2i:
@@ -528,7 +577,7 @@ func _light(level: int) -> Color:
 
 func _is_like(side: Vector2i, cell: Vector2i) -> bool:
 	if _ground_beside(cell, side) != _space.ground_at(cell) or _level_beside(cell, side) != _space.level_at(cell): return false
-	return _space.ground_at(cell) != Space.Ground.WALL or _look_at(_inside(cell + side)) == _look_at(cell)
+	return _space.ground_at(cell) != Space.Ground.WALL or _look_at(_inside(cell + side)) == _look_at(cell) and _is_forest(_inside(cell + side)) == _is_forest(cell)
 
 
 # Paths and paving run on under gates, stairs and bridges, and into each other
@@ -536,6 +585,10 @@ func _has_same_floor(side: Vector2i, cell: Vector2i) -> bool:
 	var beside := _inside(cell + side)
 	if _space.level_at(beside) != _space.level_at(cell): return false
 	return _look_at(beside) == _look_at(cell) or BUILT_WALLS.has(_look_at(beside)) or _space.ground_at(beside) == Space.Ground.STAIRS or _space.bridge_height(beside) == _space.height_at(cell)
+
+
+func _land_at(cell: Vector2i) -> LandLook:
+	return _lands.get(cell, _own_land)
 
 
 func _look_at(cell: Vector2i) -> Look:
