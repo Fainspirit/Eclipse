@@ -23,6 +23,7 @@
 		{"name": "Nameless Grave", "from": "Overworld", "kind": "overworld", "biome": "ruins", "obstacles": [], "is_drawn": true},
 		{"name": "Stray Boar", "from": "Overworld", "kind": "overworld", "biome": "field", "obstacles": [], "is_drawn": true},
 		{"name": "Two Lamps", "from": "Mountain", "kind": "overworld", "biome": "cave", "obstacles": [], "is_drawn": true},
+		{"name": "Road Home", "from": "Overworld", "kind": "overworld", "biome": "house", "obstacles": [], "is_drawn": true},
 		{"name": "Ember Forge", "from": "Volcano", "kind": "overworld", "biome": "volcano", "obstacles": [], "is_drawn": true}
 	],
 	"locations": [
@@ -163,6 +164,8 @@
 		{"id": 1340, "name": "Stray Boar", "region": "Stray Boar", "kind": "quest", "obstacles": [], "home": "Charm", "is_drawn": true},
 		{"id": 1341, "name": "Boar Hollow", "region": "Stray Boar", "kind": "chest", "obstacles": ["with_charm"], "is_drawn": true},
 		{"id": 1460, "name": "Two Lamps", "region": "Two Lamps", "kind": "quest", "obstacles": ["with_blast"], "home": "Bind", "is_drawn": true},
-		{"id": 1461, "name": "Twin Halls", "region": "Two Lamps", "kind": "chest", "obstacles": ["with_bind"], "is_drawn": true}
+		{"id": 1461, "name": "Twin Halls", "region": "Two Lamps", "kind": "chest", "obstacles": ["with_bind"], "is_drawn": true},
+		{"id": 1500, "name": "Road Home", "region": "Road Home", "kind": "quest", "obstacles": ["cracked_wall", "wide_gap_with_post"], "home": "Recall", "is_drawn": true},
+		{"id": 1501, "name": "Fen's Cellar", "region": "Road Home", "kind": "chest", "obstacles": ["with_recall"], "is_drawn": true}
 	]
 }
