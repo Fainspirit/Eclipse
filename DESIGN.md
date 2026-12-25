@@ -232,15 +232,15 @@ Items marked with a question need an answer from Open Questions first.
 
 ### A bigger overworld
 
-Wanted by the owner: the 19 rooms outside twice as wide and high, for more space, with edges that are less straight and square. Belongs together with the blocky terrain above. The owner agreed to these steps:
+Wanted by the owner: the rooms outside three times as wide and high (480 x 600 cells instead of 160 x 200), for more space, with edges that are less straight and square. Belongs together with the blocky terrain above. The owner agreed to these steps:
 - Before anything is restructured or redrawn, make the plan of the whole new world (lands, places, paths, puzzles, what guards what) and show it to the owner.
 - The goal: areas that feel labyrinthine and organic, not like a few boxes stacked around. Paths that wind, fork, loop back and cross over and under each other; ledges seen before the way up is found; hidden clearings; no terrace or pond that is a plain rectangle.
-- First make rooms load only when needed (see below): this has four times the cells outside, and more than twice in all.
-- Don't just stretch each cell to 2 x 2; that makes longer walks through emptier, equally square land. Stretch by script as a start, then redraw land by land: winding forest edges, coves, clearings, cliffs in steps, side paths, bushes. Try one land first, such as Home, and walk through it.
+- First make rooms load only when needed (see below): this has nine times the cells outside.
+- Don't just stretch each cell to 3 x 3; that makes longer walks through emptier, equally square land. Stretch by script as a start, then redraw land by land: winding forest edges, coves, clearings, cliffs in steps, side paths, bushes. Try one land first, such as Home, and walk through it.
 - Locks, stairs, bridges, doors and houses keep their size; gaps must stay 3 cells or more, but not wider than spells reach.
 - What dungeons and quests put outside (`adds`, `travel` and `go` steps in their files) moves with it. Ids and access rules stay.
-- The land would be 320 x 320 cells and run into rooms inside at y 200 and dungeons at x 300, so those move first.
-- On the map it is twice as big as the screen, so the map needs a smaller scale besides moving it.
+- The land would run into rooms inside at y 200 and dungeons at x 300, so those move first.
+- On the map it is much bigger than the screen, so the map needs a smaller scale besides moving it.
 
 What the owner wants of the redraw, after seeing the whole land in one picture (`tools/maps/world_map.py`):
 1. Every area has a purpose or is decorated. No empty, barren fields.
