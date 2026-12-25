@@ -1,13 +1,15 @@
 class_name World extends Node2D
 
 # Holds the rooms (direct children) and scrolls between them as the player crosses edges. Entrances
-# lead to rooms anywhere. Only the current room runs
+# lead to rooms anywhere. Only the current room runs. Rooms made from blueprints are only made once something
+# needs them (`room_named`, `find`), together with those whose bodies are tied to theirs
 
 signal leaving_room
 signal boss_met(boss: Boss)
 signal found(words: String) # Something for a quest
 signal boss_fell
 signal area_entered(room: Room) # Another area than the one she was in
+signal room_made(room: Room) # From a blueprint, with what was saved of it
 
 const FADE_SECONDS = 0.2 # Each way through an entrance, placeholder
 
@@ -23,6 +25,10 @@ var current_room: Room: set = _set_current_room
 var is_scrolling := false
 var home := Vector3.ZERO # Where the player started, for going back there: x, y, height
 
+var _waiting: Dictionary[StringName, RoomBlueprint] = {} # Rooms nothing has needed yet
+var _tied: Dictionary[StringName, Array] = {} # Names of the rooms each one is tied to, both ways
+var _saved: Dictionary[StringName, Dictionary] = {} # What was saved of rooms that wait
+var _was_loaded := false
 var _seen: Dictionary[StringName, bool] = {} # Rooms she has been to
 var _area_entry := Vector3.INF # Where she came into the area
 var _entry := Vector3.INF # Where the player came into the room: x, y, height
@@ -63,17 +69,20 @@ func _physics_process(delta: float) -> void:
 	camera.global_position = _camera_position(current_room, player.global_position)
 
 
-# In place of the rooms it has. Their positions are set; the player starts at `start`
-func use_rooms(rooms: Array[Room], start: Vector2):
+# In place of the rooms it has. The player starts at `start`
+func use_rooms(blueprints: Array[RoomBlueprint], start: Vector2):
 	for child in get_children():
 		if child is not Room: continue
 		remove_child(child)
 		child.queue_free()
-	for room in rooms:
-		add_child(room)
-		room.set_running(false)
-		room.hide()
-		_connect(room)
+	_waiting.clear()
+	_tied.clear()
+	_saved.clear()
+	for blueprint in blueprints: _waiting[StringName(blueprint.name)] = blueprint
+	for blueprint in blueprints:
+		for other in blueprint.tied_rooms():
+			_tied.get_or_add(StringName(blueprint.name), []).append(other)
+			_tied.get_or_add(other, []).append(StringName(blueprint.name))
 	_seen.clear()
 	current_room = room_at(start)
 	assert(current_room != null, "the player starts outside every room")
@@ -81,21 +90,72 @@ func use_rooms(rooms: Array[Room], start: Vector2):
 	_entry = _place_of_player()
 	home = _entry
 	_area_entry = _entry
-	for room in rooms: if room is BuiltRoom: room.link_to(self)
+
+
+# Makes it if it still waits. Null when there is none
+func room_named(room_name: StringName) -> Room:
+	if _waiting.has(room_name): _make(room_name)
+	return get_node_or_null(NodePath(room_name)) as Room
+
+
+# What lies at a path below the world, in a room that may still have to be made
+func find(path: NodePath) -> Node:
+	if path.is_empty() or not room_named(path.get_name(0)): return null
+	return get_node_or_null(path)
+
+
+# Whether it lies in a room that isn't made yet
+func is_waiting(path: NodePath) -> bool:
+	return not path.is_empty() and _waiting.has(path.get_name(0))
+
+
+# Every room, as a `Room` or as the `RoomBlueprint` of one that waits
+func all_rooms() -> Array[Object]:
+	var found: Array[Object] = []
+	for child in get_children(): if child is Room: found.append(child)
+	found.append_array(_waiting.values())
+	return found
+
+
+# With all it is tied to, so triggers are heard in rooms she hasn't been to
+func _make(room_name: StringName):
+	var names: Array[StringName] = [room_name]
+	for at_name in names: # Grows meanwhile
+		for other: StringName in _tied.get(at_name, []): if other not in names and _waiting.has(other): names.append(other)
+	var rooms: Array[BuiltRoom] = []
+	for at_name in names:
+		var room := _waiting[at_name].to_room()
+		_waiting.erase(at_name)
+		add_child(room)
+		room.set_running(false)
+		room.hide()
+		_connect(room)
+		rooms.append(room)
+	for room in rooms: room.link_to(self)
+	for room in rooms:
+		room.load_data(_saved.get(room.name, {}))
+		_saved.erase(room.name)
+	if _was_loaded: for room in rooms: room.settle_bodies()
+	for room in rooms: room_made.emit(room)
 
 
 # Places are x, y and height
 func to_data() -> Dictionary:
 	var rooms := {}
 	for child in get_children(): if child is Room: rooms[child.name] = child.to_data()
+	rooms.merge(_saved)
 	var safe := player.safe_place()
 	return {"rooms": rooms, "place": _to_list(safe if safe != Vector3.INF else _entry), "entry": _to_list(_entry), "area_entry": _to_list(_area_entry), "seen": _seen.keys()}
 
 
 func load_data(data: Dictionary):
 	var rooms: Dictionary = data.get("rooms", {})
-	for room_name in rooms: if has_node(NodePath(room_name)): (get_node(NodePath(room_name)) as Room).load_data(rooms[room_name])
-	for room in get_children(): if room is Room: for body: Body in room.bodies.duplicate(): body.settle()
+	for room_name in rooms:
+		if _waiting.has(StringName(room_name)): _saved[StringName(room_name)] = rooms[room_name]
+		elif has_node(NodePath(room_name)): (get_node(NodePath(room_name)) as Room).load_data(rooms[room_name])
+	for room in get_children(): if room is Room: room.settle_bodies()
+	_was_loaded = true
+	for room_name in _saved.keys(): if Room.has_open_quest(_saved.get(room_name, {})): room_named(room_name) # It hears of all that is done
 	for room_name: String in data.get("seen", []): _seen[StringName(room_name)] = true
 	var place := _from_list(data.get("place", []))
 	if not _put_player(place): return
@@ -105,8 +165,9 @@ func load_data(data: Dictionary):
 	_area_entry = area_entry if area_entry != Vector3.INF and room_at(Vector2(area_entry.x, area_entry.y)) else _entry
 
 
-func has_seen(room: Room) -> bool:
-	return _seen.has(room.name)
+# A `Room` or a `RoomBlueprint`
+func has_seen(room: Object) -> bool:
+	return _seen.has(StringName(room.name))
 
 
 func _set_current_room(room: Room):
@@ -158,6 +219,7 @@ func _from_list(list: Array) -> Vector3:
 func room_at(point: Vector2) -> Room:
 	for child in get_children():
 		if child is Room and child.bounds().has_point(point): return child
+	for blueprint: RoomBlueprint in _waiting.values(): if blueprint.bounds().has_point(point): return room_named(blueprint.name)
 	return null
 
 
@@ -238,6 +300,7 @@ func _on_enemy_fell(enemy: Enemy):
 func _on_item_found(item: LostItem):
 	found.emit("You found " + item.title)
 	get_tree().call_group(QuestGiver.GROUP, &"note", "fetch", item.item)
+	for blueprint: RoomBlueprint in _waiting.values(): if blueprint.has_quest(): _saved.get_or_add(StringName(blueprint.name), {}).get_or_add("found", []).append(item.item)
 
 
 func _on_boss_woke(boss: Boss):
@@ -246,7 +309,7 @@ func _on_boss_woke(boss: Boss):
 
 func _on_entered(entrance: Entrance):
 	if is_scrolling: return
-	var other := get_node_or_null(NodePath(entrance.leads_to)) as Entrance
+	var other := find(NodePath(entrance.leads_to)) as Entrance
 	if other:
 		Sound.play(&"door")
 		_go_through.call_deferred(other)
@@ -262,7 +325,7 @@ func _tidy(room: Room):
 
 # Deferred, because it is still in the middle of its tick
 func _on_dropped(body: Body, cell: Vector2i, room: Room):
-	var below := get_node_or_null(NodePath(room.below)) as Room
+	var below := room_named(room.below)
 	if not below:
 		push_error("There is no room %s below %s" % [room.below, room.name])
 		return

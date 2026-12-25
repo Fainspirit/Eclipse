@@ -42,10 +42,8 @@ func _start():
 	player = current_scene.player
 	var builder := MapBuilder.new()
 	builder.build_dungeon(MapBuilder.read_dungeon(MapBuilder.MAPS + "/old_kingdom/06_swamp_ruins.json"))
-	var rooms: Array[Room] = []
-	for blueprint in builder.rooms: rooms.append(blueprint.to_room())
-	world.use_rooms(rooms, builder.start)
-	var room: Room = world.get_node(^"QueenPools")
+	world.use_rooms(builder.rooms, builder.start)
+	var room: Room = world.find(^"QueenPools")
 	world._put_player(Vector3(room.position.x + 12.5 * Space.TILE, room.position.y + 15.5 * Space.TILE, 0.0))
 	player.spellbook.forget_all()
 	for spell in ["freeze", "flame"]: player.spellbook.learn(load(SPELLS % spell))

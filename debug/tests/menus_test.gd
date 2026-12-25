@@ -110,7 +110,7 @@ func test_map():
 	var world: World = current_scene.world
 	await _press_in_menu(&"map")
 	_expect(map.visible and paused, true, "the map, which stops the game")
-	_expect(map.shown_rooms(), [world.get_node(^"Field")], "only the room she has seen")
+	_expect(map.shown_rooms(), [world.find(^"Field")] as Array[Object], "only the room she has seen")
 	await _press_in_menu(&"map")
 	await _wait(4)
 	_expect(map.visible or paused, false, "still open")
@@ -131,13 +131,13 @@ func test_map_of_a_world():
 	var world: World = current_scene.world
 	var map: MapScreen = current_scene.map_screen
 	for room_name in ["Village", "Castle", "Farm", "Desert", "Mountain", "River", "HollowMouth", "GreatStump", "RootCellar"]: world._seen[StringName(room_name)] = true
-	world.current_room = world.get_node(^"Home")
+	world.current_room = world.find(^"Home")
 	await _press_in_menu(&"map")
 	_expect(map.shown_rooms().size(), 7, "seen rooms outside, with home")
 	await _save_shot("map_outside")
 	await _press_in_menu(&"map")
 	await _wait(4)
-	world.current_room = world.get_node(^"HollowMouth")
+	world.current_room = world.find(^"HollowMouth")
 	await _press_in_menu(&"map")
 	_expect(map.title(), "Woods Hollow", "the title in a dungeon")
 	_expect(map.shown_rooms().size(), 3, "seen rooms of the dungeon")

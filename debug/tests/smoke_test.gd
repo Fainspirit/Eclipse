@@ -219,7 +219,7 @@ func test_broken_objects_come_back():
 
 func test_room_edges_fit_together():
 	await _restart()
-	for room in _world().get_children():
+	for room in _all_rooms(_world()):
 		if room is not Room: continue
 		for cell: Vector2i in room.cells_in(room.bounds()):
 			if room.ground_at(cell) == Space.Ground.WALL: continue
@@ -236,7 +236,7 @@ func test_room_edges_fit_together():
 
 func test_nothing_starts_inside_a_wall():
 	await _restart()
-	for room in _world().get_children():
+	for room in _all_rooms(_world()):
 		if room is not Room: continue
 		for body: Body in room.bodies:
 			_expect(room.ground_at(room.cell_at(body.global_position)) != Space.Ground.WALL, true, "%s in %s stands free" % [body.name, room.name])
@@ -245,7 +245,7 @@ func test_nothing_starts_inside_a_wall():
 # The front of rock is two cells tall, so thinner walls look like steps of the wrong height
 func test_walls_are_tall_enough():
 	await _restart()
-	for room in _world().get_children():
+	for room in _all_rooms(_world()):
 		if room is not Room or room.trees: continue
 		var last: int = int(room.size.y / Space.TILE) - 1
 		for x in int(room.size.x / Space.TILE):
@@ -551,7 +551,7 @@ func _frame() -> int:
 
 
 func _room(room_name: String) -> Room:
-	return _world().get_node(room_name)
+	return _world().find(room_name)
 
 
 func _slime() -> Enemy:

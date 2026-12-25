@@ -149,6 +149,7 @@ func mark_checked(locations: Array[int]):
 	for location: Dictionary in run.plan.locations:
 		if location.id not in locations or location.id in run.checked: continue
 		run.checked.append(location.id)
+		if not is_instance_valid(_world) or _world.is_waiting(_path_of(location)): continue # Marked once its room is made
 		var thing := _thing_at(location)
 		if thing: thing.mark_collected()
 	save()
@@ -172,9 +173,7 @@ func _build_world():
 		return
 	if run.game and run.layout != _builder.version(): run.game.erase("world")
 	run.layout = _builder.version()
-	var rooms: Array[Room] = []
-	for blueprint in _builder.rooms: rooms.append(blueprint.to_room())
-	_world.use_rooms(rooms, _builder.start)
+	_world.use_rooms(_builder.rooms, _builder.start)
 
 
 # Makes a fresh game match the run
@@ -184,16 +183,30 @@ func _set_up_game():
 	if not run.game: _player.spellbook.forget_all()
 	var missing := 0
 	for location: Dictionary in run.plan.locations:
+		if _world.is_waiting(_path_of(location)): continue
 		var thing := _thing_at(location)
-		if not thing: missing += int(location.id not in run.checked)
-		elif location.id in run.checked: thing.mark_collected()
-		else:
-			thing.clear_reward()
-			if thing is ShopWare: _show_ware(thing, run.item_at(location.id))
-			thing.collected.connect(check.bind(location.id))
+		if thing: _set_up(location, thing)
+		else: missing += int(location.id not in run.checked)
+	_world.room_made.connect(_on_room_made)
 	_player.journal.rumors = RunHints.new(run, items).rumors()
 	_give_missing()
 	if missing > 0: console.write("%d locations are not in the game yet. Test builds can use check <location>" % missing)
+
+
+func _set_up(location: Dictionary, thing: Node):
+	if location.id in run.checked:
+		thing.mark_collected()
+		return
+	thing.clear_reward()
+	if thing is ShopWare: _show_ware(thing, run.item_at(location.id))
+	thing.collected.connect(check.bind(location.id))
+
+
+func _on_room_made(room: Room):
+	if not run: return
+	for location: Dictionary in run.plan.locations:
+		var path := _path_of(location)
+		if path and path.get_name(0) == room.name: _set_up(location, _world.get_node(path))
 
 
 # Without an item it belongs to another game
@@ -212,9 +225,13 @@ func _give_missing():
 # `collected` and the functions `clear_reward` and `mark_collected`, as RewardHolder and Pickup do
 func _thing_at(location: Dictionary) -> Node:
 	if not is_instance_valid(_world): return null
+	return _world.find(_path_of(location))
+
+
+# Below the world. Empty when the game has nothing there
+func _path_of(location: Dictionary) -> NodePath:
 	var path := NodePath(location.get("node", ""))
-	if _builder: path = _builder.places.get(int(location.id), path)
-	return _world.get_node_or_null(path) if path else null
+	return _builder.places.get(int(location.id), path) if _builder else path
 
 
 func _show(text: String):

@@ -188,7 +188,7 @@ func test_playing_in_built_rooms():
 	var run := session.run
 	var world: World = current_scene.world
 	player = current_scene.player
-	_expect(world.get_node_or_null(^"Field"), null, "the hand-made field")
+	_expect(world.find(^"Field"), null, "the hand-made field")
 	_expect(world.current_room.name, &"Room1", "first room")
 	for location in run.plan.locations:
 		var thing := session._thing_at(location)
@@ -213,7 +213,7 @@ func test_playing_in_built_rooms():
 	session.run = null
 	session.restart()
 	await _settle()
-	_expect(current_scene.world.get_node_or_null(^"Field") != null, true, "the field is back in a normal game")
+	_expect(current_scene.world.find(^"Field") != null, true, "the field is back in a normal game")
 
 
 func test_dungeons_are_inside():
@@ -236,13 +236,13 @@ func test_walking_into_dungeons():
 	session.console.execute("new_world 11 dungeon_count=3")
 	await _settle()
 	player = current_scene.player
-	for room in current_scene.world.get_children():
+	for room in _all_rooms(current_scene.world):
 		if room is not BuiltRoom or not room.has_node(^"Gateway1"): continue
 		var gateway: Entrance = room.get_node(^"Gateway1")
 		current_scene.world._put_player(Vector3(gateway.global_position.x, gateway.global_position.y + 64, 0))
 		await _wait(5)
 		await _save_shot("gateway_" + room.name)
-		current_scene.world._put_player(Vector3((current_scene.world.get_node(gateway.leads_to) as Entrance).way_out_place().x, (current_scene.world.get_node(gateway.leads_to) as Entrance).way_out_place().y - 64, 0))
+		current_scene.world._put_player(Vector3((current_scene.world.find(gateway.leads_to) as Entrance).way_out_place().x, (current_scene.world.find(gateway.leads_to) as Entrance).way_out_place().y - 64, 0))
 		await _wait(5)
 		await _save_shot("way_out_" + room.name)
 	await _use_entrances(current_scene.world)
@@ -374,11 +374,11 @@ func _check_rooms(plan: Dictionary, builder: WorldBuilder, what: String):
 
 # Walks into every one, which has to end at the other side, on the ground there
 func _use_entrances(world: World):
-	for room in world.get_children():
+	for room in _all_rooms(world):
 		if room is not BuiltRoom: continue
 		for entrance in room.get_children():
 			if not is_instance_valid(entrance) or entrance is not Entrance or not entrance.visible: continue # Some only show after a fight
-			var other: Entrance = world.get_node(NodePath(entrance.leads_to))
+			var other: Entrance = world.find(NodePath(entrance.leads_to))
 			var before: Vector2 = entrance.global_position - entrance.way_in * 4.0 if entrance.way_in else entrance.way_out_place()
 			player.health.heal(99)
 			world._put_player(Vector3(before.x, before.y, entrance.elevation))
@@ -396,7 +396,7 @@ func _save_map_shots(session: RunSession):
 	if not _shots_folder: return
 	var world: World = current_scene.world
 	player.health.raise_maximum(5)
-	for room in world.get_children():
+	for room in _all_rooms(world):
 		if room is not BuiltRoom: continue
 		var parts := Vector2i((room.size / world.view_size).ceil())
 		for part in parts.x * parts.y:
@@ -410,7 +410,7 @@ func _save_shots(session: RunSession):
 	if not _shots_folder: return
 	var world: World = current_scene.world
 	player.health.raise_maximum(5)
-	for room in world.get_children():
+	for room in _all_rooms(world):
 		if room is not BuiltRoom: continue
 		for plot in 6:
 			var middle: Vector2 = room.position + Vector2((plot % 3) * 18 + 9, (plot / 3) * 32 + [8, 25][plot % 2]) * Space.TILE

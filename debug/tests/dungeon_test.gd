@@ -176,9 +176,7 @@ func _solve(file: String):
 	player = current_scene.player
 	var builder := MapBuilder.new()
 	_expect(builder.build_dungeon(_dungeon), true, "the rooms of " + _dungeon.name)
-	var rooms: Array[Room] = []
-	for blueprint in builder.rooms: rooms.append(blueprint.to_room())
-	world.use_rooms(rooms, builder.start)
+	world.use_rooms(builder.rooms, builder.start)
 	player.spellbook.forget_all()
 	player.health.raise_maximum(5)
 	player.hurtbox.process_mode = Node.PROCESS_MODE_DISABLED
@@ -207,7 +205,7 @@ func _solve(file: String):
 func _take_pictures():
 	var before := Vector3(player.global_position.x, player.global_position.y, player.elevation)
 	current_scene.hud.hide()
-	for room in world.get_children():
+	for room in _all_rooms(world):
 		if room is not BuiltRoom: continue
 		for child in room.get_children(): if child is Darkness: child.hide()
 		var parts := Vector2i((room.size / world.view_size).ceil())
@@ -230,7 +228,7 @@ func _do(words: PackedStringArray):
 	match words[0]:
 		"go": await _go(Vector2i(words[1].to_int(), words[2].to_int()), words[3].to_int() if words.size() > 3 else -1)
 		"travel":
-			var room := world.get_node_or_null(words[1]) as Room
+			var room := world.find(words[1]) as Room
 			_check(room != null, "there is no such room")
 			if room: world._put_player(Vector3(room.position.x + (words[2].to_int() + 0.5) * Space.TILE, room.position.y + (words[3].to_int() + 0.5) * Space.TILE, room.level_at(Vector2i(words[2].to_int(), words[3].to_int())) * Space.TILE))
 			await _wait(3)

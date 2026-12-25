@@ -138,7 +138,7 @@ func _until(is_done: Callable, what: String):
 
 
 func _thing(path: String) -> Node:
-	return current_scene.world.get_node_or_null(NodePath(path))
+	return current_scene.world.find(NodePath(path))
 
 
 func _player() -> Player:

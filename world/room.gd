@@ -75,6 +75,17 @@ func load_data(data: Dictionary):
 		body.position = Vector2(lying.x, lying.y)
 		admit(body, lying.elevation)
 		keep(body)
+	for item: String in data.get("found", []): for child in get_children(): if child is QuestGiver: child.note("fetch", item)
+
+
+# Once all rooms they are tied to are loaded, too
+func settle_bodies():
+	for body: Body in bodies.duplicate(): body.settle()
+
+
+# Whether someone in saved data of a room waits for something to be done
+static func has_open_quest(data: Dictionary) -> bool:
+	return data.get("states", {}).values().any(func(state: Dictionary) -> bool: return state.get("has_started", false) and not state.get("is_taken", false))
 
 
 # Saves something that wasn't there at the start, until it is gone. It returns here when it falls into a hole

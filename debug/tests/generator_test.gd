@@ -44,7 +44,7 @@ func test_premade_locations_are_in_the_game():
 		if plan.has("map"): continue # The builder's tests check those
 		var nodes := {}
 		for location in plan.locations:
-			var thing := current_scene.world.get_node_or_null(NodePath(location.node)) as Node
+			var thing := current_scene.world.find(NodePath(location.node)) as Node
 			nodes[location.node] = true
 			_expect(thing != null and thing.has_signal("collected") and thing.has_method("clear_reward") and thing.has_method("mark_collected"), true, location.name + " can be collected")
 		_expect(nodes.size(), plan.locations.size(), "different things in " + file)
@@ -285,7 +285,7 @@ func _take(path: String):
 
 
 func _thing(path: String) -> Node:
-	return current_scene.world.get_node_or_null(NodePath(path))
+	return current_scene.world.find(NodePath(path))
 
 
 func _player() -> Player:

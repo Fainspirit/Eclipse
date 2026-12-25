@@ -154,7 +154,7 @@ func test_pictures():
 	await _wait(5)
 	player = current_scene.player
 	for place in ["Smithy", "WitchHut", "VillageHouse", "ElderHouse", "Lumberjack"]:
-		var room: Room = current_scene.world.get_node(place)
+		var room: Room = current_scene.world.find(place)
 		current_scene.world._put_player(Vector3(room.position.x + 6.5 * 32, room.position.y + 8.5 * 32, 0))
 		await _wait(20)
 		await _save_shot("people_" + place)
@@ -164,7 +164,7 @@ func test_pictures():
 	session.console.execute("new_world 5 shop_items=8 quests=8")
 	await _wait(5)
 	player = current_scene.player
-	for room in current_scene.world.get_children():
+	for room in _all_rooms(current_scene.world):
 		if not room.has_node(^"Peddler1"): continue
 		var peddler: Node2D = room.get_node(^"Peddler1")
 		current_scene.world._put_player(Vector3(peddler.global_position.x, peddler.global_position.y + 80, 0))
