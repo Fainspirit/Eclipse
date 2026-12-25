@@ -5,6 +5,7 @@ class_name Zone extends Trigger
 
 @export var cells := Vector2i.ONE # Its size, with its own cell at the top left
 @export var only := "" # Who has to be there, by kind, such as an animal that is led. The player without one
+@export var is_held := false # Only on while they are there, so nobody can be there and somewhere else, such as on a plate
 @export var knows := "" # File name of a spell, such as freeze
 
 
@@ -18,7 +19,7 @@ func load_data(data: Dictionary):
 
 func _decide(_delta: float):
 	if knows: is_on = _is_player_inside() and _player().spellbook.known.any(func(spell: Spell) -> bool: return spell.resource_path.get_file().get_basename() == knows)
-	elif not is_on: is_on = _is_kind_inside() if only else _is_player_inside()
+	elif is_held or not is_on: is_on = _is_kind_inside() if only else _is_player_inside()
 
 
 # Null when she is elsewhere
