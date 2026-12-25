@@ -228,21 +228,16 @@ Items marked with a question need an answer from Open Questions first.
 - Final sounds and music. The ones so far were calculated by a script and never heard by its maker.
 - Real areas with puzzles that need spells, replacing the `placeholder_*` rooms.
 - A secret area where the world is scrambled: every tile has a random kind of ground and height, as in the test map of all terrain corners. It must still be possible to cross and leave it. (Where is it hidden, and what is found there?)
-- Fast travel, wanted by the owner: special objects in the world that she uses once to unlock traveling to that point. Place them with the plan of the bigger overworld.
+- Fast travel, wanted by the owner: special objects in the world that she uses once to unlock traveling to that point. Proposed places are in "A bigger overworld".
 
 ### A bigger overworld
 
-Wanted by the owner: the rooms outside three times as wide and high (480 x 600 cells instead of 160 x 200), for more space, with edges that are less straight and square. Belongs together with the blocky terrain above. The owner agreed to these steps:
-- Before anything is restructured or redrawn, make the plan of the whole new world (lands, places, paths, puzzles, what guards what) and show it to the owner.
-- The goal: areas that feel labyrinthine and organic, not like a few boxes stacked around. Paths that wind, fork, loop back and cross over and under each other; ledges seen before the way up is found; hidden clearings; no terrace or pond that is a plain rectangle.
-- First make rooms load only when needed (see below): this has nine times the cells outside.
-- Don't just stretch each cell to 3 x 3; that makes longer walks through emptier, equally square land. Stretch by script as a start, then redraw land by land: winding forest edges, coves, clearings, cliffs in steps, side paths, bushes. Try one land first, such as Home, and walk through it.
-- Locks, stairs, bridges, doors and houses keep their size; gaps must stay 3 cells or more, but not wider than spells reach.
-- What dungeons and quests put outside (`adds`, `travel` and `go` steps in their files) moves with it. Ids and access rules stay.
-- The land would run into rooms inside at y 200 and dungeons at x 300, so those move first.
-- On the map it is much bigger than the screen, so the map needs a smaller scale besides moving it.
+The plan for the whole land outside, settled with the owner on 2026-12-25. Nothing of it is built yet. `python tools/maps/world_sketch.py <picture.png>` draws it: lands, ways, dungeons and towns; places and borders there are rough.
 
-What the owner wants of the redraw, after seeing the whole land in one picture (`tools/maps/world_map.py`):
+The land becomes 480 x 600 cells instead of 160 x 200. The goal: areas that feel labyrinthine and organic, not like a few boxes stacked around. Paths that wind, fork, loop back and cross over and under each other; ledges seen before the way up is found; hidden clearings; no terrace or pond that is a plain rectangle.
+
+#### Rules for every land
+
 1. Every area has a purpose or is decorated. No empty, barren fields.
 2. Place puzzles, locations and paths sensibly first, then the decorations around them. Main roads stay clear (Mechanics 2, rule 7).
 3. Each kind of entrance has surroundings that fit it. No stone entrance that leads into trees.
@@ -254,24 +249,52 @@ What the owner wants of the redraw, after seeing the whole land in one picture (
 9. Every area is of one piece, not thrown together. If it has ruins, a variety of them is scattered sensibly.
 10. Enemies guard a path, an area or a treasure, and don't just stand anywhere.
 11. Every area has several ways through it, some of which may need certain spells. The exception is the way to a dungeon's entrance: it may require one specific spell, as the logical requirement to get in.
+12. What locks a way lies in the land it belongs to, and looks like a part of it. The lava before the Ashwood lies in the Ashwood, not in the green woods; the wall of ice lies in the snow of the Frozen Lake, not at the Falls.
+13. Locks, stairs, bridges, doors and houses keep their size. Gaps stay 3 cells or wider, but not wider than spells reach.
 
-The Mountain becomes an elaborate network of caves and tunnels that connect its different heights. Use the larger map for more entrances and deliberately designed areas, not cramped entrances and canyons outside.
+#### Lands
 
-Where the lands go, as the owner decided after a first sketch:
-- The Frozen Lake moves to the northeast corner, above the Falls.
-- The Eastern Ruins stop being desert.
-- Something new fills the empty northwest, between the woods and the Volcano. Proposed: a burnt forest, the Ashwood.
-- Where the Frozen Lake was, in the southeast, lies a coast. The sea runs off the map's edges in a slanting shore, without a cutoff. It has a harbor town, the second town besides the Village.
-- Everything from the Eastern Ruins over East Bank and the Lake to the Swamp is humid: overgrown or swampy.
-- Most lands are joined to their neighbors in a few places, so the randomizer has different routes. Not every pair needs a way.
-- The Mountain connects the lands that are awkward to get to. No way into it is open from the start.
-- No ways between North Road and Sanctuary, Sanctuary and River, or River Road and Eastern Ruins, and only one between the Northwest Woods and the Ashwood.
+Sizes are of the largest part of a land, in cells. Numbers are those of `DUNGEONS.md`; what is there now moves along with its land.
+
+| Land | About | Look | Dungeons, quests and shops |
+|---|---|---|---|
+| Northwest Woods | 150 x 143, and 52 x 95 north of it | dense forest | Woods Hollow (1), Lumber Loft (18), Stray Boar (17), Way Back (31) |
+| Ashwood (new, the agent's proposal) | 86 x 95 | burnt forest, between green woods and Volcano | - |
+| Mountain | 242 x 116, and a ridge of 34 x 122 | rock on several heights | Mountain Tower (5), Two Lamps (23), Ram Arena (24) |
+| Volcano | 220 x 122 | dark rock, lava | Ember Forge (8), Peddler (29), Eclipse Stair (30) |
+| Frozen Lake (moves to the northeast) | 88 x 112 | snow and ice; its water feeds the Falls | Ice Cavern (7) |
+| Falls | 88 x 126 | green, a lake and the start of the river | Drowned Shrine (26) |
+| North Road | 170 x 62 | fields | Road Home (25) |
+| Sanctuary | 132 x 62 | fields, graveyard | Silent Keeper (11), Nameless Grave (16) |
+| River | 178 x 62 | fields along the river | Witch's Hut (12) |
+| Village | 165 x 116 | town among fields | Powder Maker (15) |
+| Castle | 133 x 116 | castle with a moat, fields | Castle Keep (3), Guard Yard (13), Castle Cells (27) |
+| River Road | 68 x 116 | fields along the river | - |
+| Eastern Ruins (no longer desert) | 114 x 116 | overgrown ruins, humid | Eastern Palace (2), Mirror Court (20) |
+| Farm | 122 x 62 | fields | Smithy Cellar (10), Stray Boar (17), Mole Run (21) |
+| Grove | 80 x 62 | dense forest | - |
+| Home | 148 x 62 | fields | where she starts |
+| East Bank | 130 x 58 | wetland | Pillar Garden (19) |
+| Desert | 128 x 122 | sand | Desert Temple (4), Dry Well (22) |
+| Hills | 72 x 122 | green terraces | Hill Cave (9), Cliff Cave (14) |
+| Swamp | 102 x 122 | swamp | Swamp Ruins (6) |
+| Lake | 88 x 104 | wetland, a lake with an isle | Clock on the Isle (28) |
+| Coast (new) | 90 x 126 | green down to a beach | a harbor town, the second one besides the Village |
+
+- From the Eastern Ruins over East Bank and the Lake to the Swamp, all is humid: overgrown or swampy.
+- The sea runs off the map's east and south edges in a slanting shore, without a cutoff. The lake flows out into it.
+- The Mountain is an elaborate network of caves and tunnels that connect its different heights. Use the space for more entrances and deliberately designed areas, not cramped entrances and canyons outside.
+- The final dungeon lies past the far edge of the Volcano (see `DUNGEONS.md`). It isn't part of this plan yet.
+
+#### Ways between lands
+
+Most lands are joined to their neighbors in a few places, so the randomizer has different routes. Not every pair needs a way. The Mountain connects the lands that are awkward to get to, and no way into it is open from the start.
 
 Open ways, each one place unless a number says otherwise: Northwest Woods to North Road (2); North Road to Village; Sanctuary to Castle; River to River Road and Eastern Ruins; Eastern Ruins to East Bank; Village to Castle and Farm; Castle to Home and River Road; Farm to Grove; Grove to Home and Hills; Hills to Swamp; Home to Swamp, Lake and East Bank; Swamp to Lake; East Bank to Coast; Mountain to Falls and Frozen Lake; Ashwood to Volcano.
 
-What locks a way lies in the land it belongs to, and looks like a part of it. The lava before the Ashwood lies in the Ashwood, not in the green woods; the wall of ice lies in the snow of the Frozen Lake, not at the Falls.
+The owner took out ways between North Road and Sanctuary, Sanctuary and River, River Road and Eastern Ruins, and a second one between the Northwest Woods and the Ashwood. Don't add them again.
 
-Ways that need a spell, chosen by the agent. In the order of the story every spell can be reached. What stands in the way is a proposal; those marked "new" have no entry in `obstacles.json` yet:
+Ways that need a spell, chosen by the agent; any spell in the row opens it. In the order of the story every land and every needed spell can be reached, which `world_sketch.py` checks. Those marked "new" have no entry in `obstacles.json` yet:
 
 | Way | Spell | What is in the way |
 |---|---|---|
@@ -288,6 +311,28 @@ Ways that need a spell, chosen by the agent. In the order of the story every spe
 | Village to Grove | Flame | a hedge of thorns (new) |
 | Lake to East Bank | Raise | a ledge two levels high (new) |
 | Lake to Coast | Sea Dragon, Freeze, Parch | the deep outlet of the lake |
+
+#### Fast travel
+
+Special objects unlock traveling to them once she uses them. Proposed places, one each: Home, Village, Northwest Woods, Castle, Eastern Ruins, the harbor town, Swamp, Desert, Mountain, Frozen Lake, Volcano. As she has to walk to each one first, they don't change what the randomizer counts as reachable.
+
+#### Order of work
+
+1. Groundwork, before any land is drawn:
+   - Lands with several ways in. A region of a plan now has one `from` and one list of obstacles; it needs alternatives, in the game's generator and in the apworld alike.
+   - The new obstacles above, each with a lock and a test.
+   - Fast travel.
+   - Room for the land: rooms inside at y 200 and dungeons at x 300 move away first.
+   - The map screen: a smaller scale, and moving it.
+   - Lines between lands that a map can draw itself (see "Lands that blend into each other").
+   - Tiles and trees for the burnt forest, the overgrown ruins, the wetland and the coast. New ones only; what is there stays as it is.
+2. Home first, as a trial, and the owner walks through it. Then the lands that are open from the start, then the Mountain, then what lies behind it, and the Desert.
+3. For each land: plan it (roads, places, puzzles, what guards what, what decorates it) and show the owner that plan without giving puzzles away. Then draw it, look at pictures of all of it, and walk through it.
+   - Don't just stretch each cell to 3 x 3; that makes longer walks through emptier, equally square land. A stretched copy can be a start where a land stays in place.
+   - What dungeons and quests put outside (`adds`, and the `travel` and `go` steps in their files) moves with it. Ids stay; access rules change only with the ways above.
+4. The present land stays playable until all of the new one is done. Then raise the map's `version`, run every test, and bring `DUNGEONS.md` ("What opens the lands") up to date.
+
+#### Examples
 
 Examples the owner gave, as the places were on 2026-12-25 (room, and cell in it):
 - Bad: the doorway of the dry well (Desert, 13, 30). It is layered wrongly, and its building is impossibly thin.
