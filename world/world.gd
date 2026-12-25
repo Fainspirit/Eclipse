@@ -11,6 +11,8 @@ signal boss_fell
 signal area_entered(room: Room) # Another area than the one she was in
 signal room_made(room: Room) # From a blueprint, with what was saved of it
 
+const ARRIVAL_REACH = 32 # Pixels she can be moved so she doesn't arrive in something solid
+const ARRIVAL_STEP = 4
 const FADE_SECONDS = 0.2 # Each way through an entrance, placeholder
 
 @export var player: Player
@@ -31,6 +33,7 @@ var _saved: Dictionary[StringName, Dictionary] = {} # What was saved of rooms th
 var _was_loaded := false
 var _seen: Dictionary[StringName, bool] = {} # Rooms she has been to
 var _area_entry := Vector3.INF # Where she came into the area
+var _land_entry := Vector3.INF # Where she came into the land, for Retrace
 var _entry := Vector3.INF # Where the player came into the room: x, y, height
 
 var _seen_elevation := 0.0 # Height the camera is at
@@ -45,12 +48,13 @@ func _ready() -> void:
 		_connect(child)
 	current_room = room_at(player.global_position)
 	assert(current_room != null, "the player starts outside every room")
-	current_room.show()
+	current_room.appear()
 	current_room.set_running(true)
 	current_room.admit(player)
 	_entry = _place_of_player()
 	home = _entry
 	_area_entry = _entry
+	_land_entry = _entry
 	camera.global_position = _camera_position(current_room, player.global_position)
 
 
@@ -60,8 +64,9 @@ func _physics_process(delta: float) -> void:
 	var nearest := player.global_position.clamp(area.position, area.end)
 	if player.global_position != nearest:
 		var next := _room_past_edge(player.global_position, (player.global_position - nearest).sign())
-		if next:
-			_scroll_to(next)
+		var arrival := _arrival_in(next, player.global_position) if next else Vector2.INF
+		if arrival != Vector2.INF:
+			_scroll_to(next, arrival)
 			return
 		player.global_position = nearest
 	if player.is_grounded: # So bouncing doesn't shake the view
@@ -90,6 +95,7 @@ func use_rooms(blueprints: Array[RoomBlueprint], start: Vector2):
 	_entry = _place_of_player()
 	home = _entry
 	_area_entry = _entry
+	_land_entry = _entry
 
 
 # Makes it if it still waits. Null when there is none
@@ -145,7 +151,7 @@ func to_data() -> Dictionary:
 	for child in get_children(): if child is Room: rooms[child.name] = child.to_data()
 	rooms.merge(_saved)
 	var safe := player.safe_place()
-	return {"rooms": rooms, "place": _to_list(safe if safe != Vector3.INF else _entry), "entry": _to_list(_entry), "area_entry": _to_list(_area_entry), "seen": _seen.keys()}
+	return {"rooms": rooms, "place": _to_list(safe if safe != Vector3.INF else _entry), "entry": _to_list(_entry), "area_entry": _to_list(_area_entry), "land_entry": _to_list(_land_entry), "seen": _seen.keys()}
 
 
 func load_data(data: Dictionary):
@@ -163,6 +169,8 @@ func load_data(data: Dictionary):
 	_entry = entry if entry != Vector3.INF and room_at(Vector2(entry.x, entry.y)) == current_room else place
 	var area_entry := _from_list(data.get("area_entry", []))
 	_area_entry = area_entry if area_entry != Vector3.INF and room_at(Vector2(area_entry.x, area_entry.y)) else _entry
+	var land_entry := _from_list(data.get("land_entry", []))
+	_land_entry = land_entry if land_entry != Vector3.INF and room_at(Vector2(land_entry.x, land_entry.y)) else _entry
 
 
 # A `Room` or a `RoomBlueprint`
@@ -177,12 +185,17 @@ func _set_current_room(room: Room):
 
 # To where she came into the area, for when she is stuck
 func return_to_entrance():
+	_return_to(_area_entry)
+
+
+# Not as far as the area's entrance outside, where that is large
+func _return_to(place: Vector3):
 	if is_scrolling: return
 	leaving_room.emit()
 	_tidy(current_room)
 	_let_bosses_sleep(current_room)
-	_put_player(_area_entry)
-	_entry = _area_entry
+	_put_player(place)
+	_entry = place
 
 
 # At once, without scrolling. False where there is no room
@@ -192,7 +205,7 @@ func _put_player(place: Vector3) -> bool:
 	current_room.set_running(false)
 	current_room.hide()
 	current_room = room
-	room.show()
+	room.appear()
 	room.set_running(true)
 	room.admit(player)
 	player.teleport(Vector2(place.x, place.y), place.z)
@@ -231,15 +244,31 @@ func _room_past_edge(point: Vector2, side: Vector2) -> Room:
 	return room
 
 
+# The nearest place inside that has room for all of her, not in water or a pit if that can be helped. INF where there is
+# none, up to a tile away
+func _arrival_in(room: Room, point: Vector2) -> Vector2:
+	var inside := room.bounds().grow(-entry_margin)
+	var first := point.clamp(inside.position, inside.end)
+	var allowed := room.bounds().grow(-exit_margin - 1.0) # Closer to the edge where a shut gate stands right behind it
+	var best := Vector2.INF
+	var wet := Vector2.INF
+	for y in range(-ARRIVAL_REACH, ARRIVAL_REACH + 1, ARRIVAL_STEP):
+		for x in range(-ARRIVAL_REACH, ARRIVAL_REACH + 1, ARRIVAL_STEP):
+			var place := first + Vector2(x, y)
+			if not allowed.has_point(place) or room.is_blocked(player, Rect2(place - player.footprint / 2.0, player.footprint), player.elevation): continue
+			if room.ground_at(room.cell_at(place)) in [Space.Ground.WATER, Space.Ground.PIT]:
+				if place.distance_to(first) < wet.distance_to(first): wet = place
+			elif place.distance_to(first) < best.distance_to(first): best = place
+	return best if best != Vector2.INF and not (player.is_swimming() and wet != Vector2.INF) else wet
+
+
 # Player and rooms stand still meanwhile
-func _scroll_to(room: Room):
+func _scroll_to(room: Room, arrival: Vector2):
 	is_scrolling = true
 	leaving_room.emit()
 	current_room.set_running(false)
-	room.show()
+	room.appear()
 	player.process_mode = PROCESS_MODE_DISABLED
-	var inside := room.bounds().grow(-entry_margin)
-	var arrival := player.global_position.clamp(inside.position, inside.end)
 	var tween := create_tween().set_parallel().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	tween.tween_property(camera, ^"global_position", _camera_position(room, arrival), scroll_time)
 	tween.tween_property(player, ^"global_position", arrival, scroll_time)
@@ -253,10 +282,15 @@ func _scroll_to(room: Room):
 	_change_area(before)
 	_let_bosses_sleep(before)
 	_entry = _place_of_player()
-	if before.area_name() != current_room.area_name(): _area_entry = _entry
+	_remember_entries(before)
 	player.forget_past()
 	player.process_mode = PROCESS_MODE_INHERIT
 	is_scrolling = false
+
+
+func _remember_entries(before: Room):
+	if before.area_name() != current_room.area_name(): _area_entry = _entry
+	if before.land_name() != current_room.land_name(): _land_entry = _entry
 
 
 # Enemies everywhere come back, so nobody farms or empties a room by walking in and out
@@ -274,7 +308,7 @@ func _let_bosses_sleep(room: Room):
 # Also what comes later, such as enemies that are back
 func _connect(room: Room):
 	room.dropped.connect(_on_dropped.bind(room))
-	room.way_back_wanted.connect(func(body: Body): if body == player: return_to_entrance.call_deferred())
+	room.way_back_wanted.connect(func(body: Body): if body == player: _return_to.call_deferred(_land_entry))
 	for child in room.get_children(): _connect_body(child)
 	room.child_entered_tree.connect(_connect_body)
 
@@ -368,7 +402,7 @@ func _go_through(other: Entrance):
 	_let_bosses_sleep(before)
 	player.facing = -other.way_in if other.way_in else Vector2.DOWN
 	_entry = _place_of_player()
-	if before.area_name() != current_room.area_name(): _area_entry = _entry
+	_remember_entries(before)
 	player.process_mode = PROCESS_MODE_INHERIT
 	await _fade(Color.WHITE)
 	is_scrolling = false

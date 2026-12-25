@@ -198,7 +198,7 @@ func _set_up(location: Dictionary, thing: Node):
 		thing.mark_collected()
 		return
 	thing.clear_reward()
-	if thing is ShopWare: _show_ware(thing, run.item_at(location.id))
+	if thing is ShopWare: _show_ware(thing, int(location.id))
 	thing.collected.connect(check.bind(location.id))
 
 
@@ -209,9 +209,14 @@ func _on_room_made(room: Room):
 		if path and path.get_name(0) == room.name: _set_up(location, _world.get_node(path))
 
 
-# Without an item it belongs to another game
-func _show_ware(ware: ShopWare, item: int):
-	ware.show_as(items.name_of(item) if item else "", items.picture_of(item))
+# In a multiworld, the server said what lies where. Things for others are wrapped
+func _show_ware(ware: ShopWare, location: int):
+	var hint: Dictionary = run.hints.get("places", {}).get(str(location), {})
+	var item := run.item_at(location)
+	if hint and not hint.player: item = items.id_of(hint.item)
+	var title := items.name_of(item) if item else ""
+	if hint and hint.player: title = "%s, for %s" % [hint.item, hint.player]
+	ware.show_as(title, items.picture_of(item))
 
 
 # Whatever arrived since the game was saved, or while she was dead

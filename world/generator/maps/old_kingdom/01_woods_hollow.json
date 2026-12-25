@@ -200,6 +200,8 @@
 		"take 1021",
 		"cross 20 11 right",
 		"# Out by the mouth, a loop, and back to the west",
+		"cast flame right",
+		"wait 60",
 		"go 12 5",
 		"cross 12 2 up",
 		"cross 1 10 left",

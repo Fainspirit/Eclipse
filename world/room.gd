@@ -22,8 +22,10 @@ const LEVEL_DATA = "level" # TileSet custom data, for the height and bridge laye
 @export var below := "" # Name of the room that lies under its pits. They are deadly without one
 @export var below_offset := Vector2i.ZERO # What to add to a cell to get the one below it
 @export var map_name := "" # Rooms with the same one are on one map, also where they lie apart. Shown as its title
+@export var land := "" # Retrace goes back to where she came into it. Without one, that is the area
 @export var area := "" # Rooms with the same one belong together. Without one, the room is an area of its own
 
+var _mounds := Mounds.new(self)
 var _looks: Dictionary[Vector2i, GroundVisual.Look] = {}
 var _lasting: Array[StringName] = [] # Names of things that stay gone
 var _broken: Array[StringName] = [] # Names of objects to bring back
@@ -36,7 +38,7 @@ func _ready() -> void:
 	y_sort_enabled = true
 	_read_layers()
 	add_child(GroundVisual.new(self, art, trees, _looks))
-	add_child(Mounds.new(self))
+	add_child(_mounds)
 	for child in get_children():
 		if child is not Body: continue
 		if child.stays_gone(): _lasting.append(child.name)
@@ -48,6 +50,13 @@ func _ready() -> void:
 
 func set_running(is_running: bool):
 	process_mode = PROCESS_MODE_INHERIT if is_running else PROCESS_MODE_DISABLED
+
+
+# Shows it as it is now. Its bodies only show themselves in their own ticks, which come later
+func appear():
+	for body: Body in bodies.duplicate(): body.appear()
+	_mounds.update()
+	show()
 
 
 # What stays changed when the player leaves
@@ -155,6 +164,10 @@ func look_of(cell: Vector2i) -> GroundVisual.Look:
 
 func area_name() -> String:
 	return area if area else String(name)
+
+
+func land_name() -> String:
+	return land if land else area_name()
 
 
 func _bring_back(names: Array[StringName]):

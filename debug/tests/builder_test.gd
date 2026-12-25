@@ -290,6 +290,60 @@ func test_playing_a_drawn_map():
 		await _settle()
 
 
+# Where one side of an edge is open and the other isn't, she meets a wall nobody sees
+func test_edges_match_on_both_sides():
+	var plans := _drawn_plans()
+	for seed_number in 4: plans.append(_generator.generate(seed_number))
+	for plan: Dictionary in plans:
+		var builder := WorldBuilder.for_plan(plan)
+		_expect(builder.build(plan), true, "the rooms")
+		for room in builder.rooms:
+			for other in builder.rooms:
+				for way: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN]:
+					for cell in _shared_edge(room, other, way):
+						var beyond := cell + _area_of(room).position + way - _area_of(other).position
+						var is_open: bool = room.ground.get(cell) != Space.Ground.WALL
+						_expect(other.ground.get(beyond) != Space.Ground.WALL, is_open, "open at %s of %s, beyond %s of %s" % [beyond, other.name, cell, room.name])
+						if is_open: _expect([room.levels.get(cell, 0), other.levels.get(beyond, 0)], [0, 0], "levels at %s of %s" % [cell, room.name])
+
+
+func test_she_never_arrives_in_something_solid():
+	change_scene_to_file(MAIN)
+	await _settle()
+	var session: RunSession = root.get_node("RunSession")
+	session.console.execute("play_world old_kingdom 3")
+	await _settle()
+	var world: World = current_scene.world
+	player = current_scene.player
+	var before := player.global_position
+	for room in session._builder.rooms:
+		for other in session._builder.rooms:
+			for way: Vector2i in STEPS:
+				for cell in _shared_edge(room, other, way):
+					if room.ground.get(cell) != Space.Ground.FLOOR: continue
+					var middle := room.position + (Vector2(cell) + Vector2(0.5, 0.5)) * Space.TILE
+					for shift: float in [-10.0, 0.0, 10.0]:
+						player.global_position = middle + Vector2(way.y, way.x) * shift
+						var arrival := world._arrival_in(world.room_named(other.name), player.global_position)
+						_expect(arrival != Vector2.INF, true, "a place to arrive from %s of %s in %s" % [cell, room.name, other.name])
+	player.global_position = before
+	session.run = null
+	session.restart()
+	await _settle()
+
+
+func test_stairs_lead_up_to_something():
+	for plan: Dictionary in _drawn_plans():
+		var builder := WorldBuilder.for_plan(plan)
+		builder.build(plan)
+		for room in builder.rooms:
+			for cell: Vector2i in room.ground:
+				if room.ground[cell] != Space.Ground.STAIRS: continue
+				var top := cell + Vector2i.UP
+				var level: int = room.levels.get(cell, 0) + 1
+				_expect(room.levels.get(top, 0) == level or room.bridges.get(top, 0) == level, true, "stairs at %s of %s lead up" % [cell, room.name])
+
+
 func test_guardians_keep_rewards_shut():
 	change_scene_to_file(MAIN)
 	await _settle()
@@ -334,6 +388,18 @@ func _drawn_plans() -> Array:
 		var plan := _generator.complete(WorldRun.read_world(file.get_file().get_basename()))
 		if plan.has("map"): plans.append(plan)
 	return plans
+
+
+# Cells of a room that touch the other one on that side
+func _shared_edge(room: RoomBlueprint, other: RoomBlueprint, way: Vector2i) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	var area := _area_of(room)
+	var beyond := _area_of(other)
+	if room == other or not Rect2i(area.position + way, area.size).intersects(beyond): return cells
+	for i in area.size.y if way.x else area.size.x:
+		var cell := Vector2i(area.size.x - 1 if way.x > 0 else 0, i) if way.x else Vector2i(i, area.size.y - 1 if way.y > 0 else 0)
+		if beyond.has_point(area.position + cell + way): cells.append(cell)
+	return cells
 
 
 func _area_of(room: RoomBlueprint) -> Rect2i:

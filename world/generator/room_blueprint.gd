@@ -22,6 +22,7 @@ var is_cold := false
 var below := "" # As in Room
 var below_offset := Vector2i.ZERO
 var area := "" # As in Room
+var land := "" # As in Room
 var map_name := "" # As in Room
 var music := "field" # As in Room
 var ground: Dictionary[Vector2i, Space.Ground] = {}
@@ -161,6 +162,7 @@ func to_empty_room() -> BuiltRoom:
 	room.is_dark = is_dark
 	room.is_cold = is_cold
 	room.area = area
+	room.land = land
 	room.map_name = map_name
 	room.music = music
 	room.below = below
