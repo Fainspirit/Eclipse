@@ -563,7 +563,7 @@
 				{"scene": "placeholder_floor_cog", "at": [25, 11]},
 				{"scene": "placeholder_scorch", "at": [12, 9]},
 				{"scene": "placeholder_scorch", "at": [22, 15]},
-				{"scene": "placeholder_ember_imp", "at": [9, 14]},
+				{"scene": "placeholder_ember_imp", "at": [6, 11]},
 				{"scene": "placeholder_ember_imp", "at": [23, 11]},
 				{"scene": "placeholder_magma_crab", "at": [13, 19]}
 			],
@@ -799,7 +799,7 @@
 				{"scene": "placeholder_torch", "at": [6, 9], "with": {"is_on": true, "glow": 64.0}},
 				{"scene": "placeholder_floor_cog", "at": [19, 9]},
 				{"scene": "placeholder_smith_relief", "at": [15, 4]},
-				{"scene": "placeholder_scorch", "at": [12, 11]}
+				{"scene": "placeholder_scorch", "at": [12, 5]}
 			],
 			"locations": {"1160": [15, 7]}
 		},

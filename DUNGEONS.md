@@ -1,6 +1,6 @@
 # Where the items are
 
-Where each of the spells is found, and in what order: 21 in dungeons, 6 through quests and 3 in shops. A design for the Old Kingdom. Built are the main dungeons 1 to 7, the small dungeon 14 and the quests 11, 16 and 17, each in a file of its number in `world/generator/maps/old_kingdom/`, which is what counts where it differs from here. What is left is in the TODO of `DESIGN.md`. "Item" means a spell here.
+Where each of the spells is found, and in what order: 21 in dungeons, 6 through quests and 3 in shops. A design for the Old Kingdom. Built are the main dungeons 1 to 8, the small dungeon 14 and the quests 11, 16 and 17, each in a file of its number in `world/generator/maps/old_kingdom/`, which is what counts where it differs from here. What is left is in the TODO of `DESIGN.md`. "Item" means a spell here.
 
 ## How every dungeon works
 
@@ -45,7 +45,7 @@ There are usually two or more needed places open at once. Whoever takes Mind Rea
 | 5 | Mountain Tower | Magnet | Bolt, Hook, Blast | Mountain, tower | The Storm Ram |
 | 6 | Swamp Ruins | Freeze | Flame, Grow | Swamp, ruins | The Bog Queen, leaps from pool to pool |
 | 7 | Ice Cavern | Light | Flame, Grow, Freeze | Frozen Lake, dark ice cave | The Frost Heart, melts |
-| 8 | Ember Forge | Stop | Hook, Magnet, Freeze, Light | a new volcano land behind the Mountain | The Ember Lord, hates cold |
+| 8 | Ember Forge | Stop | Hook, Magnet, Freeze, Light | the volcano land behind the Mountain | The Ember Lord, hates cold |
 
 ### Everything else
 
@@ -83,7 +83,7 @@ There are usually two or more needed places open at once. Whoever takes Mind Rea
 | Mountain | Blast | a cracked wall, stays. Quake opens it too |
 | Frozen Lake | Grow | a wide gap with the start of a bridge in its first cell |
 | Falls | Freeze | deep water, stays |
-| Volcano | Light | new: hidden blocks over a chasm behind the Mountain |
+| Volcano | Light | hidden blocks over a chasm behind the Mountain. The flat ground at its foot is kept for the Peddler (29), the wide terrace at its top for the Eclipse Stair (30) |
 
 ## Main dungeons, room by room
 
@@ -136,11 +136,11 @@ There are usually two or more needed places open at once. Whoever takes Mind Rea
 - End: The Frost Heart puts the torches out. Flame hurts it and lights them again.
 
 **8. Ember Forge: Stop.** The last main dungeon. Needs Light for the land, and Hook, Magnet and Freeze inside.
-- Before: one wing for each of Hook, Magnet and Freeze, in any order. Each lights one part of the forge door.
-- Item room: a block, a wide pit and a plate behind it. Stop the block and push it often, so it flies over when time goes on.
-- With it: send blocks different distances by counting pushes. Stop an imp's shot and use it as a wall. Hold a gate's weight in place.
-- Together: hook past a stopped boulder, freeze a spring and send a block over the ice.
-- End: The Ember Lord. Freeze hurts him, Stop holds his fire rain for a moment.
+- Before: the forge is cold, and its hammers lie still. One wing for each of Hook, Magnet and Freeze, in any order, each with its own spell alone. At the end of each are bellows that light one fire. All three open the forge door and set the hammers and pans going, which opens more ways and closes none.
+- Item room: a block, a wide pit and a plate behind it. Stop the block and push it often, so it flies over when time goes on. The plate opens the ways to both halls behind.
+- With it: walk below hammers that are held, hook past one, prop one up with a block sent over the lava. Send a cooled ingot slanting into its mould. Hold a gate's weight in the air. Back in the first rooms: a hammer over the way to a chest, and the great hammer over the stairs to the cellar.
+- Together: Hook past a held hammer, Magnet below one, Freeze for the ingot, Light in the cellar.
+- End: The Ember Lord burns until cold has touched him three times, or he has let fire rain. Stopped in the middle of his rain, he stays out longer. The sword alone can win, slowly.
 
 ## Small dungeons and trials
 
@@ -299,8 +299,8 @@ Nobody should have to search the whole world for something needed. For each need
 | Erupt | mounds all over the land, one with a chest's corner sticking out | a half-buried pillar in the Desert, with a picture of a temple whose floor throws blocks up |
 | Freeze | deep water before the Falls, and a frozen footprint path that ends in it | Swamp plaque: "Here the Queen's pools once stood still" |
 | Light | a chasm behind the Mountain, where dust hangs in the air over nothing | a wall in the Swamp Ruins shows a lamp under ice. A fisher at the Lake sees a glow beyond the snow |
-| Magnet | an iron door in the Forge, bent towards one side | the smith: his nails fly to the Mountain Tower in every storm |
-| Stop | the big rock at the Forge's end, over a pit | the Forge itself: a relief of a smith whose hammer hangs still in the air |
+| Magnet | the iron pillar behind the lava in the Forge | the smith: his nails fly to the Mountain Tower in every storm |
+| Stop | the great hammer in the Forge's hall | the Forge itself: a relief of a smith whose hammer hangs still in the air |
 
 Optional items need no hint, but most have one, such as something a villager says.
 

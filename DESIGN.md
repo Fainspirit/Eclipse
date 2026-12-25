@@ -81,6 +81,9 @@ Agents may make decisions here when they are logical and make sense. The owner c
 11. A slab with a piece of channel is pushed or carried onto a hole. It then lies flush and conducts, and the pick up button takes it out again. Loose, it conducts nothing and shows which way it will lead.
 12. Cold freezes flowing water and Parch dries it, which stops it there for 8 seconds; fire or water lets it run again sooner. Water puts out fire on its channel. Bolt makes a channel it reaches a source of energy for 4 seconds, but never an end. Numbers are placeholders.
 13. Turned, slid and laid pieces stay so, also in saves. A reset stone puts all pieces of its room back.
+14. A forge hammer is a wall while it lies still. Running, it hangs above its ground and falls on whatever steps below, or keeps a beat: one health, and she is back where she stood before it. Stopped in time while it hangs, it lets her, spells and things through. A loose solid thing below props it up, with room to pass beside.
+15. A pan travels back and forth over lava and carries who stands on it. A weight thrown up by the sword sinks back in a moment. Stop holds both where they are.
+16. A hot ingot can't be pushed by hand and melts ice under it. Cold or water makes it a block that presses plates even while it is frozen; back where it started, it is hot again.
 
 ### 6. Spells
 
@@ -309,7 +312,8 @@ Wanted by the owner: see what she has found for others, such as Perrin's savings
 
 How to make one: `world/generator/maps/CLAUDE.md`. Numbers are those of `DUNGEONS.md`, which has a plan of every room.
 
-- The last main dungeon: Ember Forge (8), with a volcano land behind the Mountain. Then the Eclipse Stair.
+- The Eclipse Stair (30), on the terrace at the top of the volcano.
+- Ember Forge: play it with live enemies and check the feel of the numbers of its hammers, pans and lord (all placeholders).
 - Small dungeons: Gust (9), Block (10), Lift (18), Raise (19), Swap (20), Bury (21), Parch (22), Sea Dragon (26), Vanish (27), Blink (30). Trials: Strike (13), Quake (24).
 - Quests: The Two Lamps (23), The Road Home (25), The Clock on the Isle (28). Shops: Wet (12), Blast (15), Duplicate (29) with the peddler.
 - A place in the story to find Retrace. The idea: someone at the mouth of Woods Hollow waits for a friend who always came back the way he went in, and teaches the trick once she has been to its heart and can tell what sits there. Would be `31_way_back.json`, ids 1360 to 1379.
