@@ -21,7 +21,8 @@ static func of(room: Room) -> Image:
 
 
 static func _color_at(room: Room, cell: Vector2i) -> Color:
-	if room.bridge_height(cell) > -INF: return _tile_color(room.art, Rect2i(GroundVisual.BRIDGE_ACROSS, Vector2i.ONE))
+	var land := room.land_at(cell)
+	if room.bridge_height(cell) > -INF: return _tile_color(land.art, Rect2i(GroundVisual.BRIDGE_ACROSS, Vector2i.ONE))
 	var ground := room.ground_at(cell)
 	var look := room.look_of(cell)
 	var level := room.level_at(cell)
@@ -29,11 +30,11 @@ static func _color_at(room: Room, cell: Vector2i) -> Color:
 	if ground == T.WALL:
 		var top := GroundVisual.WALL_TOP[0]
 		if GroundVisual.BUILT_WALLS.has(look): top.position.y += GroundVisual.BUILT_WALLS[look] - GroundVisual.FIRST_WALL_ROW
-		elif room.trees: return _average(room.trees, Rect2i(Vector2i.ZERO, GroundVisual.TREE_SIZE))
-		return _tile_color(room.art, top)
-	elif GROUNDS.has(ground): color = _tile_color(room.art, Rect2i(GROUNDS[ground], Vector2i.ONE))
-	elif GroundVisual.BUILT_FLOORS.has(look): color = _tile_color(room.art, Rect2i(GroundVisual.BUILT_FLOORS[look], Vector2i.ONE))
-	else: color = _tile_color(room.art, GroundVisual.FLOOR)
+		elif land.trees: return _average(land.trees, Rect2i(Vector2i.ZERO, GroundVisual.TREE_SIZE))
+		return _tile_color(land.art, top)
+	elif GROUNDS.has(ground): color = _tile_color(land.art, Rect2i(GROUNDS[ground], Vector2i.ONE))
+	elif GroundVisual.BUILT_FLOORS.has(look): color = _tile_color(land.art, Rect2i(GroundVisual.BUILT_FLOORS[look], Vector2i.ONE))
+	else: color = _tile_color(land.art, GroundVisual.FLOOR)
 	color = color.lightened(level * LEVEL_LIGHT)
 	var south := cell + Vector2i.DOWN
 	var is_edge := room.has_cell(south) and room.level_at(south) < level and room.ground_at(south) not in [T.STAIRS, T.WALL]

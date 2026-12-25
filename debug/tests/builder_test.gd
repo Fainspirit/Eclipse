@@ -344,6 +344,22 @@ func test_stairs_lead_up_to_something():
 				_expect(room.levels.get(top, 0) == level or room.bridges.get(top, 0) == level, true, "stairs at %s of %s lead up" % [cell, room.name])
 
 
+func test_doorways_fit_what_they_are_in():
+	for plan: Dictionary in _drawn_plans():
+		var builder := WorldBuilder.for_plan(plan)
+		builder.build(plan)
+		for room in builder.rooms:
+			for body in room.bodies:
+				if body.scene not in MapBuilder.LEVELS_BEHIND: continue
+				var level: int = room.levels.get(body.cell, 0)
+				_expect(body.cell.y >= 2, true, "%s of %s has room for its top" % [body.name, room.name])
+				for x in range(-1, 2):
+					var behind := body.cell + Vector2i(x, -1)
+					var is_wall: bool = room.ground.get(behind, Space.Ground.WALL) == Space.Ground.WALL
+					var rise: int = room.levels.get(behind, 0) - level
+					_expect(rise >= 0 if is_wall else rise >= 2, true, "%s of %s has high enough land behind it" % [body.name, room.name])
+
+
 func test_guardians_keep_rewards_shut():
 	change_scene_to_file(MAIN)
 	await _settle()

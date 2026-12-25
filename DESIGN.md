@@ -241,13 +241,9 @@ Wanted by the owner: the 19 rooms outside twice as wide and high, for more space
 
 ### Lands that blend into each other
 
-Wanted by the owner: tiles for the change from one land to another, instead of the abrupt switch at the edge of a room. The Old Kingdom has 15 such edges (field meets desert, mountain, swamp and winter), generated worlds have more, between any two.
-- A room has one `art` for all cells now. Let a cell have another land's (`GroundVisual`), so a room may start in one land and end in the next. The change then lies a few cells inside, along a winding line that goes on into the neighbor, and not at the straight edge.
-- No set of tiles for every pair: all sheets have the same layout, so draw the other land's floor over this one with one ragged mask for each `Shape` (as paths have). Then every pair works, also in generated worlds and with lands to come.
-- Between them a strip with some of both: tufts in the sand, patches of snow on grass, single trees of the other land. Trees and walls change along the same line.
-- Whoever draws the map says where the line goes with a layer of its own (as `heights`); `WorldBuilder` makes one by itself where two lands meet.
-- Music, enemies and `area` still change at the edge of the room. The map (`RoomSketch`) and footprints (`Room.prints_at`) must ask the cell for its land, not the room.
-- Best done before the bigger overworld is drawn, as its edges need it.
+Built (`LandBlender`): one land reaches a few cells into the next, along a winding line. Still open:
+- Let whoever draws a map say where the line goes, with a layer of its own (as `heights`), once the bigger overworld needs it. Now it is always made up.
+- Single trees and tufts of the other land beyond the line; only patches of floor lie there now.
 
 ### Still to build of `DUNGEONS.md`
 
@@ -261,11 +257,9 @@ How to make one: `world/generator/maps/CLAUDE.md`. Numbers are those of `DUNGEON
 - Clean up blocky terrain and area designs, for later: rooms that are close to boxes, straight cliffs and square terraces, ponds and pits, inside and outside. The Hills, Cliff Cave, Swamp Ruins and Ice Cavern show it most. `tools/maps/world_pictures.py` shows many rooms side by side.
 - Eastern Palace: play its rooms with live enemies. Write down here how the switched current works, and that Bolt reaches floating things. The Elder has no hint for Flame yet.
 - Castle Keep has 10 rooms, which is one fewer than planned; add one if it plays short.
-- King Squish falls to Flame within 3 to 9 seconds. Make him last longer without making the first dungeon hard.
-- Ice Cavern: vary the outlines of its rooms and dress the bare ones, make the Frost Heart last longer (its test beats it in 4 seconds), look at its dark arena, and play the hall where she slides beside water.
-- Swamp Ruins: Flame alone beats the Bog Queen in 10 seconds; fire shouldn't reach her in the water, so Freeze matters. A frozen block counts as light and opens a plate only once it thaws. Several rooms are still close to boxes.
+- Ice Cavern: vary the outlines of its rooms and dress the bare ones, look at its dark arena, and play the hall where she slides beside water.
+- Swamp Ruins: A frozen block counts as light and opens a plate only once it thaws. Several rooms are still close to boxes.
 - Mountain Tower: the Storm Ram can be beaten without Magnet and the pillars. Its floors could use more decoration.
-- The Hollow King (4 seconds), the Bog Queen and the Frost Heart fall too quickly to the spell of their dungeon. Tune them together with King Squish.
 
 ### Random worlds
 
