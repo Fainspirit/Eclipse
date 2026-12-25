@@ -440,6 +440,37 @@ func test_heavy_things_break_weak_floor():
 	_expect(space.ground_at(Vector2i(6, 5)) != Space.Ground.WEAK, true, "the floor broke")
 
 
+func test_light_plates_feel_what_lies_still():
+	await _open_space()
+	var plate := _add(_object("light_plate"), 240.0) as PressurePlate
+	var crate := _add(_object("crate"), 144.0)
+	var presses := [0]
+	plate.changed.connect(func(_is_on: bool): presses[0] += 1)
+	crate.push(Vector2(440, 0), Body.Weight.LIGHT, true)
+	await _wait(60)
+	_expect([presses[0], crate.global_position.x > 300.0], [0, true], "presses by a crate that is blown over it")
+	crate.teleport(plate.global_position, 0.0)
+	await _wait(3)
+	_expect(plate.is_on, true, "a crate that lies on it presses it")
+
+
+func test_spitters_hit_what_is_ahead():
+	for has_block: bool in [false, true]:
+		await _open_space()
+		var spitter := _add(_object("spitter"), 400.0, 48.0) as Spitter
+		var lever := _add(_object("switch"), 80.0, 48.0) as Trigger
+		spitter.triggers = [lever]
+		player.teleport(Vector2(400, 240), 0.0)
+		if has_block: _add(_object("block"), 400.0, 144.0)
+		var hits := [0]
+		player.hurtbox.hit.connect(func(_attack: AttackData, _away: Vector2, _element: Element.Kind): hits[0] += 1)
+		await _wait(200)
+		_expect(hits[0], 0, "hits while its lever is off")
+		lever.is_on = true
+		await _wait(200)
+		_expect(hits[0] > 0, not has_block, "hit by it, with a block between them: %s" % has_block)
+
+
 func test_plate_needs_weight():
 	await _open_space()
 	var plate: Trigger = _add(_object("pressure_plate"), 208.0)
