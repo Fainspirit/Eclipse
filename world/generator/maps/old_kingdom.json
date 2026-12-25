@@ -1,5 +1,5 @@
 {
-	"version": 15,
+	"version": 16,
 	"start": [57, 230],
 	"rooms": [
 		{"name": "NorthwestWoods", "at": [0, 0], "biome": "field",

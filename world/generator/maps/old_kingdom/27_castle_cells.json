@@ -52,10 +52,10 @@
 		"Castle": {
 			"entrances": {"DrainDoor": {"scene": "placeholder_gateway", "at": [28, 32], "to": "GuardStair/WayOut"}},
 			"bodies": [
-				{"scene": "placeholder_torch", "at": [27, 32], "name": "DrainLight", "with": {"is_on": true, "glow": 48.0, "flickers": true}},
-				{"scene": "placeholder_chain", "at": [29, 32]},
+				{"scene": "placeholder_torch", "at": [31, 32], "name": "DrainLight", "with": {"is_on": true, "glow": 48.0, "flickers": true}},
+				{"scene": "placeholder_chain", "at": [32, 32]},
 				{"scene": "placeholder_rubble", "at": [33, 32]},
-				{"scene": "placeholder_plaque", "at": [31, 32], "name": "DrainPlaque", "with": {"hint_for": "vanish", "words": ["A drain, and bars bent just wide enough.", "A light goes by behind them, always after the same number of breaths."]}}
+				{"scene": "placeholder_plaque", "at": [30, 32], "name": "DrainPlaque", "with": {"hint_for": "vanish", "words": ["A drain, and bars bent just wide enough.", "A light goes by behind them, always after the same number of breaths."]}}
 			]
 		}
 	},
@@ -267,7 +267,7 @@
 				"",
 				"              22222",
 				"              22222",
-				"     111  1 1 22222  111",
+				"     111  111 22222  111",
 				"     111  111   1    111",
 				"     111  111   1    111",
 				"    11111111111111111111",
