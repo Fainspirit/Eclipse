@@ -4,7 +4,7 @@ extends TestCase
 #
 # Plays every dungeon of the drawn maps as its file says in `solution`, with real walking, pushing and spells. Also checks its
 # `areas`: that no choice of doors to spend keys on ever locks her out of what the plan says she can get. Options after `--`:
-# --dungeon=<file name part>, --seed=<number> for other chances (they should all work), --log prints every step, --shots=<folder> takes pictures of all rooms and at `shot` steps, and --pictures
+# --dungeon=<file name part> (or several, with commas), --seed=<number> for other chances (they should all work), --log prints every step, --shots=<folder> takes pictures of all rooms and at `shot` steps, and --pictures
 # stops after those of the rooms (tools/maps/room_pictures.py puts them together).
 # The steps are explained in maps/CLAUDE.md
 
@@ -76,7 +76,7 @@ func test_plans_match_the_dungeons():
 func _files() -> Array:
 	var found := []
 	for map in DirAccess.get_directories_at(MapBuilder.MAPS):
-		for file in MapBuilder.dungeon_files(map): if not _wanted or file.get_file().contains(_wanted): found.append(file)
+		for file in MapBuilder.dungeon_files(map): if Array(_wanted.split(",")).any(func(part: String) -> bool: return file.get_file().contains(part)): found.append(file)
 	return found
 
 

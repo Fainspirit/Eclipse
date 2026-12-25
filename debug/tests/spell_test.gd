@@ -875,6 +875,30 @@ func test_swap():
 	_expect_near(block.global_position.x, 80.0, "block's x position")
 
 
+func test_spells_pass_bars():
+	await _open_space()
+	_add(_object("bars"), 144.0)
+	var block := _add(_object("block"), 200.0)
+	await _hold([&"move_right"], 60)
+	_expect(player.global_position.x < 130.0, true, "the bars hold her back")
+	await _cast("swap")
+	_expect_near(player.global_position.x, 200.0, "player's x position beyond the bars")
+	_expect(block.global_position.x < 130.0, true, "the block came out")
+
+
+func test_buried_things_press_no_plates():
+	await _open_space()
+	var plate: PressurePlate = _add(_object("pressure_plate"), 144.0)
+	var block := _add(_object("block"), 144.0)
+	await _wait(5)
+	_expect(plate.is_on, true, "the plate below the block")
+	await _cast("bury")
+	_expect([block.is_buried, plate.is_on], [true, false], "the block is under the ground, and its plate free")
+	player.teleport(Vector2(112, 176), 0.0)
+	await _cast("erupt", 60)
+	_expect([block.is_buried, plate.is_on], [false, true], "thrown up from beside it, it lies on the plate again")
+
+
 func test_recall():
 	await _open_space()
 	await _cast("recall", 1)
