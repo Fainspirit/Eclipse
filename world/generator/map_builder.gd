@@ -24,22 +24,36 @@ func build(plan: Dictionary) -> bool:
 	return _read_rooms(plan.locations)
 
 
-# One dungeon alone with the rooms of the world it adds to, for tests
+# One dungeon alone with the rooms of the world it adds to, and what those are tied to, for tests
 func build_dungeon(dungeon: Dictionary) -> bool:
 	_read_scenes()
 	_map = read_map(dungeon.map)
-	_map.rooms = _map.rooms.filter(func(room: Dictionary) -> bool: return room.get("dungeon", "") == dungeon.name or dungeon.get("adds", {}).has(room.name))
+	var rooms := {}
+	for room: Dictionary in _map.rooms: rooms[room.name] = room
+	var names: Array = rooms.keys().filter(func(room: String) -> bool: return rooms[room].get("dungeon", "") == dungeon.name or dungeon.get("adds", {}).has(room))
+	for at_name: String in names: # Grows meanwhile
+		for other in _tied_to(rooms[at_name]): if other not in names: names.append(other)
+	_map.rooms = _map.rooms.filter(func(room: Dictionary) -> bool: return room.name in names)
 	var corner := _cell(dungeon.at)
 	for room: Dictionary in _map.rooms: if room.name == dungeon.get("start_room", ""): corner = _cell(room.at)
 	start = (Vector2(corner + _cell(dungeon.start)) + Vector2(0.5, 0.5)) * Space.TILE
 	return _read_rooms(dungeon.plan.locations + _other_locations(dungeon))
 
 
-# What already lies in the rooms of the world that it adds to, so the test has the people there as the game does
+# Names of the rooms that its bodies have links to
+func _tied_to(room: Dictionary) -> Array[String]:
+	var names: Array[String] = []
+	for body: Dictionary in room.get("bodies", []):
+		for others: Variant in body.get("links", {}).values():
+			if others is Array: for other: String in others: if other.contains("/"): names.append(other.get_slice("/", 0))
+	return names
+
+
+# What already lies in the other rooms, so the test has the people there as the game does
 func _other_locations(dungeon: Dictionary) -> Array:
 	var own: Array = dungeon.plan.locations.map(func(location: Dictionary) -> int: return int(location.id))
 	var there := []
-	for room: Dictionary in _map.rooms: if dungeon.get("adds", {}).has(room.name): there.append_array(room.get("locations", {}).keys())
+	for room: Dictionary in _map.rooms: if room.get("dungeon", "") != dungeon.name: there.append_array(room.get("locations", {}).keys())
 	var world := SaveFile.read(WorldRun.PREMADE_FOLDER.path_join(dungeon.map + ".json"))
 	return world.get("locations", []).filter(func(location: Dictionary) -> bool: return str(int(location.id)) in there and int(location.id) not in own)
 
