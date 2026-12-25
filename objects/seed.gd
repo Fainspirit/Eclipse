@@ -49,3 +49,8 @@ func _become_seed():
 	is_fixed = _was_fixed
 	is_buried = _was_buried
 	visual.first_animation = "idle"
+
+
+# What it grew into holds on to what is around it
+func can_be_lifted() -> bool:
+	return not is_grown

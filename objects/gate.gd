@@ -44,3 +44,8 @@ func _set_open(is_open: bool):
 	is_always_solid = not is_open
 	if _is_new: openness = 1.0 if is_open else 0.0
 	else: Sound.play(&"gate")
+
+
+# It belongs to the wall
+func can_be_lifted() -> bool:
+	return false

@@ -28,3 +28,8 @@ func _cut():
 	part.region = Rect2(0, row * Space.TILE - seam, whole.get_width(), tall * Space.TILE + seam)
 	visual.art_offset.y = (tall - 1) * Space.TILE / 2.0 - seam / 2.0
 	visual.texture = part
+
+
+# Part of something larger
+func can_be_lifted() -> bool:
+	return false

@@ -405,6 +405,85 @@ func test_raise():
 	_expect(_count_named("Pillar"), 0, "pillars after it sank back")
 
 
+func test_raise_lifts_what_is_fixed():
+	for thing: String in ["hook_post", "switch", "torch", "plaque", "scorch", "machine", "channel", "chest"]:
+		await _open_space()
+		var body := _add(_object(thing), 112.0)
+		await _wait(2)
+		await _cast("raise", 70)
+		_expect(body.elevation, 64.0, "height of a raised " + thing)
+		await _cast("raise", 70)
+		_expect([body.elevation, body.is_lifted, _count_named("Pillar")], [0.0, false, 0], "back down, " + thing)
+
+
+func test_a_raised_switch_works_up_there():
+	await _open_space()
+	var lever := _add(_object("switch"), 112.0) as Switch
+	lever.switch_on()
+	await _cast("raise", 70)
+	_expect(lever.is_on, true, "it keeps its state")
+	_expect(lever.hurtbox.elevation, 64.0, "where it can be hit")
+	player.swing_sword()
+	await _wait(20)
+	_expect(lever.is_on, true, "on, out of the sword's reach")
+
+
+func test_a_raised_plate_stays_down_under_its_block():
+	await _open_space()
+	var plate := _add(_object("pressure_plate"), 112.0) as PressurePlate
+	var block := _add(_object("block"), 112.0)
+	await _wait(3)
+	var changes := [0]
+	plate.changed.connect(func(_is_on: bool): changes[0] += 1)
+	await _cast("raise", 70)
+	_expect([plate.is_on, plate.elevation, block.elevation, changes[0]], [true, 64.0, 64.0, 0], "plate and block")
+	await _cast("raise", 70)
+	_expect([plate.is_on, plate.elevation, block.elevation, changes[0]], [true, 0.0, 0.0, 0], "back down")
+
+
+func test_a_raised_channel_is_cut_off():
+	await _open_space()
+	var pieces: Array[ChannelPiece] = []
+	for part: Array in [["channel_source", "e", 80.0], ["channel", "ew", 112.0], ["channel_end", "w", 144.0]]:
+		var piece := _object(part[0]).instantiate() as ChannelPiece
+		piece.sides = part[1]
+		if part[0] == "channel_source": piece.source = "water"
+		piece.position = Vector2(part[2], 176.0)
+		space.admit(piece)
+		piece.set_home()
+		pieces.append(piece)
+	await _wait(4)
+	_expect(pieces[2].is_on, true, "water at the end")
+	await _cast("raise", 70)
+	_expect(pieces[2].is_on, false, "water behind the raised piece")
+	await _cast("raise", 70)
+	_expect(pieces[2].is_on, true, "water once it is down again")
+
+
+func test_raise_lifts_what_is_buried():
+	await _open_space()
+	var block := _add(_object("block"), 112.0)
+	await _wait(3)
+	block.bury()
+	await _cast("raise", 70)
+	_expect([block.is_buried, block.elevation], [true, 64.0], "still in the ground, up there")
+
+
+func test_raise_is_refused():
+	for thing: String in ["gate", "gateway", "stairwell", "shop_ware", "counter", "bridge_start", "wall", "bridge", "between"]:
+		await _open_space()
+		match thing:
+			"wall": _fill(Space.Ground.WALL, 3, 5, 1, 1)
+			"bridge": space.set_bridge(Vector2i(3, 5), 2)
+			"between": _add(_object("switch"), 124.0)
+			_: _add(_object(thing), 112.0)
+		await _wait(2)
+		var before := player.mana.current
+		player.cast(_spell("raise"))
+		await _wait(5)
+		_expect([_count_named("Pillar"), player.mana.current], [0, before], "pillars and mana at " + thing)
+
+
 func test_raising_another_pillar_lowers_the_first():
 	await _open_space()
 	await _cast("raise", 60)

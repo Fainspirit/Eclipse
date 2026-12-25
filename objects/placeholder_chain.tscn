@@ -12,6 +12,7 @@ footprint = Vector2(16, 8)
 tallness = 2.0
 own_weight = 2
 is_fixed = true
+is_part_of_wall = true
 is_always_solid = false
 can_be_targeted = false
 

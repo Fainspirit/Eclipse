@@ -92,6 +92,9 @@ func can_pay_for(spell: Spell) -> bool:
 
 
 func cast(spell: Spell):
+	if not spell.can_cast(SpellCast.new(self, spellbook)):
+		Sound.play(&"refuse")
+		return
 	if not mana.spend(spell.cost_now(spellbook, self)): return
 	Sound.play(spell.sound)
 	spellbook.cast(spell, self)
