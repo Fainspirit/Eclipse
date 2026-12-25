@@ -1,0 +1,79 @@
+{
+	"name": "Peddler's Last Piece",
+	"at": [
+		300,
+		990
+	],
+	"biome": "volcano",
+	"start_room": "Volcano",
+	"start": [
+		12,
+		31
+	],
+	"plan": {
+		"starts_with": [],
+		"regions": [
+			{"name": "Peddler's Last Piece", "from": "Volcano", "kind": "overworld", "biome": "volcano", "obstacles": []}
+		],
+		"locations": [
+			{"id": 1580, "name": "Peddler's Last Piece", "region": "Peddler's Last Piece", "kind": "shop", "obstacles": [], "home": "Duplicate"},
+			{"id": 1581, "name": "Behind the Peddler", "region": "Peddler's Last Piece", "kind": "chest", "obstacles": ["with_duplicate"]}
+		]
+	},
+	"adds": {
+		"Volcano": {
+			"patches": [
+				{
+					"at": [6, 27],
+					"rows": [".", "."]
+				}
+			],
+			"locations": {"1580": [12, 33], "1581": [6, 27]},
+			"location_details": {"1580": {"scene": "placeholder_rug_ware", "price": 1000, "thought": "There were two of me this morning."}},
+			"bodies": [
+				{"scene": "placeholder_rug", "at": [12, 33], "name": "LastRug"},
+				{"scene": "placeholder_peddler", "at": [12, 32], "name": "LastPeddler", "with": {"words": ["Have we met? In some dungeon, surely. I sit in a lot of them.", "Everything is sold but this. I had two, and that is all it does.", "Costly? It is the last one. Buy it, and then it isn't."], "thought": "How do I get into all those dungeons? There is more than one of me."}},
+				{"scene": "placeholder_pressure_plate", "at": [5, 31], "name": "WestPlate", "with": {"is_for_things": true}},
+				{"scene": "placeholder_pressure_plate", "at": [8, 31], "name": "EastPlate", "with": {"is_for_things": true}},
+				{"scene": "placeholder_block", "at": [7, 33], "name": "OnlyBlock"},
+				{"scene": "placeholder_gate", "at": [6, 28], "name": "PairGate", "with": {"stays_open": true}, "links": {"triggers": ["WestPlate", "EastPlate"]}},
+				{"scene": "placeholder_plaque", "at": [8, 29], "name": "PairPlaque", "with": {"words": ["TWO PLATES. One block. We are sorry.", "The other block has been on order for ninety years."], "thought": "It is stuck in the desert, they say."}},
+				{"scene": "placeholder_torch", "at": [10, 30], "with": {"is_on": true, "glow": 64.0}},
+				{"scene": "placeholder_torch", "at": [14, 30], "with": {"is_on": true, "glow": 64.0}}
+			]
+		}
+	},
+	"areas": {
+		"World": {
+			"holds": [1580, [1581, "duplicate"]]
+		}
+	},
+	"solution": [
+		"# One block for two plates",
+		"use LastPeddler",
+		"push OnlyBlock right",
+		"push OnlyBlock up 2",
+		"expect EastPlate on",
+		"expect PairGate closed",
+		"# She weighs too little for either",
+		"go 5 31",
+		"expect WestPlate off",
+		"blocked 6 27",
+		"take 1580",
+		"# A second one, from the first",
+		"go 6 31",
+		"face right",
+		"cast duplicate right 60",
+		"expect EastPlate on",
+		"# It stands north of the first",
+		"go 9 30",
+		"push left 3",
+		"go 5 29",
+		"push down",
+		"wait 10",
+		"expect WestPlate on",
+		"expect PairGate open",
+		"take 1581"
+	],
+	"rooms": []
+}

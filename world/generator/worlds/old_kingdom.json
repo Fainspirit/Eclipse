@@ -25,7 +25,8 @@
 		{"name": "Two Lamps", "from": "Mountain", "kind": "overworld", "biome": "cave", "obstacles": [], "is_drawn": true},
 		{"name": "Road Home", "from": "Overworld", "kind": "overworld", "biome": "house", "obstacles": [], "is_drawn": true},
 		{"name": "Isle Clock", "from": "Overworld", "kind": "overworld", "biome": "tower", "obstacles": ["deep_water"], "is_drawn": true},
-		{"name": "Ember Forge", "from": "Volcano", "kind": "overworld", "biome": "volcano", "obstacles": [], "is_drawn": true}
+		{"name": "Ember Forge", "from": "Volcano", "kind": "overworld", "biome": "volcano", "obstacles": [], "is_drawn": true},
+		{"name": "Peddler's Last Piece", "from": "Volcano", "kind": "overworld", "biome": "volcano", "obstacles": [], "is_drawn": true}
 	],
 	"locations": [
 		{"id": 102, "name": "Woods Clearing", "region": "Overworld", "kind": "chest", "obstacles": []},
@@ -169,6 +170,8 @@
 		{"id": 1500, "name": "Road Home", "region": "Road Home", "kind": "quest", "obstacles": ["cracked_wall", "wide_gap_with_post"], "home": "Recall", "is_drawn": true},
 		{"id": 1501, "name": "Fen's Cellar", "region": "Road Home", "kind": "chest", "obstacles": ["with_recall"], "is_drawn": true},
 		{"id": 1560, "name": "Isle Clock", "region": "Isle Clock", "kind": "quest", "obstacles": ["with_magnet"], "home": "Rewind", "is_drawn": true},
-		{"id": 1561, "name": "Clock Weights", "region": "Isle Clock", "kind": "chest", "obstacles": ["with_rewind"], "is_drawn": true}
+		{"id": 1561, "name": "Clock Weights", "region": "Isle Clock", "kind": "chest", "obstacles": ["with_rewind"], "is_drawn": true},
+		{"id": 1580, "name": "Peddler's Last Piece", "region": "Peddler's Last Piece", "kind": "shop", "obstacles": [], "home": "Duplicate", "is_drawn": true},
+		{"id": 1581, "name": "Behind the Peddler", "region": "Peddler's Last Piece", "kind": "chest", "obstacles": ["with_duplicate"], "is_drawn": true}
 	]
 }
