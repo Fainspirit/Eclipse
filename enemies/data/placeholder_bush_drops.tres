@@ -1,0 +1,16 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://enemies/drop_table.gd" id="table"]
+[ext_resource type="PackedScene" path="res://objects/placeholder_heart.tscn" id="heart"]
+[ext_resource type="PackedScene" path="res://objects/placeholder_golden_scale.tscn" id="scale"]
+[ext_resource type="PackedScene" path="res://objects/placeholder_mana_drop.tscn" id="mana"]
+[ext_resource type="PackedScene" path="res://objects/placeholder_golden_scales_5.tscn" id="scales_5"]
+
+[resource]
+script = ExtResource("table")
+chances = Dictionary[PackedScene, float]({
+ExtResource("heart"): 0.12,
+ExtResource("scale"): 0.25,
+ExtResource("scales_5"): 0.05,
+ExtResource("mana"): 0.08
+})

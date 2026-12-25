@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://objects/bush.gd" id="body"]
+[ext_resource type="Script" path="res://shared/bodies/body_visual.gd" id="visual"]
+[ext_resource type="Script" path="res://shared/combat/hurtbox.gd" id="hurtbox"]
+[ext_resource type="Resource" path="res://enemies/data/placeholder_bush_drops.tres" id="drops"]
+[ext_resource type="Texture2D" path="res://assets/art/bushes/field.png" id="art"]
+
+[sub_resource type="RectangleShape2D" id="shape"]
+size = Vector2(28, 28)
+
+[node name="Bush" type="Node2D" node_paths=PackedStringArray("visual", "hurtbox")]
+y_sort_enabled = true
+script = ExtResource("body")
+visual = NodePath("Visual")
+hurtbox = NodePath("Hurtbox")
+drops = ExtResource("drops")
+footprint = Vector2(28, 28)
+tallness = 24.0
+own_weight = 2
+is_always_solid = true
+is_fixed = true
+is_burnable = true
+thought = "Rustle. Rustle. Nothing here. Rustle."
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 4
+monitorable = false
+script = ExtResource("hurtbox")
+
+[node name="Shape" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("shape")
+
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("visual")
+texture = ExtResource("art")
+shadow_width = 0.0

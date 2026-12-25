@@ -216,8 +216,15 @@ func _set_up(location: Dictionary, thing: Node):
 		thing.mark_collected()
 		return
 	thing.clear_reward()
+	if run.is_cheap: _make_cheap(thing)
 	if thing is ShopWare: _show_ware(thing, int(location.id))
 	thing.collected.connect(check.bind(location.id))
+
+
+# For runs that have few golden scales to find
+func _make_cheap(thing: Node):
+	if thing is ShopWare: thing.price = ceili(thing.price / 10.0)
+	elif thing is QuestGiver and thing.wants_scales(): thing.count = ceili(thing.count / 10.0)
 
 
 func _on_room_made(room: Room):

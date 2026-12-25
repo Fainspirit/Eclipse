@@ -47,6 +47,7 @@ func _read_rooms(planned: Array) -> bool:
 	for drawn: Dictionary in _map.rooms:
 		var room := _read_room(drawn)
 		for id: String in drawn.get("locations", {}): if locations.has(id): _add_location(room, locations[id], _cell(drawn.locations[id]), drawn.get("location_details", {}).get(id, {}))
+		if room.trees: for id: String in drawn.get("locations", {}): if not locations.has(id): room.add_body(BUSH, _cell(drawn.locations[id])) # Where a chest was taken out of the world
 		for id: String in drawn.get("guardians", {}): _add_guardian(room, int(id), drawn.guardians[id].scene, _cell(drawn.guardians[id].at), drawn.guardians[id].get("with", {}))
 		rooms.append(room)
 	return places.size() == locations.size()

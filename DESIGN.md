@@ -76,6 +76,7 @@ Agents may make decisions here when they are logical and make sense. The owner c
 6. Gates open while all their triggers are on: pressure plates need weight, torches fire, machines a spark.
 7. Chests and pedestals hold a reward, such as golden scales, a spell or more health. The pick up button takes it, once; they stay, empty.
    Something new that matters (a spell, a big key, more health, goal items) gets a fanfare: the game stands still while she holds it up among sparkles, and a button ends it early. What arrives from other players only sparkles.
+   Bushes with berries stand in the way until the sword, fire or anything that hurts cuts them. They may hold a heart, mana or golden scales, and grow again when she comes back. A bush stands where a chest was taken out of the Old Kingdom.
 8. Channels join some of a cell's four sides: straight, corner, T, cross or end. What flows (water or energy) spreads from a source through pieces whose sides meet, at the same height, and stops at a side that meets nothing. She walks over them. Some ends take only one of the two.
 9. A spring or coil gives its flow, or only while its triggers are on. An end is on while something flows into it, so gates and the like can follow it.
 10. Pieces turn by a quarter, or slide one place further along a track (back and forth, or round), by the sword, the pick up button, or once each time a trigger such as a lever changes. One lever may move several, also opposite ways. A sliding piece conducts nothing until it arrives.
@@ -90,6 +91,7 @@ Agents may make decisions here when they are logical and make sense. The owner c
 
 1. Every spell has exactly one effect. The same spells affect both enemies and objects, except auxiliary spells, which may only help.
 2. Every spell costs mana, stronger ones more. Mana comes back slowly by itself; blue drops give some at once, and orbs all of it. Going back is free: returning with Recall, the push after Magnet's pull, and leaving the Sea Dragon form. Without enough mana nothing happens, and the bar flashes.
+   Mana hearts raise the most she can have by 20; there are three in a run (placeholder). Nothing may ever need them.
 3. Spells are learned one by one, each from a key area. Until those exist, the player knows all of them.
 4. Two spells are ready at once, each on its own button, which never holds anything else. Quick swap and the spell menu change them. A tap on quick swap takes the next spell; holding it pauses the game and shows all spells, each always in the same place, and letting go picks the one under the cursor.
 5. The player stops for a moment to cast. Being hit before the spell comes out cancels it.
@@ -148,6 +150,7 @@ To consider: Burden, which makes something heavy for a while.
    What she found for someone shows on the second page of the menu (Q or R turns the page), with who wants it once they have said so, until it is given back. The keys of the area and the goal of a run show there too.
 3. Lost things can be found before anyone asks for them. Enemies only count once the quest was given.
 4. Golden scales buy everything that is for sale. Shops show their goods in the open on a counter, each with its price below, and the keeper stands behind it. Hearts and mana potions can be bought again and again.
+   Chests give 10, 20, 50, 100 or 200, enemies 1, 5 or 10. Prices go by tens (hearts and mana 10, other wares 40 to 120). Runs from before this keep their old prices, a tenth of it.
 5. In some dungeons someone sits by a rug and sells hearts and mana potions.
 6. Whatever is needed to go on can be in a dungeon, a quest or a shop, and at least one plaque, ruin or person hints at where.
 
@@ -165,7 +168,7 @@ To consider: Burden, which makes something heavy for a while.
 
 1. A run shuffles spells and other items in a world. It is played alone, or as part of an Archipelago multiworld, which shuffles them between games.
 2. The world is either pre-made or generated from a seed and options, such as biomes, spells and the number of dungeons. A generated world can be saved and used again.
-3. Spells come from chests in caves and dungeons, quests and shops. A shop in a run shows what it sells; things from other games are wrapped. It never sells her own golden scales, which come one, five or ten at a time from everywhere else. The placeholder world uses the golden scales and dragon hearts that lie around.
+3. Spells come from chests in caves and dungeons, quests and shops. A shop in a run shows what it sells; things from other games are wrapped. It never sells her own golden scales, which come from everywhere else, 10 to 200 at a time. The placeholder world uses the golden scales and dragon hearts that lie around.
 4. The goal is either gemstones, one for clearing each dungeon, or enough trinkets hidden anywhere. Both names are placeholders.
 5. Spells that don't fit into a world's locations are known from the start.
 6. The rooms of a generated world are built from its plan, the same ones every time. What needs a spell lies behind a lock for it, such as a wide gap, a gate with an unlit torch or cracked rock. Every lock can be passed both ways with any of its spells, so nobody gets trapped. Blink may skip locks through thin walls; that is what it is for.
@@ -236,19 +239,6 @@ Wanted by the owner: the 19 rooms outside twice as wide and high, for more space
 - The land would be 320 x 320 cells and run into rooms inside at y 200 and dungeons at x 300, so those move first.
 - On the map it is twice as big as the screen, so the map needs a smaller scale besides moving it.
 
-### Golden scales, chests and bushes
-
-Wanted by the owner:
-- Far fewer chests that hold a single golden scale; they stand everywhere now. Take out chests that lead nowhere special instead of only filling them better. Their locations also leave the plans, so rebuild the apworld.
-- Chests hold 10, 20, 50, 100 or 200 golden scales. Enemies drop 1, 5 or 10.
-- Prices in shops, and what quests ask for, grow to match. What is needed still costs at most half of what lies in chests within reach before it (`DUNGEONS.md`).
-- The filler of runs and multiworlds follows (`items.json`, now 1, 5 and 10): new amounts get new ids, old ids are never reused.
-- Lush bushes as decoration that can also block the way, as things of their own that the sword cuts, not the bushes drawn at the edge of forests. They can drop health and golden scales.
-
-### Upgrades for the most mana
-
-Wanted by the owner: things to find that raise her most mana (100 now, `Mana.maximum`), as dragon hearts do for health. To decide: how many there are, how much each gives, and where they lie (side dungeons, quests, shops). They need a picture, a new kind of `gives` in `items.json` with a new id, saving, a mana bar that can grow, and a rebuilt apworld. No access rule may count on them.
-
 ### Lands that blend into each other
 
 Wanted by the owner: tiles for the change from one land to another, instead of the abrupt switch at the edge of a room. The Old Kingdom has 15 such edges (field meets desert, mountain, swamp and winter), generated worlds have more, between any two.
@@ -279,12 +269,8 @@ How to make one: `world/generator/maps/CLAUDE.md`. Numbers are those of `DUNGEON
 
 ### Random worlds
 
-- The land looks wrong (seen by the owner in a snowy world): square terraces with stairs stand alone in an empty field and lead to nothing. They are the `hill` pieces of `terrain.json`, only three drawings, thrown into each plot at random (`WorldBuilder`, up to 5 pieces) with no reason and nothing on top. Better:
-	- Hills that belong to the land: grown in uneven shapes from the edges of a room, as ridges and shelves along its walls, not boxes in the middle.
-	- What is raised has a reason: a chest, a pickup, a way across, an entrance, enemies that shoot down. Else no stairs lead up.
-	- Paths from way in to way out first, then ponds, trees and heights around them, with bushes and small finds between. The same goals as for the bigger overworld: winding, organic, not a few boxes.
-	- Change `WorldBuilder.VERSION` with it, and look at pictures of many worlds (`tools/maps/world_pictures.py`).
-- Generated worlds don't use the newer parts yet: nine of the enemies (scarab, sentry, warden, gargoyle, magma crab, mire hand, frost shell, thorn beetle, armored wyrm), keys, channels and boxes to carry. The enemies only need lines in `biomes.json`.
+- The ground of an open area is grown now (`ShapeGrower`): hills lean on walls, and have stairs and something to find. Still to do: winding paths from way in to way out first, with the rest around them, and areas that aren't boxes.
+- Generated worlds don't use keys, channels, boxes to carry, the warden and the armored wyrm yet.
 - 19 of the 31 spells open nothing in them, as `obstacles.json` and `locks.json` have no lock for them, such as Magnet, Raise, Lift, Swap, Gust and Stop.
 - DeathLink for multiworlds.
 

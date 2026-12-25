@@ -14,7 +14,8 @@ const KEYS_PLACE = Vector2(8, 70)
 const BAR_PLACE = Vector2(5, 3)
 const FILL_TOP = 14.0 # In the bar
 const MARK_COLOR = Color(0.165, 0.102, 0.188) # Between health points
-const MANA_BAR = Rect2(28, 36, 96, 5) # Its fill
+const MANA_BAR = Rect2(28, 36, 96, 5) # Its fill, for USUAL_MANA. Longer the more there can be
+const USUAL_MANA = 100.0
 const MANA_COLOR = Color(0.235, 0.361, 0.816)
 const MANA_LIGHT = Color(0.549, 0.863, 0.988)
 const MANA_LACKED_COLOR = Color(0.95, 0.5, 0.5)
@@ -40,6 +41,7 @@ var _boss_title := "" # Empty without a fight
 var _boss_part := 0.0 # Of its health
 var _message_left := 0.0
 var _mana_part := 1.0
+var _mana_length := MANA_BAR.size.x
 var _lacked_left := 0.0 # Seconds the mana bar still shows that it isn't enough
 var _shown_health := 0.0 # Follows the real health
 
@@ -80,10 +82,11 @@ func _draw() -> void:
 
 
 func _draw_mana():
-	var fill := Rect2(MANA_BAR.position, Vector2(roundf(MANA_BAR.size.x * _mana_part), MANA_BAR.size.y))
-	draw_rect(MANA_BAR.grow(2), MANA_LACKED_COLOR if _lacked_left > 0.0 else MARK_COLOR)
-	draw_rect(MANA_BAR.grow(1), MenuList.GOLD)
-	draw_rect(MANA_BAR, BOSS_BACK)
+	var bar := Rect2(MANA_BAR.position, Vector2(_mana_length, MANA_BAR.size.y))
+	var fill := Rect2(bar.position, Vector2(roundf(bar.size.x * _mana_part), bar.size.y))
+	draw_rect(bar.grow(2), MANA_LACKED_COLOR if _lacked_left > 0.0 else MARK_COLOR)
+	draw_rect(bar.grow(1), MenuList.GOLD)
+	draw_rect(bar, BOSS_BACK)
 	draw_rect(fill, MANA_COLOR)
 	draw_rect(Rect2(fill.position, Vector2(fill.size.x, 2)), MANA_LIGHT)
 
@@ -124,6 +127,7 @@ func show_health(current: int, maximum: int):
 
 func show_mana(current: int, maximum: int):
 	_mana_part = float(current) / maximum
+	_mana_length = roundf(MANA_BAR.size.x * maximum / USUAL_MANA)
 	queue_redraw()
 
 

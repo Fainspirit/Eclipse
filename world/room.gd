@@ -108,7 +108,7 @@ func keep(body: Body):
 
 
 # Puts broken objects back where they started, so no puzzle loses what it needs. What is fixed,
-# such as a cracked wall, stays broken
+# such as a cracked wall, stays broken, but bushes grow again
 func bring_back_broken():
 	_bring_back(_broken)
 	_broken.clear()
@@ -198,7 +198,7 @@ func _fresh_copy() -> Room:
 func _place(body: Body):
 	admit(body)
 	body.set_home()
-	if not body.is_fixed and body is not Actor: body.broken.connect(_broken.append.bind(body.name))
+	if not body.stays_gone() and body is not Actor: body.broken.connect(_broken.append.bind(body.name))
 
 
 func _is_gone(body_name: StringName) -> bool:

@@ -66,6 +66,10 @@ func task() -> String:
 	return line if _data.kind == "pay" or count == 1 else "%s: %d of %d" % [line, mini(progress, count), count]
 
 
+func wants_scales() -> bool:
+	return _data.kind == "pay"
+
+
 func is_complete() -> bool:
 	return progress >= count
 

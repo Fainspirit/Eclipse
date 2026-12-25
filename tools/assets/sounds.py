@@ -60,6 +60,7 @@ S=dict(
  dark=echo((np.sin(sweep(240,95,.5)+2*np.sin(2*np.pi*7*T(.5)))+.5*np.sin(sweep(254,99,.5)))*E(.5,.05,3)*.7,.12),
  fanfare=mix(*[(o,tone(n(m),d,k=2.6,h=(1,.6,.4,.25,.12))*.6) for o,m,d in((0,67,.16),(.13,67,.12),(.24,67,.12),(.35,72,.5),(.62,71,.2),(.78,74,.22),(.95,79,1.1),(.95,76,1.1),(.95,72,1.1),(.95,60,1.1))],(1.0,arp((84,88,91,96),.07,.5,h=bell,k=5)*.35)),
  stone=mix((0,lp(noise(.45),lin(700,250,.45))*E(.45,.03,3)*3),(.3,np.sin(sweep(120,60,.16))*E(.16,.002)*1.2)),
+ cut=mix((0,hp(noise(.07),2500)*E(.07,.002,5)),(.05,bp(noise(.22),1200,5000)*E(.22,.02,5)*.9)), # Last, so the noise of the others stays the same
 )
 loud=dict(cursor=.10,talk=.07,choose=.15,back=.14,sword=.15,roll=.12,push=.13,switch=.16)
 for k,y in S.items():

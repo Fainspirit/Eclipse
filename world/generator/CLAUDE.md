@@ -11,7 +11,7 @@ Makes worlds from a seed and options, and plays them alone or in a multiworld. D
 
 ## Random or static
 Every script here, in `archipelago_multiworld/` and in `tools/maps/` says at its top which it is for. New ones must, too.
-- **RANDOM** (randomizer, multiworlds, generated worlds): `world_generator.gd`, `world_layout.gd`, `world_builder.gd`, `item_placer.gd`, `run_hints.gd`, `generator_random.gd`, all of `archipelago_multiworld/`, `debug/try_worlds.gd`, `debug/tests/generator_test.gd`. Data: `areas`, `features`, `terrain`, `locks`, `goals`, `options`.
+- **RANDOM** (randomizer, multiworlds, generated worlds): `world_generator.gd`, `world_layout.gd`, `world_builder.gd`, `shape_grower.gd`, `item_placer.gd`, `run_hints.gd`, `generator_random.gd`, all of `archipelago_multiworld/`, `debug/try_worlds.gd`, `debug/tests/generator_test.gd`. Data: `areas`, `features`, `terrain`, `locks`, `goals`, `options`.
 - **STATIC** (the drawn dungeons, nothing left to chance): `maps/`, `map_builder.gd`, `tools/maps/`, `debug/tests/dungeon_test.gd`. `tools/maps/` only helps to make them and never runs in the game.
 - **BOTH**: `room_blueprint.gd`, `built_room.gd`, `debug/tests/builder_test.gd`, and what plays any run: `run_session.gd`, `news_feed.gd`, `world_run.gd`, `run_items.gd`. Data: `biomes`, `items`, `obstacles`, `symbols`; `worlds/` holds the drawn worlds' plans, which the randomizer shuffles.
 
@@ -28,7 +28,7 @@ Each entry shows up in the game's options, the yaml, the ids and the logic by it
 - `locks.json`, `terrain.json`, `symbols.json`: see "Rooms of generated worlds".
 
 ## Rules
-- Never change or reuse an id. Pre-made worlds' locations stay below 10000; each feature gets its own range (a region's locations are 100 apart).
+- Never change or reuse an id, and keep the entries of old items (such as 3001 to 3003) for runs that have them. Pre-made worlds' locations stay below 10000; each feature gets its own range (a region's locations are 100 apart).
 - `plan.py` in the apworld does the same as `world_generator.gd`. Change both together and run `parity_test.py`.
 - Any change to the data or the generator changes what a seed gives. Saved worlds and runs keep their plan.
 - Test: `debug/tests/generator_test.gd`. After changing data or worlds, run `python debug/run_tests.py generator builder archipelago`, which also rebuilds the apworld.
@@ -39,6 +39,7 @@ Each entry shows up in the game's options, the yaml, the ids and the logic by it
 
 ## Drawn maps of pre-made worlds
 A plan with `map` gets its rooms from `maps/<name>.json`, made by `map_builder.gd` (`WorldBuilder.for_plan` picks the builder). `worlds/old_kingdom.json` is one. Without `map`, its locations need a `node` in the rooms of `main/main.tscn`, as in `placeholder`. All numbers are cells.
+- A location that is on the map but not in the plan becomes a bush. Taking a chest out of the world means only taking it out of the plan, so older runs keep it.
 - Map: `version` (raise it when rooms change, so running saves only keep the player), `start`, `rooms`.
 - Room: `name`, `at` (corner in the world), `biome`, maybe `area` (enemies come back between areas; the biome without one), `rows` (symbols of `data/symbols.json`; any size; ones smaller than the view, 15 x 12, have black around them), and by cell of the room: `locations` (id to cell), `locks` (`obstacle` and corner, drawn over the rows; `look` of its walls and `floor`), `bodies` (`scene`, `at`, `with` properties). `heights` are rows of digits that lift cells and bridges. `location_details` (location id to properties of what stands there, such as `quest` or `price`), `guardians` (location id to the `scene`, `at` and maybe `with` properties of the boss that seals it). `entrances` (name to `scene`, `at` and `to`, the room and entrance it leads to) stand right south of a wall or cliff. `has_trees: false` and `is_dark` are for rooms inside.
 - Rooms outside lie side by side, those inside anywhere away from them. A side can be crossed where neither room has a wall, at level 0; both sides must agree on every cell (`builder_test.gd`).
@@ -48,7 +49,7 @@ A plan with `map` gets its rooms from `maps/<name>.json`, made by `map_builder.g
 ## Rooms of generated worlds
 - `world_builder.gd`: plan to rooms, always the same for a plan. `world_layout.gd` places the rooms in a grid; `room_blueprint.gd` holds one room as grids and bodies, and makes a `BuiltRoom` from it. `World.use_rooms` swaps them in before the save is loaded. It keeps the blueprints and makes a room only when she comes near, or something tied to it needs it (`RoomBlueprint.tied_rooms`).
 - A room is 3 x 2 plots of 18 x 32 cells: an open area in the south, and north of it maybe a vault with a location behind one lock per obstacle. A region with obstacles is entered through a plot that only leads on north, through its lock.
-- `locks.json`: a drawing 10 cells wide for each obstacle, passed from south to north. It must be passable both ways with each of its spells, so nobody gets trapped. `terrain.json`: pieces scattered in open areas; a space leaves the ground alone. `symbols.json`: what each symbol in them means.
-- `biomes.json`: `tiles` and `trees` (sheets in `assets/art/`), `terrain`, `is_dark`, `enemies`, `boss`, `music`, `prints` (what feet leave: a kind of `Footprints`). `scene` in `features.json`: what stands at a location. What someone sells or asks for is picked by `WorldBuilder`: `_add_shop`, `_find_quest` (from the `is_generic` ones in `people/data/quests.json`).
+- `locks.json`: a drawing 10 cells wide for each obstacle, passed from south to north. It must be passable both ways with each of its spells, so nobody gets trapped. `terrain.json`: what is scattered in open areas: a list of drawings (a space leaves the ground alone), or a `symbol` with `width` and `height`, from which `shape_grower.gd` grows an uneven shape (`is_raised`: a hill, with stairs and something to find; `deepest`: cells every part is tall). `symbols.json`: what each symbol in them means.
+- `biomes.json`: `tiles` and `trees` (sheets in `assets/art/`), `terrain`, `is_dark`, `enemies`, `tough` (more enemies, but ones that need a spell or water, so no quest asks for them), `boss`, `music`, `prints` (what feet leave: a kind of `Footprints`). `scene` in `features.json`: what stands at a location. What someone sells or asks for is picked by `WorldBuilder`: `_add_shop`, `_find_quest` (from the `is_generic` ones in `people/data/quests.json`).
 - Raise `WorldBuilder.VERSION` when plans give other rooms than before, also after changing `locks`, `terrain`, `symbols` or `biomes`; saved runs then keep the player but start in the first room.
 - Test: `debug/tests/builder_test.gd` passes every lock with real spells, and walks through whole worlds. A new obstacle needs a way to pass it in its `_pass`.

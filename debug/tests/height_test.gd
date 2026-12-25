@@ -563,3 +563,33 @@ func test_footprints():
 	_expect(prints.count(), 0, "prints after a while")
 	room.free()
 	space = null
+
+
+func test_a_mana_heart_gives_more_mana():
+	await _open_space()
+	var before := player.mana.maximum
+	player.mana.spend(50)
+	_add(_object("mana_heart"), player.position.x + 4.0)
+	await _wait(20)
+	_expect(player.mana.maximum, before + 20, "most mana")
+	_expect(player.mana.current, before + 20, "all of it is there")
+	var kept := player.mana.to_data()
+	var fresh := Mana.new()
+	root.add_child(fresh)
+	fresh.load_data(kept)
+	_expect([fresh.current, fresh.maximum], [before + 20, before + 20], "after loading")
+	fresh.load_data({"current": 30})
+	_expect(fresh.current, 30, "from a save without the most")
+	fresh.free()
+
+
+func test_bushes_are_cut_by_the_sword():
+	await _open_space()
+	var bush: Bush = _add(_object("bush"), 112.0)
+	await _wait(3)
+	await _hold([&"move_right"], 30)
+	_expect(player.global_position.x < 100.0, true, "it stands in the way")
+	await _hold([&"attack"], 2)
+	await _wait(30)
+	_expect(is_instance_valid(bush), false, "still there after a swing")
+	_expect(_add(_object("bush"), 300.0).stays_gone(), false, "gone for good")

@@ -87,10 +87,10 @@ func test_a_lost_thing():
 
 func test_a_paid_quest():
 	var giver: QuestGiver = await _meet("quest_giver", {"quest": "bridge_fund"})
-	player.scales = 5
+	player.scales = giver.count - 1
 	await _talk()
 	_expect(giver.is_taken, false, "rewarded without enough scales")
-	player.scales = 8
+	player.scales = giver.count + 2
 	await _talk()
 	_expect(giver.is_taken, true, "rewarded")
 	_expect(player.scales, 2, "scales left")
@@ -113,13 +113,13 @@ func test_buying():
 
 func test_buying_hearts():
 	var ware: ShopWare = await _meet("heart_ware", {})
-	player.scales = 9
+	player.scales = 25
 	await _talk()
-	_expect(player.scales, 9, "scales with full health")
+	_expect(player.scales, 25, "scales with full health")
 	player.health.damage(2)
 	await _talk()
 	await _talk()
-	_expect(player.scales, 9 - 2 * ware.price, "scales after two hearts")
+	_expect(player.scales, 25 - 2 * ware.price, "scales after two hearts")
 	_expect(player.health.current, player.health.maximum, "health after two hearts")
 	_expect(ware.is_taken, false, "sold out")
 
@@ -249,3 +249,17 @@ func _talk():
 	_expect(paused, false, "the dialog is over")
 	paused = false
 	await _wait(2)
+
+
+func test_runs_from_before_keep_their_prices():
+	var session: RunSession = current_scene._session
+	var ware := ShopWare.new()
+	ware.price = 80
+	session._make_cheap(ware)
+	_expect(ware.price, 8, "a price in an old run")
+	ware.free()
+	var giver: QuestGiver = await _meet("quest_giver", {"quest": "bridge_fund"})
+	current_scene._session._make_cheap(giver)
+	_expect(giver.count, 6, "what a quest asks for in an old run")
+	var run := WorldRun.new()
+	_expect(run.to_data().is_cheap, false, "new runs")

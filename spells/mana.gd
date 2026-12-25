@@ -35,12 +35,21 @@ func restore(amount: int):
 	_set_to(_exact + amount)
 
 
+# Fills it, too
+func raise_maximum(amount: int):
+	maximum += amount
+	_exact = maximum
+	changed.emit(current, maximum)
+
+
 func to_data() -> Dictionary:
-	return {"current": current}
+	return {"current": current, "maximum": maximum}
 
 
 func load_data(data: Dictionary):
-	_set_to(data.get("current", maximum))
+	maximum = data.get("maximum", maximum)
+	_exact = clampf(data.get("current", maximum), 0.0, maximum)
+	changed.emit(current, maximum)
 
 
 func _set_to(value: float):

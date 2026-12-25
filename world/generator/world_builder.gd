@@ -7,7 +7,7 @@ class_name WorldBuilder extends RefCounted
 # per obstacle. The same plan always gives the same rooms. What there is to build with comes from
 # the files in data/
 
-const VERSION = 6 # Raise it when plans give other rooms than before. Saves then only keep the player
+const VERSION = 7 # Raise it when plans give other rooms than before. Saves then only keep the player
 const FOLDER = "res://world/generator/data"
 const ART = "res://assets/art"
 const BURIED = "buried_treasure" # Needs no lock: the location itself is under the ground
@@ -38,6 +38,12 @@ const PAID_QUEST = "any_toll" # When there is no place for what others need
 const MOST_WARES = 4 # On one counter, besides hearts and mana
 const TRIES = 30 # To find a place for something
 const PIECES = 5 # Of terrain tried in each plot, placeholder
+const LEDGE_PERCENT = 65 # Of hills that lean on a wall, placeholder
+const FINDS = ["placeholder_golden_scales_5", "placeholder_golden_scales_10", "placeholder_heart", "placeholder_mana_orb"] # On hills, so there is a reason to go up
+const BUSH = "placeholder_bush" # Only where there are trees
+const BUSH_GROUPS = 3 # In each plot, placeholder
+const MOST_BUSHES = 4 # In each group
+const HEDGE_PERCENT = 30 # Of ways north inside a room that bushes close, placeholder
 const MOST_ENEMIES = 3 # In each plot, placeholder
 const CRATE_PERCENT = 40 # Of plots, placeholder
 const TORCHES = 3 # In each plot of a dark room, placeholder
@@ -354,13 +360,87 @@ func _fill_plot(plot: Plot, region: Dictionary):
 		_add_guardian(plot.room, int(treasure.id), biome.get("boss", DEFAULT_BOSS), _find_place(plot, BOSS_SPACE) + BOSS_SPACE / 2)
 		return
 	for i in PIECES:
-		var piece: Array = _random.pick(_terrain[_random.pick(biome.terrain)])
+		var kind: Variant = _terrain[_random.pick(biome.terrain)]
+		if kind is Dictionary:
+			_add_shape(plot, kind)
+			continue
+		var piece: Array = _random.pick(kind)
 		var size := Vector2i(piece[0].length(), piece.size())
 		var corner := _try_place(plot, size)
 		if corner != WorldLayout.NO_PLOT: plot.room.draw(piece, corner)
+	if plot.room.trees: _add_bushes(plot)
 	if _random.below(100) < CRATE_PERCENT: _scatter(plot, "placeholder_crate")
 	if plot.is_start: return
-	for i in _random.below(MOST_ENEMIES + 1): _scatter(plot, _random.pick(_enemies_in(region)))
+	for i in _random.below(MOST_ENEMIES + 1): _scatter(plot, _random.pick(_enemies_in(region) + biome.get("tough", [])))
+
+
+# Something grown. What is raised leans on a wall if it can, and has stairs and something to find
+func _add_shape(plot: Plot, kind: Dictionary):
+	var is_raised: bool = kind.get("is_raised", false)
+	var size := Vector2i(_random.between(int(kind.width[0]), int(kind.width[1])), _random.between(int(kind.height[0]), int(kind.height[1])))
+	var foot := Vector2i(0, 1) if is_raised else Vector2i.ZERO # Row for the stairs
+	var flush := Vector2i.ZERO
+	var corner := WorldLayout.NO_PLOT
+	if is_raised and _random.below(100) < LEDGE_PERCENT:
+		flush = _random.pick([Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT])
+		corner = _find_ledge(plot, size + foot, flush)
+	if corner == WorldLayout.NO_PLOT:
+		flush = Vector2i.ZERO
+		corner = _try_place(plot, size + foot)
+	if corner == WorldLayout.NO_PLOT: return
+	var rows := ShapeGrower.grow(size, kind.symbol, _random, flush, int(kind.get("deepest", ShapeGrower.THINNEST)))
+	plot.room.draw(rows, corner)
+	if is_raised: _add_stairs(plot, corner, rows)
+
+
+# Below its southern edge, where a cell beside it belongs to the hill, too. What it is worth going up for lies far from them
+func _add_stairs(plot: Plot, corner: Vector2i, rows: PackedStringArray):
+	var top: Array[Vector2i] = []
+	for y in rows.size(): for x in rows[y].length(): if rows[y][x] != RoomBlueprint.NOTHING: top.append(Vector2i(x, y))
+	var feet := top.filter(func(cell: Vector2i) -> bool: return cell + Vector2i.DOWN not in top and cell + Vector2i.LEFT in top and cell + Vector2i.RIGHT in top)
+	if not feet: feet = top.filter(func(cell: Vector2i) -> bool: return cell + Vector2i.DOWN not in top)
+	var stairs: Vector2i = _random.pick(feet) + Vector2i.DOWN
+	plot.room.draw(["S"], corner + stairs)
+	var find: Vector2i = top[0]
+	for cell in top: if cell.distance_squared_to(stairs) > find.distance_squared_to(stairs): find = cell
+	plot.room.add_body(_random.pick(FINDS), corner + find)
+
+
+# Where a hill of this size leans on the wall at that side, and leaves a way around itself. NO_PLOT when there is none
+func _find_ledge(plot: Plot, size: Vector2i, side: Vector2i) -> Vector2i:
+	for i in TRIES:
+		var corner := Vector2i(AREA_LEFT + _random.below(AREA_WIDTH - size.x + 1), plot.top + _random.below(maxi(1, AREA_BOTTOM - plot.top - size.y + 1)))
+		if side == Vector2i.UP: corner.y = plot.top
+		elif side == Vector2i.LEFT: corner.x = AREA_LEFT
+		else: corner.x = AREA_LEFT + AREA_WIDTH - size.x
+		if _is_ledge(plot.room, Rect2i(plot.origin() + corner, size), side): return plot.origin() + corner
+	return WorldLayout.NO_PLOT
+
+
+# Whether only wall lies on that side, and plain floor on all others
+func _is_ledge(room: RoomBlueprint, area: Rect2i, side: Vector2i) -> bool:
+	if not room.is_plain(area): return false
+	var around := area.grow(1)
+	for y in range(around.position.y, around.end.y):
+		for x in range(around.position.x, around.end.x):
+			var cell := Vector2i(x, y)
+			if area.has_point(cell): continue
+			var is_wall: bool = room.ground.get(cell, Space.Ground.WALL) == Space.Ground.WALL and not room.looks.has(cell)
+			var is_there: bool = y < area.position.y if side == Vector2i.UP else x < area.position.x if side == Vector2i.LEFT else x >= area.end.x
+			if is_wall != is_there or not is_wall and not room.is_plain(Rect2i(cell, Vector2i.ONE)): return false
+	return true
+
+
+# In small groups, and sometimes across the way to the next plot. The sword gets through
+func _add_bushes(plot: Plot):
+	for i in BUSH_GROUPS:
+		var size := Vector2i(_random.between(1, MOST_BUSHES), _random.between(1, 2))
+		var corner := _try_place(plot, size)
+		if corner == WorldLayout.NO_PLOT: continue
+		for y in size.y: for x in size.x: if _random.below(100) < 75: plot.room.add_body(BUSH, corner + Vector2i(x, y))
+	if Vector2i.UP not in plot.ways or plot.index.y == 0 or _random.below(100) >= HEDGE_PERCENT: return
+	var hedge := plot.area(WAY_NORTH.x, 1, WAY_NORTH.y, 1)
+	if plot.room.is_plain(hedge): for x in hedge.size.x: plot.room.add_body(BUSH, hedge.position + Vector2i(x, 0))
 
 
 # Returns whether it found a place
@@ -387,7 +467,7 @@ func _add_shop(room: RoomBlueprint, wares: Array, first: Vector2i):
 	room.add_body("placeholder_shopkeeper", first + Vector2i(-1, -1))
 	room.add_body("placeholder_counter", first + Vector2i.LEFT)
 	room.add_body("placeholder_heart_ware", first + Vector2i.LEFT * 2)
-	for i in wares.size(): _add_location(room, wares[i], first + Vector2i(i, 0), {"price": _random.between(ShopWare.PRICES.x, ShopWare.PRICES.y)})
+	for i in wares.size(): _add_location(room, wares[i], first + Vector2i(i, 0), {"price": ShopWare.PRICE_STEP * _random.between(ShopWare.PRICES.x, ShopWare.PRICES.y)})
 	room.add_body("placeholder_mana_ware", first + Vector2i(wares.size(), 0))
 
 

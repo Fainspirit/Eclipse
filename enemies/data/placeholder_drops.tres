@@ -4,11 +4,15 @@
 [ext_resource type="PackedScene" path="res://objects/placeholder_heart.tscn" id="heart"]
 [ext_resource type="PackedScene" path="res://objects/placeholder_golden_scale.tscn" id="scale"]
 [ext_resource type="PackedScene" path="res://objects/placeholder_mana_drop.tscn" id="mana"]
+[ext_resource type="PackedScene" path="res://objects/placeholder_golden_scales_5.tscn" id="scales_5"]
+[ext_resource type="PackedScene" path="res://objects/placeholder_golden_scales_10.tscn" id="scales_10"]
 
 [resource]
 script = ExtResource("table")
 chances = Dictionary[PackedScene, float]({
 ExtResource("heart"): 0.2,
-ExtResource("scale"): 0.35,
+ExtResource("scale"): 0.24,
+ExtResource("scales_5"): 0.08,
+ExtResource("scales_10"): 0.03,
 ExtResource("mana"): 0.25
 })

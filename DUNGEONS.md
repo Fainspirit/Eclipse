@@ -54,10 +54,10 @@ There are usually two or more needed places open at once. Whoever takes Mind Rea
 | 9 | Hill Cave | Gust | - | Hills, cave | small |
 | 10 | Smithy Cellar | Block | - | Farm, under the smithy | small |
 | 11 | The Silent Keeper | Mind Read | - | Sanctuary | quest, needed |
-| 12 | Witch's Hut | Wet | - | River, 30 golden scales | shop |
+| 12 | Witch's Hut | Wet | - | River, 300 golden scales | shop |
 | 13 | Guard Yard | Strike | - | Castle, court | trial |
 | 14 | Cliff Cave | Grow | Flame | Hills, cave | small, needed |
-| 15 | The Powder Maker | Blast | - | Village, 25 golden scales | shop, needed |
+| 15 | The Powder Maker | Blast | - | Village, 250 golden scales | shop, needed |
 | 16 | The Grave Without a Name | Rot | Flame | Graveyard | quest |
 | 17 | The Boar That Stayed | Charm | - | Farm and Northwest Woods | quest |
 | 18 | Lumber Loft | Lift | Bolt | Northwest Woods, house | small |
@@ -71,7 +71,7 @@ There are usually two or more needed places open at once. Whoever takes Mind Rea
 | 26 | Drowned Shrine | Sea Dragon | Freeze | Falls, ruins | small |
 | 27 | Castle Cells | Vanish | Bolt, Light | below the Castle, castle | small |
 | 28 | The Clock on the Isle | Rewind | Freeze, Magnet | Lake island, tower | quest |
-| 29 | The Peddler's Last Piece | Duplicate | Light | foot of the volcano, 100 golden scales | shop |
+| 29 | The Peddler's Last Piece | Duplicate | Light | foot of the volcano, 1000 golden scales | shop |
 | 30 | Eclipse Stair | Blink | Light, Stop | top of the volcano, tower | small |
 
 ### What opens the lands

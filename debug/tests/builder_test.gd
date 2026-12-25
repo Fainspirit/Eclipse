@@ -333,7 +333,7 @@ func test_she_never_arrives_in_something_solid():
 
 
 func test_stairs_lead_up_to_something():
-	for plan: Dictionary in _drawn_plans():
+	for plan: Dictionary in _drawn_plans() + range(10).map(func(number: int) -> Dictionary: return _generator.generate(number)):
 		var builder := WorldBuilder.for_plan(plan)
 		builder.build(plan)
 		for room in builder.rooms:
@@ -620,7 +620,7 @@ func _find_gate() -> Gate:
 # Which cells of a whole world lead to which, and through what
 class WorldMap:
 	const CLOSED = ["placeholder_cracked_rock", "placeholder_boulder", "placeholder_gate"]
-	const OPEN = ["placeholder_cave_mouth", "placeholder_house_door", "placeholder_gateway", "placeholder_way_out", "placeholder_stairwell", "placeholder_vine_seed", "placeholder_bridge_start", "placeholder_golden_scale", "placeholder_dead_roots", "placeholder_herd_boar", "placeholder_slime", "placeholder_horned_slime", "placeholder_bat", "placeholder_quest_trigger", "placeholder_dust_motes"]
+	const OPEN = ["placeholder_cave_mouth", "placeholder_house_door", "placeholder_gateway", "placeholder_way_out", "placeholder_stairwell", "placeholder_vine_seed", "placeholder_bridge_start", "placeholder_golden_scale", "placeholder_dead_roots", "placeholder_herd_boar", "placeholder_slime", "placeholder_horned_slime", "placeholder_bat", "placeholder_quest_trigger", "placeholder_dust_motes", "placeholder_bush", "placeholder_golden_scales_5", "placeholder_golden_scales_10", "placeholder_heart", "placeholder_mana_orb"] # The sword cuts bushes
 
 	var doors: Dictionary[Vector2i, String] = {} # To the regions of dungeons
 

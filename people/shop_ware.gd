@@ -5,14 +5,15 @@ class_name ShopWare extends RewardHolder
 
 const SCALE = preload("res://assets/art/golden_scale/idle.png") # A strip
 const SCALE_FRAME = Rect2(0, 0, 20, 20)
-const PRICES = Vector2i(4, 12) # Lowest and highest in generated worlds, placeholder
+const PRICES = Vector2i(4, 12) # Lowest and highest in generated worlds, times PRICE_STEP. Placeholder
+const PRICE_STEP = 10
 const FONT = preload("res://assets/fonts/text.fnt")
 const FONT_OUTLINED = preload("res://assets/fonts/text_outlined.fnt")
 const FRAMES_PER_SECOND = 8.0
 const DIGITS_WIDTH = 24 # Of the runner that hangs from the counter
 const INK = Color(0.165, 0.102, 0.188)
 
-@export var price := 5 # Golden scales, placeholder
+@export var price := 50 # Golden scales, placeholder
 @export var restocks := false # Can be bought again and again
 @export var title := "" # The reward's own words without one
 @export var picture: Texture2D # A strip of square frames. The reward's own without one

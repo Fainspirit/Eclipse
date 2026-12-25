@@ -30,7 +30,7 @@ func id_of(item_name: String) -> int:
 
 # New and lasting, so worth a fanfare
 func is_grand(id: int) -> bool:
-	return _items.has(id) and not _items[id].get("is_filler", false)
+	return _items.has(id) and (_items[id].gives.is_empty() or _reward_of(_items[id].gives).is_grand())
 
 
 # A strip of square frames. Things from other games are wrapped

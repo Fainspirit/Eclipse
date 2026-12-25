@@ -33,7 +33,13 @@
 	{"id": 1001, "name": "Gemstone", "picture": "gemstone", "gives": {}},
 	{"id": 1002, "name": "Trinket", "picture": "trinket", "gives": {}},
 	{"id": 2001, "name": "Dragon Heart", "gives": {"more_health": 1}, "in_pool": 2},
-	{"id": 3001, "name": "Golden Scale", "gives": {"scales": 1}, "is_filler": true, "share": 50},
-	{"id": 3002, "name": "5 Golden Scales", "gives": {"scales": 5}, "is_filler": true, "share": 35},
-	{"id": 3003, "name": "10 Golden Scales", "gives": {"scales": 10}, "is_filler": true, "share": 15}
+	{"id": 2002, "name": "Mana Heart", "gives": {"more_mana": 20}, "in_pool": 3},
+	{"id": 3001, "name": "Golden Scale", "gives": {"scales": 1}},
+	{"id": 3002, "name": "5 Golden Scales", "gives": {"scales": 5}},
+	{"id": 3003, "name": "10 Golden Scales", "gives": {"scales": 10}},
+	{"id": 3004, "name": "Handful of Golden Scales", "gives": {"scales": 10}, "is_filler": true, "share": 35},
+	{"id": 3005, "name": "Pouch of Golden Scales", "gives": {"scales": 20}, "is_filler": true, "share": 30},
+	{"id": 3006, "name": "Purse of Golden Scales", "gives": {"scales": 50}, "is_filler": true, "share": 22},
+	{"id": 3007, "name": "Sack of Golden Scales", "gives": {"scales": 100}, "is_filler": true, "share": 9},
+	{"id": 3008, "name": "Hoard of Golden Scales", "gives": {"scales": 200}, "is_filler": true, "share": 4}
 ]

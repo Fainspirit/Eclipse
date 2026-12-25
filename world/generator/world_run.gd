@@ -14,6 +14,7 @@ static var folder := "user://" # Tests use their own
 var server := "" # Empty when playing alone
 var slot := ""
 var seed_name := ""
+var is_cheap := false # From when golden scales came one, five or ten at a time: all prices are a tenth
 var plan := {} # See plan.py in the apworld
 var goal := {} # item: a name, count
 var received: Array[int] = [] # Item ids, in the server's order
@@ -74,7 +75,7 @@ func item_at(location: int) -> int:
 
 
 func to_data() -> Dictionary:
-	return {"server": server, "slot": slot, "seed_name": seed_name, "plan": plan, "goal": goal, "received": received, "checked": checked, "placed": placed, "hints": hints, "game": game, "layout": layout}
+	return {"server": server, "slot": slot, "seed_name": seed_name, "is_cheap": is_cheap, "plan": plan, "goal": goal, "received": received, "checked": checked, "placed": placed, "hints": hints, "game": game, "layout": layout}
 
 
 func save() -> bool:
@@ -108,6 +109,7 @@ func _read(file: String) -> bool:
 	server = data.get("server", "")
 	slot = data.get("slot", "")
 	seed_name = data.get("seed_name", "")
+	is_cheap = data.get("is_cheap", true)
 	plan = data.get("plan", {})
 	goal = data.get("goal", {})
 	received.assign(data.get("received", []))
