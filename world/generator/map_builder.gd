@@ -9,6 +9,9 @@ class_name MapBuilder extends WorldBuilder
 
 const MAPS = "res://world/generator/maps"
 
+const LEVELS_BEHIND = {"placeholder_cave_mouth": 2, "placeholder_house_door": 2, "placeholder_gateway": 2} # How much land has to rise behind a door for all of it to fit
+const BEHIND_DOORS: Array[Vector2i] = [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1), Vector2i(-1, -2), Vector2i(0, -2), Vector2i(1, -2)]
+
 var _map: Dictionary
 
 
@@ -50,6 +53,7 @@ func _read_rooms(planned: Array) -> bool:
 		if room.trees: for id: String in drawn.get("locations", {}): if not locations.has(id): room.add_body(BUSH, _cell(drawn.locations[id])) # Where a chest was taken out of the world
 		for id: String in drawn.get("guardians", {}): _add_guardian(room, int(id), drawn.guardians[id].scene, _cell(drawn.guardians[id].at), drawn.guardians[id].get("with", {}))
 		rooms.append(room)
+	LandBlender.blend(rooms)
 	return places.size() == locations.size()
 
 
@@ -118,6 +122,7 @@ func _read_room(drawn: Dictionary) -> RoomBlueprint:
 	room.name = drawn.name
 	room.position = Vector2(_cell(drawn.at) * Space.TILE)
 	_dress(room, _biomes[drawn.biome], drawn.get("has_trees", true))
+	room.is_outside = drawn.get("has_trees", true) and not drawn.has("dungeon")
 	room.area = drawn.get("area", drawn.biome)
 	room.map_name = drawn.get("dungeon", "")
 	if not drawn.has("dungeon"): room.land = drawn.name # One of many rooms in a large area
@@ -134,7 +139,17 @@ func _read_room(drawn: Dictionary) -> RoomBlueprint:
 
 
 func _add_entrance(room: RoomBlueprint, entrance: String, drawn: Dictionary):
-	room.add_body(drawn.scene, _cell(drawn.at), {"leads_to": drawn.to}, entrance)
+	var cell := _cell(drawn.at)
+	room.add_body(drawn.scene, cell, {"leads_to": drawn.to}, entrance)
+	if drawn.scene in LEVELS_BEHIND: _raise_behind(room, cell, room.levels.get(cell, 0) + int(LEVELS_BEHIND[drawn.scene]))
+
+
+# So a doorway isn't taller than what it is in. Leaves alone what already is high enough, or isn't plain land or wall
+func _raise_behind(room: RoomBlueprint, door: Vector2i, level: int):
+	for place in BEHIND_DOORS:
+		var cell := door + place
+		if room.ground.get(cell, -1) == Space.Ground.WALL: room.levels[cell] = maxi(room.levels.get(cell, 0), room.levels.get(door, 0))
+		elif room.ground.get(cell, -1) == Space.Ground.FLOOR and not room.taken.has(cell) and not room.bridges.has(cell): room.levels[cell] = maxi(room.levels.get(cell, 0), level)
 
 
 func _cell(numbers: Array) -> Vector2i:

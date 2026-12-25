@@ -12,6 +12,7 @@ const FOLDER = "res://world/generator/data"
 const ART = "res://assets/art"
 const BURIED = "buried_treasure" # Needs no lock: the location itself is under the ground
 const BURIED_SCENE = "placeholder_golden_scale"
+const OUTSIDE = "overworld" # The kind of region whose lands blend into each other
 const DEFAULT_SCENE = "placeholder_pedestal"
 const PLOT = Vector2i(18, 32) # Cells. Tall enough to fight a boss below any two locks
 const AREA_LEFT = 1 # Columns of the open area and the vault
@@ -99,6 +100,7 @@ func build(plan: Dictionary) -> bool:
 	var layout := WorldLayout.find(regions, _random)
 	if not layout: return false
 	for region in plan.regions: _build_region(region, layout)
+	LandBlender.blend(rooms)
 	return true
 
 
@@ -191,6 +193,7 @@ func _new_room(region: Dictionary, spot: WorldLayout.Spot) -> RoomBlueprint:
 	room.map_name = region.name
 	room.position = Vector2(spot.cell * room.size * Space.TILE)
 	_dress(room, biome, _areas.get(region.kind, {}).get("has_trees", false))
+	room.is_outside = region.kind == OUTSIDE
 	room.fill(Rect2i(Vector2i.ZERO, room.size), Space.Ground.WALL)
 	rooms.append(room)
 	return room

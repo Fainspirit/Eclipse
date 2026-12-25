@@ -7,6 +7,7 @@ signal woke(boss: Boss)
 
 const STATUS_SECONDS = 1.5 # It shakes off everything after that. Placeholder
 const FASTEST = 0.55 # Of its pauses and warnings, when it is nearly defeated. Placeholder
+const WEAKNESS_PAUSE = 150 # Ticks until its weakness hurts it again, so one spell alone takes long. Placeholder
 const SCATTER = 90.0 # Pixels per second its drops fly apart
 
 @export var title := ""
@@ -14,6 +15,8 @@ const SCATTER = 90.0 # Pixels per second its drops fly apart
 @export var prize: PackedScene # Always left behind, and kept until it is taken
 
 var is_awake := false
+
+var _weak_again := 0 # Physics frame
 
 
 func stays_gone() -> bool:
@@ -47,6 +50,16 @@ func add_status(status: StatusData):
 	if status.mood != StatusData.Mood.NONE: return
 	super(status)
 	if has_status(status) and status != slip_status: _statuses[status] = minf(_statuses[status], STATUS_SECONDS) # Its own fall lasts
+
+
+# Fire dies in the water it stands in. What bursts out of it does so every time
+func _on_touched(element: Element.Kind):
+	if element not in hurt_by or element == Element.Kind.FIRE and stands_on(Space.Ground.WATER): return
+	if Engine.get_physics_frames() < _weak_again:
+		if flare_reach > 0.0: burst(element, flare_reach)
+		return
+	_weak_again = Engine.get_physics_frames() + WEAKNESS_PAUSE
+	super(element)
 
 
 func _death_sound() -> StringName:

@@ -18,6 +18,8 @@ var size: Vector2i # Cells
 var art: Texture2D
 var trees: Texture2D # Null for walls of rock
 var is_dark := false
+var is_outside := false # Its land blends into those beside it
+var lands: Dictionary[Vector2i, LandLook] = {} # Cells that look like the land beside it
 var is_cold := false
 var below := "" # As in Room
 var below_offset := Vector2i.ZERO
