@@ -261,13 +261,15 @@ Where the lands go, as the owner decided after a first sketch:
 - The Frozen Lake moves to the northeast corner, above the Falls.
 - The Eastern Ruins stop being desert.
 - Something new fills the empty northwest, between the woods and the Volcano. Proposed: a burnt forest, the Ashwood.
-- Where the Frozen Lake was, in the southeast, lies a coast. The sea runs off the map's edges in a slanting shore, without a cutoff.
+- Where the Frozen Lake was, in the southeast, lies a coast. The sea runs off the map's edges in a slanting shore, without a cutoff. It has a harbor town, the second town besides the Village.
 - Everything from the Eastern Ruins over East Bank and the Lake to the Swamp is humid: overgrown or swampy.
 - Most lands are joined to their neighbors in a few places, so the randomizer has different routes. Not every pair needs a way.
 - The Mountain connects the lands that are awkward to get to. No way into it is open from the start.
 - No ways between North Road and Sanctuary, Sanctuary and River, or River Road and Eastern Ruins, and only one between the Northwest Woods and the Ashwood.
 
 Open ways, each one place unless a number says otherwise: Northwest Woods to North Road (2); North Road to Village; Sanctuary to Castle; River to River Road and Eastern Ruins; Eastern Ruins to East Bank; Village to Castle and Farm; Castle to Home and River Road; Farm to Grove; Grove to Home and Hills; Hills to Swamp; Home to Swamp, Lake and East Bank; Swamp to Lake; East Bank to Coast; Mountain to Falls and Frozen Lake; Ashwood to Volcano.
+
+What locks a way lies in the land it belongs to, and looks like a part of it. The lava before the Ashwood lies in the Ashwood, not in the green woods; the wall of ice lies in the snow of the Frozen Lake, not at the Falls.
 
 Ways that need a spell, chosen by the agent. In the order of the story every spell can be reached. What stands in the way is a proposal; those marked "new" have no entry in `obstacles.json` yet:
 
