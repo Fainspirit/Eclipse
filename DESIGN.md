@@ -228,6 +228,7 @@ Items marked with a question need an answer from Open Questions first.
 - Final sounds and music. The ones so far were calculated by a script and never heard by its maker.
 - Real areas with puzzles that need spells, replacing the `placeholder_*` rooms.
 - A secret area where the world is scrambled: every tile has a random kind of ground and height, as in the test map of all terrain corners. It must still be possible to cross and leave it. (Where is it hidden, and what is found there?)
+- Fast travel, wanted by the owner: special objects in the world that she uses once to unlock traveling to that point. Place them with the plan of the bigger overworld.
 
 ### A bigger overworld
 
@@ -253,6 +254,8 @@ What the owner wants of the redraw, after seeing the whole land in one picture (
 9. Every area is of one piece, not thrown together. If it has ruins, a variety of them is scattered sensibly.
 10. Enemies guard a path, an area or a treasure, and don't just stand anywhere.
 11. Every area has several ways through it, some of which may need certain spells. The exception is the way to a dungeon's entrance: it may require one specific spell, as the logical requirement to get in.
+
+The Mountain becomes an elaborate network of caves and tunnels that connect its different heights. Use the larger map for more entrances and deliberately designed areas, not cramped entrances and canyons outside.
 
 Examples the owner gave, as the places were on 2026-12-25 (room, and cell in it):
 - Bad: the doorway of the dry well (Desert, 13, 30). It is layered wrongly, and its building is impossibly thin.
