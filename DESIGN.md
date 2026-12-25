@@ -44,6 +44,7 @@ Agents may make decisions here when they are logical and make sense. The owner c
 4. Enemies can't leave their room.
 5. Rooms belong to areas, such as a land, a cave or a dungeon. Enemies that died come back when she goes into another area, not between rooms of the same one.
 6. Objects that were destroyed are back where they started once the player leaves the room and returns. Cracked walls and floors stay broken.
+7. Main roads stay clear. Optional puzzles, shops and the like lie off to the side, as extra areas to explore.
 
 ### 3. Fighting
 
@@ -242,7 +243,7 @@ Wanted by the owner: the 19 rooms outside twice as wide and high, for more space
 
 What the owner wants of the redraw, after seeing the whole land in one picture (`tools/maps/world_map.py`):
 1. Every area has a purpose or is decorated. No empty, barren fields.
-2. Place puzzles, locations and paths sensibly first, then the decorations around them. Keep main roads clear: optional puzzles and shops lie off to the side, as extra areas to explore.
+2. Place puzzles, locations and paths sensibly first, then the decorations around them. Main roads stay clear (Mechanics 2, rule 7).
 3. Each kind of entrance has surroundings that fit it. No stone entrance that leads into trees.
 4. Buildings make sense: no random walls around a chest, no door into a building 1 or 2 tiles thick.
 5. Lands make sense and reach into each other a little. No abrupt cutoffs.
