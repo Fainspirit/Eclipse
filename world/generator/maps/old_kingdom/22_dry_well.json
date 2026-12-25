@@ -18,13 +18,13 @@
 			"wide_gap_with_post"
 		],
 		"regions": [
-			{"name": "Dry Well", "from": "Desert", "kind": "overworld", "biome": "temple", "obstacles": ["with_hook", "with_erupt"]}
+			{"name": "Dry Well", "from": "Desert", "kind": "overworld", "biome": "temple", "obstacles": []}
 		],
 		"locations": [
-			{"id": 1440, "name": "Silt Chamber", "region": "Dry Well", "kind": "pedestal", "obstacles": [], "home": "Parch"},
-			{"id": 1441, "name": "Rope Store", "region": "Dry Well", "kind": "chest", "obstacles": []},
-			{"id": 1442, "name": "Mill Door", "region": "Dry Well", "kind": "chest", "obstacles": ["with_parch"]},
-			{"id": 1443, "name": "Well Bottom", "region": "Dry Well", "kind": "chest", "obstacles": ["with_parch"]}
+			{"id": 1440, "name": "Silt Chamber", "region": "Dry Well", "kind": "pedestal", "obstacles": ["with_hook", "with_erupt"], "home": "Parch"},
+			{"id": 1441, "name": "Rope Store", "region": "Dry Well", "kind": "chest", "obstacles": ["with_hook", "with_erupt"]},
+			{"id": 1442, "name": "Mill Door", "region": "Dry Well", "kind": "chest", "obstacles": ["with_hook", "with_erupt", "with_parch"]},
+			{"id": 1443, "name": "Well Bottom", "region": "Dry Well", "kind": "chest", "obstacles": ["with_hook", "with_erupt", "with_parch"]}
 		]
 	},
 	"areas": {
@@ -278,7 +278,7 @@
 		},
 		{
 			"name": "RingWalk",
-			"at": [40, 0],
+			"at": [36, 0],
 			"rows": [
 				"##############################",
 				"##############################",
@@ -332,7 +332,7 @@
 		},
 		{
 			"name": "SiltChamber",
-			"at": [80, 0],
+			"at": [70, 0],
 			"rows": [
 				"#######################",
 				"#######################",

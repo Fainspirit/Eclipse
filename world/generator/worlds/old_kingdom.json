@@ -20,6 +20,10 @@
 		{"name": "Cliff Cave", "from": "Overworld", "kind": "overworld", "biome": "cave", "obstacles": [], "is_drawn": true},
 		{"name": "Nameless Grave", "from": "Overworld", "kind": "overworld", "biome": "ruins", "obstacles": [], "is_drawn": true},
 		{"name": "Stray Boar", "from": "Overworld", "kind": "overworld", "biome": "field", "obstacles": [], "is_drawn": true},
+		{"name": "Mirror Court", "from": "Overworld", "kind": "overworld", "biome": "palace", "obstacles": [], "is_drawn": true},
+		{"name": "Mole Run", "from": "Overworld", "kind": "overworld", "biome": "cave", "obstacles": [], "is_drawn": true},
+		{"name": "Dry Well", "from": "Desert", "kind": "overworld", "biome": "temple", "obstacles": [], "is_drawn": true},
+		{"name": "Drowned Shrine", "from": "Falls", "kind": "overworld", "biome": "ruins", "obstacles": [], "is_drawn": true},
 		{"name": "Ember Forge", "from": "Volcano", "kind": "overworld", "biome": "volcano", "obstacles": [], "is_drawn": true}
 	],
 	"locations": [
@@ -155,6 +159,22 @@
 		{"id": 1320, "name": "Nameless Grave", "region": "Nameless Grave", "kind": "quest", "obstacles": ["with_flame"], "home": "Rot", "is_drawn": true},
 		{"id": 1321, "name": "Grave Vault", "region": "Nameless Grave", "kind": "chest", "obstacles": ["with_rot", "with_flame"], "is_drawn": true},
 		{"id": 1340, "name": "Stray Boar", "region": "Stray Boar", "kind": "quest", "obstacles": [], "home": "Charm", "is_drawn": true},
-		{"id": 1341, "name": "Boar Hollow", "region": "Stray Boar", "kind": "chest", "obstacles": ["with_charm"], "is_drawn": true}
+		{"id": 1341, "name": "Boar Hollow", "region": "Stray Boar", "kind": "chest", "obstacles": ["with_charm"], "is_drawn": true},
+		{"id": 1400, "name": "Still Mirror", "region": "Mirror Court", "kind": "pedestal", "obstacles": ["with_hook"], "home": "Swap", "is_drawn": true},
+		{"id": 1401, "name": "Gallery Ledge", "region": "Mirror Court", "kind": "chest", "obstacles": ["with_hook"], "is_drawn": true},
+		{"id": 1402, "name": "Checkered Nook", "region": "Mirror Court", "kind": "chest", "obstacles": ["with_hook", "with_swap"], "is_drawn": true},
+		{"id": 1403, "name": "Glass Terrace", "region": "Mirror Court", "kind": "chest", "obstacles": ["with_hook", "with_swap"], "is_drawn": true},
+		{"id": 1420, "name": "Mole's Den", "region": "Mole Run", "kind": "pedestal", "obstacles": ["with_erupt"], "home": "Bury", "is_drawn": true},
+		{"id": 1421, "name": "Mole's Bedside", "region": "Mole Run", "kind": "chest", "obstacles": ["with_erupt"], "is_drawn": true},
+		{"id": 1422, "name": "Long Burrow", "region": "Mole Run", "kind": "chest", "obstacles": ["with_erupt", "with_bury"], "is_drawn": true},
+		{"id": 1423, "name": "Dead End", "region": "Mole Run", "kind": "chest", "obstacles": ["with_erupt", "with_bury"], "is_drawn": true},
+		{"id": 1440, "name": "Silt Chamber", "region": "Dry Well", "kind": "pedestal", "obstacles": ["with_hook", "with_erupt"], "home": "Parch", "is_drawn": true},
+		{"id": 1441, "name": "Rope Store", "region": "Dry Well", "kind": "chest", "obstacles": ["with_hook", "with_erupt"], "is_drawn": true},
+		{"id": 1442, "name": "Mill Door", "region": "Dry Well", "kind": "chest", "obstacles": ["with_hook", "with_erupt", "with_parch"], "is_drawn": true},
+		{"id": 1443, "name": "Well Bottom", "region": "Dry Well", "kind": "chest", "obstacles": ["with_hook", "with_erupt", "with_parch"], "is_drawn": true},
+		{"id": 1520, "name": "Shell Hall", "region": "Drowned Shrine", "kind": "pedestal", "obstacles": ["with_freeze"], "home": "Sea Dragon", "is_drawn": true},
+		{"id": 1521, "name": "Falls' Foot", "region": "Drowned Shrine", "kind": "chest", "obstacles": ["with_freeze"], "is_drawn": true},
+		{"id": 1522, "name": "Heart Pool", "region": "Drowned Shrine", "kind": "chest", "obstacles": ["with_freeze", "with_sea_dragon"], "is_drawn": true},
+		{"id": 1523, "name": "Warm Steps", "region": "Drowned Shrine", "kind": "chest", "obstacles": ["with_freeze", "with_sea_dragon"], "is_drawn": true}
 	]
 }

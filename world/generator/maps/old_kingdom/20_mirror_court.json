@@ -14,13 +14,13 @@
 			"hook"
 		],
 		"regions": [
-			{"name": "Mirror Court", "from": "Overworld", "kind": "overworld", "biome": "palace", "obstacles": ["with_hook"]}
+			{"name": "Mirror Court", "from": "Overworld", "kind": "overworld", "biome": "palace", "obstacles": []}
 		],
 		"locations": [
-			{"id": 1400, "name": "Still Mirror", "region": "Mirror Court", "kind": "pedestal", "obstacles": [], "home": "Swap"},
-			{"id": 1401, "name": "Gallery Ledge", "region": "Mirror Court", "kind": "chest", "obstacles": []},
-			{"id": 1402, "name": "Checkered Nook", "region": "Mirror Court", "kind": "chest", "obstacles": ["with_swap"]},
-			{"id": 1403, "name": "Glass Terrace", "region": "Mirror Court", "kind": "chest", "obstacles": ["with_swap"]}
+			{"id": 1400, "name": "Still Mirror", "region": "Mirror Court", "kind": "pedestal", "obstacles": ["with_hook"], "home": "Swap"},
+			{"id": 1401, "name": "Gallery Ledge", "region": "Mirror Court", "kind": "chest", "obstacles": ["with_hook"]},
+			{"id": 1402, "name": "Checkered Nook", "region": "Mirror Court", "kind": "chest", "obstacles": ["with_hook", "with_swap"]},
+			{"id": 1403, "name": "Glass Terrace", "region": "Mirror Court", "kind": "chest", "obstacles": ["with_hook", "with_swap"]}
 		]
 	},
 	"areas": {
@@ -282,7 +282,7 @@
 		},
 		{
 			"name": "TwinCells",
-			"at": [40, 0],
+			"at": [30, 0],
 			"rows": [
 				"###########################",
 				"###########################",
@@ -339,7 +339,7 @@
 		},
 		{
 			"name": "MirrorGallery",
-			"at": [80, 0],
+			"at": [62, 0],
 			"rows": [
 				"#################################",
 				"#################################",

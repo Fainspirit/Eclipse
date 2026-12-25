@@ -14,13 +14,13 @@
 			"erupt"
 		],
 		"regions": [
-			{"name": "Mole Run", "from": "Overworld", "kind": "overworld", "biome": "cave", "obstacles": ["with_erupt"]}
+			{"name": "Mole Run", "from": "Overworld", "kind": "overworld", "biome": "cave", "obstacles": []}
 		],
 		"locations": [
-			{"id": 1420, "name": "Mole's Den", "region": "Mole Run", "kind": "pedestal", "obstacles": [], "home": "Bury"},
-			{"id": 1421, "name": "Mole's Bedside", "region": "Mole Run", "kind": "chest", "obstacles": []},
-			{"id": 1422, "name": "Long Burrow", "region": "Mole Run", "kind": "chest", "obstacles": ["with_bury"]},
-			{"id": 1423, "name": "Dead End", "region": "Mole Run", "kind": "chest", "obstacles": ["with_bury"]}
+			{"id": 1420, "name": "Mole's Den", "region": "Mole Run", "kind": "pedestal", "obstacles": ["with_erupt"], "home": "Bury"},
+			{"id": 1421, "name": "Mole's Bedside", "region": "Mole Run", "kind": "chest", "obstacles": ["with_erupt"]},
+			{"id": 1422, "name": "Long Burrow", "region": "Mole Run", "kind": "chest", "obstacles": ["with_erupt", "with_bury"]},
+			{"id": 1423, "name": "Dead End", "region": "Mole Run", "kind": "chest", "obstacles": ["with_erupt", "with_bury"]}
 		]
 	},
 	"areas": {
@@ -225,7 +225,7 @@
 		},
 		{
 			"name": "DeadEnd",
-			"at": [40, 0],
+			"at": [30, 0],
 			"below": "Den",
 			"below_offset": [0, -13],
 			"rows": [
@@ -278,7 +278,7 @@
 		},
 		{
 			"name": "Larder",
-			"at": [80, 0],
+			"at": [64, 0],
 			"rows": [
 				"#########################",
 				"#########################",
@@ -404,7 +404,7 @@
 				{"scene": "placeholder_gate", "at": [25, 14], "name": "ExitGate", "with": {"stays_open": true}, "links": {"triggers": ["DeepPlate"]}},
 				{"scene": "placeholder_plaque", "at": [5, 8], "with": {"words": ["One stone, two plates. First the near one, or you will dig all day."]}},
 				{"scene": "placeholder_bat", "at": [25, 10], "name": "BurrowBat"},
-				{"scene": "placeholder_slime", "at": [26, 17], "name": "BurrowSlime"},
+				{"scene": "placeholder_slime", "at": [24, 11], "name": "BurrowSlime"},
 				{"scene": "placeholder_torch", "at": [3, 9], "with": {"is_on": true, "glow": 96.0}},
 				{"scene": "placeholder_torch", "at": [6, 12], "with": {"is_on": true, "glow": 96.0}},
 				{"scene": "placeholder_torch", "at": [23, 9], "with": {"is_on": true, "glow": 96.0}},

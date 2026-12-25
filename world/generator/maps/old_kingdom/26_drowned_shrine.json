@@ -17,13 +17,13 @@
 			"deep_water"
 		],
 		"regions": [
-			{"name": "Drowned Shrine", "from": "Falls", "kind": "overworld", "biome": "ruins", "obstacles": ["with_freeze"]}
+			{"name": "Drowned Shrine", "from": "Falls", "kind": "overworld", "biome": "ruins", "obstacles": []}
 		],
 		"locations": [
-			{"id": 1520, "name": "Shell Hall", "region": "Drowned Shrine", "kind": "pedestal", "obstacles": [], "home": "Sea Dragon"},
-			{"id": 1521, "name": "Falls' Foot", "region": "Drowned Shrine", "kind": "chest", "obstacles": []},
-			{"id": 1522, "name": "Heart Pool", "region": "Drowned Shrine", "kind": "chest", "obstacles": ["with_sea_dragon"]},
-			{"id": 1523, "name": "Warm Steps", "region": "Drowned Shrine", "kind": "chest", "obstacles": ["with_sea_dragon"]}
+			{"id": 1520, "name": "Shell Hall", "region": "Drowned Shrine", "kind": "pedestal", "obstacles": ["with_freeze"], "home": "Sea Dragon"},
+			{"id": 1521, "name": "Falls' Foot", "region": "Drowned Shrine", "kind": "chest", "obstacles": ["with_freeze"]},
+			{"id": 1522, "name": "Heart Pool", "region": "Drowned Shrine", "kind": "chest", "obstacles": ["with_freeze", "with_sea_dragon"]},
+			{"id": 1523, "name": "Warm Steps", "region": "Drowned Shrine", "kind": "chest", "obstacles": ["with_freeze", "with_sea_dragon"]}
 		]
 	},
 	"areas": {
@@ -154,8 +154,8 @@
 			],
 			"bodies": [
 				{"scene": "placeholder_statue", "at": [11, 6], "with": {"speaker": "Drowned dragon", "hint_for": "sea_dragon", "words": ["Blue below the line, grey above it.", "The line has moved since. The dragon has not."], "thought": "Come in. It is only cold until you belong here."}},
-				{"scene": "placeholder_plaque", "at": [7, 6], "with": {"words": ["Shrine of the Two Waters.", "Dry feet are asked to knock."]}},
-				{"scene": "placeholder_rubble", "at": [6, 8]}
+				{"scene": "placeholder_plaque", "at": [6, 6], "with": {"words": ["Shrine of the Two Waters.", "Dry feet are asked to knock."]}},
+				{"scene": "placeholder_rubble", "at": [5, 9]}
 			],
 			"entrances": {"ShrineDoor": {"scene": "placeholder_gateway", "at": [9, 4], "to": "FallsFoot/WayOut"}}
 		}
@@ -240,7 +240,7 @@
 		},
 		{
 			"name": "WarmSteps",
-			"at": [40, 0],
+			"at": [32, 0],
 			"rows": [
 				"#################################",
 				"#################################",
@@ -302,7 +302,7 @@
 		},
 		{
 			"name": "ShellHall",
-			"at": [80, 0],
+			"at": [68, 0],
 			"rows": [
 				"########################",
 				"########################",
