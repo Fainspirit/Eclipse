@@ -508,6 +508,9 @@ func test_winches_share_one_weight():
 	low.is_on = true
 	deck.settle()
 	_expect(space.ground_at(Vector2i(15, 5)), Space.Ground.FLOOR, "shaft right after settling")
+	low.is_on = false
+	deck.appear()
+	_expect(space.ground_at(Vector2i(15, 5)), Space.Ground.PIT, "shaft before its room is seen, after a winch elsewhere changed")
 
 
 func test_loose_sand_follows_its_triggers():
