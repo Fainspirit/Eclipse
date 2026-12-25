@@ -1,0 +1,51 @@
+{
+	"tasks": [
+		{"if": ["clock_done"], "text": ""},
+		{"if": ["clock_letter"], "text": "The letter by the clockmaker's door is from Ida. He should hear it."},
+		{"if": ["clock_now"], "text": "The clock runs, and shows now. What has the clockmaker missed since?"},
+		{"if": ["clock_past"], "text": "The clock shows the day of the quarrel. The clockmaker wanted to see that."},
+		{"if": ["clock_gears"], "text": "The clock runs again. Somebody has to set its hands."},
+		{"if": ["clock_met"], "text": "Three iron gears lie where the clockmaker threw them. The clock has three spindles."}
+	],
+	"people": {
+		"maker": {
+			"speaker": "Clockmaker Anselm",
+			"thought": "Ten past four. I can still hear the door.",
+			"lines": [
+				{"if": ["clock_done", "clock_letter"], "say": ["Ida writes every month now. Mostly about goats.", "The clock is four minutes slow. I have decided to let it."]},
+				{"if": ["clock_done"], "say": ["It is ten past four in here, and I say the right thing every time.", "She isn't here to hear it. But I am getting good at it."]},
+				{"if": ["clock_letter"], "say": ["From Ida? She wrote? The week after?", "All that time I wanted the day back, and the answer lay by my own door.", "Then you have this. It puts things back where they were. Things, not people."], "learn": ["clock_done"], "gives": true},
+				{"if": ["clock_past"], "say": ["Ten past four, that very day. The door hasn't slammed yet.", "\"You were right, Ida. It is only a clock.\" There. I said it.", "Take this. It puts things back where they were. People, I have to do by hand."], "learn": ["clock_done"], "gives": true},
+				{"if": ["clock_now"], "say": ["Now? But that is so much later than I thought.", "There may have been letters. I hear the flap sometimes. I don't look."]},
+				{"if": ["clock_gears"], "say": ["It ticks! I had forgotten how loud it is.", "Set the hands for me. That day, or now. My own won't do it."]},
+				{"if": ["clock_met"], "say": ["Iron gears, three of them. One across the west pit, one across the east.", "The third went south. I had quite an arm, that day."]},
+				{"say": ["My daughter asked if I loved her or the clock. I said: \"One moment.\"", "She left at ten past four. I tore out the gears and threw them over the pits.", "If it ran again, I could turn it back to that day. I would answer faster."], "learn": ["clock_met"]}
+			]
+		},
+		"clock": {
+			"speaker": "The big clock",
+			"look": "clock_still",
+			"thought": "Even I was right twice a day. He never once looked.",
+			"looks": [{"if": ["clock_gears"], "look": "clock_running"}],
+			"lines": [
+				{"if": ["clock_done"], "say": ["It ticks. It sounds pleased with itself."]},
+				{"if": ["clock_letter"], "say": ["It shows now, give or take four minutes."]},
+				{"if": ["clock_gears"], "say": ["It ticks. The hands turn easily, forward and back."], "ask": {"words": "Where do you set them?", "options": [
+					{"text": "To the day of the quarrel", "if": ["!clock_past"], "say": ["The hands run backwards for a long time. Then: ten past four."], "learn": ["clock_past"]},
+					{"text": "To now", "if": ["!clock_now"], "say": ["The hands run forward for a long time. Something rustles at the door."], "learn": ["clock_now"]},
+					{"text": "Leave them", "say": []}
+				]}},
+				{"say": ["It stands still at ten past four. Below it are three empty spindles."]}
+			]
+		},
+		"letter": {
+			"speaker": "Letter",
+			"thought": "I was in a hurry, once.",
+			"lines": [
+				{"if": ["clock_letter"], "say": ["\"...and I know you were only counting. Come and see the goats. Ida.\""]},
+				{"if": ["clock_now", "!clock_done"], "say": ["The seal says it is from Ida. It came one week after the clock stopped.", "\"I shouted, too. I know you were only counting. Come and see the goats.\"", "He has walked past it every day since. He ought to hear this."], "learn": ["clock_letter"]},
+				{"say": ["Letters under the door, all unopened. The clockmaker looks away from them.", "In here it is still ten past four, that day. They haven't come yet."]}
+			]
+		}
+	}
+}
