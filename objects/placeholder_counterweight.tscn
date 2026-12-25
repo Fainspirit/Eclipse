@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://objects/counterweight.gd" id="body"]
+[ext_resource type="Script" path="res://objects/counterweight_visual.gd" id="visual"]
+[ext_resource type="Script" path="res://shared/combat/hurtbox.gd" id="hurtbox"]
+
+[sub_resource type="RectangleShape2D" id="shape"]
+size = Vector2(28, 28)
+
+[node name="Counterweight" type="Node2D" node_paths=PackedStringArray("visual", "hurtbox")]
+y_sort_enabled = true
+script = ExtResource("body")
+visual = NodePath("Visual")
+hurtbox = NodePath("Hurtbox")
+own_weight = 2
+is_fixed = true
+footprint = Vector2(28, 24)
+tallness = 48.0
+is_always_solid = true
+thought = "What goes up has other plans."
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 4
+monitorable = false
+script = ExtResource("hurtbox")
+
+[node name="Shape" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("shape")
+
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("visual")
+animations_folder = "res://assets/art/counterweight"
+frame_size = Vector2i(32, 72)
+first_animation = "sink"
+art_offset = Vector2(0, -22)
+shadow_width = 0.0

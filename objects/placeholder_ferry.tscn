@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://objects/ferry.gd" id="body"]
+[ext_resource type="Script" path="res://objects/ferry_visual.gd" id="visual"]
+[ext_resource type="Texture2D" path="res://assets/art/ferry_pan.png" id="art"]
+
+[node name="Ferry" type="Node2D" node_paths=PackedStringArray("visual")]
+y_sort_enabled = true
+script = ExtResource("body")
+visual = NodePath("Visual")
+own_weight = 2
+is_fixed = true
+footprint = Vector2(96, 96)
+tallness = 6.0
+is_always_solid = true
+thought = "There and back. There and back."
+
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("visual")
+texture = ExtResource("art")
+art_offset = Vector2(0, 4)
+shadow_width = 0.0

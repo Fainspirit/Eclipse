@@ -5,12 +5,14 @@
 [ext_resource type="Script" path="res://shared/states/state_machine.gd" id="machine"]
 [ext_resource type="Script" path="res://enemies/states/wander_state.gd" id="wander"]
 [ext_resource type="Script" path="res://enemies/states/chase_state.gd" id="chase"]
-[ext_resource type="Script" path="res://enemies/boss.gd" id="actor"]
+[ext_resource type="Script" path="res://enemies/ember_lord.gd" id="actor"]
 [ext_resource type="Script" path="res://enemies/enemy_visual.gd" id="visual"]
 [ext_resource type="Script" path="res://shared/combat/health.gd" id="health"]
 [ext_resource type="Script" path="res://shared/combat/hurtbox.gd" id="hurtbox"]
 [ext_resource type="Script" path="res://shared/combat/hitbox.gd" id="hitbox"]
 [ext_resource type="Script" path="res://enemies/states/shoot_state.gd" id="shoot"]
+[ext_resource type="Script" path="res://enemies/states/rain_state.gd" id="rain"]
+[ext_resource type="PackedScene" path="res://enemies/data/placeholder_falling_ember.tscn" id="drop"]
 [ext_resource type="Resource" path="res://enemies/data/placeholder_boss_touch.tres" id="boss_touch"]
 [ext_resource type="Resource" path="res://enemies/data/placeholder_ember.tres" id="ember"]
 
@@ -50,7 +52,7 @@ notice_distance = 230.0
 script = ExtResource("chase")
 wander_state = NodePath("../Wander")
 lose_distance = 900.0
-attack_states = [NodePath("../Attack1"), NodePath("../Attack2")]
+attack_states = [NodePath("../Attack1"), NodePath("../Attack2"), NodePath("../Rain")]
 attack_distance = 700.0
 attack_pause = 1.1
 keep_distance = 80.0
@@ -74,9 +76,17 @@ shot = ExtResource("ember")
 count = 14
 spread = 6.2832
 
+[node name="Rain" type="Node" parent="StateMachine" node_paths=PackedStringArray("next_state")]
+script = ExtResource("rain")
+next_state = NodePath("../Chase")
+windup_pose = &"cast"
+strike_pose = &"cast"
+windup_seconds = 0.9
+drop = ExtResource("drop")
+
 [node name="Health" type="Node" parent="."]
 script = ExtResource("health")
-maximum = 22
+maximum = 26
 
 [node name="Hurtbox" type="Area2D" parent="." node_paths=PackedStringArray("own_hitbox")]
 collision_layer = 0

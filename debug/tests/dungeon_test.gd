@@ -283,6 +283,12 @@ func _do(words: PackedStringArray):
 			await _wait(4)
 		"hold": await _hold([_action(WAYS[words[1]])], words[2].to_int())
 		"wait": await _wait(words[1].to_int())
+		"until": # As expect, or with `at x y` as that, but gives it up to ten seconds, such as for what goes to and fro
+			for i in 600:
+				var body := _find(words[1])
+				if not body or (_state_of(words[1]) == words[2] if words[2] != "at" else body.global_position.distance_to(world.current_room.center_of(Vector2i(words[3].to_int(), words[4].to_int()))) < 8.0): break
+				await _wait(1)
+				if i == 599: _check(false, "it never is")
 		"defeat":
 			for body in world.current_room.get_children(): if body is Enemy and (words[1] == "all" or body.name == words[1]): body.health.damage(999)
 			await _wait(10)

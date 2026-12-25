@@ -34,6 +34,7 @@ func test_every_enemy_can_be_defeated():
 		var enemy: Enemy = _add(load(FOLDER.path_join(file)), 200.0)
 		await _wait(5)
 		if enemy is MagmaCrab: enemy.touch(Element.Kind.WATER)
+		if enemy is EmberLord: enemy.spend()
 		var fallen := [0]
 		enemy.fell.connect(func(_enemy: Enemy): fallen[0] += 1)
 		enemy.hurt(99)
@@ -94,14 +95,18 @@ func test_leaping_stays_out_of_water():
 func test_every_boss_leaves_more_health():
 	var found := 0
 	for file in _files_in("res://enemies"):
-		if file.get_extension() != "tscn" or not FileAccess.get_file_as_string(file).contains("boss.gd"): continue
-		var boss: Boss = load(file).instantiate()
+		if file.get_extension() != "tscn" or not file.get_file().begins_with("placeholder_"): continue
+		var thing: Node = load(file).instantiate()
+		var boss := thing as Boss
+		if not boss:
+			thing.free()
+			continue
 		var prize: Pickup = boss.prize.instantiate() if boss.prize else null
 		_expect(prize != null and prize.reward.more_health > 0, true, file + " leaves more health")
 		if prize: prize.free()
 		boss.free()
 		found += 1
-	_expect(found, 8, "bosses")
+	_expect(found, 9, "bosses, with the armored one of the Desert Temple")
 
 
 func test_bosses_stand_firm_and_get_faster():
