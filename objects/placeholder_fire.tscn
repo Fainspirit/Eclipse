@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://objects/crumbler.gd" id="body"]
+[ext_resource type="Script" path="res://shared/bodies/body_visual.gd" id="visual"]
+
+[node name="Fire" type="Node2D" node_paths=PackedStringArray("visual")]
+y_sort_enabled = true
+script = ExtResource("body")
+visual = NodePath("Visual")
+footprint = Vector2(32, 32)
+tallness = 32.0
+own_weight = 2
+glow = 96.0
+crumbles_by = Array[int]([2])
+is_always_solid = true
+is_fixed = true
+thought = "Everybody pokes me. Nobody brings a bucket."
+
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("visual")
+animations_folder = "res://assets/art/fire"
+frame_size = Vector2i(32, 48)
+frames_per_second = 8.0
+art_offset = Vector2(0, -12)
+shadow_width = 0.0

@@ -1,5 +1,5 @@
 {
-	"version": 19,
+	"version": 23,
 	"start": [57, 230],
 	"rooms": [
 		{"name": "NorthwestWoods", "at": [0, 0], "biome": "field",
@@ -1461,10 +1461,9 @@
 			"####################"
 		]},
 		{"name": "WitchHut", "at": [0, 245], "biome": "house", "has_trees": false,
-		"locations": {"135": [6, 6]},
-		"location_details": {"135": {"price": 80}},
+		"locations": {},
 		"locks": [],
-		"bodies": [{"scene": "placeholder_heart_ware", "at": [4, 6]}, {"scene": "placeholder_counter", "at": [5, 6]}, {"scene": "placeholder_mana_ware", "at": [7, 6]}, {"scene": "placeholder_counter", "at": [8, 6]}, {"scene": "placeholder_torch", "at": [12, 5], "with": {"is_on": true, "glow": 96.0}}, {"scene": "placeholder_villager", "at": [5, 5], "with": {"speaker": "Witch Hazel", "look": "villager_witch", "words": ["Looking is free. Touching costs golden scales.", "Mushrooms, moss, a pinch of moon. Or was it mustard?"], "thought": "Mushrooms, moss, a pinch of moon. Or was it mustard?"}}],
+		"bodies": [{"scene": "placeholder_heart_ware", "at": [4, 6]}, {"scene": "placeholder_counter", "at": [5, 6]}, {"scene": "placeholder_mana_ware", "at": [7, 6]}, {"scene": "placeholder_counter", "at": [8, 6]}, {"scene": "placeholder_torch", "at": [12, 5], "with": {"is_on": true, "glow": 96.0}}],
 		"entrances": {"Entrance32": {"scene": "placeholder_way_out", "at": [8, 10], "to": "River/Entrance31"}},
 		"rows": [
 			"################",

@@ -1,0 +1,62 @@
+{
+	"tasks": [
+		{"if": ["road_home"], "text": ""},
+		{"if": ["road_told"], "text": "Fen knows his house again. He should be inside by now."},
+		{"if": ["road_found"], "text": "The marks are on the bench in the empty house on the North Road. Tell Fen."},
+		{"if": ["road_asked", "road_tower", "road_river", "road_rock", "road_hill"], "text": "Fen's house: a pond, the road at its door, and nobody in."},
+		{"if": ["road_asked"], "text": "Find the four places Fen marked on his way from home.", "more": true},
+		{"if": ["road_asked", "!road_tower"], "text": "One is in a tower's shadow.", "more": true},
+		{"if": ["road_asked", "!road_river"], "text": "One is at a bend in the river.", "more": true},
+		{"if": ["road_asked", "!road_rock"], "text": "One is under red rock.", "more": true},
+		{"if": ["road_asked", "!road_hill"], "text": "One is on a hill above a house.", "more": true}
+	],
+	"people": {
+		"fen": {
+			"lines": [
+				{"if": ["road_found", "!road_told"], "say": ["A pond, the road at the door, nobody in. You mean that one? Behind me?", "I have stood next to it for three years. I thought the owner was shy.", "I'll go in. Give me a moment. I should knock."], "learn": ["road_told", "road_asked"]},
+				{"if": ["!road_asked", "!road_told"], "say": ["You get around. I had a house once. I went for a walk and lost it.", "I cut a mark at four places on the way. A tower's shadow. A bend in the river.", "Red rock. A hill above a house. Read them for me? I only know how to leave."], "learn": ["road_asked"]}
+			]
+		},
+		"tower": {
+			"speaker": "Marked stone",
+			"thought": "He sat on me for an hour. Then he thanked me.",
+			"lines": [{"say": ["Somebody cut a tower into it, and a few words.", "\"Fine view. No pond, though. My house has a pond.\""], "learn": ["road_tower"]}]
+		},
+		"river": {
+			"speaker": "Marked stone",
+			"thought": "The river has moved since. I have not.",
+			"lines": [{"say": ["Somebody cut a bent line into it, and a few words.", "\"Water, but it never stays. At home it stays, across from the house.\""], "learn": ["road_river"]}]
+		},
+		"rock": {
+			"speaker": "Marked stone",
+			"thought": "It is only red in the evening. Nobody mentions that.",
+			"lines": [{"say": ["Somebody cut a jagged rock into it, and a few words.", "\"No road out here. At home the road runs right past the door.\""], "learn": ["road_rock"]}]
+		},
+		"hill": {
+			"speaker": "Marked stone",
+			"thought": "Best seat on the farm, and only one visitor.",
+			"lines": [{"say": ["Somebody cut a house below a hill into it, and a few words.", "\"A good house, but somebody is in. Nobody is in mine. I made sure.\""], "learn": ["road_hill"]}]
+		},
+		"bench": {
+			"speaker": "Bench",
+			"thought": "He said he would be back for supper. I kept his place.",
+			"lines": [
+				{"if": ["road_tower", "road_river", "road_rock", "road_hill"], "say": ["Four marks are cut into the wood: a tower, a river, a rock, a hill.", "You have seen every one of them, in the same hand. He set out from here."], "learn": ["road_found"]},
+				{"say": ["A bench under three years of dust.", "Marks are cut into the wood, small and careful. They mean nothing to you yet."]}
+			]
+		},
+		"rack": {
+			"speaker": "Rack",
+			"thought": "One hat short.",
+			"lines": [{"say": ["A broom, an apron, and a peg without a hat. Nobody has swept with the broom."]}]
+		},
+		"fen_home": {
+			"speaker": "Wanderer Fen",
+			"thought": "The key was in my shoe the whole time. I thought it was a pebble.",
+			"lines": [
+				{"if": ["road_home"], "say": ["The road goes everywhere. Today it went in.", "Mind the cellar. I built it so that nobody gets out with my cheese."]},
+				{"say": ["My bench. My dust. It is smaller than I told people.", "I won't need my marks anymore, so you have them. Cut one where you stand.", "Then walk as far as you like, and think of it. You are back. It's a good trick."], "learn": ["road_home"], "gives": true}
+			]
+		}
+	}
+}

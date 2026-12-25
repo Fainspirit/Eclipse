@@ -1,0 +1,251 @@
+{
+	"name": "Isle Clock",
+	"at": [
+		500,
+		800
+	],
+	"biome": "tower",
+	"start_room": "Lake",
+	"start": [
+		25,
+		27
+	],
+	"plan": {
+		"starts_with": [
+			"magnet"
+		],
+		"regions": [
+			{"name": "Isle Clock", "from": "Overworld", "kind": "overworld", "biome": "tower", "obstacles": ["deep_water"]}
+		],
+		"locations": [
+			{"id": 1560, "name": "Isle Clock", "region": "Isle Clock", "kind": "quest", "obstacles": ["with_magnet"], "home": "Rewind"},
+			{"id": 1561, "name": "Clock Weights", "region": "Isle Clock", "kind": "chest", "obstacles": ["with_rewind"]}
+		]
+	},
+	"adds": {
+		"Lake": {
+			"patches": [
+				{
+					"at": [21, 19],
+					"rows": [
+						"  WWWWW",
+						"  WWWWW",
+						"  WWWWW",
+						"  WWWWW",
+						" .WWWWW.",
+						"..WWWWW.",
+						" ...:...",
+						"   .:",
+						"   .:..",
+						"    :."
+					]
+				},
+				{
+					"at": [33, 25],
+					"rows": ["..", ".."]
+				}
+			],
+			"locks": [
+				{
+					"obstacle": "deep_water",
+					"at": [29, 25],
+					"rows": ["~~~~", "~~~~"]
+				}
+			],
+			"entrances": {"ClockDoor": {"scene": "placeholder_gateway", "at": [25, 25], "to": "ClockHall/WayOut"}},
+			"bodies": [
+				{"scene": "placeholder_torch", "at": [23, 25], "with": {"is_on": true, "glow": 64.0}},
+				{"scene": "placeholder_torch", "at": [27, 25], "with": {"is_on": true, "glow": 64.0}},
+				{"scene": "placeholder_floor_cog", "at": [22, 27]},
+				{"scene": "placeholder_plaque", "at": [35, 27], "name": "IslePlaque", "with": {"words": ["ISLE CLOCK. Repairs, regrets.", "Open at ten past four. It always is."], "thought": "I used to be about boats."}}
+			]
+		}
+	},
+	"areas": {
+		"World": {
+			"holds": [[1560, "magnet"], [1561, "rewind"]]
+		}
+	},
+	"solution": [
+		"# A clock without gears",
+		"enter ClockDoor",
+		"use Location1560",
+		"knows clock_met",
+		"use Clock",
+		"use Letter",
+		"knows !clock_letter",
+		"enter ShaftDoor",
+		"blocked 13 6",
+		"enter WayOut",
+		"# South: only as far as the weight, then from the side",
+		"go 13 16",
+		"cast magnet down 90",
+		"at SouthGear 13 20",
+		"# The next cast pushes, so it is wasted where there is no iron",
+		"go 17 9",
+		"cast magnet up 60",
+		"go 18 20",
+		"cast magnet left 90",
+		"at SouthGear 17 20",
+		"push SouthGear up 13",
+		"expect Spindle3 on",
+		"go 14 14",
+		"cast magnet up 60",
+		"# East, from the north, as a weight hangs in the straight way",
+		"go 26 10",
+		"cast magnet down 90",
+		"at EastGear 26 11",
+		"push EastGear left 12",
+		"push EastGear up 4",
+		"expect Spindle2 on",
+		"go 16 14",
+		"cast magnet up 60",
+		"# West, one step back from the rim",
+		"go 8 15",
+		"cast magnet left 90",
+		"at WestGear 7 15",
+		"push WestGear up 8",
+		"push WestGear right 4",
+		"expect Spindle1 on",
+		"knows clock_gears",
+		"use Location1560",
+		"use Clock 1",
+		"knows clock_now",
+		"use Letter",
+		"knows clock_letter",
+		"take 1560",
+		"knows clock_done",
+		"# At once: the weight goes down, she goes in, the weight goes up",
+		"enter ShaftDoor",
+		"afresh",
+		"expect HighGate open",
+		"expect LowGate closed",
+		"go 8 6",
+		"push Weight down",
+		"wait 20",
+		"expect LowGate open",
+		"expect HighGate closed",
+		"go 12 8",
+		"cast rewind left",
+		"expect HighPlate on",
+		"expect HighGate open",
+		"expect LowGate closed",
+		"take 1561",
+		"blocked 12 11",
+		"hit BackSwitch",
+		"expect BackGate open",
+		"enter WayOut"
+	],
+	"rooms": [
+		{
+			"name": "ClockHall",
+			"at": [0, 0],
+			"rows": [
+				"##############################",
+				"##############################",
+				"##############################",
+				"##############################",
+				"##############################",
+				"#####.....#.......#......#####",
+				"###........................###",
+				"###........................###",
+				"###.........................##",
+				"###.........................##",
+				"###.........................##",
+				"###.........................##",
+				"#######................ooooo##",
+				"#######................ooooo##",
+				"###.ooo................ooooo##",
+				"##..ooo................o.o.###",
+				"##..ooo................ooo.###",
+				"############ooo##......#######",
+				"############ooo##.....########",
+				"#############.ooo...##########",
+				"#############.ooo...##########",
+				"#############.###...##########",
+				"##############################"
+			],
+			"bodies": [
+				{"scene": "placeholder_big_clock", "at": [14, 5], "name": "Clock", "with": {"story": "clock", "part": "clock", "look": "clock_still"}},
+				{"scene": "placeholder_pressure_plate", "at": [11, 7], "name": "Spindle1", "with": {"is_for_things": true}},
+				{"scene": "placeholder_pressure_plate", "at": [14, 7], "name": "Spindle2", "with": {"is_for_things": true}},
+				{"scene": "placeholder_pressure_plate", "at": [17, 7], "name": "Spindle3", "with": {"is_for_things": true}},
+				{"scene": "placeholder_fact_trigger", "at": [3, 6], "name": "Clockwork", "with": {"teaches": ["clock_gears"]}, "links": {"triggers": ["Spindle1", "Spindle2", "Spindle3"]}},
+				{"scene": "placeholder_clock_gear", "at": [3, 15], "name": "WestGear"},
+				{"scene": "placeholder_clock_gear", "at": [26, 15], "name": "EastGear"},
+				{"scene": "placeholder_clock_gear", "at": [13, 21], "name": "SouthGear"},
+				{"scene": "placeholder_counterweight", "at": [24, 15], "name": "EastWeight"},
+				{"scene": "placeholder_counterweight", "at": [13, 19], "name": "SouthWeight"},
+				{"scene": "placeholder_story_thing", "at": [22, 17], "name": "Letter", "with": {"story": "clock", "part": "letter", "look": "burnt_letter"}},
+				{"scene": "placeholder_plaque", "at": [9, 6], "name": "ClockPlaque", "with": {"words": ["THE ISLE CLOCK. Three gears, two weights, one maker.", "All of them were running when this was written."], "thought": "Two out of six still do. I count the weights."}},
+				{"scene": "placeholder_floor_cog", "at": [7, 9]},
+				{"scene": "placeholder_floor_cog", "at": [20, 10]},
+				{"scene": "placeholder_torch", "at": [11, 5], "with": {"is_on": true, "glow": 96.0}},
+				{"scene": "placeholder_torch", "at": [17, 5], "with": {"is_on": true, "glow": 96.0}},
+				{"scene": "placeholder_torch", "at": [3, 11], "with": {"is_on": true, "glow": 96.0}},
+				{"scene": "placeholder_torch", "at": [19, 16], "with": {"is_on": true, "glow": 96.0}},
+				{"scene": "placeholder_crate", "at": [25, 6]},
+				{"scene": "placeholder_crate", "at": [26, 6]},
+				{"scene": "placeholder_crate", "at": [26, 7]}
+			],
+			"locations": {"1560": [20, 7]},
+			"location_details": {"1560": {"scene": "placeholder_story_teller", "story": "clock", "part": "maker", "look": "villager_clockmaker"}},
+			"entrances": {"WayOut": {"scene": "placeholder_way_out", "at": [20, 18], "to": "Lake/ClockDoor"}, "ShaftDoor": {"scene": "placeholder_gateway", "at": [6, 5], "to": "WeightShaft/WayOut"}}
+		},
+		{
+			"name": "WeightShaft",
+			"at": [35, 0],
+			"rows": [
+				"##################",
+				"##################",
+				"##################",
+				"##################",
+				"##################",
+				"####.....###..####",
+				"###......###..####",
+				"###......###.#####",
+				"###S#.........####",
+				"##........#...####",
+				"##.........#.#####",
+				"##.............###",
+				"###............###",
+				"#####...##########",
+				"##################",
+				"##################"
+			],
+			"heights": [
+				"",
+				"",
+				"",
+				"",
+				"",
+				"   111111",
+				"   111111",
+				"   111111",
+				"",
+				"",
+				"",
+				"",
+				"",
+				"",
+				"",
+				""
+			],
+			"bodies": [
+				{"scene": "placeholder_pressure_plate", "at": [8, 7], "name": "HighPlate", "with": {"is_for_things": true}},
+				{"scene": "placeholder_pressure_plate", "at": [8, 8], "name": "LowPlate", "with": {"is_for_things": true}},
+				{"scene": "placeholder_block", "at": [8, 7], "name": "Weight"},
+				{"scene": "placeholder_gate", "at": [10, 8], "name": "LowGate", "links": {"triggers": ["LowPlate"]}},
+				{"scene": "placeholder_gate", "at": [12, 7], "name": "HighGate", "links": {"triggers": ["HighPlate"]}},
+				{"scene": "placeholder_switch", "at": [12, 5], "name": "BackSwitch", "with": {"stays_on": true}},
+				{"scene": "placeholder_gate", "at": [12, 10], "name": "BackGate", "with": {"stays_open": true}, "links": {"triggers": ["BackSwitch"]}},
+				{"scene": "placeholder_plaque", "at": [5, 10], "name": "ShaftPlaque", "with": {"words": ["THE WEIGHT. Down opens the first gate, up opens the second.", "It used to do both by itself, every hour."], "thought": "It has been up since ten past four."}},
+				{"scene": "placeholder_torch", "at": [2, 9], "with": {"is_on": true, "glow": 96.0}},
+				{"scene": "placeholder_torch", "at": [10, 12], "with": {"is_on": true, "glow": 96.0}},
+				{"scene": "placeholder_floor_cog", "at": [6, 11]}
+			],
+			"locations": {"1561": [13, 6]},
+			"entrances": {"WayOut": {"scene": "placeholder_way_out", "at": [6, 13], "to": "ClockHall/ShaftDoor"}}
+		}
+	]
+}

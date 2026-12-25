@@ -150,6 +150,28 @@ func test_the_old_kingdom_can_be_finished():
 			_expect(not placed.is_empty() and placer.can_finish(plan, contents, placed), true, "can be finished, %s, seed %d" % [way, seed_number])
 
 
+# In a story game, a ware she can't do without costs at most half of the golden scales that lie in reach before it
+func test_needed_wares_can_be_paid():
+	var generator := WorldGenerator.new()
+	var plan := generator.complete(WorldRun.read_world("old_kingdom"))
+	var placer := ItemPlacer.new(generator)
+	var prices := {}
+	for room: Dictionary in MapBuilder.read_map(plan.map).rooms: for id: String in room.get("location_details", {}): if room.location_details[id].has("price"): prices[int(id)] = int(room.location_details[id].price)
+	var scales := {}
+	for item in generator.items: scales[item.name] = int(item.gives.get("scales", 0))
+	for ware: Dictionary in plan.locations.filter(func(location: Dictionary) -> bool: return location.kind == "shop" and location.has("home")):
+		if placer._spells_by_item[ware.home] not in generator.needed_spells(plan): continue
+		_expect(prices.has(int(ware.id)), true, "a price for " + ware.name)
+		for seed_number in 30:
+			var contents := generator.make_pool(plan, seed_number, {"items": "home"})
+			var placed := placer.place(plan, contents, seed_number)
+			var without := placed.duplicate()
+			without.erase(ware.id)
+			var there := 0
+			for id in placer._reachable(plan, without, contents.start): there += scales.get(without.get(id, ""), 0)
+			_expect(there >= 2 * prices[int(ware.id)], true, "%d golden scales before %s, seed %d" % [there, ware.name, seed_number])
+
+
 func test_shops_never_sell_golden_scales():
 	var generator := WorldGenerator.new()
 	for seed_number in 20:

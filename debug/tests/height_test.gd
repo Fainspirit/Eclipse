@@ -284,6 +284,23 @@ func test_attacks_do_not_reach_the_ground_below():
 	_expect(slime.health.current < slime.health.maximum, true, "a blast hits at the same height")
 
 
+func test_cave_ins_yield_from_one_side():
+	_open_space()
+	var pile: CaveIn = _add(load("res://objects/placeholder_cave_in.tscn"), 176.0)
+	pile.safe_side = Vector2.RIGHT
+	await _wait(2)
+	pile.touch(Element.Kind.QUAKE)
+	_expect(pile.is_packed, false, "packed by a quake")
+	pile.touch(Element.Kind.BLAST)
+	_expect(pile.is_packed, true, "packed by a blast from the wrong side")
+	pile.safe_side = Vector2.LEFT
+	pile.touch(Element.Kind.BLAST)
+	_expect(pile.is_queued_for_deletion(), false, "gone while it is packed")
+	pile.appear()
+	pile.touch(Element.Kind.BLAST)
+	_expect(pile.is_queued_for_deletion(), true, "gone by a blast from the right side, after she was away")
+
+
 func test_golden_scales():
 	await _open_space()
 	var lying := _add(_object("golden_scale"), 120.0)

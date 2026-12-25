@@ -1,0 +1,82 @@
+{
+	"name": "Witch's Hut",
+	"at": [
+		380,
+		830
+	],
+	"biome": "house",
+	"start_room": "WitchHut",
+	"start": [
+		8,
+		9
+	],
+	"plan": {
+		"regions": [
+			{"name": "Witch's Hut", "from": "Overworld", "kind": "overworld", "biome": "house", "obstacles": []}
+		],
+		"locations": [
+			{"id": 135, "name": "Witch's Hut", "region": "Witch's Hut", "kind": "shop", "obstacles": [], "home": "Wet"},
+			{"id": 1240, "name": "Witch's Back Room", "region": "Witch's Hut", "kind": "chest", "obstacles": ["with_wet"]}
+		]
+	},
+	"adds": {
+		"WitchHut": {
+			"locations": {"135": [6, 6]},
+			"location_details": {"135": {"price": 300}},
+			"entrances": {"BackDoor": {"scene": "placeholder_house_door", "at": [10, 4], "to": "WitchBack/WayOut"}},
+			"bodies": [
+				{"scene": "placeholder_villager", "at": [5, 5], "name": "Hazel", "with": {"speaker": "Witch Hazel", "look": "villager_witch", "words": ["Rain, in a bottle. Thirty years of work. They buy it for laundry.", "Nobody asks what it is really for. Something in my back room is still burning."], "thought": "It started as soup."}}
+			]
+		}
+	},
+	"areas": {
+		"World": {
+			"holds": [135, [1240, "wet"]]
+		}
+	},
+	"solution": [
+		"# The fire first, as it is seen before the bottle is bought",
+		"enter BackDoor",
+		"go 5 7",
+		"blocked 5 5",
+		"enter WayOut",
+		"use Hazel",
+		"take 135",
+		"enter BackDoor",
+		"go 5 7",
+		"cast wet up 90",
+		"expect SoupFire gone",
+		"take 1240"
+	],
+	"rooms": [
+		{
+			"name": "WitchBack",
+			"at": [0, 0],
+			"biome": "house",
+			"rows": [
+				"###############",
+				"###############",
+				"###############",
+				"###############",
+				"#####.#########",
+				"##..#.###....##",
+				"##..#.###....##",
+				"##...........##",
+				"##...........##",
+				"##.........####",
+				"###############",
+				"###############",
+				"###############"
+			],
+			"bodies": [
+				{"scene": "placeholder_fire", "at": [5, 6], "name": "SoupFire"},
+				{"scene": "placeholder_plaque", "at": [3, 5], "name": "SoupNote", "with": {"words": ["SOUP. Do not stir, do not add mushrooms.", "Do not leave it alone for a week."], "thought": "It was a good recipe up to line two."}},
+				{"scene": "placeholder_crate", "at": [10, 5]},
+				{"scene": "placeholder_crate", "at": [11, 5]},
+				{"scene": "placeholder_crate", "at": [12, 7]}
+			],
+			"locations": {"1240": [5, 4]},
+			"entrances": {"WayOut": {"scene": "placeholder_way_out", "at": [8, 9], "to": "WitchHut/BackDoor"}}
+		}
+	]
+}

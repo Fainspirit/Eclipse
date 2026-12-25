@@ -69,13 +69,13 @@ static func read_map(map_name: String) -> Dictionary:
 	if not FileAccess.file_exists(file): return {}
 	var map := SaveFile.read(file)
 	var dungeons := Array(dungeon_files(map_name)).map(read_dungeon)
+	for dungeon: Dictionary in dungeons: map.rooms.append_array(dungeon.rooms)
 	for dungeon: Dictionary in dungeons:
 		for room: Dictionary in map.rooms: if dungeon.get("adds", {}).has(room.name): _add_to(room, dungeon.adds[room.name])
-	for dungeon: Dictionary in dungeons: map.rooms.append_array(dungeon.rooms)
 	return map
 
 
-# What a dungeon or quest puts into a room of the world: bodies, entrances and so on, and `patches` of its ground, where
+# What a dungeon or quest puts into a room of the world or of another dungeon: bodies, entrances and so on, and `patches` of its ground, where
 # spaces leave it as it is
 static func _add_to(room: Dictionary, more: Dictionary):
 	for key: String in more:

@@ -1,0 +1,180 @@
+{
+	"name": "Two Lamps",
+	"at": [
+		300,
+		800
+	],
+	"biome": "cave",
+	"start_room": "WestMountainCave",
+	"start": [
+		7,
+		12
+	],
+	"plan": {
+		"starts_with": [
+			"blast"
+		],
+		"regions": [
+			{"name": "Two Lamps", "from": "Mountain", "kind": "overworld", "biome": "cave", "obstacles": []}
+		],
+		"locations": [
+			{"id": 1460, "name": "Two Lamps", "region": "Two Lamps", "kind": "quest", "obstacles": ["with_blast"], "home": "Bind"},
+			{"id": 1461, "name": "Twin Halls", "region": "Two Lamps", "kind": "chest", "obstacles": ["with_bind"]}
+		]
+	},
+	"adds": {
+		"WestMountainCave": {
+			"patches": [
+				{
+					"at": [10, 4],
+					"rows": ["."]
+				},
+				{
+					"at": [20, 4],
+					"rows": ["."],
+					"heights": ["1"]
+				}
+			],
+			"entrances": {"PimDoor": {"scene": "placeholder_gateway", "at": [10, 4], "to": "TwinMine/WayOut"}, "TamDoor": {"scene": "placeholder_gateway", "at": [20, 4], "to": "TwinMine/EastOut"}},
+			"bodies": [
+				{"scene": "placeholder_rubble", "at": [12, 6]},
+				{"scene": "placeholder_rubble", "at": [22, 7]},
+				{"scene": "placeholder_plaque", "at": [12, 5], "name": "MineSign", "with": {"words": ["PIM AND TAM, MINERS. Two doors, one mine.", "Two lamps down there. Put out both when you leave."], "thought": "They always leave together."}}
+			]
+		}
+	},
+	"areas": {
+		"World": {
+			"holds": [[1460, "blast"], [1461, "bind"]]
+		}
+	},
+	"solution": [
+		"# West door: one twin, and a collapse",
+		"enter PimDoor",
+		"use Pim",
+		"knows lamps_pim",
+		"blocked 19 7",
+		"enter WayOut",
+		"# East door: the other one, who asks something",
+		"go 20 13",
+		"enter TamDoor",
+		"use Location1460",
+		"knows lamps_asked",
+		"# Their halls stand open, but nothing in reach moves the block",
+		"enter HallDoor",
+		"blocked 3 3",
+		"enter WayOut",
+		"# A blast from here only makes it worse",
+		"go 17 7",
+		"cast blast left",
+		"expect Collapse there",
+		"cast blast left",
+		"expect Collapse there",
+		"enter EastOut",
+		"enter PimDoor",
+		"use Pim",
+		"knows lamps_ticks",
+		"enter WayOut",
+		"go 20 13",
+		"enter TamDoor",
+		"use Location1460",
+		"knows lamps_told",
+		"knows !lamps_open",
+		"enter EastOut",
+		"enter PimDoor",
+		"go 13 7",
+		"cast blast right",
+		"expect Collapse gone",
+		"knows lamps_open",
+		"use Pim",
+		"go 18 7",
+		"use Location1460",
+		"take 1460",
+		"# At once: a block in the other hall that walks as she does",
+		"enter HallDoor",
+		"afresh",
+		"go 4 12",
+		"expect TwinGate closed",
+		"cast bind right",
+		"go 4 10",
+		"hold left 24",
+		"walk 4 10",
+		"go 4 6",
+		"cast bind right",
+		"wait 60",
+		"at Twin 9 6",
+		"expect TwinPlate on",
+		"expect TwinGate open",
+		"take 1461"
+	],
+	"rooms": [
+		{
+			"name": "TwinMine",
+			"at": [0, 0],
+			"rows": [
+				"##############################",
+				"##############################",
+				"##############################",
+				"##############################",
+				"#####......########.......####",
+				"###........########........###",
+				"##..........######..........##",
+				"##..........__..............##",
+				"##..........######..........##",
+				"##.....#....#######....uu..###",
+				"###......############......###",
+				"##############################",
+				"##############################",
+				"##############################"
+			],
+			"bodies": [
+				{"scene": "placeholder_cave_in", "at": [15, 7], "name": "Collapse"},
+				{"scene": "placeholder_emptied", "at": [3, 10], "name": "Cleared", "links": {"holder": "Collapse"}},
+				{"scene": "placeholder_fact_trigger", "at": [4, 10], "name": "BothSides", "with": {"teaches": ["lamps_open"]}, "links": {"triggers": ["Cleared"]}},
+				{"scene": "placeholder_story_teller", "at": [10, 6], "name": "Pim", "with": {"story": "lamps", "part": "pim", "look": "villager_miner"}},
+				{"scene": "placeholder_torch", "at": [5, 5], "name": "PimLamp", "with": {"is_on": true, "glow": 64.0, "flickers": true}},
+				{"scene": "placeholder_torch", "at": [21, 4], "name": "TamLamp", "with": {"is_on": true, "glow": 96.0}},
+				{"scene": "placeholder_rubble", "at": [8, 5]},
+				{"scene": "placeholder_rubble", "at": [18, 8]},
+				{"scene": "placeholder_crate", "at": [3, 9]},
+				{"scene": "placeholder_crate", "at": [27, 7]},
+				{"scene": "placeholder_crate", "at": [25, 10]}
+			],
+			"locations": {"1460": [19, 6]},
+			"location_details": {"1460": {"scene": "placeholder_story_teller", "story": "lamps", "part": "tam", "look": "villager_miner"}},
+			"entrances": {"WayOut": {"scene": "placeholder_way_out", "at": [6, 10], "to": "WestMountainCave/PimDoor"}, "EastOut": {"scene": "placeholder_way_out", "at": [22, 10], "to": "WestMountainCave/TamDoor"}, "HallDoor": {"scene": "placeholder_gateway", "at": [24, 4], "to": "TwinHalls/WayOut"}}
+		},
+		{
+			"name": "TwinHalls",
+			"at": [35, 0],
+			"rows": [
+				"################",
+				"################",
+				"################",
+				"###.############",
+				"###.############",
+				"###..ooo...#####",
+				"##...ooo....####",
+				"##...ooo....####",
+				"##.#.ooo#...####",
+				"##...ooo..oo####",
+				"##...oo#..oo####",
+				"##...ooo....####",
+				"##...ooo...#####",
+				"###..ooo...#####",
+				"###.############",
+				"################"
+			],
+			"bodies": [
+				{"scene": "placeholder_block", "at": [8, 12], "name": "Twin"},
+				{"scene": "placeholder_pressure_plate", "at": [9, 6], "name": "TwinPlate", "with": {"is_for_things": true}},
+				{"scene": "placeholder_gate", "at": [3, 4], "name": "TwinGate", "with": {"stays_open": true}, "links": {"triggers": ["TwinPlate"]}},
+				{"scene": "placeholder_plaque", "at": [2, 11], "name": "HallPlaque", "with": {"words": ["TWO HALLS, ONE STEP. Dug by twins, for practice.", "Where one of us was stopped, the other gained a pace."], "thought": "They argued about who had dug which half."}},
+				{"scene": "placeholder_torch", "at": [2, 6], "with": {"is_on": true, "glow": 96.0}},
+				{"scene": "placeholder_torch", "at": [8, 5], "with": {"is_on": true, "glow": 96.0}}
+			],
+			"locations": {"1461": [3, 3]},
+			"entrances": {"WayOut": {"scene": "placeholder_way_out", "at": [3, 14], "to": "TwinMine/HallDoor"}}
+		}
+	]
+}

@@ -1,0 +1,195 @@
+{
+	"name": "Road Home",
+	"at": [
+		400,
+		800
+	],
+	"biome": "house",
+	"start_room": "NorthRoad",
+	"start": [
+		30,
+		14
+	],
+	"plan": {
+		"regions": [
+			{"name": "Road Home", "from": "Overworld", "kind": "overworld", "biome": "house", "obstacles": []}
+		],
+		"locations": [
+			{"id": 1500, "name": "Road Home", "region": "Road Home", "kind": "quest", "obstacles": ["cracked_wall", "wide_gap_with_post"], "home": "Recall"},
+			{"id": 1501, "name": "Fen's Cellar", "region": "Road Home", "kind": "chest", "obstacles": ["with_recall"]}
+		]
+	},
+	"adds": {
+		"NorthRoad": {
+			"location_details": {"130": {"quest": "bridge_fund", "thought": "The road goes everywhere. I only go to the pond.", "aside": "road/fen"}},
+			"patches": [
+				{
+					"at": [27, 10],
+					"rows": ["::"]
+				}
+			],
+			"entrances": {"FenDoor": {"scene": "placeholder_house_door", "at": [29, 10], "to": "FenHouse/WayOut"}}
+		},
+		"Mountain": {
+			"bodies": [
+				{"scene": "placeholder_story_thing", "at": [61, 21], "name": "TowerMark", "with": {"story": "road", "part": "tower", "look": "bare_stone"}}
+			]
+		},
+		"River": {
+			"bodies": [
+				{"scene": "placeholder_story_thing", "at": [12, 12], "name": "RiverMark", "with": {"story": "road", "part": "river", "look": "bare_stone"}}
+			]
+		},
+		"Desert": {
+			"bodies": [
+				{"scene": "placeholder_story_thing", "at": [28, 21], "name": "RockMark", "with": {"story": "road", "part": "rock", "look": "bare_stone"}}
+			]
+		},
+		"Farm": {
+			"bodies": [
+				{"scene": "placeholder_story_thing", "at": [24, 12], "name": "HillMark", "with": {"story": "road", "part": "hill", "look": "bare_stone"}}
+			]
+		}
+	},
+	"areas": {
+		"World": {
+			"holds": [[1500, "blast|quake", "hook|blink"], [1501, "recall"]]
+		}
+	},
+	"solution": [
+		"# The empty house first: marks that mean nothing yet",
+		"enter FenDoor",
+		"use Bench",
+		"knows !road_found",
+		"expect Location1500 hidden",
+		"enter WayOut",
+		"use Location130",
+		"knows road_asked",
+		"# Four stones",
+		"travel River 12 14",
+		"use RiverMark",
+		"knows road_river",
+		"travel Farm 23 13",
+		"use HillMark",
+		"knows road_hill",
+		"travel NorthRoad 28 12",
+		"enter FenDoor",
+		"use Bench",
+		"knows !road_found",
+		"travel Mountain 61 23",
+		"use TowerMark",
+		"knows road_tower",
+		"travel Desert 28 23",
+		"use RockMark",
+		"knows road_rock",
+		"travel NorthRoad 28 12",
+		"enter FenDoor",
+		"use Bench",
+		"knows road_found",
+		"enter WayOut",
+		"use Location130",
+		"knows road_told",
+		"enter FenDoor",
+		"take 1500",
+		"knows road_home",
+		"# At once: a larder that shuts its front door when its back door opens",
+		"enter CellarStairs",
+		"go 20 7",
+		"hit Winch",
+		"expect FrontGate closed",
+		"expect LarderGate open",
+		"go 6 10",
+		"blocked 5 6",
+		"go 20 7",
+		"hit Winch",
+		"expect FrontGate open",
+		"expect LarderGate closed",
+		"go 5 6",
+		"cast recall",
+		"go 20 7",
+		"hit Winch",
+		"expect LarderGate open",
+		"expect FrontGate closed",
+		"cast recall",
+		"take 1501",
+		"blocked 5 9",
+		"hit LarderWinch",
+		"expect FrontGate open",
+		"enter HouseStairs"
+	],
+	"rooms": [
+		{
+			"name": "FenHouse",
+			"at": [0, 0],
+			"rows": [
+				"################",
+				"################",
+				"################",
+				"################",
+				"####..........##",
+				"##............##",
+				"##............##",
+				"##............##",
+				"##............##",
+				"##..........####",
+				"#######.########",
+				"################",
+				"################"
+			],
+			"bodies": [
+				{"scene": "placeholder_story_thing", "at": [5, 6], "name": "Bench", "with": {"story": "road", "part": "bench", "look": "keeper_bench"}},
+				{"scene": "placeholder_story_thing", "at": [8, 4], "name": "Rack", "with": {"story": "road", "part": "rack", "look": "keeper_rack"}},
+				{"scene": "placeholder_crate", "at": [4, 8]},
+				{"scene": "placeholder_crate", "at": [3, 8]},
+				{"scene": "placeholder_crate", "at": [13, 8]},
+				{"scene": "placeholder_fact_trigger", "at": [2, 9], "name": "FenKnows", "with": {"facts": ["road_told"]}},
+				{"scene": "placeholder_revealer", "at": [3, 9], "name": "FenComes", "links": {"triggers": ["FenKnows"], "shows": ["Location1500"]}}
+			],
+			"locations": {"1500": [7, 6]},
+			"location_details": {"1500": {"scene": "placeholder_story_teller", "story": "road", "part": "fen_home", "look": "villager"}},
+			"entrances": {"WayOut": {"scene": "placeholder_way_out", "at": [7, 10], "to": "NorthRoad/FenDoor"}, "CellarStairs": {"scene": "placeholder_stairwell", "at": [11, 6], "to": "FenCellar/HouseStairs"}}
+		},
+		{
+			"name": "FenCellar",
+			"at": [20, 0],
+			"rows": [
+				"#########################",
+				"#########################",
+				"#########################",
+				"#####..##################",
+				"#####.###################",
+				"####....#################",
+				"###.....##########.....##",
+				"###.....##########.....##",
+				"#####.############.....##",
+				"###.......######.......##",
+				"##........######.......##",
+				"##..................~~.##",
+				"##..................~~###",
+				"##.......####.........###",
+				"###.....#####...#########",
+				"#########################",
+				"#########################",
+				"#########################"
+			],
+			"bodies": [
+				{"scene": "placeholder_switch", "at": [20, 6], "name": "Winch", "links": {"turns_off": ["LarderWinch"]}},
+				{"scene": "placeholder_switch", "at": [3, 6], "name": "LarderWinch", "links": {"turns_off": ["Winch"]}},
+				{"scene": "placeholder_gate", "at": [5, 8], "name": "FrontGate", "with": {"opens_when_off": true}, "links": {"triggers": ["Winch"]}},
+				{"scene": "placeholder_gate", "at": [5, 4], "name": "LarderGate", "links": {"triggers": ["Winch"]}},
+				{"scene": "placeholder_plaque", "at": [7, 9], "name": "LarderPlaque", "with": {"words": ["TWO GATES, ONE WINCH. When one goes up, the other comes down.", "The cheese has been safe ever since. So has the hunger."], "thought": "Fen had to buy new cheese."}},
+				{"scene": "placeholder_torch", "at": [7, 5], "with": {"is_on": true, "glow": 96.0}},
+				{"scene": "placeholder_torch", "at": [9, 9], "with": {"is_on": true, "glow": 96.0}},
+				{"scene": "placeholder_torch", "at": [19, 8], "with": {"is_on": true, "glow": 96.0}},
+				{"scene": "placeholder_crate", "at": [3, 14]},
+				{"scene": "placeholder_crate", "at": [7, 14]},
+				{"scene": "placeholder_crate", "at": [8, 13]},
+				{"scene": "placeholder_crate", "at": [14, 14]},
+				{"scene": "placeholder_crate", "at": [22, 7]},
+				{"scene": "placeholder_rubble", "at": [16, 13]}
+			],
+			"locations": {"1501": [6, 3]},
+			"entrances": {"HouseStairs": {"scene": "placeholder_stairwell", "at": [4, 11], "to": "FenHouse/CellarStairs"}}
+		}
+	]
+}
