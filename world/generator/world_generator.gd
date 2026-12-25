@@ -82,12 +82,12 @@ func make_pool(plan: Dictionary, seed_number: int, options := {}) -> Dictionary:
 	if options.get("items", "") == "home":
 		for location in plan.locations: if location.has("home") and location.id not in locked: homes.append({"id": location.id, "item": location.home})
 	var at_home := homes.map(func(home: Dictionary) -> String: return home.item)
-	pool = pool.filter(func(item: String) -> bool: return item not in at_home)
+	var known := [] # From the start, so whatever a run puts into a place that can only be left with its item, she gets out
+	if options.get("items", "") != "home": known = items.filter(func(item: Dictionary) -> bool: return item.get("starts_shuffled", false)).map(func(item: Dictionary) -> String: return item.name)
+	pool = pool.filter(func(item: String) -> bool: return item not in at_home and item not in known)
 	var room: int = plan.locations.size() - locked.size() - homes.size()
 	if pool.size() > room: return {"problem": "%d needed items don't fit in %d locations" % [pool.size(), room]}
 	var others: Array = plan.spells.map(func(spell: String) -> String: return spell_names[spell]).filter(func(spell: String) -> bool: return spell not in needed and spell not in at_home)
-	var known := [] # From the start, so whatever a run puts into a place that can only be left with its item, she gets out
-	if options.get("items", "") != "home": known = items.filter(func(item: Dictionary) -> bool: return item.get("starts_shuffled", false)).map(func(item: Dictionary) -> String: return item.name)
 	others = others.filter(func(item: String) -> bool: return item not in known)
 	others.sort()
 	others = random.sample(others, others.size())

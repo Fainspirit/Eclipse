@@ -250,12 +250,12 @@ def make_pool(plan: dict, seed: int, options: dict) -> dict:
         homes = [{"id": location["id"], "item": location["home"]} for location in plan["locations"]
                  if "home" in location and location["id"] not in locked]
     at_home = [home["item"] for home in homes]
-    pool = [name for name in pool if name not in at_home]
+    # From the start, so whatever a run puts into a place that can only be left with its item, she gets out
+    known = [item["name"] for item in ITEMS if item.get("starts_shuffled")] if options.get("items") != "home" else []
+    pool = [name for name in pool if name not in at_home + known]
     room = len(plan["locations"]) - len(locked) - len(homes)
     if len(pool) > room:
         raise ValueError(f"{len(pool)} needed items don't fit in {room} locations")
-    # From the start, so whatever a run puts into a place that can only be left with its item, she gets out
-    known = [item["name"] for item in ITEMS if item.get("starts_shuffled")] if options.get("items") != "home" else []
     others = sorted(SPELLS[spell] for spell in plan["spells"] if SPELLS[spell] not in needed + at_home + known)
     others = random.sample(others, len(others))
     fitting = room - len(pool)

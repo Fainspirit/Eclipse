@@ -148,6 +148,7 @@ func test_the_old_kingdom_can_be_finished():
 			var contents := generator.make_pool(plan, seed_number, {"items": way})
 			var placed := placer.place(plan, contents, seed_number)
 			_expect(not placed.is_empty() and placer.can_finish(plan, contents, placed), true, "can be finished, %s, seed %d" % [way, seed_number])
+			for item in contents.start: _expect(item in placed.values(), false, "%s is there twice, %s, seed %d" % [item, way, seed_number])
 
 
 # In a story game, a ware she can't do without costs at most half of the golden scales that lie in reach before it
