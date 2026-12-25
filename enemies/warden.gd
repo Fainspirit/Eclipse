@@ -10,6 +10,7 @@ const CONE_RAYS = 16
 
 @export var patrol: PatrolState # Says how far and wide it sees
 @export var is_sending_back := true # Off when something else handles `caught`
+@export var light_distance := 0.0 # Pixels it sees who carries a light, such as in the dark. Nothing when it sees further anyway
 @export var mercy_seconds := 1.5 # Before it can catch again, placeholder
 
 var _mercy_left := 0.0
@@ -29,6 +30,10 @@ func notice(target: Body):
 	Sound.play(&"clang")
 	caught.emit(target)
 	if is_sending_back: sent_back.emit()
+
+
+func sees(body: Body, distance: float, half_angle: float) -> bool:
+	return super(body, _reach_to(body, distance), half_angle)
 
 
 func hurt(_amount: int):
@@ -56,10 +61,15 @@ func _on_sank(_cell: Vector2i):
 	go_home()
 
 
+func _reach_to(body: Body, distance: float) -> float:
+	return maxf(distance, light_distance) if body and body.light_radius() > 0.0 else distance
+
+
 func _draw_cone():
+	var reach := _reach_to(find_target(), patrol.sight_distance)
 	var points := PackedVector2Array([Vector2(0, -elevation)])
 	var half := deg_to_rad(patrol.sight_angle)
 	for i in CONE_RAYS + 1:
 		var way := facing.rotated(lerpf(-half, half, float(i) / CONE_RAYS))
-		points.append(way * maxf(sight_length(way, patrol.sight_distance), SIGHT_STEP) - Vector2(0, elevation))
+		points.append(way * maxf(sight_length(way, reach), SIGHT_STEP) - Vector2(0, elevation))
 	_cone.draw_colored_polygon(points, CONE_COLOR)

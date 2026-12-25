@@ -373,6 +373,21 @@ func test_the_warden_catches_who_it_sees():
 		_expect(warden.health.current, 1, "its health")
 
 
+func test_some_wardens_see_a_light_from_further_away():
+	for place: Array in [[0.0, true, 0], [320.0, false, 0], [320.0, true, 1]]:
+		await _open_space()
+		if place[1]: player.add_status(load("res://spells/data/light.tres").status)
+		var warden: Warden = load(FOLDER.path_join("placeholder_warden.tscn")).instantiate()
+		var caught := [0]
+		warden.caught.connect(func(_player: Player): caught[0] += 1)
+		warden.light_distance = place[0]
+		warden.position = player.global_position - space.global_position + Vector2(240, 0)
+		space.admit(warden)
+		warden.facing = Vector2.LEFT
+		await _wait(10)
+		_expect(caught[0], place[2], "times caught, seeing lights %s pixels far, with a light %s" % [place[0], place[1]])
+
+
 func test_a_caught_player_is_sent_back():
 	if space: space.free()
 	space = null
