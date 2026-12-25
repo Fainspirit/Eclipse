@@ -1,9 +1,12 @@
 class_name MapScreen extends Control
 
 # Stops the game and shows the rooms she has been to, as they are now, with the doors in them and where she is.
-# Outside, that is all the land around; inside, the building or dungeon. The keys for walking move a map that doesn't fit
+# Outside, that is all the land around, with its names; inside, the building or dungeon. The keys for walking move a map that doesn't fit
 
 const TITLE_FONT = preload("res://assets/fonts/title_outlined.fnt")
+const NAME_FONT = preload("res://assets/fonts/text_outlined.fnt")
+const NAME_LINE = 12.0 # Pixels from one line to the next
+const NAME_BASE = 4.0 # Pixels from the middle of a line to its foot
 const VIEW = Rect2(16, 32, 448, 320)
 const TITLE_PLACE = Vector2(0, 22)
 const SHADE = Color(0.04, 0.03, 0.1, 0.92)
@@ -96,6 +99,7 @@ func _draw() -> void:
 		draw_rect(place.grow(1), OUTLINE)
 		draw_texture_rect(_pictures[room], place, false)
 		for door in _doors_of(room): _draw_mark(door, 1.0, DOOR_COLOR)
+	for room in _pictures: _draw_name(room)
 	if fmod(_seconds, BLINK_SECONDS * 2.0) < BLINK_SECONDS: _draw_mark(world.player.global_position, 3.0, PLAYER_COLOR)
 	# What reaches out of the view
 	draw_rect(Rect2(0, 0, size.x, VIEW.position.y - 4.0), OUTLINE)
@@ -105,6 +109,21 @@ func _draw() -> void:
 func title() -> String:
 	var room := world.current_room
 	return room.map_name if room.map_name else String(room.name).trim_prefix("Placeholder").capitalize()
+
+
+# What is written over a room: only the lands outside have names, and one alone has its own as the title
+func name_of(room: Object) -> String:
+	return "" if room.map_name or _pictures.size() < 2 else String(room.land).capitalize()
+
+
+# One word per line, as many lands are narrow
+func _draw_name(room: Object):
+	var words := name_of(room).split(" ", false)
+	var place := _place_of(room)
+	for i in words.size():
+		var foot := place.get_center().y + (i - (words.size() - 1) / 2.0) * NAME_LINE + NAME_BASE
+		var width := NAME_FONT.get_string_size(words[i], HORIZONTAL_ALIGNMENT_LEFT, -1, MenuList.FONT_SIZE).x
+		draw_string(NAME_FONT, Vector2(place.get_center().x - width / 2.0, foot).round(), words[i], HORIZONTAL_ALIGNMENT_LEFT, -1, MenuList.FONT_SIZE)
 
 
 func _draw_mark(place: Vector2, radius: float, color: Color):
