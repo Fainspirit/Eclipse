@@ -12,6 +12,8 @@ const NOTHING = "You carry nothing for anyone. What you find for others shows up
 var player: Player
 var goal := "" # Of a run
 
+var _shown: Array[Dictionary] = [] # Kept, as a picture that is let go before the frame is drawn stays white
+
 
 # Each with a picture (or none), a title and a line about it
 func rows() -> Array[Dictionary]:
@@ -37,14 +39,14 @@ func _wanted_by(item: String) -> String:
 func _draw() -> void:
 	if not player: return
 	var font := get_theme_default_font()
-	var shown := rows()
-	if shown.is_empty(): draw_multiline_string(font, Vector2(MARGIN, 40), NOTHING, HORIZONTAL_ALIGNMENT_LEFT, size.x - MARGIN * 2.0, MenuList.FONT_SIZE, -1, MenuList.DIM)
-	for i in mini(shown.size(), MOST):
+	_shown = rows()
+	if _shown.is_empty(): draw_multiline_string(font, Vector2(MARGIN, 40), NOTHING, HORIZONTAL_ALIGNMENT_LEFT, size.x - MARGIN * 2.0, MenuList.FONT_SIZE, -1, MenuList.DIM)
+	for i in mini(_shown.size(), MOST):
 		var top := i * ROW
-		var picture: Texture2D = shown[i].picture
+		var picture: Texture2D = _shown[i].picture
 		if picture:
 			var side := float(picture.get_height())
 			var place := Rect2(MARGIN + (ICON - minf(side, ICON)) / 2.0, top + (ICON - minf(side, ICON)) / 2.0, minf(side, ICON), minf(side, ICON))
 			draw_texture_rect_region(picture, place, Rect2(0, 0, side, side))
-		draw_string(font, Vector2(MARGIN + ICON + 12.0, top + 14.0), shown[i].title, HORIZONTAL_ALIGNMENT_LEFT, -1, MenuList.FONT_SIZE, MenuList.GOLD)
-		draw_string(font, Vector2(MARGIN + ICON + 12.0, top + 30.0), shown[i].about, HORIZONTAL_ALIGNMENT_LEFT, -1, MenuList.FONT_SIZE, MenuList.PLAIN)
+		draw_string(font, Vector2(MARGIN + ICON + 12.0, top + 14.0), _shown[i].title, HORIZONTAL_ALIGNMENT_LEFT, -1, MenuList.FONT_SIZE, MenuList.GOLD)
+		draw_string(font, Vector2(MARGIN + ICON + 12.0, top + 30.0), _shown[i].about, HORIZONTAL_ALIGNMENT_LEFT, -1, MenuList.FONT_SIZE, MenuList.PLAIN)

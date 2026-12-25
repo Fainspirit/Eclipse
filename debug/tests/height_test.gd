@@ -529,3 +529,37 @@ func test_loose_sand_follows_its_triggers():
 	_expect(heaps[0].amount > 0.0 and heaps[0].amount < 1.0, true, "it runs down slowly")
 	await _wait(60)
 	_expect([heaps[0].amount, heaps[1].amount], [0.0, 1.0], "all of it below")
+
+
+func test_footprints():
+	await _open_space()
+	space.free()
+	var blueprint := RoomBlueprint.new(Vector2i(30, 10))
+	blueprint.fill(Rect2i(0, 0, 30, 10), Space.Ground.FLOOR)
+	blueprint.art = load("res://assets/art/winter_tiles.png")
+	blueprint.name = "Snow"
+	blueprint.prints = &"snow"
+	var room := blueprint.to_empty_room()
+	root.add_child(room)
+	space = room
+	player = PLAYER.instantiate()
+	player.position = Vector2(80, 176)
+	room.admit(player)
+	var bat: Enemy = _add(BAT, 400.0, 80.0)
+	bat.speed = 0.0
+	await _wait(3)
+	var prints: Footprints = room._footprints
+	_expect(prints.count(), 0, "prints of someone who stands")
+	await _hold([&"move_right"], 60)
+	_expect(prints.count() > 4, true, "she leaves prints in snow")
+	var before := prints.count()
+	_expect(prints._leaves_prints(player), true, "she could leave more")
+	_expect(prints._leaves_prints(bat), false, "prints of a bat")
+	await _save_shot("footprints")
+	for x in 30: room.set_ground(Vector2i(x, 5), Space.Ground.ICE)
+	await _hold([&"move_left"], 20)
+	_expect(prints.count() <= before, true, "more prints on ice")
+	await _wait(60 * 15)
+	_expect(prints.count(), 0, "prints after a while")
+	room.free()
+	space = null

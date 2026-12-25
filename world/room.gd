@@ -17,6 +17,7 @@ const LEVEL_DATA = "level" # TileSet custom data, for the height and bridge laye
 @export var bridge_layer: TileMapLayer # Levels bridges are at
 @export var art: Texture2D # Tiles to draw it with, arranged as GroundVisual says
 @export var trees: Texture2D # Walls are trees with it, else rock
+@export var prints := &"" # What feet leave in its ground: a kind of Footprints
 @export var is_dark := false # Only what glows can be seen
 @export var music := "field" # File in assets/music
 @export var below := "" # Name of the room that lies under its pits. They are deadly without one
@@ -26,6 +27,7 @@ const LEVEL_DATA = "level" # TileSet custom data, for the height and bridge laye
 @export var area := "" # Rooms with the same one belong together. Without one, the room is an area of its own
 
 var _mounds := Mounds.new(self)
+var _footprints := Footprints.new(self)
 var _looks: Dictionary[Vector2i, GroundVisual.Look] = {}
 var _lasting: Array[StringName] = [] # Names of things that stay gone
 var _broken: Array[StringName] = [] # Names of objects to bring back
@@ -39,6 +41,7 @@ func _ready() -> void:
 	_read_layers()
 	add_child(GroundVisual.new(self, art, trees, _looks))
 	add_child(_mounds)
+	add_child(_footprints)
 	for child in get_children():
 		if child is not Body: continue
 		if child.stays_gone(): _lasting.append(child.name)
@@ -49,6 +52,7 @@ func _ready() -> void:
 
 
 func set_running(is_running: bool):
+	if not is_running: _footprints.clear()
 	process_mode = PROCESS_MODE_INHERIT if is_running else PROCESS_MODE_DISABLED
 
 
@@ -160,6 +164,11 @@ func _has_moved(body: Body) -> bool:
 
 func look_of(cell: Vector2i) -> GroundVisual.Look:
 	return _looks.get(cell, GroundVisual.Look.NATURAL)
+
+
+# Nothing where people built something, or on ice, bridges and the like
+func prints_at(cell: Vector2i) -> StringName:
+	return prints if ground_at(cell) == Ground.FLOOR and look_of(cell) == GroundVisual.Look.NATURAL and bridge_height(cell) == -INF else &""
 
 
 func area_name() -> String:

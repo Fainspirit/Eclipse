@@ -27,7 +27,7 @@ var _is_ending := false
 
 func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS
-	set_anchors_preset(PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_IGNORE
 	hide()
 

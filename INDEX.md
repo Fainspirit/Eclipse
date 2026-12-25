@@ -22,7 +22,7 @@
 - `enemies/`: Everything only enemies use: their base type and one scene per enemy.
   - `enemies/data/`: Enemy attacks, shots and drops.
   - `enemies/states/`: Enemy behaviors, one script each.
-- `hud/`: What floats over the world: health, mana, scales, spells, messages and dialogs.
+- `hud/`: What floats over the world: health, mana, scales, spells, messages, dialogs and the fanfare.
 - `main/`: The main scene, which connects the player, world and HUD, and saving the game.
 - `menus/`: The title screen with its list of runs, the pause menu, the map and the settings.
 - `objects/`: Things in rooms that aren't actors: blocks, triggers, gates, chests, pedestals, and hearts, dragon hearts (more health), mana and golden scales to pick up.
@@ -43,7 +43,7 @@
   - `spells/creations/`: Bodies that spells make.
   - `spells/data/`: One file per spell. Adding a file adds a spell.
   - `spells/types/`: What spells can do, one script each.
-  - `spells/ui/`: The spell menu and icon.
+  - `spells/ui/`: The menu with its two pages (spells, things she carries) and the spell icon.
 - `tools/`: What makes files for the game, hidden from Godot.
   - `tools/assets/`: Python scripts (numpy, Pillow, ffmpeg) that draw and compose. Run from the repo root; each overwrites its files in `assets/`: `beasts.py [names]` the newer enemies and bosses, `puddles.py` the puddles in every tile sheet (run it after adding a sheet), `retrace.py` that spell's pictures, `shots.py` what they fire, `people.py` villagers, counters and goods, `title.py`, `fonts.py`, `sounds.py`, `music.py [names]`. `channels.py` channel pieces in the floor, `bridge_start.py` the broken start of a bridge. Objects and people of dungeons and quests: `castle_front.py`, `throne.py`, `iron_pillar.py` (Castle Keep), `temple.py`, `tower_objects.py`, `ice_objects.py`, `forge.py` (Ember Forge), `cliff_cave.py`, `dungeon_objects.py`, `beasts_dungeon.py`, `quest_props.py`, `story_people.py`. `paint.py` is what they draw with.
     - `tools/assets/first_versions/`: What first drew the tile sheets, trees, the player and the oldest objects. Only a source to copy from; never run it.

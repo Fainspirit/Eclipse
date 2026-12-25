@@ -75,6 +75,7 @@ Agents may make decisions here when they are logical and make sense. The owner c
 5. Walking against something solid for a moment pushes it one tile, unless it is heavy. Things on ice, and frozen enemies, slide until something stops them.
 6. Gates open while all their triggers are on: pressure plates need weight, torches fire, machines a spark.
 7. Chests and pedestals hold a reward, such as golden scales, a spell or more health. The pick up button takes it, once; they stay, empty.
+   Something new that matters (a spell, a big key, more health, goal items) gets a fanfare: the game stands still while she holds it up among sparkles, and a button ends it early. What arrives from other players only sparkles.
 8. Channels join some of a cell's four sides: straight, corner, T, cross or end. What flows (water or energy) spreads from a source through pieces whose sides meet, at the same height, and stops at a side that meets nothing. She walks over them. Some ends take only one of the two.
 9. A spring or coil gives its flow, or only while its triggers are on. An end is on while something flows into it, so gates and the like can follow it.
 10. Pieces turn by a quarter, or slide one place further along a track (back and forth, or round), by the sword, the pick up button, or once each time a trigger such as a lever changes. One lever may move several, also opposite ways. A sliding piece conducts nothing until it arrives.
@@ -144,6 +145,7 @@ To consider: Burden, which makes something heavy for a while.
 
 1. The pick up button talks to people and buys things.
 2. Some people have a quest: defeat some enemies, find something lost, or give them golden scales. An exclamation mark shows who has a new one, a check mark who can be given what they asked for. Each gives one reward. A quest that gives a spell has a story and is never about defeating or bringing a number of something.
+   What she found for someone shows on the second page of the menu (Q or R turns the page), with who wants it once they have said so, until it is given back. The keys of the area and the goal of a run show there too.
 3. Lost things can be found before anyone asks for them. Enemies only count once the quest was given.
 4. Golden scales buy everything that is for sale. Shops show their goods in the open on a counter, each with its price below, and the keeper stands behind it. Hearts and mana potions can be bought again and again.
 5. In some dungeons someone sits by a rug and sells hearts and mana potions.
@@ -188,6 +190,7 @@ To consider: Burden, which makes something heavy for a while.
 - Every land also has paths, paving, stone walls and houses in its own colors.
 - Trees are sorted by where they stand: someone right north of one shows only above its crown, someone south of it stands in front.
 - The view is 4:3, so what matters stays close to the player. Health, mana, scales and spells float in its upper corners, without panels.
+- Whoever walks in snow, sand or mud leaves prints that fade. None on what people built, ice or bridges, and none from what flies. They are only for looks.
 - Text uses the game's own pixel fonts, always at size 16 and never scaled, smoothed or turned, or it gets blurry.
   - `text`: everything that is read, such as dialogs, menus, descriptions and numbers. Plain and bold, with pointed tips.
   - `title`: names and headings of one line, such as a menu's title, who speaks, a spell's or boss's name. Brush strokes with claws and bars that curl up like a temple's roof; small letters are small capitals. Never for sentences.
@@ -246,13 +249,6 @@ Wanted by the owner:
 
 Wanted by the owner: things to find that raise her most mana (100 now, `Mana.maximum`), as dragon hearts do for health. To decide: how many there are, how much each gives, and where they lie (side dungeons, quests, shops). They need a picture, a new kind of `gives` in `items.json` with a new id, saving, a mana bar that can grow, and a rebuilt apworld. No access rule may count on them.
 
-### Fanfare for new items
-
-Wanted by the owner: a fanfare and a sparkle animation when she gets a new item. Now a chest only opens with the short sound `reward.wav`.
-- For what is new and matters: spells, big keys, dragon hearts, goal items. Golden scales, hearts, mana and small keys keep their short sounds, or it gets tiresome.
-- She holds the item up with sparkles around it, and the music makes way for the fanfare, then goes on.
-- The same wherever it comes from: chests, pedestals, quests, shops, bosses. Items that arrive from other players of a multiworld must not stop her in a fight, so they only get the sound and sparkles.
-
 ### Lands that blend into each other
 
 Wanted by the owner: tiles for the change from one land to another, instead of the abrupt switch at the edge of a room. The Old Kingdom has 15 such edges (field meets desert, mountain, swamp and winter), generated worlds have more, between any two.
@@ -260,24 +256,8 @@ Wanted by the owner: tiles for the change from one land to another, instead of t
 - No set of tiles for every pair: all sheets have the same layout, so draw the other land's floor over this one with one ragged mask for each `Shape` (as paths have). Then every pair works, also in generated worlds and with lands to come.
 - Between them a strip with some of both: tufts in the sand, patches of snow on grass, single trees of the other land. Trees and walls change along the same line.
 - Whoever draws the map says where the line goes with a layer of its own (as `heights`); `WorldBuilder` makes one by itself where two lands meet.
-- Music, enemies and `area` still change at the edge of the room. The map (`RoomSketch`) and footprints must ask the cell for its land, not the room.
+- Music, enemies and `area` still change at the edge of the room. The map (`RoomSketch`) and footprints (`Room.prints_at`) must ask the cell for its land, not the room.
 - Best done before the bigger overworld is drawn, as its edges need it.
-
-### Footprints
-
-Wanted by the owner, who likes the snowy land a lot: she leaves footprints when she walks in snow, sand and mud.
-- Which prints a land has is data beside its tiles (`biomes.json` and `Room`): snow, desert sand and swamp mud have some, others none. None on paths, paving, planks, ice, bridges or stairs, or in water.
-- Pairs of small prints, left and right in turn, turned the way she goes, that fade after some seconds. Snow is deep and keeps them longest, mud is dark and wet. Her tail may draw a line between them.
-- Drawn flat, right over the ground and under everything else, at the height of the ground (level and bridges). One node for a room draws them all, with a limit on how many, so it stays cheap.
-- Enemies and animals too, each with prints of its own size; flying ones none. This could make a puzzle later: follow the prints to what hides.
-- Only for looks at first: nothing is saved, and they go when she leaves the room.
-
-### An inventory for things she carries
-
-Wanted by the owner: see what she has found for others, such as Perrin's savings and Bram's axe. Now they vanish when picked up, and only their quest knows about them (`QuestGiver.progress`).
-- A part of the menu (E) besides the spells, or a page of its own: each thing with its picture and name (`LostItem.title`), and who wants it. It leaves once it is given back.
-- Also what else she holds and can't see in one place: keys of the area, gemstones or trinkets of a run's goal, treats.
-- Kept in the save. A thing found before its quest was taken must show, too.
 
 ### Still to build of `DUNGEONS.md`
 
