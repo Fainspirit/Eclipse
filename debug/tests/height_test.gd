@@ -454,6 +454,19 @@ func test_light_plates_feel_what_lies_still():
 	_expect(plate.is_on, true, "a crate that lies on it presses it")
 
 
+func test_held_zones_are_only_on_while_she_is_there():
+	for is_held: bool in [false, true]:
+		await _open_space()
+		var zone := _add(_object("zone"), 240.0) as Zone
+		zone.is_held = is_held
+		player.teleport(zone.global_position, 0.0)
+		await _wait(3)
+		_expect(zone.is_on, true, "on while she is there")
+		player.teleport(Vector2(80, 176), 0.0)
+		await _wait(3)
+		_expect(zone.is_on, not is_held, "on after she left, held: %s" % is_held)
+
+
 func test_spitters_hit_what_is_ahead():
 	for has_block: bool in [false, true]:
 		await _open_space()
