@@ -1,0 +1,89 @@
+{
+	"name": "Powder Maker",
+	"at": [
+		300,
+		980
+	],
+	"biome": "field",
+	"start_room": "Village",
+	"start": [
+		44,
+		25
+	],
+	"plan": {
+		"regions": [
+			{"name": "Powder Maker", "from": "Overworld", "kind": "overworld", "biome": "field", "obstacles": []}
+		],
+		"locations": [
+			{"id": 1300, "name": "Powder Maker", "region": "Powder Maker", "kind": "shop", "obstacles": [], "home": "Blast"},
+			{"id": 1301, "name": "Behind the Powder Shed", "region": "Powder Maker", "kind": "chest", "obstacles": ["cracked_wall"]}
+		]
+	},
+	"adds": {
+		"Village": {
+			"patches": [
+				{
+					"at": [45, 8],
+					"rows": [
+						"   WWWWWW",
+						"   WWWWWW",
+						".. WWWWWW",
+						".. WWW.WW",
+						" W_WWW.WW",
+						"WW__.___.",
+						"WW_____. ",
+						"WW__.___.",
+						"  ._____.",
+						"  ..___. "
+					]
+				}
+			],
+			"locations": {"1300": [49, 14], "1301": [51, 11]},
+			"location_details": {"1300": {"price": 250}},
+			"bodies": [
+				{"scene": "placeholder_cracked_rock", "at": [51, 12], "name": "ShedWall"},
+				{"scene": "placeholder_counter", "at": [48, 14]},
+				{"scene": "placeholder_counter", "at": [50, 14]},
+				{"scene": "placeholder_villager", "at": [49, 13], "name": "PowderMaker", "with": {"speaker": "Powder Maker Fizz", "look": "villager_powder", "words": ["Welcome to the shop! It used to have a front. And a roof.", "One careful step back, please. No, that was for me."], "thought": "The first shed was bigger. The second was louder."}},
+				{"scene": "placeholder_plaque", "at": [46, 17], "name": "ShedSign", "with": {"words": ["POWDER, SOLD LOUD. Opens cracked walls, or your money back.", "The burns on this sign are from the last demonstration."], "thought": "I am the third sign."}},
+				{"scene": "placeholder_scorch", "at": [47, 15]},
+				{"scene": "placeholder_scorch", "at": [51, 16]},
+				{"scene": "placeholder_scorch", "at": [53, 14]},
+				{"scene": "placeholder_scorch", "at": [49, 17]},
+				{"scene": "placeholder_rubble", "at": [53, 16]},
+				{"scene": "placeholder_rubble", "at": [46, 11]},
+				{"scene": "placeholder_crate", "at": [47, 13]}
+			]
+		},
+		"Sanctuary": {
+			"bodies": [
+				{"scene": "placeholder_scorch", "at": [4, 12], "name": "RoadBurn"},
+				{"scene": "placeholder_scorch", "at": [7, 13]},
+				{"scene": "placeholder_scorch", "at": [9, 12]},
+				{"scene": "placeholder_rubble", "at": [2, 11]},
+				{"scene": "placeholder_villager", "at": [9, 16], "name": "Carter", "with": {"speaker": "Carter", "look": "villager_hunter", "hint_for": "blast", "words": ["The mountain road is shut. Cracked rock, top to bottom.", "Somebody in the Village keeps blowing up their own shed. I would ask there."], "thought": "I have been stuck here so long that my horse found work."}}
+			]
+		}
+	},
+	"areas": {
+		"World": {
+			"holds": [1300, [1301, "blast|quake"]]
+		}
+	},
+	"solution": [
+		"# The shop that was a shed, east of the pond",
+		"use PowderMaker",
+		"go 51 13",
+		"blocked 51 12",
+		"take 1300",
+		"# At once: the wall behind it",
+		"go 51 13",
+		"cast blast up",
+		"expect ShedWall gone",
+		"take 1301",
+		"# What stops her on the mountain road, and who knows more",
+		"travel Sanctuary 9 14",
+		"use Carter"
+	],
+	"rooms": []
+}
