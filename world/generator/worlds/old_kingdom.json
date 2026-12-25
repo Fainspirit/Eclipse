@@ -25,6 +25,7 @@
 		{"name": "Two Lamps", "from": "Mountain", "kind": "overworld", "biome": "cave", "obstacles": [], "is_drawn": true},
 		{"name": "Road Home", "from": "Overworld", "kind": "overworld", "biome": "house", "obstacles": [], "is_drawn": true},
 		{"name": "Isle Clock", "from": "Overworld", "kind": "overworld", "biome": "tower", "obstacles": ["deep_water"], "is_drawn": true},
+		{"name": "Way Back", "from": "Overworld", "kind": "overworld", "biome": "cave", "obstacles": [], "is_drawn": true},
 		{"name": "Ember Forge", "from": "Volcano", "kind": "overworld", "biome": "volcano", "obstacles": [], "is_drawn": true},
 		{"name": "Peddler's Last Piece", "from": "Volcano", "kind": "overworld", "biome": "volcano", "obstacles": [], "is_drawn": true}
 	],
@@ -172,6 +173,8 @@
 		{"id": 1560, "name": "Isle Clock", "region": "Isle Clock", "kind": "quest", "obstacles": ["with_magnet"], "home": "Rewind", "is_drawn": true},
 		{"id": 1561, "name": "Clock Weights", "region": "Isle Clock", "kind": "chest", "obstacles": ["with_rewind"], "is_drawn": true},
 		{"id": 1580, "name": "Peddler's Last Piece", "region": "Peddler's Last Piece", "kind": "shop", "obstacles": [], "home": "Duplicate", "is_drawn": true},
-		{"id": 1581, "name": "Behind the Peddler", "region": "Peddler's Last Piece", "kind": "chest", "obstacles": ["with_duplicate"], "is_drawn": true}
+		{"id": 1581, "name": "Behind the Peddler", "region": "Peddler's Last Piece", "kind": "chest", "obstacles": ["with_duplicate"], "is_drawn": true},
+		{"id": 1620, "name": "Way Back", "region": "Way Back", "kind": "quest", "obstacles": ["with_flame"], "home": "Retrace", "is_drawn": true},
+		{"id": 1621, "name": "Long Drop", "region": "Way Back", "kind": "chest", "obstacles": ["with_retrace"], "is_drawn": true}
 	]
 }

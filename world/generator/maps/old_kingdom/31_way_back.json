@@ -1,0 +1,159 @@
+{
+	"name": "Way Back",
+	"at": [
+		300,
+		900
+	],
+	"biome": "cave",
+	"start_room": "NorthwestWoods",
+	"start": [
+		23,
+		10
+	],
+	"plan": {
+		"starts_with": [
+			"flame"
+		],
+		"regions": [
+			{"name": "Way Back", "from": "Overworld", "kind": "overworld", "biome": "cave", "obstacles": []}
+		],
+		"locations": [
+			{"id": 1620, "name": "Way Back", "region": "Way Back", "kind": "quest", "obstacles": ["with_flame"], "home": "Retrace"},
+			{"id": 1621, "name": "Long Drop", "region": "Way Back", "kind": "chest", "obstacles": ["with_retrace"]}
+		]
+	},
+	"adds": {
+		"NorthwestWoods": {
+			"locations": {"1620": [21, 8]},
+			"location_details": {"1620": {"scene": "placeholder_story_teller", "story": "way_back", "part": "greta", "look": "villager_witch"}},
+			"entrances": {"DropDoor": {"scene": "placeholder_cave_mouth", "at": [38, 3], "to": "LongDrop/WayOut"}}
+		},
+		"HeartChamber": {
+			"bodies": [
+				{"scene": "placeholder_zone", "at": [3, 5], "name": "InTheHeart", "with": {"cells": [20, 10]}},
+				{"scene": "placeholder_fact_trigger", "at": [5, 14], "name": "HeartSeen", "with": {"teaches": ["saw_hollow_heart"]}, "links": {"triggers": ["InTheHeart"]}}
+			]
+		}
+	},
+	"areas": {
+		"World": {
+			"holds": [[1620, "flame"], [1621, "retrace"]]
+		}
+	},
+	"solution": [
+		"use Location1620",
+		"knows wayback_asked",
+		"knows !wayback_learned",
+		"# The Long Drop asks for a way back before it lets her in",
+		"enter DropDoor",
+		"go 2 22",
+		"expect DropGate2 closed",
+		"enter WayOut",
+		"# The heart of the Hollow",
+		"travel HeartChamber 20 6",
+		"wait 5",
+		"knows saw_hollow_heart",
+		"travel NorthwestWoods 23 9",
+		"use Location1620 0",
+		"knows !wayback_learned",
+		"use Location1620 1",
+		"knows wayback_learned",
+		"take 1620",
+		"# At once: down the wrong side, back, and down the right one",
+		"enter DropDoor",
+		"go 2 22",
+		"expect DropGate2 open",
+		"go 7 8",
+		"go 7 12",
+		"blocked 13 16",
+		"blocked 2 22",
+		"cast retrace",
+		"expect DropGate2 open",
+		"go 17 8",
+		"go 14 11",
+		"take 1621",
+		"blocked 2 22",
+		"cast retrace",
+		"enter WayOut"
+	],
+	"rooms": [
+		{
+			"name": "LongDrop",
+			"at": [0, 0],
+			"rows": [
+				"#####################",
+				"#####################",
+				"#####################",
+				"#####################",
+				"#####################",
+				"#####################",
+				"###...............###",
+				"##................###",
+				"##................###",
+				"##..##......####..###",
+				"##..##............###",
+				"##SS##............###",
+				"##..##............###",
+				"##..##.............##",
+				"##..###............##",
+				"##SS###............##",
+				"##..###............##",
+				"##..##....~~......###",
+				"##..##...~~~.......##",
+				"##SS##...~~~.......##",
+				"##..##...~~~.......##",
+				"##..##....~~.......##",
+				"##..####.........####",
+				"##..####...###...####",
+				"##..#################",
+				"#####################",
+				"#####################"
+			],
+			"heights": [
+				"",
+				"",
+				"",
+				"",
+				"",
+				"",
+				"  3333333333333333",
+				"  3333333333333333",
+				"  3333333333333333",
+				"  33  222       22",
+				"  33  222     1122",
+				"  22  11      1122",
+				"  22  11      11",
+				"  22  11      11",
+				"  22          11",
+				"  11        1111",
+				"  11        1111",
+				"  11        1111",
+				"  11",
+				"",
+				"",
+				"",
+				"",
+				"",
+				"",
+				"",
+				""
+			],
+			"bodies": [
+				{"scene": "placeholder_zone", "at": [2, 22], "name": "Knowing", "with": {"cells": [2, 3], "knows": "retrace"}},
+				{"scene": "placeholder_gate", "at": [2, 20], "name": "DropGate2", "with": {"stays_open": true}, "links": {"triggers": ["Knowing"]}},
+				{"scene": "placeholder_gate", "at": [3, 20], "name": "DropGate3", "with": {"stays_open": true}, "links": {"triggers": ["Knowing"]}},
+				{"scene": "placeholder_plaque", "at": [10, 6], "name": "TopPlaque", "with": {"words": ["THE LONG DROP. Down is easy. There is no up.", "Odo's advice: look first, jump second, and in that order."], "thought": "He wrote it on his fourth try."}},
+				{"scene": "placeholder_plaque", "at": [7, 13], "name": "WestPlaque", "with": {"words": ["Not this way. See you at the door. Odo"], "thought": "His third try."}},
+				{"scene": "placeholder_rubble", "at": [16, 20]},
+				{"scene": "placeholder_rubble", "at": [8, 17]},
+				{"scene": "placeholder_crate", "at": [14, 21]},
+				{"scene": "placeholder_torch", "at": [9, 6], "with": {"is_on": true, "glow": 96.0}},
+				{"scene": "placeholder_torch", "at": [17, 6], "with": {"is_on": true, "glow": 96.0}},
+				{"scene": "placeholder_torch", "at": [8, 21], "with": {"is_on": true, "glow": 96.0}},
+				{"scene": "placeholder_torch", "at": [16, 16], "with": {"is_on": true, "glow": 96.0}}
+			],
+			"locations": {"1621": [13, 17]},
+			"entrances": {"WayOut": {"scene": "placeholder_way_out", "at": [2, 24], "to": "NorthwestWoods/DropDoor"}}
+		}
+	]
+}

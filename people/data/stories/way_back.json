@@ -1,0 +1,24 @@
+{
+	"tasks": [
+		{"if": ["wayback_learned"], "text": ""},
+		{"if": ["wayback_asked", "saw_hollow_heart"], "text": "Greta waits outside Woods Hollow. Tell her what sits in its heart."},
+		{"if": ["wayback_asked"], "text": "Greta waits outside Woods Hollow for a friend. See what sits in its heart."}
+	],
+	"people": {
+		"greta": {
+			"speaker": "Greta",
+			"thought": "I brought him a sandwich. That was on Tuesday. I ate it on Wednesday.",
+			"lines": [
+				{"if": ["wayback_learned"], "say": ["Odo is home. He has been home since Tuesday. He came out behind me.", "He says he waved. I am having a word with him about waving."]},
+				{"if": ["saw_hollow_heart"], "say": ["You were all the way in? Then you know if there is anything to worry about."], "ask": {"words": "What sits in its heart?", "options": [
+					{"text": "A bear, asleep", "say": ["A bear? Odo would have brought it home. No, look again."]},
+					{"text": "A slime with a crown", "say": ["The King! That is just what Odo said was in there. So he did see it.", "And he always comes back the way he went in. Then he is long home!", "He taught me how. In your head, you never leave the door you came in by.", "The rest is only walking around in front of it. Try it. Mind the step."], "learn": ["wayback_learned", "wayback_asked"], "gives": true},
+					{"text": "A very large spider", "say": ["Odo is afraid of spiders. He'd have come out faster than he went in."]},
+					{"text": "Nothing at all", "say": ["Nothing hums like that? I can hear it from here."]}
+				]}},
+				{"if": ["wayback_asked"], "say": ["Still nobody. He always comes back the way he went in. Always.", "Right down in its heart, he said. If you go that far, tell me what sits there."]},
+				{"say": ["I am waiting for Odo. He went into that tree to see what hums.", "He always comes back the way he went in, so I am standing right here.", "If you get to its heart, tell me what sits there. Then I know if he got that far."], "learn": ["wayback_asked"]}
+			]
+		}
+	}
+}
