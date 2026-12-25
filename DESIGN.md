@@ -249,6 +249,7 @@ Built (`LandBlender`): one land reaches a few cells into the next, along a windi
 
 How to make one: `world/generator/maps/CLAUDE.md`. Numbers are those of `DUNGEONS.md`, which has a plan of every room.
 
+- A final dungeon after eight gemstones, maybe in space or past the edge of the mountain. Design it with the owner first.
 - The trials: Guard Yard for Strike (13, ids 1260 to 1279) and Ram Arena for Quake (24, ids 1480 to 1499).
 - Play the small dungeons and quests of 2026-12-25 (9, 10, 12, 15, 18 to 23, 25 to 31) by hand: their tests play with enemies that stand still, and set off talking and buying directly. Some chests that show off a new spell can also be reached with another one, while the rules name only the intended one.
 - Ember Forge: play it with live enemies and check the feel of the numbers of its hammers, pans and lord (all placeholders).
