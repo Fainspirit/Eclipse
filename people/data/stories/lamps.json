@@ -1,0 +1,39 @@
+{
+	"tasks": [
+		{"if": ["lamps_thanked"], "text": ""},
+		{"if": ["lamps_open"], "text": "The collapse is gone. Tam is on the other side of it."},
+		{"if": ["lamps_told"], "text": "Pim's roof ticks, Tam's creaks. Stone ticks, wood creaks and falls."},
+		{"if": ["lamps_ticks"], "text": "Pim's roof ticks. Tam knows what that means."},
+		{"if": ["lamps_asked"], "text": "Tam wants to know what his twin's roof sounds like."},
+		{"if": ["lamps_pim", "!lamps_tam"], "text": "Pim's twin is behind the collapse. The other half of the cave has a mine door, too."},
+		{"if": ["lamps_tam", "!lamps_pim"], "text": "Tam's twin is behind the collapse. The other half of the cave has a mine door, too."}
+	],
+	"people": {
+		"pim": {
+			"speaker": "Miner Pim",
+			"look": "villager_miner",
+			"thought": "He is eleven minutes older. He has never let it rest.",
+			"lines": [
+				{"if": ["lamps_open"], "say": ["Look at him. Same scratch on the same knee.", "Eleven minutes older, and he still walked into the same beam."]},
+				{"if": ["lamps_asked", "!lamps_ticks"], "say": ["What my roof sounds like? Nobody has ever asked me that.", "It ticks. Tick, tick, like a clock with a cold. All night long."], "learn": ["lamps_ticks", "lamps_pim"]},
+				{"if": ["lamps_ticks"], "say": ["Still ticking. I have started to count along."]},
+				{"if": ["lamps_tam"], "say": ["Tam is alive? But I knocked for three days! Always at noon!", "At noon. When he was knocking.", "Tell him I am fine. Tell him to stop knocking when I do."], "learn": ["lamps_pim"]},
+				{"say": ["The roof came down between me and my brother. We are twins.", "I knock every noon, and nobody answers. He would have answered.", "If you have powder, mind where you stand. One side of this is worse."], "learn": ["lamps_pim"]}
+			]
+		},
+		"tam": {
+			"speaker": "Miner Tam",
+			"look": "villager_miner",
+			"thought": "I put both boots on at once. He does, too. We both fall over.",
+			"lines": [
+				{"if": ["lamps_thanked"], "say": ["We go down again tomorrow. Left foot first, both of us."]},
+				{"if": ["lamps_open"], "say": ["There he is! Same hat, same dust, same foot forward.", "We never could move apart. You want to know how that works? Stand still.", "Now think of somebody else's feet as yours. There. That is all of it."], "learn": ["lamps_thanked"], "gives": true},
+				{"if": ["lamps_ticks", "!lamps_told"], "say": ["It ticks? Then he has stone over his head. Stone ticks when it cools.", "Wood creaks. Mine creaks. One bang under wood, and it all comes down."], "learn": ["lamps_told"]},
+				{"if": ["lamps_told"], "say": ["Stone ticks, wood creaks. Father sang it to us. It was not a good song."]},
+				{"if": ["lamps_asked"], "say": ["Well, what does his roof sound like? He will be glad to be asked."]},
+				{"if": ["lamps_pim"], "say": ["Pim is alive? But I knocked for three days! Always at noon!", "Somebody with powder could get through. From the side that holds, mind.", "Ask him what his roof sounds like. Mine I hear all night."], "learn": ["lamps_tam", "lamps_asked"]},
+				{"say": ["Three days I have knocked for my brother, every day at noon.", "Not one knock back. We are twins. I would know what he was doing."], "learn": ["lamps_tam"]}
+			]
+		}
+	}
+}

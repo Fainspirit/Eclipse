@@ -1,8 +1,8 @@
 {
 	"name": "Witch's Hut",
 	"at": [
-		350,
-		800
+		380,
+		830
 	],
 	"biome": "house",
 	"start_room": "WitchHut",
