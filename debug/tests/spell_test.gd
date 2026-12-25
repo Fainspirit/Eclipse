@@ -875,6 +875,50 @@ func test_swap():
 	_expect_near(block.global_position.x, 80.0, "block's x position")
 
 
+func test_nothing_freezes_in_warm_springs():
+	await _open_space()
+	_fill(Space.Ground.WATER, 4, 0, 4, 10)
+	await _cast("freeze")
+	_expect(space.ground_at(Vector2i(4, 5)), Space.Ground.ICE, "cold water after freezing it")
+	var tap: Switch = _add(_object("switch"), 400.0)
+	var spring: WarmSpring = _object("warm_spring").instantiate()
+	spring.position = Vector2(144, 16)
+	spring.cells = Vector2i(2, 10)
+	spring.triggers.append(tap)
+	space.admit(spring)
+	await _wait(2)
+	_expect(space.ground_at(Vector2i(4, 5)), Space.Ground.ICE, "ice before the spring runs")
+	tap.hurt(1)
+	await _wait(2)
+	_expect([space.ground_at(Vector2i(4, 5)), space.ground_at(Vector2i(6, 5))], [Space.Ground.WATER, Space.Ground.ICE], "ice in the spring, and beside it")
+	await _cast("freeze")
+	_expect([space.ground_at(Vector2i(4, 5)), space.ground_at(Vector2i(6, 5))], [Space.Ground.WATER, Space.Ground.ICE], "after freezing it again")
+
+
+func test_spells_pass_bars():
+	await _open_space()
+	_add(_object("bars"), 144.0)
+	var block := _add(_object("block"), 200.0)
+	await _hold([&"move_right"], 60)
+	_expect(player.global_position.x < 130.0, true, "the bars hold her back")
+	await _cast("swap")
+	_expect_near(player.global_position.x, 200.0, "player's x position beyond the bars")
+	_expect(block.global_position.x < 130.0, true, "the block came out")
+
+
+func test_buried_things_press_no_plates():
+	await _open_space()
+	var plate: PressurePlate = _add(_object("pressure_plate"), 144.0)
+	var block := _add(_object("block"), 144.0)
+	await _wait(5)
+	_expect(plate.is_on, true, "the plate below the block")
+	await _cast("bury")
+	_expect([block.is_buried, plate.is_on], [true, false], "the block is under the ground, and its plate free")
+	player.teleport(Vector2(112, 176), 0.0)
+	await _cast("erupt", 60)
+	_expect([block.is_buried, plate.is_on], [false, true], "thrown up from beside it, it lies on the plate again")
+
+
 func test_recall():
 	await _open_space()
 	await _cast("recall", 1)

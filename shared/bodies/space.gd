@@ -31,6 +31,7 @@ var _levels: Dictionary[Vector2i, int] = {}
 var _bridges: Dictionary[Vector2i, int] = {}
 var _vine_bridges: Dictionary[Vector2i, bool] = {} # Bridges that burn
 var _vines: Dictionary[Vector2i, bool] = {} # Cliffs that can be climbed
+var _warm: Dictionary[Vector2i, bool] = {} # Water that never freezes
 var _changes: Dictionary[Vector2i, GroundChange] = {} # The latest temporary one of each cell
 var _timers: Array[SpaceTimer] = []
 
@@ -239,6 +240,13 @@ func set_vine(cell: Vector2i, is_there: bool):
 	ground_changed.emit(cell)
 
 
+# Water in which ice melts at once, also what is there now
+func set_warm(cell: Vector2i, is_warm: bool):
+	if is_warm: _warm[cell] = true
+	else: _warm.erase(cell)
+	if is_warm and ground_at(cell) == Ground.ICE: set_ground(cell, lasting_ground(cell) if _changes.has(cell) else Ground.WATER)
+
+
 # Changes the ground until the returned function is called or the time is up (0: never).
 # Changing it again before that makes only the last change count
 func change_ground(cell: Vector2i, ground: Ground, seconds := 0.0) -> Callable:
@@ -266,7 +274,7 @@ func touch_ground(cell: Vector2i, element: Element.Kind):
 			_wither(cell)
 		Element.Kind.DECAY: _wither(cell)
 		Element.Kind.COLD:
-			if ground_at(cell) in [Ground.WATER, Ground.PUDDLE]: change_ground(cell, Ground.ICE, ICE_SECONDS)
+			if ground_at(cell) in [Ground.WATER, Ground.PUDDLE] and not _warm.has(cell): change_ground(cell, Ground.ICE, ICE_SECONDS)
 		Element.Kind.GROWTH:
 			for body in bodies_buried_at(cell): body.touch(element)
 		Element.Kind.QUAKE, Element.Kind.BLAST:

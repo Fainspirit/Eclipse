@@ -147,7 +147,7 @@ func test_drawn_maps_match_their_plans():
 			for other in builder.rooms: if other != room: _expect(_area_of(room).intersects(_area_of(other)), false, "%s overlaps %s" % [room.name, other.name])
 			for body in room.bodies:
 				var place := Vector2i(room.position / Space.TILE) + body.cell
-				if body.scene.get_file().trim_suffix(".tscn").trim_prefix("placeholder_") not in ["shifter", "zone", "ambush", "revealer", "sequence"]: _expect(room.ground.get(body.cell, Space.Ground.WALL) != Space.Ground.WALL, true, "%s of %s is free" % [body.name, room.name])
+				if body.scene.get_file().trim_suffix(".tscn").trim_prefix("placeholder_") not in ["shifter", "zone", "ambush", "revealer", "sequence", "warm_spring"]: _expect(room.ground.get(body.cell, Space.Ground.WALL) != Space.Ground.WALL, true, "%s of %s is free" % [body.name, room.name])
 				if body.name.begins_with("Location"): _expect(taken.has(place), false, "%s of %s has a cell of its own" % [body.name, room.name])
 				taken[place] = true
 			for cell in room.levels: if not Rect2i(Vector2i.ONE, room.size - Vector2i.ONE * 2).has_point(cell): _expect(room.levels[cell], 0, "level at the edge of %s, %s" % [room.name, cell])
@@ -452,7 +452,9 @@ func _check_rooms(plan: Dictionary, builder: WorldBuilder, what: String):
 		expected.sort()
 		var reached := map.reach([obstacle], false)
 		_expect(own.call(map.found_in(reached)), expected, "locations without %s, %s" % [obstacle, what])
-		for door in map.doors: _expect(reached.has(door), obstacle not in _obstacles_before(plan, {"obstacles": [], "region": map.doors[door]}), "the way to %s without %s" % [map.doors[door], obstacle])
+		for region in map.regions(): # By any of its doors, as some only show once she comes out of them
+			var is_reached: bool = map.doors.keys().any(func(door: Vector2i) -> bool: return map.doors[door] == region and reached.has(door))
+			_expect(is_reached, obstacle not in _obstacles_before(plan, {"obstacles": [], "region": region}), "the way to %s without %s" % [region, obstacle])
 
 
 # Walks into every one, which has to end at the other side, on the ground there
@@ -681,6 +683,12 @@ class WorldMap:
 				var region: String = dungeon_rooms.get(body.properties.leads_to.get_slice("/", 0), "")
 				if region: doors[door] = region
 				else: _lead(door, _way_out_of(builder, body.properties.leads_to))
+
+
+	func regions() -> Array:
+		var found := {}
+		for door in doors: found[doors[door]] = true
+		return found.keys()
 
 
 	# Whoever is asked for something is in the same room, and anyone can do it

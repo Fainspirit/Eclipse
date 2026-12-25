@@ -36,18 +36,23 @@ func settle():
 
 
 func _decide(_delta: float):
+	appear()
+	_is_new = false
+
+
+# Also before the room is seen, as its triggers may have changed in another one, and she could arrive on this ground
+func appear():
+	_follow_triggers()
+	for body in shows: if is_instance_valid(body): body.visible = is_shifted
+
+
+func _follow_triggers():
 	if not (is_shifted and stays):
 		var should_be := triggers.size() > 0 and triggers.all(func(trigger: Trigger) -> bool: return trigger.is_on != while_off)
 		if should_be != is_shifted:
 			if should_be: _shift()
 			else: _shift_back()
 			if not _is_new: Sound.play(&"quake")
-	_is_new = false
-	appear()
-
-
-func appear():
-	for body in shows: if is_instance_valid(body): body.visible = is_shifted
 
 
 func _shift():

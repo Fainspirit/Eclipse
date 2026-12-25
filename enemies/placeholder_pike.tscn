@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[ext_resource type="Resource" path="res://enemies/data/placeholder_drops.tres" id="drops"]
+[ext_resource type="Script" path="res://shared/states/state_machine.gd" id="machine"]
+[ext_resource type="Script" path="res://enemies/enemy.gd" id="actor"]
+[ext_resource type="Script" path="res://enemies/enemy_visual.gd" id="visual"]
+[ext_resource type="Script" path="res://shared/combat/health.gd" id="health"]
+[ext_resource type="Script" path="res://shared/combat/hurtbox.gd" id="hurtbox"]
+[ext_resource type="Script" path="res://shared/combat/hitbox.gd" id="hitbox"]
+[ext_resource type="Resource" path="res://enemies/data/placeholder_light_hit.tres" id="touch"]
+[ext_resource type="Script" path="res://enemies/states/patrol_state.gd" id="patrol"]
+
+[sub_resource type="RectangleShape2D" id="body"]
+size = Vector2(24, 20)
+
+[node name="Pike" type="Node2D" node_paths=PackedStringArray("health", "hurtbox", "state_machine", "visual", "hitbox")]
+y_sort_enabled = true
+script = ExtResource("actor")
+health = NodePath("Health")
+hurtbox = NodePath("Hurtbox")
+state_machine = NodePath("StateMachine")
+visual = NodePath("Visual")
+hitbox = NodePath("Hitbox")
+drops = ExtResource("drops")
+kind = "pike"
+footprint = Vector2(24, 20)
+thought = "Mine. Mine. Turn. Mine."
+speed = 90.0
+swims = true
+
+[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial")]
+script = ExtResource("machine")
+initial = NodePath("Patrol")
+
+[node name="Patrol" type="Node" parent="StateMachine"]
+script = ExtResource("patrol")
+pause_seconds = 1.2
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("health")
+maximum = 4
+
+[node name="Hurtbox" type="Area2D" parent="." node_paths=PackedStringArray("own_hitbox")]
+collision_layer = 0
+collision_mask = 4
+monitorable = false
+script = ExtResource("hurtbox")
+own_hitbox = NodePath("../Hitbox")
+
+[node name="Shape" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("body")
+
+[node name="Hitbox" type="Area2D" parent="."]
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("hitbox")
+attack = ExtResource("touch")
+
+[node name="Shape" type="CollisionShape2D" parent="Hitbox"]
+shape = SubResource("body")
+
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("visual")
+animations_folder = "res://assets/art/pike"
+first_animation = "idle"
+frame_size = Vector2i(48, 48)
+frames_per_second = 6.0
+art_offset = Vector2(0, -18)
+shadow_width = 22.0

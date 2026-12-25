@@ -15,7 +15,7 @@ folder = os.path.abspath(folder)
 os.makedirs(folder, exist_ok=True)
 for old in glob.glob(os.path.join(glob.escape(folder), "*@*.png")):
     os.remove(old)
-subprocess.run([godot, "--fixed-fps", "60", "--path", ".", "-s", "debug/tests/dungeon_test.gd", "--", f"--dungeon={part}",
+subprocess.run([godot, "--audio-driver", "Dummy", "--fixed-fps", "60", "--path", ".", "-s", "debug/tests/dungeon_test.gd", "--", f"--dungeon={part}",
                 "--only=solved", "--pictures", f"--shots={folder}"], stdout=subprocess.DEVNULL, timeout=150)
 rooms = {}
 for file in glob.glob(os.path.join(glob.escape(folder), "*@*.png")):
