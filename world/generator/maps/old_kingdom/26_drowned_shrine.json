@@ -155,8 +155,7 @@
 			"bodies": [
 				{"scene": "placeholder_statue", "at": [11, 6], "with": {"speaker": "Drowned dragon", "hint_for": "sea_dragon", "words": ["Blue below the line, grey above it.", "The line has moved since. The dragon has not."], "thought": "Come in. It is only cold until you belong here."}},
 				{"scene": "placeholder_plaque", "at": [7, 6], "with": {"words": ["Shrine of the Two Waters.", "Dry feet are asked to knock."]}},
-				{"scene": "placeholder_rubble", "at": [6, 8]},
-				{"scene": "placeholder_rubble", "at": [13, 8]}
+				{"scene": "placeholder_rubble", "at": [6, 8]}
 			],
 			"entrances": {"ShrineDoor": {"scene": "placeholder_gateway", "at": [9, 4], "to": "FallsFoot/WayOut"}}
 		}
@@ -294,8 +293,8 @@
 				{"scene": "placeholder_torch", "at": [13, 8], "with": {"is_on": true, "glow": 96.0}},
 				{"scene": "placeholder_torch", "at": [17, 7], "with": {"is_on": true, "glow": 96.0}},
 				{"scene": "placeholder_torch", "at": [5, 18], "with": {"is_on": true, "glow": 96.0}},
-				{"scene": "placeholder_torch", "at": [15, 18], "with": {"is_on": true, "glow": 96.0}},
-				{"scene": "placeholder_torch", "at": [17, 18], "with": {"is_on": true, "glow": 96.0}},
+				{"scene": "placeholder_torch", "at": [14, 18], "with": {"is_on": true, "glow": 96.0}},
+				{"scene": "placeholder_torch", "at": [18, 18], "with": {"is_on": true, "glow": 96.0}},
 				{"scene": "placeholder_torch", "at": [28, 20], "with": {"is_on": true, "glow": 96.0}}
 			],
 			"locations": {"1523": [16, 18]},
@@ -339,7 +338,7 @@
 				{"scene": "placeholder_warm_spring", "at": [4, 6], "name": "SideSpring", "with": {"cells": [5, 6]}},
 				{"scene": "placeholder_plaque", "at": [13, 19], "with": {"words": ["Come over the cold.", "Leave with the warm."]}},
 				{"scene": "placeholder_torch", "at": [9, 19], "with": {"is_on": true, "glow": 96.0}},
-				{"scene": "placeholder_torch", "at": [13, 20], "with": {"is_on": true, "glow": 96.0}},
+				{"scene": "placeholder_torch", "at": [13, 18], "with": {"is_on": true, "glow": 96.0}},
 				{"scene": "placeholder_torch", "at": [9, 11], "with": {"is_on": true, "glow": 96.0}},
 				{"scene": "placeholder_torch", "at": [12, 8], "with": {"is_on": true, "glow": 96.0}},
 				{"scene": "placeholder_torch", "at": [20, 8], "with": {"is_on": true, "glow": 96.0}}
@@ -421,16 +420,16 @@
 				"############~~##############",
 				"######~~~~~~~~~~~~~~~#######",
 				"######~~~~~~~~~~~~~~~#######",
-				"####~~~~~~~~~~~~~~~~~~~#####",
-				"####~~~~~~~~~~~~~~~~~~~#####",
+				"####~~~~~~#~~~~~~#~~~~~#####",
+				"####~~~~~~#~~~~~~#~~~~~#####",
 				"####~~~~~~~~~~~~~~~~~~~#####",
 				"####~~~~~~~~~~~~~~~~~~~#####",
 				"####~~~~~~~~~~~~~~~~~~~#####",
 				"####~~~~~~~~~~~~~~~~~~~#####",
 				"####~~~~~~~~###~~~~~~~~#####",
 				"####~~~~~~~~###~~~~~~~~#####",
-				"####~~~~~~~~~~~~~~~~~~~#####",
-				"####~~~~~~~~~~~~~~~~~~~#####",
+				"####~~~~~#~~~~~~~#~~~~~#####",
+				"####~~~~~#~~~~~~~#~~~~~#####",
 				"#####~~~~~~~~~~~~~~~~~~#####",
 				"#####~~~~~~~~~~~~~~~~#######",
 				"#####~~~~~~~~~~~~~~~~#######",

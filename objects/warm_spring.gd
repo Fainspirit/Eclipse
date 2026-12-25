@@ -14,10 +14,14 @@ const COLOR = Color(1.0, 0.93, 0.78, 0.6)
 var is_running := false
 
 var _age := 0.0
+var _bubbles := Node2D.new()
 
 
 func _ready() -> void:
-	z_index = -1 # Over the ground, under everything that stands
+	y_sort_enabled = true
+	_bubbles.z_index = -1 # Over the water, under everything that stands
+	_bubbles.draw.connect(_draw_bubbles)
+	add_child(_bubbles)
 
 
 func appear():
@@ -27,7 +31,8 @@ func appear():
 func _decide(delta: float):
 	_follow_triggers()
 	_age += delta
-	queue_redraw()
+	_bubbles.position.y = space.bounds().end.y - global_position.y + 0.5 # GroundVisual draws the water at the end of the room
+	_bubbles.queue_redraw()
 
 
 func _follow_triggers():
@@ -38,16 +43,17 @@ func _follow_triggers():
 	for y in cells.y: for x in cells.x: space.set_warm(first + Vector2i(x, y), is_running)
 
 
-func _draw() -> void:
+func _draw_bubbles():
 	if not space or not is_running: return
 	var first := space.cell_at(global_position)
 	for y in cells.y:
 		for x in cells.x:
 			var cell := first + Vector2i(x, y)
 			if space.ground_at(cell) != Space.Ground.WATER: continue
-			var corner := to_local(space.center_of(cell)) - Vector2.ONE * Space.TILE / 2.0
+			var corner := _bubbles.to_local(space.center_of(cell)) - Vector2.ONE * Space.TILE / 2.0
 			for i in BUBBLES:
 				var chance := absi(hash(Vector3i(cell.x, cell.y, i)))
 				var progress := fposmod(_age / RISE_SECONDS + (chance % 97) / 97.0, 1.0)
-				var place := corner + Vector2(4 + chance % 24, 28.0 - (chance / 100) % 14 - progress * 10.0)
-				draw_arc(place.round(), 1.0 + (SIZE - 1.0) * progress, 0.0, TAU, 8, Color(COLOR, COLOR.a * (1.0 - progress)), 1.0)
+				@warning_ignore("integer_division")
+				var place := corner + Vector2(4 + chance % 24, 28.0 - chance / 100 % 14 - progress * 10.0)
+				_bubbles.draw_arc(place.round(), 1.0 + (SIZE - 1.0) * progress, 0.0, TAU, 8, Color(COLOR, COLOR.a * (1.0 - progress)), 1.0)
