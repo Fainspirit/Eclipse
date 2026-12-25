@@ -251,6 +251,7 @@ What the owner wants of the redraw, after seeing the whole land in one picture (
 8. A doorway is never too tall for the structure it is in, and always shows in front of the terrain behind it.
 9. Every area is of one piece, not thrown together. If it has ruins, a variety of them is scattered sensibly.
 10. Enemies guard a path, an area or a treasure, and don't just stand anywhere.
+11. Every area has several ways through it, some of which may need certain spells. The exception is the way to a dungeon's entrance: it may require one specific spell, as the logical requirement to get in.
 
 Examples the owner gave, as the places were on 2026-12-25 (room, and cell in it):
 - Bad: the doorway of the dry well (Desert, 13, 30). It is layered wrongly, and its building is impossibly thin.
