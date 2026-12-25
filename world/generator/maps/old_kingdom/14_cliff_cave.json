@@ -289,7 +289,6 @@
 				{"scene": "placeholder_torch", "at": [12, 18], "with": {"is_on": true, "glow": 96.0}},
 				{"scene": "placeholder_torch", "at": [9, 18], "with": {"is_on": true, "glow": 96.0}},
 				{"scene": "placeholder_torch", "at": [7, 18], "with": {"is_on": true, "glow": 96.0}},
-				{"scene": "placeholder_plaque", "at": [11, 20], "with": {"words": ["Three fine cliffs.", "Stairs were proposed and voted down."]}},
 				{"scene": "placeholder_thorn_beetle", "at": [25, 14], "name": "BareBeetle"},
 				{"scene": "placeholder_slime", "at": [3, 13], "name": "BareSlime"},
 				{"scene": "placeholder_bat", "at": [11, 4], "name": "BareBat"}
@@ -349,8 +348,7 @@
 				{"scene": "placeholder_torch", "at": [6, 9], "with": {"is_on": true, "glow": 96.0}},
 				{"scene": "placeholder_torch", "at": [15, 10], "with": {"is_on": true, "glow": 96.0}},
 				{"scene": "placeholder_torch", "at": [6, 16], "with": {"is_on": true, "glow": 96.0}},
-				{"scene": "placeholder_torch", "at": [16, 15], "with": {"is_on": true, "glow": 96.0}},
-				{"scene": "placeholder_plaque", "at": [14, 9], "with": {"words": ["Everything here grew.", "Nothing here was asked to."]}}
+				{"scene": "placeholder_torch", "at": [16, 15], "with": {"is_on": true, "glow": 96.0}}
 			],
 			"locations": {"1280": [15, 13]},
 			"entrances": {"PoolStairs": {"scene": "placeholder_stairwell", "at": [9, 6], "to": "BrokenSpan/PoolStairs"}}
@@ -461,7 +459,6 @@
 				{"scene": "placeholder_torch", "at": [11, 11], "with": {"is_on": true, "glow": 96.0}},
 				{"scene": "placeholder_torch", "at": [16, 12], "with": {"is_on": true, "glow": 96.0}},
 				{"scene": "placeholder_torch", "at": [22, 12], "with": {"is_on": true, "glow": 96.0}},
-				{"scene": "placeholder_plaque", "at": [9, 11], "with": {"words": ["One gardener. Two walls.", "There were cuts."]}},
 				{"scene": "placeholder_thorn_beetle", "at": [17, 17], "name": "TwoBeetle"},
 				{"scene": "placeholder_slime", "at": [21, 16], "name": "TwoSlime"}
 			],

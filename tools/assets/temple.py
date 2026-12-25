@@ -62,3 +62,57 @@ def head():
     drift(d,32,48)
     return im
 for name,picture in(('buried_pillar',pillar()),('pillar_stump',stump()),('buried_head',head())): picture.save('assets/art/'+name+'.png')
+
+# ---- Loose sand: a sheet of 3 x 3 tiles for a heap seen from above, with its front below; a slope up to a ledge; a grate
+import math, random
+def loose_sand():
+    os.makedirs('assets/art/loose_sand',exist_ok=True)
+    TOP=hexs('dc9c3c','e6b04c','f4c85c','fadc7c','fff0a0'); rnd=random.Random(7)
+    def ripple(x,y):
+        """Shade of the wind's ripples, the same again after 32 pixels"""
+        turn=math.tau/32
+        wave=math.sin(turn*(4*y+0)+1.6*math.sin(turn*x)+0.8*math.sin(turn*(2*x+y)))
+        return 4 if wave>.93 else 3 if wave>.55 else 1 if wave<-.9 else 2
+    def edge(i): return 2+round(1.2*math.sin(i*math.tau/16)+0.8*math.sin(i*math.tau/32*3))
+    im=Image.new('RGBA',(96,128)); p=im.load()
+    for y in range(96):
+        for x in range(96):
+            left,right,top,bottom=x-edge(y),95-edge(y+9)-x,y-edge(x),95-y
+            near=min(left,right,top)
+            corner=min(math.hypot(max(0,12-left),max(0,12-top)),math.hypot(max(0,12-right),max(0,12-top)))
+            low=min(math.hypot(max(0,12-left),max(0,12-bottom)),math.hypot(max(0,12-right),max(0,12-bottom)))
+            if near<0 or bottom<0 or min(12.5,99)<max(math.hypot(max(0,12-left),max(0,12-top)),math.hypot(max(0,12-right),max(0,12-top))): continue
+            shade=ripple(x,y)
+            if near<2: shade=0
+            elif near<5: shade=max(1,shade-1)
+            if left>=2 and 2<=min(left,top)<6: shade=min(4,shade+1)
+            p[x,y]=(*TOP[shade],255)
+    for y in range(32): # the front, which runs out at the foot
+        for x in range(96):
+            slant=y/31; out=edge(x) if y>27 else 0
+            if y>=32-max(0,out-1) and x%3: continue
+            if x<edge(y) or x>95-edge(y+9): continue
+            shade=3 if y<2 else 2 if slant<.35 else 1 if slant<.8 else 0
+            if (x*5+y*3+int(3*math.sin(x/5)))%17==0: shade=min(4,shade+1)
+            if (x*3-y*2)%23==0: shade=max(0,shade-1)
+            p[x,y+96]=(*TOP[shade],255)
+    im.save('assets/art/loose_sand/heap.png')
+    im=Image.new('RGBA',(48,64)); p=im.load()
+    for y in range(64): # wider at the foot
+        half=13+10*(y/63)**1.4
+        for x in range(48):
+            off=abs(x+.5-24+1.2*math.sin(y/4)); 
+            if off>half or (y>58 and off>half-(y-58)*2.2): continue
+            shade=ripple(x,int(y*1.3))
+            if off>half-2: shade=0
+            elif off>half-5: shade=1
+            if y<3: shade=3
+            p[x,y]=(*TOP[shade],255)
+    im.save('assets/art/loose_sand/slope.png')
+    im=Image.new('RGBA',(32,32)); d=ImageDraw.Draw(im)
+    d.rectangle([2,2,29,29],fill=(*ROCK[1],255),outline=(*LINE,255)); d.rectangle([5,5,26,26],fill=(*LINE,255))
+    for x in range(8,26,5): d.line([(x,5),(x,26)],fill=(*ROCK[3],255),width=2)
+    d.line([(5,15),(26,15)],fill=(*ROCK[2],255),width=2); d.line([(3,3),(28,3)],fill=(*ROCK[3],255))
+    for x,y in((3,27),(4,28),(9,28),(22,28),(28,25),(27,28),(3,8)): d.point((x,y),(*TOP[3],255))
+    im.save('assets/art/loose_sand/grate.png')
+loose_sand()

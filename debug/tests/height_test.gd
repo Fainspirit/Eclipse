@@ -508,3 +508,24 @@ func test_winches_share_one_weight():
 	low.is_on = true
 	deck.settle()
 	_expect(space.ground_at(Vector2i(15, 5)), Space.Ground.FLOOR, "shaft right after settling")
+
+
+func test_loose_sand_follows_its_triggers():
+	await _open_space()
+	var lever: Trigger = _add(load("res://objects/placeholder_switch.tscn"), 200.0)
+	var heaps: Array[LooseSand] = []
+	for is_below: bool in [false, true]:
+		var heap: LooseSand = load("res://objects/placeholder_loose_sand.tscn").instantiate()
+		heap.position = Vector2(80, 80)
+		heap.triggers = [lever] as Array[Trigger]
+		heap.cells = Vector2i(2, 3)
+		heap.while_on = is_below
+		space.admit(heap, 0.0)
+		heaps.append(heap)
+	await _wait(3)
+	_expect([heaps[0].amount, heaps[1].amount], [1.0, 0.0], "all of it above")
+	lever.is_on = true
+	await _wait(30)
+	_expect(heaps[0].amount > 0.0 and heaps[0].amount < 1.0, true, "it runs down slowly")
+	await _wait(60)
+	_expect([heaps[0].amount, heaps[1].amount], [0.0, 1.0], "all of it below")

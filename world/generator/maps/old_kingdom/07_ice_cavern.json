@@ -439,7 +439,6 @@
 				{"scene": "placeholder_ice_wall", "at": [3, 6], "name": "NookWall", "links": {"triggers": ["NookEye"]}},
 				{"scene": "placeholder_torch", "at": [18, 12], "with": {"is_on": true, "glow": 96.0}},
 				{"scene": "placeholder_torch", "at": [2, 14], "with": {"is_on": true, "glow": 96.0}},
-				{"scene": "placeholder_plaque", "at": [19, 12], "with": {"words": ["Stone slides on ice until something stops it.", "Some things stop it. Some places do."]}},
 				{"scene": "placeholder_frost_shell", "at": [5, 14]},
 				{"scene": "placeholder_bat", "at": [11, 5]}
 			],
@@ -513,7 +512,6 @@
 				{"scene": "placeholder_ice_wall", "at": [16, 9], "name": "DeepWall", "links": {"triggers": ["DeepEye"]}},
 				{"scene": "placeholder_torch", "at": [6, 6], "with": {"is_on": true, "glow": 96.0}},
 				{"scene": "placeholder_torch", "at": [15, 13], "with": {"is_on": true, "glow": 96.0}},
-				{"scene": "placeholder_plaque", "at": [10, 7], "with": {"words": ["Lost property. Claims are heard by a better lamp than that."]}},
 				{"scene": "placeholder_ice_wisp", "at": [12, 12]},
 				{"scene": "placeholder_bat", "at": [4, 8]},
 				{"scene": "placeholder_crate", "at": [18, 14]}
@@ -556,7 +554,6 @@
 				{"scene": "placeholder_torch", "at": [3, 7], "with": {"is_on": true, "glow": 96.0}},
 				{"scene": "placeholder_torch", "at": [13, 14], "with": {"is_on": true, "glow": 96.0}},
 				{"scene": "placeholder_torch", "at": [15, 4], "with": {"is_on": true, "glow": 96.0}},
-				{"scene": "placeholder_plaque", "at": [12, 9], "with": {"words": ["The porter asks that nothing heavy be sent across the channel.", "Light things may please themselves."]}},
 				{"scene": "placeholder_frost_shell", "at": [6, 6]},
 				{"scene": "placeholder_ice_wisp", "at": [15, 11]}
 			],
@@ -612,8 +609,7 @@
 				{"scene": "placeholder_emptied", "at": [13, 6], "name": "Taken", "links": {"holder": "Location1140"}},
 				{"scene": "placeholder_torch", "at": [14, 7], "with": {"is_on": true, "glow": 96.0}},
 				{"scene": "placeholder_torch", "at": [18, 7], "with": {"is_on": true, "glow": 96.0}},
-				{"scene": "placeholder_torch", "at": [14, 13], "with": {"is_on": true, "glow": 96.0}},
-				{"scene": "placeholder_plaque", "at": [14, 9], "with": {"words": ["Put under the ice for safekeeping.", "Do not ask who was keeping it from whom."]}}
+				{"scene": "placeholder_torch", "at": [14, 13], "with": {"is_on": true, "glow": 96.0}}
 			],
 			"locations": {"1140": [16, 9]},
 			"entrances": {"VaultUp": {"scene": "placeholder_stairwell", "at": [18, 12], "to": "IceColdStair/VaultStairs"}, "SpanStairs": {"scene": "placeholder_stairwell", "at": [3, 8], "to": "IceSpan/VaultStairs"}}
@@ -671,7 +667,6 @@
 				{"scene": "placeholder_torch", "at": [18, 7], "with": {"is_on": true, "glow": 96.0}},
 				{"scene": "placeholder_torch", "at": [6, 14], "with": {"is_on": true, "glow": 96.0}},
 				{"scene": "placeholder_torch", "at": [15, 14], "with": {"is_on": true, "glow": 96.0}},
-				{"scene": "placeholder_plaque", "at": [3, 7], "with": {"words": ["The span is in excellent repair. Inspect it by any light you like."]}},
 				{"scene": "placeholder_ice_wisp", "at": [10, 12], "name": "Drifter"},
 				{"scene": "placeholder_bat", "at": [14, 13]}
 			],
@@ -771,7 +766,6 @@
 				{"scene": "placeholder_torch", "at": [3, 6], "with": {"is_on": true, "glow": 96.0}},
 				{"scene": "placeholder_torch", "at": [14, 6], "with": {"is_on": true, "glow": 96.0}},
 				{"scene": "placeholder_torch", "at": [7, 13], "with": {"is_on": true, "glow": 96.0}},
-				{"scene": "placeholder_plaque", "at": [9, 12], "with": {"words": ["Deliveries for the far side: push.", "The management is not liable for the middle."]}},
 				{"scene": "placeholder_frost_shell", "at": [8, 14]},
 				{"scene": "placeholder_bat", "at": [12, 12]}
 			],
