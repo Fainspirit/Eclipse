@@ -28,6 +28,11 @@ func id_of(item_name: String) -> int:
 	return 0
 
 
+# New and lasting, so worth a fanfare
+func is_grand(id: int) -> bool:
+	return _items.has(id) and not _items[id].get("is_filler", false)
+
+
 # A strip of square frames. Things from other games are wrapped
 func picture_of(id: int) -> Texture2D:
 	var item: Dictionary = _items.get(id, {"picture": "parcel", "gives": {}})

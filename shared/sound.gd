@@ -6,7 +6,7 @@ const FOLDER = "res://assets/sound"
 const BUS = &"Sound"
 const TOGETHER_MS = 40 # The same one isn't started twice within this
 const PITCH = 0.06 # How far each time may be off, so repeating doesn't get dull
-const EXACT: Array[StringName] = [&"reward", &"quest", &"buy", &"cursor", &"choose", &"back", &"death", &"heart", &"scale"]
+const EXACT: Array[StringName] = [&"reward", &"fanfare", &"quest", &"buy", &"cursor", &"choose", &"back", &"death", &"heart", &"scale"]
 
 static var _last: Dictionary[StringName, int] = {} # When each was started, in milliseconds
 static var _random := RandomNumberGenerator.new() # Its own, so tests with a seed don't change

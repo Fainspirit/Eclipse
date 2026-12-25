@@ -14,6 +14,7 @@ extends Node2D
 @export var map_screen: MapScreen
 
 var _session: RunSession
+var _fanfare := Fanfare.new()
 
 
 func _ready() -> void:
@@ -28,6 +29,9 @@ func _ready() -> void:
 	player.spellbook.thought_heard.connect(hud.show_message)
 	world.leaving_room.connect(player.spellbook.clear_all_creations)
 	player.reward_taken.connect(func(reward: Reward): hud.show_message("You got " + reward.describe()))
+	spell_menu.add_sibling(_fanfare)
+	player.gained.connect(func(picture: Texture2D, title: String, is_here: bool): _fanfare.start(player, picture, title, is_here))
+	spell_menu.things.player = player
 	player.used.connect(func(body: Body): body.be_used(player, dialog))
 	player.noticed.connect(hud.show_message)
 	player.keys_changed.connect(_show_keys)
@@ -138,6 +142,7 @@ func _show_keys():
 
 func _show_goal():
 	pause_menu.goal = _session.goal_text()
+	spell_menu.things.goal = pause_menu.goal
 
 
 func _on_boss_met(boss: Boss):

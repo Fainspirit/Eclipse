@@ -33,6 +33,11 @@ func give_to(player: Player):
 	if scales > 0: player.add_scales(scales)
 
 
+# New and lasting, so worth a fanfare
+func is_grand() -> bool:
+	return spell != null or key == BIG_KEY or more_health > 0
+
+
 # A strip of square frames. Null when it has nothing to show
 func picture() -> Texture2D:
 	if spell: return spell.icon

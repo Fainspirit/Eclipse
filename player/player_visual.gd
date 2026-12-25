@@ -38,6 +38,7 @@ func _animate(body: Body):
 	elif player.is_swimming(): play("swim", SWIM_SPEED)
 	elif player.is_sinking(): play("fall")
 	elif player.is_dead(): play("die", DEATH_SPEED, false)
+	elif player.is_holding_up: play("carry_idle")
 	elif player.is_hurt(): play("hurt", 10.0, false)
 	elif player.is_rolling(): play_at("roll", player.roll_progress())
 	elif player.weapon.is_swinging(): play_at("swing", player.weapon.progress())

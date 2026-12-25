@@ -4,6 +4,7 @@ class_name Player extends Actor
 
 signal scales_changed(count: int)
 signal reward_taken(reward: Reward) # From a chest or a pedestal
+signal gained(picture: Texture2D, title: String, is_here: bool) # Something grand. It isn't here when it came from elsewhere
 signal used(body: Body) # Something that talks, sells or the like
 signal keys_changed
 signal noticed(words: String) # Something worth telling
@@ -27,6 +28,7 @@ const SLIDE_PUSH_SPEED = 240.0 # Pixels per second, for things that slide. Place
 @export var mana: Mana
 
 var is_casting := false
+var is_holding_up := false # Something she just got
 var scales := 0 # Golden ones she has collected
 var journal := Journal.new()
 
@@ -248,8 +250,11 @@ func _collect():
 		var pickup := body as Pickup
 		if not pickup or pickup.reward and not pickup.reward.is_useful_to(self): continue
 		pickup.queue_free()
-		if pickup.reward: pickup.reward.give_to(self)
-		Sound.play(pickup.sound)
+		if pickup is LostItem: journal.keep(pickup)
+		if pickup.reward and pickup.reward.is_grand(): receive(pickup.reward)
+		else:
+			if pickup.reward: pickup.reward.give_to(self)
+			Sound.play(pickup.sound)
 		pickup.collected.emit()
 
 
@@ -283,9 +288,18 @@ func _take_from(holder: RewardHolder):
 
 
 func receive(reward: Reward):
-	Sound.play(&"reward")
 	reward.give_to(self)
+	if reward.is_grand(): gained.emit(reward.picture(), reward.describe().capitalize(), true)
+	else: Sound.play(&"reward")
 	reward_taken.emit(reward)
+
+
+# As the game stops right after it, the picture has to change now
+func hold_up():
+	facing = Vector2.DOWN
+	is_holding_up = true
+	appear()
+	is_holding_up = false
 
 
 # Null when there is nobody ahead

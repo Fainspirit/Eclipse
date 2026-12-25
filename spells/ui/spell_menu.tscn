@@ -6,13 +6,14 @@
 [ext_resource type="Texture2D" path="res://assets/art/ui/panel.png" id="panel"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/box.png" id="box"]
 
+[ext_resource type="Script" path="res://spells/ui/things_page.gd" id="things"]
 [ext_resource type="Script" path="res://hud/button_picture.gd" id="button_picture"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/right_click.png" id="right_click"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/left_click.png" id="left_click"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/controller_y.png" id="controller_y"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/controller_right_trigger.png" id="controller_right_trigger"]
 
-[node name="SpellMenu" type="Control" node_paths=PackedStringArray("grid", "title_label", "description_label")]
+[node name="SpellMenu" type="Control" node_paths=PackedStringArray("grid", "title_label", "description_label", "things", "spell_parts")]
 process_mode = 3
 visible = false
 layout_mode = 3
@@ -23,6 +24,8 @@ script = ExtResource("menu")
 grid = NodePath("Grid")
 title_label = NodePath("Title")
 description_label = NodePath("Description")
+things = NodePath("Things")
+spell_parts = [NodePath("Grid"), NodePath("DescriptionBox"), NodePath("Title"), NodePath("Description"), NodePath("FirstButton"), NodePath("FirstHelp"), NodePath("SecondButton"), NodePath("SecondHelp")]
 
 [node name="Background" type="Control" parent="."]
 anchors_preset = 0
@@ -111,3 +114,12 @@ theme_override_colors/font_color = Color(0.58, 0.69, 0.76, 1)
 theme_override_font_sizes/font_size = 16
 text = "Second spell"
 vertical_alignment = 1
+
+[node name="Things" type="Control" parent="."]
+visible = false
+offset_left = 36.0
+offset_top = 24.0
+offset_right = 444.0
+offset_bottom = 330.0
+mouse_filter = 2
+script = ExtResource("things")

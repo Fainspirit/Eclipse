@@ -7,6 +7,7 @@ const FOLDER = "res://assets/music"
 const BUS = &"Music"
 const FADE_SECONDS = 0.8
 const SILENT = -50.0 # Decibels
+const DUCKED = -26.0
 
 static var current := "" # What plays now, or soon
 
@@ -26,6 +27,15 @@ static func play_piece(piece: String):
 	_player.process_mode = PROCESS_MODE_ALWAYS
 	_player.autoplay = true
 	(Engine.get_main_loop() as SceneTree).root.add_child.call_deferred(_player)
+
+
+# Makes way for something short, and comes back
+static func duck(seconds: float):
+	if not is_instance_valid(_player) or not _player.is_inside_tree(): return
+	var tween := _player.create_tween()
+	tween.tween_property(_player, ^"volume_db", DUCKED, 0.1)
+	tween.tween_interval(seconds)
+	tween.tween_property(_player, ^"volume_db", 0.0, FADE_SECONDS)
 
 
 func _leave():

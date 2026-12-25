@@ -334,3 +334,58 @@ func _title() -> TitleScreen:
 
 func _pause() -> PauseMenu:
 	return current_scene.pause_menu
+
+
+func test_things_she_carries():
+	await _start()
+	var menu: SpellMenu = current_scene.spell_menu
+	var journal: Journal = current_scene.player.journal
+	var savings: LostItem = load("res://people/placeholder_savings.tscn").instantiate()
+	savings.position = current_scene.player.position
+	current_scene.world.current_room.admit(savings)
+	await _wait(3)
+	_expect(journal.things.keys(), ["savings"], "what she carries")
+	current_scene.player.add_key(current_scene.world.current_room.area_name(), Reward.SMALL_KEY)
+	await _press_in_menu(&"menu")
+	await _press_in_menu(&"next_spell_1")
+	_expect(menu.page == 1 and menu.things.visible and not menu.grid.visible, true, "the page of things")
+	_expect(menu.things.rows().map(func(row: Dictionary) -> String: return row.title), ["Perrin's savings", "Small key"], "what it lists")
+	await _save_shot("things")
+	await _press_in_menu(&"ui_cancel")
+	await _wait(4)
+	_expect(menu.visible or paused, false, "still open")
+	var kept := journal.to_data()
+	journal.give_back("savings")
+	_expect(journal.things.is_empty(), true, "given back")
+	journal.load_data(JSON.parse_string(JSON.stringify(kept)))
+	_expect(journal.things.savings.title, "Perrin's savings", "after loading")
+
+
+func test_fanfare():
+	await _start()
+	var me: Player = current_scene.player
+	Fanfare.is_wanted = true
+	me.receive(_reward("more_health", 1))
+	await _wait(20)
+	_expect(paused, true, "the game stands still")
+	await _save_shot("fanfare")
+	await _wait(150)
+	_expect(paused, false, "still standing")
+	me.receive(_reward("scales", 5))
+	await _wait(2)
+	_expect(paused, false, "a pause for golden scales")
+	me.gained.emit(null, "From elsewhere", false)
+	await _wait(10)
+	_expect(paused, false, "a pause for what comes from elsewhere")
+	me.receive(_reward("more_health", 1))
+	for i in 45: await process_frame
+	await _press_in_menu(&"grab")
+	await _wait(6)
+	_expect(paused, false, "a button ends it")
+	Fanfare.is_wanted = false
+
+
+func _reward(part: String, value: Variant) -> Reward:
+	var reward := Reward.new()
+	reward.set(part, value)
+	return reward

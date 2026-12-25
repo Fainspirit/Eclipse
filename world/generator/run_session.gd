@@ -26,6 +26,7 @@ var _hud: Hud
 var _spell_menu: SpellMenu
 var _builder: WorldBuilder # Of the run's world. Null for one made by hand
 var _built_plan := {} # What it was made from
+var _coming: Array[int] = [] # Items of locations she just checked
 var _was_paused := false # Before the console opened
 
 
@@ -124,7 +125,10 @@ func start_alone(plan: Dictionary, seed_number: int, options := {}) -> String:
 func check(location: int):
 	if location in run.checked: return
 	run.checked.append(location)
+	var place: Dictionary = run.hints.get("places", {}).get(str(location), {})
+	if place and not place.player: _coming.append(items.id_of(place.item))
 	var item := run.item_at(location)
+	if item: _coming.append(item)
 	if item: receive([item] as Array[int])
 	else: save()
 	location_checked.emit(location)
@@ -134,7 +138,7 @@ func receive(new_items: Array[int]):
 	if not new_items: return
 	var had_reached_goal := run.is_goal_reached(items)
 	run.received.append_array(new_items)
-	Sound.play(&"reward")
+	_celebrate(new_items)
 	save()
 	_give_missing()
 	_show("Received " + (items.name_of(new_items[0]) if new_items.size() == 1 else "%d items" % new_items.size()))
@@ -142,6 +146,20 @@ func receive(new_items: Array[int]):
 		console.write("Goal reached!")
 		_show("Goal reached!")
 	items_changed.emit()
+
+
+# Only what she just found herself stops the game
+func _celebrate(new_items: Array[int]):
+	var best := 0
+	var is_here := false
+	for id in new_items:
+		var was_found := id in _coming
+		_coming.erase(id)
+		if not items.is_grand(id) or best and (is_here or not was_found): continue
+		best = id
+		is_here = was_found
+	if best and is_instance_valid(_player) and not _player.is_dead(): _player.gained.emit(items.picture_of(best), items.name_of(best), is_here)
+	else: Sound.play(&"reward")
 
 
 # Someone else checked these
