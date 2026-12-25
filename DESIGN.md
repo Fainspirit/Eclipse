@@ -257,6 +257,7 @@ Examples the owner gave, as the places were on 2026-12-25 (room, and cell in it)
 - Bad: the doorway of the dry well (Desert, 13, 30). It is layered wrongly, and its building is impossibly thin.
 - Bad: the statue standing in the pool and the stray pillar of rock west of it (Falls, around 11, 6 and 2, 9).
 - Bad: the Mountain. Most of it is plain and barren, with no interesting ways through it, such as puzzles or connected caves.
+- Bad: the southwest of the Volcano, where she comes in (Volcano, around 12, 32). The shopkeeper sits in the middle of the road, the block looks random, and the area feels disjointed. (The block is needed: it, the plates and the gate are from `29_last_piece.json`, but don't read as one thing.)
 - Good: the entrance of the shrine (Falls, 9, 4).
 - Good: the outside of the Desert Temple (Desert, 19, 9), though its main path leads nowhere.
 - Fairly good: the outside of the Ice Cavern (FrozenLake), but too cramped and busy: a chest and a stone right at the edge, and grass right beside the frozen dungeon.
