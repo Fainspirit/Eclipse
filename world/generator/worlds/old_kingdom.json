@@ -32,10 +32,12 @@
 		{"name": "Two Lamps", "from": "Mountain", "kind": "overworld", "biome": "cave", "obstacles": [], "is_drawn": true},
 		{"name": "Road Home", "from": "Overworld", "kind": "overworld", "biome": "house", "obstacles": [], "is_drawn": true},
 		{"name": "Drowned Shrine", "from": "Falls", "kind": "overworld", "biome": "ruins", "obstacles": [], "is_drawn": true},
+		{"name": "Castle Cells", "from": "Overworld", "kind": "overworld", "biome": "castle", "obstacles": [], "is_drawn": true},
 		{"name": "Isle Clock", "from": "Overworld", "kind": "overworld", "biome": "tower", "obstacles": ["deep_water"], "is_drawn": true},
 		{"name": "Way Back", "from": "Overworld", "kind": "overworld", "biome": "cave", "obstacles": [], "is_drawn": true},
 		{"name": "Ember Forge", "from": "Volcano", "kind": "overworld", "biome": "volcano", "obstacles": [], "is_drawn": true},
-		{"name": "Peddler's Last Piece", "from": "Volcano", "kind": "overworld", "biome": "volcano", "obstacles": [], "is_drawn": true}
+		{"name": "Peddler's Last Piece", "from": "Volcano", "kind": "overworld", "biome": "volcano", "obstacles": [], "is_drawn": true},
+		{"name": "Eclipse Stair", "from": "Volcano", "kind": "overworld", "biome": "tower", "obstacles": [], "is_drawn": true}
 	],
 	"locations": [
 		{"id": 102, "name": "Woods Clearing", "region": "Overworld", "kind": "chest", "obstacles": []},
@@ -209,10 +211,19 @@
 		{"id": 1521, "name": "Falls' Foot", "region": "Drowned Shrine", "kind": "chest", "obstacles": ["with_freeze"], "is_drawn": true},
 		{"id": 1522, "name": "Heart Pool", "region": "Drowned Shrine", "kind": "chest", "obstacles": ["with_freeze", "with_sea_dragon"], "is_drawn": true},
 		{"id": 1523, "name": "Warm Steps", "region": "Drowned Shrine", "kind": "chest", "obstacles": ["with_freeze", "with_sea_dragon"], "is_drawn": true},
+		{"id": 1540, "name": "Solitary", "region": "Castle Cells", "kind": "pedestal", "obstacles": ["with_bolt", "with_light"], "home": "Vanish", "is_drawn": true},
+		{"id": 1541, "name": "Guard Stair", "region": "Castle Cells", "kind": "chest", "obstacles": ["with_bolt"], "is_drawn": true},
+		{"id": 1542, "name": "Prisoner's Cell", "region": "Castle Cells", "kind": "chest", "obstacles": ["with_bolt", "with_light", "with_vanish"], "is_drawn": true},
+		{"id": 1543, "name": "Keys' Room", "region": "Castle Cells", "kind": "chest", "obstacles": ["with_bolt", "with_light", "with_vanish"], "is_drawn": true},
 		{"id": 1560, "name": "Isle Clock", "region": "Isle Clock", "kind": "quest", "obstacles": ["with_magnet"], "home": "Rewind", "is_drawn": true},
 		{"id": 1561, "name": "Clock Weights", "region": "Isle Clock", "kind": "chest", "obstacles": ["with_rewind"], "is_drawn": true},
 		{"id": 1580, "name": "Peddler's Last Piece", "region": "Peddler's Last Piece", "kind": "shop", "obstacles": [], "home": "Duplicate", "is_drawn": true},
 		{"id": 1581, "name": "Behind the Peddler", "region": "Peddler's Last Piece", "kind": "chest", "obstacles": ["with_duplicate"], "is_drawn": true},
+		{"id": 1600, "name": "Corona", "region": "Eclipse Stair", "kind": "pedestal", "obstacles": ["with_light", "with_stop"], "home": "Blink", "is_drawn": true},
+		{"id": 1601, "name": "First Landing", "region": "Eclipse Stair", "kind": "chest", "obstacles": ["with_blink"], "is_drawn": true},
+		{"id": 1602, "name": "Hanging Weights", "region": "Eclipse Stair", "kind": "chest", "obstacles": ["with_light", "with_stop"], "is_drawn": true},
+		{"id": 1603, "name": "Corona, Far Side", "region": "Eclipse Stair", "kind": "chest", "obstacles": ["with_light", "with_stop", "with_blink"], "is_drawn": true},
+		{"id": 1604, "name": "Top of the Stair", "region": "Eclipse Stair", "kind": "chest", "obstacles": ["with_light", "with_stop", "with_blink"], "is_drawn": true},
 		{"id": 1620, "name": "Way Back", "region": "Way Back", "kind": "quest", "obstacles": ["with_flame"], "home": "Retrace", "is_drawn": true},
 		{"id": 1621, "name": "Long Drop", "region": "Way Back", "kind": "chest", "obstacles": ["with_retrace"], "is_drawn": true}
 	]

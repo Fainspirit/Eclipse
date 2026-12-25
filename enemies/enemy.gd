@@ -58,12 +58,14 @@ func sees(body: Body, distance: float, half_angle: float) -> bool:
 
 # Pixels it can see one way, up to a distance. Walls, higher ground and solid objects are in the way
 func sight_length(way: Vector2, distance: float) -> float:
+	var line := Rect2(global_position, Vector2.ONE).merge(Rect2(global_position + way * distance, Vector2.ONE))
+	var in_the_way := space.bodies_in(line, layer(), layer() + tallness, self).filter(func(body: Body) -> bool: return body.is_solid() and body is not Actor)
 	var length := 0.0
 	while length < distance:
 		var point := global_position + way * minf(length + SIGHT_STEP, distance)
 		var cell := space.cell_at(point)
 		if space.ground_at(cell) == Space.Ground.WALL or space.height_at(cell) > layer() + Space.STEP: break
-		if space.bodies_in(Rect2(point, Vector2.ONE), layer(), layer() + tallness, self).any(func(body: Body) -> bool: return body.is_solid() and body is not Actor): break
+		if in_the_way.any(func(body: Body) -> bool: return body.bounds().intersects(Rect2(point, Vector2.ONE))): break
 		length += SIGHT_STEP
 	return minf(length, distance)
 
