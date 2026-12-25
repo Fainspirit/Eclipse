@@ -259,7 +259,7 @@ Sizes are of the largest part of a land, in cells. Numbers are those of `DUNGEON
 | Land | About | Look | Dungeons, quests and shops |
 |---|---|---|---|
 | Northwest Woods | 150 x 143, and 52 x 95 north of it | dense forest | Woods Hollow (1), Lumber Loft (18), Stray Boar (17), Way Back (31) |
-| Ashwood (new, the agent's proposal) | 86 x 95 | burnt forest, between green woods and Volcano | - |
+| Ashwood (new) | 86 x 95 | burnt forest, between green woods and Volcano | - |
 | Mountain | 242 x 116, and a ridge of 34 x 122 | rock on several heights | Mountain Tower (5), Two Lamps (23), Ram Arena (24) |
 | Volcano | 220 x 122 | dark rock, lava | Ember Forge (8), Peddler (29), Eclipse Stair (30) |
 | Frozen Lake (moves to the northeast) | 88 x 112 | snow and ice; its water feeds the Falls | Ice Cavern (7) |
